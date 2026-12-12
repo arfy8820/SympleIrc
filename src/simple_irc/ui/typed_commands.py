@@ -44,6 +44,7 @@ from simple_irc.ui import (
     countdown_moon_morse,
     emoji_support,
     fix_quote_active,
+    help_window,
     key_help_news,
     lag_calc_dice,
     last_said,
@@ -444,7 +445,8 @@ HELP = (
     "With Let me change my real name ticked, slash setname and words changes your real name. "
     "With Register nicknames the server's own way ticked, slash register asks the server itself, "
     "and slash verify and the code finishes. "
-    "Slash help says all this again, and Control K finds any action by name."
+    "Slash help says all this again, and Control K finds any action by name. "
+    "Slash help window shows this help in a window, to read line by line and search."
 )
 
 
@@ -1428,7 +1430,11 @@ class TypedCommands:
         elif command == "quit":
             frame.alerts.quit()
         elif command == "help":
-            self.say(HELP)
+            # Release 9.6: in a window, line by line, with /help window or if you chose it.
+            if argument.strip().lower() == "window" or frame.settings.help_window:
+                help_window.open_help(frame, HELP)
+            else:
+                self.say(HELP)
         elif command == "speakown":
             self.speak_own(argument)
         elif command == "ignore":

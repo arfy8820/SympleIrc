@@ -127,6 +127,7 @@ class Settings:
     typed_lines: tuple[str, ...] = ()  # those lines, oldest first (release 8.7)
     capital_start: bool = False  # what you send starts with a capital letter (release 8.2)
     ask_close: bool = False  # ask before closing with something not sent yet (release 8.3)
+    help_window: bool = False  # F1 and /help open the help in a window, line by line (release 9.6)
     # (wrong, right) word fixes made in what you send, with /autofix (release 8.1)
     auto_fixes: tuple[tuple[str, str], ...] = ()
     calm_capitals: bool = False  # words written in capitals are said in ordinary letters (release 7.9)

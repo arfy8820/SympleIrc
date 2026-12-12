@@ -362,6 +362,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/bind ...", "Give a key a command, such as /bind F2 /join #python"),
     ("/unbind ...", "Put a key back as it came"),
     ("/help", "Say the help"),
+    ("/help window", "Show the help in a window, to read line by line and search"),
     ("/keyhelp", "Key help: each key says what it does instead of doing it, Escape stops"),
     ("/whatsnew", "Say what is new in this version"),
     ("/takeback", "Put a message that is still waiting to be sent back in the typing box"),

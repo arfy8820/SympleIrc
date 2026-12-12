@@ -173,6 +173,7 @@ sys.excepthook = lambda *info: errors.append(repr(info[1]))
 # Commands that open a window and wait for you are left out; the hidden window
 # tests answer those. Everything else runs.
 WAITS = {
+    "/help window",  # release 9.6: the help in a window
     "/topics",  # release 4.27: a list, once the topic has changed
     "/exportsaved",
     "/links",

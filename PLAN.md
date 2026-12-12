@@ -1371,6 +1371,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.6: the help in a window, line by line
+
+**Done**, 13 December 2026, as one release (9.6), and confirmed by you with NVDA. You asked for an easier way to read /help with NVDA.
+
+**What you get:** /help window, one sentence a line with search and Copy; and "F1 and /help open the help in a window" (Window tab, Alt+4, off at first).
+
+**Your checklist:** in the CHANGELOG, version 9.6.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

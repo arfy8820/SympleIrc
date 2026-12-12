@@ -4399,15 +4399,31 @@ You asked why a name such as arfy was said again and again. It was the typing cl
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 12 December 2026, and every item passed.
 
+### Version 9.6: the help in a window, line by line
+
+You asked for an easier way to read /help with NVDA. It was read aloud as one paragraph of about 25,000 characters, with no way to move back, skip or search.
+
+- **/help window** shows the help in a window: one sentence a line, read with the arrow keys; a search box (Alt+S) keeps only the lines with every word you type, and the list's label says how many match; Copy (Alt+C) copies the line you are on; Escape closes it. It is also in the actions list (Control+K).
+- **"F1 and /help open the help in a window"** (Window tab, Alt+4), off at first: F1 and /help open the window instead of reading it all aloud. Without it, the spoken help ends by mentioning /help window.
+
+**Your checklist**
+
+- [x] Type /help window: the list comes up, and the arrow keys read one sentence at a time.
+- [x] Press Alt+S and type "mention": only lines about mentions are left, and Alt+H says how many.
+- [x] Press Escape: you are back in the typing box.
+- [x] Tick "F1 and /help open the help in a window" (Window tab, Alt+4), and press F1: the window opens.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.5, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.6, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.5 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.6 you have, braille included.
 
-## Quick reference for version 9.5
+## Quick reference for version 9.6
 
 ### Keys
 

@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.6
+
+- /help window shows the help in a window, one sentence a line, to read with
+  the arrow keys and search. "F1 and /help open the help in a window" (Window
+  tab, Alt+4, off at first) makes F1 do that every time.
+
 NEW IN 9.5
 
 - "Say the name with the typing click" (Speech tab, Alt+9): every time, as

@@ -372,6 +372,11 @@ class SettingsDialog(wx.Dialog):
             "When the program starts, go back to the channel or private chat I was in when I closed it (&3)",
             settings.start_where_left,
         )
+        self.help_window_box = self.check(  # release 9.6
+            page,
+            "F1 and /help open the help in a window, to read line by line and search (&4)",
+            settings.help_window,
+        )
         self.bouncers_box = self.check(
             page,
             "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
@@ -470,6 +475,7 @@ class SettingsDialog(wx.Dialog):
                 self.people_notes_box,
                 self.ask_close_box,
                 self.start_where_left_box,
+                self.help_window_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -1348,6 +1354,7 @@ class SettingsDialog(wx.Dialog):
             people_notes=self.people_notes_box.GetValue(),
             ask_close=self.ask_close_box.GetValue(),
             start_where_left=self.start_where_left_box.GetValue(),
+            help_window=self.help_window_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),

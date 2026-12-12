@@ -133,6 +133,7 @@ class HelpTests(unittest.TestCase):
 
     def test_help_is_what_slash_help_says(self):
         frame = mock.Mock()
+        frame.settings.help_window = False  # read aloud, as before (release 9.6)
         TypedCommands(frame).handle("/help")
         frame.add_message.assert_called_once_with(typed_commands.HELP, speak=True)
 
