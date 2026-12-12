@@ -213,6 +213,7 @@ TYPED = [
     "/copylink 1",
     "/openlink 1",
     "/scripts",
+    "/motd",
     "/timers",
     "/timers off",
     "/reload",

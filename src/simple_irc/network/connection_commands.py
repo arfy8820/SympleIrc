@@ -53,6 +53,7 @@ CONNECTION_COMMANDS = (
     "verify",  # release 3.15
     "myprofile",  # release 3.18
     "amsg",  # release 4.52
+    "motd",  # release 9.7
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
 # which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
@@ -466,6 +467,14 @@ class ConnectionCommands:
 
     def quote(self, argument: str) -> None:
         self.raw(argument)
+
+    def motd(self, argument: str) -> None:
+        """/motd asks the server for its message of the day again; /motd and a server's
+        address asks that one, on the same network (release 9.7)."""
+        target = argument.split()[0] if argument.split() else ""
+        self.conn.motd_asked = True
+        self.conn.send_raw("MOTD " + target if target else "MOTD")
+        self.conn.add_message("Asked the server for its message of the day.")
 
     def forgetcertificate(self, argument: str) -> None:
         """/forgetcertificate: forget this server's own certificate (release 3.2), so

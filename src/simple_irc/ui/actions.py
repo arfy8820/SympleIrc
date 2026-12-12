@@ -340,6 +340,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/forgetcertificate", "Forget the server's own certificate remembered for it"),
     ("/servercertificate", "Say the fingerprint of the server's certificate"),
     ("/raw ...", "Send a line to the server as it is"),
+    ("/motd", "Ask the server for its message of the day again"),
     ("/quote ...", "Send a line to the server as it is (the same as /raw)"),
     # Separate windows
     ("/window next", "Go to the next window"),

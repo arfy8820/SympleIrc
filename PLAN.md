@@ -1381,6 +1381,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.7: /motd
+
+**Done**, 13 December 2026, as one release (9.7), and confirmed by you with NVDA. You asked for a command that passes /motd to the server.
+
+**What you get:** /motd, which asks the server for its message of the day and reads it out.
+
+**Your checklist:** in the CHANGELOG, version 9.7.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

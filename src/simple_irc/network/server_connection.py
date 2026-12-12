@@ -344,6 +344,7 @@ class ServerConnection:
         self.channel_settings = ChannelSettings(self)  # Control+R's window (release 2.8)
         self.bouncer = Bouncer(self)  # ZNC and soju (release 2.9)
         self.own_host = ""  # your address as the server shows it, from your own JOIN (for DCC)
+        self.motd_asked = False  # /motd was typed, so the message of the day is shown (release 9.7)
         self.hosts: dict[str, str] = {}  # nick (irc_lower) -> the host their messages come from (9.1)
         self.running = False  # True from start() until stop()
         self.task: concurrent.futures.Future[None] | None = None  # the network task, while running

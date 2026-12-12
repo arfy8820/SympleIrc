@@ -151,8 +151,10 @@ class EventHandler:
             "263": self.on_list_refused,  # try again later
             "416": self.on_list_refused,  # too many matches
             # The friends list (notify.py)
-            "376": lambda message: self.conn.notify.start(),  # the end of the welcome message
-            "422": lambda message: self.conn.notify.start(),  # no welcome message
+            "375": self.on_motd_line,  # release 9.7: shown only when you asked with /motd
+            "372": self.on_motd_line,
+            "376": self.on_motd_end,  # the end of the welcome message
+            "422": self.on_motd_end,  # no welcome message
             "730": lambda message: self.conn.notify.on_online(message.params[-1] if message.params else ""),
             "731": lambda message: self.conn.notify.on_offline(message.params[-1] if message.params else ""),
             "303": lambda message: self.conn.notify.on_ison(message.params[-1] if message.params else ""),
@@ -192,6 +194,27 @@ class EventHandler:
             handler(message)
         elif message.is_error_reply:
             self.on_server_error(message)
+
+    def on_motd_line(self, message: Message) -> None:
+        """A line of the message of the day. Left out when connecting, as it always was;
+        shown, and spoken, when you asked for it with /motd (release 9.7)."""
+        if self.conn.motd_asked:
+            text = (message.params[-1] if message.params else "").removeprefix("-").strip()
+            if text:
+                self.conn.add_message(text, speak=True, skippable=True)
+
+    def on_motd_end(self, message: Message) -> None:
+        """The end of the message of the day, or the server has none. When connecting, it
+        means the server has welcomed you; after /motd, only that the answer is over."""
+        conn = self.conn
+        if not conn.motd_asked:
+            conn.notify.start()
+            return
+        conn.motd_asked = False
+        if message.command == "422":
+            conn.add_message("The server has no message of the day.", speak=True)
+        else:
+            conn.add_message("That is the end of the message of the day.")
 
     # ---- small helpers ------------------------------------------------------
 

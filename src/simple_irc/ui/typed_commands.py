@@ -169,6 +169,7 @@ HELP = (
     "Slash notice name message sends a notice. Slash invite name invites someone to the channel. "
     "Slash mode says the channel modes, and slash mode plus o name makes someone an operator. "
     "Slash raw, or slash quote, sends a line to the server as it is. "
+    "Slash motd asks the server for its message of the day again. "
     "Control F, or slash find on its own, asks what to find in the messages. "
     "Slash find text searches straight away, going back from where you are. "
     "F3, or slash findnext, finds the next older match, and Shift F3, or slash findprevious, "

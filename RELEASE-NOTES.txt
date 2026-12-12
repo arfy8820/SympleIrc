@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.7
+
+- /motd asks the server for its message of the day again, and reads it out.
+  /motd and a server's address asks that server. /raw, which sends a line to
+  the server as it is, is now in the user guide too.
+
 NEW IN 9.6
 
 - /help window shows the help in a window, one sentence a line, to read with
