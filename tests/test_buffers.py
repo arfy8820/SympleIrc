@@ -310,3 +310,58 @@ class SettingTests(BuffersTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowTabsTests(BuffersTestCase):
+    """Release 9.8: the separate windows as tabs, if you chose that."""
+
+    settings_changes = {"buffers": True, "window_tabs": True}
+
+    def tabs(self):
+        tabs = self.frame.window_tabs
+        return [tabs.GetPageText(i) for i in range(tabs.GetPageCount())]
+
+    def test_tabs_instead_of_the_list(self):
+        self.sign_in()
+        self.assertTrue(self.frame.window_tabs.IsShown())
+        self.assertFalse(self.frame.windows_list.IsShown())
+        self.assertEqual(self.tabs(), ["All messages", "Local status", "Local, #test", "Local, #other"])
+        self.assertEqual(self.frame.window_tabs.GetSelection(), 0)
+        self.assertEqual(self.frame.window_tabs.GetName(), "Windows")
+
+    def test_moving_elsewhere_moves_the_tab(self):
+        self.sign_in()
+        self.go("#test")
+        self.assertEqual(self.frame.window_tabs.GetSelection(), self.tabs().index("Local, #test"))
+
+    def test_choosing_a_tab_switches(self):
+        self.sign_in()
+        index = self.tabs().index("Local, #test")
+        event = wx.BookCtrlEvent(wx.wxEVT_NOTEBOOK_PAGE_CHANGED, self.frame.window_tabs.GetId())
+        event.SetSelection(index)
+        event.SetEventObject(self.frame.window_tabs)
+        self.frame.window_tabs.GetEventHandler().ProcessEvent(event)
+        settle()
+        self.assertEqual(self.frame.buffers.shown[1], "#test")
+
+    def test_tab_pages_take_no_focus(self):
+        self.sign_in()
+        tabs = self.frame.window_tabs
+        for index in range(tabs.GetPageCount()):
+            self.assertFalse(tabs.GetPage(index).AcceptsFocusFromKeyboard())
+
+    def test_off_without_separate_windows(self):
+        from dataclasses import replace
+
+        self.sign_in()
+        self.frame.settings = replace(self.frame.settings, buffers=False)
+        self.frame.buffers.apply_setting()
+        self.assertFalse(self.frame.window_tabs.IsShown())
+        self.assertFalse(self.frame.windows_list.IsShown())
+
+
+class WindowTabsOffTests(BuffersTestCase):
+    def test_the_list_as_before(self):
+        self.sign_in()
+        self.assertTrue(self.frame.windows_list.IsShown())
+        self.assertFalse(self.frame.window_tabs.IsShown())

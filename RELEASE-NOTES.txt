@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.8
+
+- "Show the separate windows as tabs instead of a list" (Window tab, Alt+5,
+  off at first): with separate windows on, the windows are a row of tabs
+  that NVDA reads as tabs; Left and Right choose one.
+
 NEW IN 9.7
 
 - /motd asks the server for its message of the day again, and reads it out.

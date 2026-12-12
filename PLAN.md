@@ -1391,6 +1391,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.8: the separate windows as tabs
+
+**Done**, 13 December 2026, as one release (9.8), and confirmed by you with NVDA. You asked for tabs for window management.
+
+**What you get:** "Show the separate windows as tabs instead of a list" (Window tab, Alt+5, off at first).
+
+**Your checklist:** in the CHANGELOG, version 9.8.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

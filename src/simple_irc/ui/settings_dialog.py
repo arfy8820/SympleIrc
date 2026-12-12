@@ -377,6 +377,9 @@ class SettingsDialog(wx.Dialog):
             "F1 and /help open the help in a window, to read line by line and search (&4)",
             settings.help_window,
         )
+        self.window_tabs_box = self.check(  # release 9.8
+            page, "Show the separate windows as tabs instead of a list (&5)", settings.window_tabs
+        )
         self.bouncers_box = self.check(
             page,
             "Bo&uncers (ZNC, soju): play back saved messages quietly, and offer soju's networks",
@@ -476,6 +479,7 @@ class SettingsDialog(wx.Dialog):
                 self.ask_close_box,
                 self.start_where_left_box,
                 self.help_window_box,
+                self.window_tabs_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -1003,8 +1007,9 @@ class SettingsDialog(wx.Dialog):
         page.SetSizer(sizer)
 
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
-        # Hearing only the window you are in needs separate windows.
+        # Hearing only the window you are in, and tabs, need separate windows.
         self.shown_only_box.Enable(self.buffers_box.GetValue())
+        self.window_tabs_box.Enable(self.buffers_box.GetValue())
 
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
         # What Enter does in the people list only matters with the list on.
@@ -1355,6 +1360,7 @@ class SettingsDialog(wx.Dialog):
             ask_close=self.ask_close_box.GetValue(),
             start_where_left=self.start_where_left_box.GetValue(),
             help_window=self.help_window_box.GetValue(),
+            window_tabs=self.window_tabs_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),

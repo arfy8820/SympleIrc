@@ -135,6 +135,20 @@ def calm_capitals(text: str) -> str:
     return CAPITAL_RUN.sub(calm, text)
 
 
+class EmptyPage(wx.Panel):
+    """A window tab's page (release 9.8): nothing in it, and Tab never stops on it, so a
+    screen reader goes from the tabs straight to the message list."""
+
+    def __init__(self, parent: wx.Window) -> None:
+        super().__init__(parent, size=(0, 0))
+
+    def AcceptsFocus(self) -> bool:  # noqa: N802 (wx's own name)
+        return False
+
+    def AcceptsFocusFromKeyboard(self) -> bool:  # noqa: N802
+        return False
+
+
 class MainFrame(wx.Frame):
     """The Simple IRC Client window."""
 
@@ -200,6 +214,12 @@ class MainFrame(wx.Frame):
         self.windows_list.Bind(wx.EVT_LISTBOX, self.on_window_chosen)
         self.windows_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.input_box.SetFocus())
         self.windows_list.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
+        # Release 9.8: the same windows as tabs, if you chose that. Each tab's page is
+        # empty: the tabs only choose what the message list shows.
+        self.window_tabs = wx.Notebook(panel, name="Windows", size=(-1, 32))
+        self.window_tabs.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.on_window_tab)
+        self.window_tabs.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
+        self.window_tabs_syncing = False
 
         # Alt+M jumps to the message list.
         messages_label = wx.StaticText(panel, label="&Messages")
@@ -222,6 +242,7 @@ class MainFrame(wx.Frame):
 
         sizer.Add(self.windows_label, 0, wx.LEFT | wx.TOP, 8)
         sizer.Add(self.windows_list, 0, wx.EXPAND | wx.ALL, 8)
+        sizer.Add(self.window_tabs, 0, wx.EXPAND | wx.ALL, 8)
         # The messages, with the people list to their right.
         row = wx.BoxSizer(wx.HORIZONTAL)
         messages_column = wx.BoxSizer(wx.VERTICAL)
@@ -579,9 +600,41 @@ class MainFrame(wx.Frame):
         self.sizer.Layout()
 
     def show_windows_list(self, on: bool) -> None:
+        """Show the windows, as a list or, if you chose that, as tabs (release 9.8)."""
+        tabs = on and self.settings.window_tabs
         self.sizer.Show(self.windows_label, on)
-        self.sizer.Show(self.windows_list, on)
+        self.sizer.Show(self.windows_list, on and not tabs)
+        self.sizer.Show(self.window_tabs, tabs)
         self.sizer.Layout()
+
+    def set_window_tabs(self, labels: list[str], chosen: int) -> None:
+        """Bring the tabs up to date, changing only what changed, without it counting as
+        choosing a window."""
+        tabs = self.window_tabs
+        self.window_tabs_syncing = True
+        try:
+            if tabs.GetPageCount() != len(labels):
+                tabs.DeleteAllPages()
+                for label in labels:
+                    tabs.AddPage(EmptyPage(tabs), label)
+            else:
+                for index, label in enumerate(labels):
+                    if tabs.GetPageText(index) != label:
+                        tabs.SetPageText(index, label)
+            if 0 <= chosen < len(labels) and tabs.GetSelection() != chosen:
+                tabs.ChangeSelection(chosen)
+        finally:
+            self.window_tabs_syncing = False
+
+    def on_window_tab(self, event: wx.BookCtrlEvent) -> None:
+        """A tab was chosen, with the arrow keys or a click: show its window."""
+        event.Skip()
+        if self.window_tabs_syncing:
+            return
+        index = event.GetSelection()
+        windows = self.buffers.ordered()
+        if 0 <= index < len(windows) and windows[index].key != self.buffers.shown:
+            self.buffers.show(windows[index].key)
 
     def on_windows_key(self, event: wx.KeyEvent) -> None:
         """Enter in the Windows list goes to the typing box, to talk there."""

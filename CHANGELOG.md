@@ -4430,15 +4430,30 @@ You asked for a command that passes /motd straight to the server.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.8: the separate windows as tabs
+
+You asked for tabs for window management. Separate windows (Window tab, Alt+B) already gave each server, channel and private chat its own window, chosen from a list; you asked for real tabs as well.
+
+- **"Show the separate windows as tabs instead of a list"** (Window tab, Alt+5), off at first: the Windows list becomes a row of tabs, which NVDA reads as tabs, with the same names and counts of new messages and mentions. Alt+N goes to them, Left and Right choose a window, Enter goes to the typing box, and Control+Tab and Alt+1 to 9 work as before and move the tabs with them. The tabs' pages are empty and Tab never stops on them. It needs separate windows, and is greyed out in settings without them.
+
+**Your checklist**
+
+- [x] Tick Separate windows (Alt+B) and the new tabs choice (Alt+5) on the Window tab, and press OK: Alt+N reads a tab, such as "All messages, tab, 1 of 4".
+- [x] Press Right: the next window is shown, and its tab is read.
+- [x] Press Control+Tab in the typing box, then Alt+N: the tab has moved too.
+- [x] Untick the tabs choice: the Windows list is back.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.7, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.8, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.7 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.8 you have, braille included.
 
-## Quick reference for version 9.7
+## Quick reference for version 9.8
 
 ### Keys
 

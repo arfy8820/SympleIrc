@@ -181,6 +181,8 @@ class Buffers:
         keys = [b.key for b in self.ordered()]
         if self.shown in keys and listbox.GetSelection() != keys.index(self.shown):
             listbox.SetSelection(keys.index(self.shown))
+        if self.frame.settings.window_tabs:  # release 9.8: the same, as tabs
+            self.frame.set_window_tabs(labels, keys.index(self.shown) if self.shown in keys else 0)
 
     # ---- showing a window ----------------------------------------------------------
 
