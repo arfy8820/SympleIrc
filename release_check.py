@@ -263,6 +263,7 @@ TYPED = [
     "/keys F1",
     "/fingerprint",
     "/windows",
+    "/closewindow",
     "/soundpack",
     "/soundpack next",
     "/sound",

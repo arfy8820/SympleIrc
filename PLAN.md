@@ -1401,6 +1401,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.9: Control+F4 closes a tab
+
+**Done**, 13 December 2026, as one release (9.9), and confirmed by you with NVDA. You asked for Control+F4 to close tabs.
+
+**What you get:** Control+F4, or /closewindow, closes the window or tab you are in.
+
+**Your checklist:** in the CHANGELOG, version 9.9.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

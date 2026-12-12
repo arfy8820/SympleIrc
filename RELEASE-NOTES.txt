@@ -27,6 +27,12 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.9
+
+- Control+F4, or /closewindow, closes the window or tab you are in, with
+  separate windows on. A channel is left first, and its window closes once
+  the server says you have left; a private conversation is ended.
+
 NEW IN 9.8
 
 - "Show the separate windows as tabs instead of a list" (Window tab, Alt+5,

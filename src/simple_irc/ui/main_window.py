@@ -812,6 +812,10 @@ class MainFrame(wx.Frame):
         any thread."""
         wx.CallAfter(self.follow_rename, conn, old, new)
 
+    def left_channel(self, conn: ServerConnection, channel: str) -> None:
+        """You left a channel (release 9.9). Safe to call from any thread."""
+        wx.CallAfter(self.buffers.left, conn.profile.id, channel)
+
     def follow_rename(self, conn: ServerConnection, old: str, new: str) -> None:
         """Give the channel's window, and your saved choices for it, the new name."""
         self.buffers.rename(conn.profile.id, old, new)

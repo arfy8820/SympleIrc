@@ -170,6 +170,9 @@ class FakeFrame:
     def channel_renamed(self, conn, old, new):
         self.renamed = [*getattr(self, "renamed", []), (old, new)]
 
+    def left_channel(self, conn, channel):
+        self.left = [*getattr(self, "left", []), channel]
+
     def add_links(self, urls, nick, where, server):
         self.links.append((urls, nick, where, server))
 

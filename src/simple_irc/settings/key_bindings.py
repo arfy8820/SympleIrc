@@ -49,6 +49,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+O", "/openlink", ""),
     ("Ctrl+Shift+B", "/speak next", ""),
     ("Ctrl+Shift+9", "/speak toggle", ""),  # release 9.2
+    ("Ctrl+F4", "/closewindow", ""),  # release 9.9
     ("Ctrl+Shift+J", "/join ...", ""),
     ("Ctrl+Shift+P", "/part ...", ""),
     ("Ctrl+Shift+M", "/msg ...", ""),

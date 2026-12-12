@@ -138,6 +138,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/soundsoff", "Sounds off for 30 minutes, or back on"),
     ("/soundsoff 10m", "Sounds off for 10 minutes"),
     ("/closeall", "Close every private conversation"),
+    ("/closewindow", "Close the window or tab you are in"),
     ("/topwords", "Say the words used most in this channel"),
     ("/clear", "Empty the message list here (chat logs are kept)"),
     ("/waitfor bob", "Tell me when someone next speaks"),

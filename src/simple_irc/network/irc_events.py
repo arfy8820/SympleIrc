@@ -421,6 +421,7 @@ class EventHandler:
             conn.add_message("You left " + where + ".", speak=True, where=where)
             self.drop_channel(where)
             conn.members.forget(where)
+            conn.frame.left_channel(conn, where)  # Control+F4 may be waiting for this (release 9.9)
         else:
             conn.members.left(where, nick)
             conn.saw(nick, f"left {where}")  # /seen (release 3.46)

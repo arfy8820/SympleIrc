@@ -69,6 +69,7 @@ class Buffers:
         self.others: dict[Key, Buffer] = {}  # every other window, in the order they were made
         self.shown: Key = ALL
         self.synced: Key | None = None  # where you were typing when the window last followed you
+        self.closing: set[Key] = set()  # channel windows Control+F4 closes once you have left (9.9)
 
     @property
     def enabled(self) -> bool:
@@ -310,6 +311,35 @@ class Buffers:
         if open_query and conn is not None:
             conn.handle_command("close", buffer.place)  # says so, in the window you are in now
         return True
+
+    def close_window(self) -> None:
+        """Control+F4, or /closewindow (release 9.9): close the window you are in, as a
+        tab closes. A channel you are still in is left first, and its window closes when
+        the server says you have left; a private conversation is ended."""
+        if not self.enabled:
+            self.say(
+                "Control F4 closes a window when separate windows are on: in settings, "
+                "on the Window tab, tick Separate windows."
+            )
+            return
+        if self.shown == ALL:
+            self.say("All messages stays open.")
+            return
+        buffer = self.buffer(self.shown)
+        conn = self.connection(self.shown[0])
+        if buffer.place[:1] in "#&" and conn is not None and conn.find_place(buffer.place):
+            self.closing.add(self.shown)
+            conn.handle_command("part", buffer.place)
+            return
+        self.close_shown()
+
+    def left(self, server: str, channel: str) -> None:
+        """You left a channel: if Control+F4 asked to close its window, close it now."""
+        key = (server, irc_lower(channel))
+        if key in self.closing:
+            self.closing.discard(key)
+            if key in self.others:
+                self.forget(key)
 
     def in_status_window(self) -> bool:
         return self.enabled and self.shown != ALL and not self.shown[1]

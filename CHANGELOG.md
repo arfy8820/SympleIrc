@@ -4445,15 +4445,30 @@ You asked for tabs for window management. Separate windows (Window tab, Alt+B) a
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.9: Control+F4 closes a tab
+
+You asked for Control+F4 to close tabs.
+
+- **Control+F4, or /closewindow**, closes the window you are in, with separate windows on, tabs or list. A channel you are still in is left first, and its window closes once the server says you have left. A private conversation is ended. All messages and a server's status window stay open, and say so. Without separate windows, it says how to turn them on. It is in /help, the actions list (Control+K), /keys and the user guide, and can be changed with /bind like any key.
+- Leaving a channel another way, such as /part, still keeps its window, as before.
+
+**Your checklist**
+
+- [x] With separate windows on, go to a channel's tab and press Control+F4: you hear that you left it, and the tab is gone.
+- [x] In a private conversation's tab, press Control+F4: it is closed.
+- [x] On All messages, press Control+F4: you hear "All messages stays open."
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.8, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.9, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.8 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.9 you have, braille included.
 
-## Quick reference for version 9.8
+## Quick reference for version 9.9
 
 ### Keys
 

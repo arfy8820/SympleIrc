@@ -198,6 +198,7 @@ HELP = (
     "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
     "go to the next and previous window, and Alt 1 to 9, or slash window and a number, go to one. "
     "Slash windows lists them, slash window name goes to one, and slash close closes the one you are in. "
+    "Control F4, or slash closewindow, closes it as a tab closes, leaving a channel first. "
     "A list of the people in the channel you are in can be shown beside the messages, also in settings. "
     "Alt P goes to it. Enter puts a name in the typing box, Control Q talks privately with them, "
     "and Control P starts a private message to them. The Applications key gives a menu "
@@ -682,6 +683,7 @@ COMMANDS = (
     "ago",  # release 4.38
     "return",  # release 4.39
     "gothere",  # release 4.40
+    "closewindow",  # release 9.9
 )
 
 
@@ -1452,6 +1454,8 @@ class TypedCommands:
             frame.finding.open_logs()
         elif command in ("windows", "window"):
             frame.buffers.command(command, argument)
+        elif command == "closewindow":
+            frame.buffers.close_window()  # Control+F4 (release 9.9)
         elif command == "close" and connection is None and frame.buffers.close_shown():
             pass  # closed the window you are in
         elif command == "keys":

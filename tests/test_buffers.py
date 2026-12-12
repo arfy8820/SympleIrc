@@ -365,3 +365,61 @@ class WindowTabsOffTests(BuffersTestCase):
         self.sign_in()
         self.assertTrue(self.frame.windows_list.IsShown())
         self.assertFalse(self.frame.window_tabs.IsShown())
+
+
+class CloseWindowTests(BuffersTestCase):
+    """Release 9.9: Control+F4 closes the window you are in, as a tab closes."""
+
+    def test_the_key(self):
+        from simple_irc.settings.key_bindings import DEFAULT_KEYS
+
+        self.assertIn(("Ctrl+F4", "/closewindow", ""), DEFAULT_KEYS)
+
+    def test_a_channel_is_left_then_closed(self):
+        conn = self.sign_in()
+        self.go("#test")
+        conn.sent.clear()
+        self.frame.commands.handle("/closewindow")
+        settle()
+        self.assertEqual(conn.sent, ["PART #test"])
+        self.assertIn("Local, #test", self.labels())  # not until the server says so
+        conn.handle_line(":Apple!u@h PART #test")
+        settle()
+        self.assertNotIn("Local, #test", self.labels())
+        self.assertNotEqual(self.frame.buffers.shown[1], "#test")
+
+    def test_leaving_another_way_keeps_the_window(self):
+        conn = self.sign_in()
+        self.go("#test")
+        conn.handle_line(":Apple!u@h PART #test")
+        settle()
+        self.assertIn("Local, #test", self.labels())
+
+    def test_a_private_conversation_is_ended(self):
+        conn = self.sign_in()
+        conn.handle_line(":bob!u@h PRIVMSG Apple :hi")
+        settle()
+        self.go("bob")
+        self.frame.commands.handle("/closewindow")
+        settle()
+        self.assertFalse(any(label.startswith("Local, bob") for label in self.labels()))
+        self.assertIsNone(conn.find_place("bob"))
+
+    def test_all_messages_and_status_stay(self):
+        conn = self.sign_in()
+        conn.sent.clear()
+        self.frame.commands.handle("/closewindow")
+        settle()
+        self.assertEqual(self.speaker.spoken[-1], "All messages stays open.")
+        self.go("Local status")
+        self.frame.commands.handle("/closewindow")
+        settle()
+        self.assertIn("Local status", self.labels())
+        self.assertEqual(conn.sent, [])
+
+
+class CloseWindowOffTests(WindowTestCase):
+    def test_says_what_it_needs(self):
+        self.frame.commands.handle("/closewindow")
+        settle()
+        self.assertIn("tick Separate windows", self.speaker.spoken[-1])

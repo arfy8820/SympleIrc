@@ -260,6 +260,10 @@ class Window(Protocol):
         """The server renamed a channel you are in (release 3.13)."""
         ...
 
+    def left_channel(self, conn: ServerConnection, channel: str) -> None:
+        """You left a channel, so a window waiting to close can close (release 9.9)."""
+        ...
+
     @property
     def active(self) -> ServerConnection | None: ...
 
