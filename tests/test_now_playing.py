@@ -277,6 +277,29 @@ class WordsTests(WindowTestCase):
 class SongWatchTests(WindowTestCase):
     """Release 4.1: hearing when the song changes."""
 
+    def test_quit_stops_media_timers(self):
+        from dataclasses import replace
+
+        watch = self.frame.song_watch
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.find_playing") as find,
+        ):
+            self.frame.settings = replace(self.frame.settings, song_changes=True)
+            watch.apply_setting()
+            now_playing.sleep_timer(self.frame, "30m")
+        sleep = watch.sleep
+        assert sleep is not None
+        self.assertTrue(watch.timer.IsRunning())
+        self.assertTrue(sleep.IsRunning())
+
+        self.frame.commands.handle("/quit")
+        self.closed = True
+        self.assertFalse(watch.timer.IsRunning())
+        self.assertFalse(sleep.IsRunning())
+        find.call_args.args[0](Playing("Spotify", "Playing", "Late Song"), "")
+        self.assertFalse(watch.songs)
+
     def test_off_at_first(self):
         self.assertFalse(self.frame.settings.song_changes)
         self.assertFalse(self.frame.song_watch.timer.IsRunning())
