@@ -402,6 +402,13 @@ Inno Setup 6 installed (`winget install JRSoftware.InnoSetup`), it also
 makes the Windows installer. Both build scripts write the shared
 `latest-version.txt` to `dist/`.
 
+requirements-build.txt is a lock file: the exact version and checksum of every
+package in the build. pip refuses any file that differs, and build_exe.py stops
+if a different version is installed. To change a version, edit
+requirements-build.in, make the lock file again, and test:
+
+    .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
+
 ## LICENCE
 MIT; see LICENSE.md. What it is built with is in THIRD-PARTY-NOTICES.md.
 

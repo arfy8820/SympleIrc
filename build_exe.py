@@ -4,9 +4,14 @@ zip of that folder, and an installer. From this folder, type:
 
     .venv\\Scripts\\python build_exe.py
 
-It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
-the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
-still makes the folder and the zip. When it is done:
+It needs exactly the packages in requirements-build.txt, a lock file with
+checksums (release 9.14), installed once with:
+
+    .venv\\Scripts\\python -m pip install --require-hashes -r requirements-build.txt
+
+It stops at once if a different version of any of them is installed. It also
+needs Inno Setup 6 for the installer (winget install JRSoftware.InnoSetup);
+without Inno Setup it still makes the folder and the zip. When it is done:
 
     dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,
                                LICENSE.md, THIRD-PARTY-NOTICES.md, licenses\\
@@ -168,7 +173,37 @@ def write_checksums(files: list[Path]) -> Path:
     return path
 
 
+def locked_versions(lock: Path = HERE / "requirements-build.txt") -> dict[str, str]:
+    """The exact version of each package in the lock file, by name."""
+    versions = {}
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        name, equals, rest = line.partition("==")
+        if equals and not line.startswith((" ", "#")):
+            versions[name.strip()] = rest.split()[0]
+    return versions
+
+
+def check_locked() -> None:
+    """Stop before building if any package differs from the lock file."""
+    wrong = []
+    for name, wanted in locked_versions().items():
+        try:
+            have = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            have = "not installed"
+        if have != wanted:
+            wrong.append(f"{name}: {have}, but the lock file says {wanted}")
+    if wrong:
+        raise SystemExit(
+            "Not built: the installed packages differ from requirements-build.txt.\n"
+            + "\n".join(wrong)
+            + "\nInstall the locked ones with:\n"
+            "    .venv\\Scripts\\python -m pip install --require-hashes -r requirements-build.txt"
+        )
+
+
 def main() -> None:
+    check_locked()
     exe = build()
     if RELEASE.exists():
         shutil.rmtree(RELEASE)

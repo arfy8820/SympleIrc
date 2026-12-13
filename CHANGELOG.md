@@ -228,15 +228,30 @@ You asked for every .txt document to be Markdown, for good.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.14: a locked build, and GitHub's protections
+
+You asked for jextern's two issues to be fixed, and said yes to each part.
+
+- **Issue 19, the build's lock file:** requirements-build.txt holds the exact version and SHA-256 checksum of every package in a release build: wxPython, prismatoid, PyInstaller and the eight they need. They are the versions you build with now. pip refuses any file that differs from them, and build_exe.py stops before building if a different version is installed. requirements-build.in lists the packages chosen by hand; the lock file is made from it with pip-tools, installed in .venv for this. The README says how to install for a build and how to change a version. Two new tests check the lock file and that the build stops on a different version.
+- **Issue 15, GitHub's settings for SympleIrc:** private vulnerability reporting is on, so SECURITY.md's "Report a vulnerability" button is there. The main branch cannot be deleted or force-pushed. Version tags (v and a number) cannot be moved or deleted. Published releases are immutable: their files cannot be swapped. Normal pushes, new tags and new releases work as before.
+
+**Your checklist**
+
+- [x] On the SympleIrc page on GitHub, the Security tab has a "Report a vulnerability" button.
+- [x] Building 9.14 works (build_exe.py), and the next push and publish work as usual.
+- [x] /whatsnew says what is new in 9.14.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.13, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.13 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.14 you have, braille included.
 
-## Quick reference for version 9.13
+## Quick reference for version 9.14
 
 ### Keys
 
