@@ -1421,6 +1421,26 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.11: tabs on their own
+
+**Done**, 13 December 2026, as one release (9.11), and confirmed by you with NVDA. You asked for tabs to work even with separate windows off.
+
+**What you get:** the tabs choice (Window tab, Alt+5) turns separate windows on by itself.
+
+**Your checklist:** in the CHANGELOG, version 9.11.
+
+---
+
+## Version 9.12: copying in What you missed, conversations and logs
+
+**Done**, 13 December 2026, as one release (9.12), and confirmed by you with NVDA. You asked for copying and easier reading in What you missed, then in the conversation window and the chat log lists.
+
+**What you get:** in those windows, Alt+P and Control+C copy, and Alt+T reads the line in full.
+
+**Your checklist:** in the CHANGELOG, version 9.12.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

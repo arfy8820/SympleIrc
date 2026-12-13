@@ -4476,15 +4476,47 @@ You asked for the title bar to say Simple IRC, its version, your channel and you
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.11: tabs on their own
+
+You asked for tabs to work even with separate windows off.
+
+- **The tabs choice works on its own**, renamed "Windows as tabs, for each server, channel and conversation" (Window tab, Alt+5). Ticking it turns separate windows on, with Control+Tab, Alt+1 to 9, Control+F4 and the rest, whether "Separate windows" (Alt+B) is ticked or not. It is no longer greyed out, and the choices that need separate windows (hearing only the window you are in, leaving out the line count) are usable when either is ticked. With both unticked, there is one message list, as before.
+
+**Your checklist**
+
+- [x] Untick "Separate windows" (Alt+B), tick the tabs choice (Alt+5) and press OK: Alt+N reads a tab, and Control+Tab moves between windows.
+- [x] Untick both: one message list, as before, and no tabs.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
+### Version 9.12: copying in What you missed, conversations and logs
+
+You asked for copying and easier reading with NVDA in the history window, which you said was What you missed (Control+M), and then in the other windows offered: the conversation window (Control+F2) and the chat log lists (Control+O, and the list of what a search found). The log itself was already a text box you can copy from; the lines you typed, for Up and Down, are not a window.
+
+- **"Copy this message"** (Alt+P), or Control+C in the list, copies the message you are on as it is read, closes the window and says "Copied.", as the other windows that copy do.
+- **"This message in full"** (Alt+T), a read-only box under the list, holds the message you are on and follows the list. NVDA reads it word by word or letter by letter, and you can select part of it and copy that with Control+C.
+- **/open link said "Unknown command"**: you asked why. Written with a space, it was read as a command called /open, which did not exist; /openlink, as one word, worked. Now /open link and /copy link, with a space, do what /openlink and /copylink do, and so do /open and /copy on their own or with a number.
+- **The same in the conversation window and the chat log lists**: there, Copy is Alt+P and the box is Alt+T too ("This line in full" in the log lists). The three windows share one piece of code (list_reading.py).
+
+**Your checklist**
+
+- [x] Press Control+M, go to a message, and press Control+C: you hear "Copied.", and pasting gives that message.
+- [x] Press Control+M again, then Alt+T: you can read the message word by word, and select and copy part of it.
+- [x] Alt+P copies too.
+- [x] In the conversation window (Control+F2) and the chat logs (Control+O), Alt+T and Alt+P do the same.
+- [x] After someone posts a link, type /open link: it opens, instead of "Unknown command".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.10, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.12, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.10 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.12 you have, braille included.
 
-## Quick reference for version 9.10
+## Quick reference for version 9.12
 
 ### Keys
 

@@ -350,12 +350,22 @@ class WindowTabsTests(BuffersTestCase):
         for index in range(tabs.GetPageCount()):
             self.assertFalse(tabs.GetPage(index).AcceptsFocusFromKeyboard())
 
-    def test_off_without_separate_windows(self):
-        from dataclasses import replace
-
+    def test_on_without_separate_windows_ticked(self):
+        """Release 9.11: the tabs choice on its own turns separate windows on."""
         self.sign_in()
         self.frame.settings = replace(self.frame.settings, buffers=False)
         self.frame.buffers.apply_setting()
+        self.assertTrue(self.frame.buffers.enabled)
+        self.assertTrue(self.frame.window_tabs.IsShown())
+        self.assertFalse(self.frame.windows_list.IsShown())
+        self.go("#test")
+        self.assertEqual(self.frame.window_tabs.GetSelection(), self.tabs().index("Local, #test"))
+
+    def test_both_off(self):
+        self.sign_in()
+        self.frame.settings = replace(self.frame.settings, buffers=False, window_tabs=False)
+        self.frame.buffers.apply_setting()
+        self.assertFalse(self.frame.buffers.enabled)
         self.assertFalse(self.frame.window_tabs.IsShown())
         self.assertFalse(self.frame.windows_list.IsShown())
 
@@ -436,3 +446,15 @@ class NoLineCountTests(KeyTests):
         self.assertEqual(self.speaker.spoken[-1], "Local status")
         self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
         self.assertEqual(self.speaker.spoken[-1], "Local, #test")
+
+
+class TabsAloneKeyTests(KeyTests):
+    """Release 9.11: with only the tabs choice ticked, Control+Tab and the rest work."""
+
+    settings_changes = {"buffers": False, "window_tabs": True}
+
+    def test_the_setting(self):
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS
+
+        self.assertFalse(DEFAULT_SETTINGS.separate_windows)
+        self.assertTrue(self.frame.settings.separate_windows)

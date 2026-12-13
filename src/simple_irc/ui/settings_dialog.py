@@ -386,7 +386,7 @@ class SettingsDialog(wx.Dialog):
             page, "The title bar also says your channel and server (&6)", settings.title_place
         )
         self.window_tabs_box = self.check(  # release 9.8
-            page, "Show the separate windows as tabs instead of a list (&5)", settings.window_tabs
+            page, "Windows as tabs, for each server, channel and conversation (&5)", settings.window_tabs
         )
         self.bouncers_box = self.check(
             page,
@@ -573,6 +573,7 @@ class SettingsDialog(wx.Dialog):
             page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
         )
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
+        self.window_tabs_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)  # tabs turn them on (9.11)
         self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
         self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
         self.typed_history_box = self.check(
@@ -1018,9 +1019,9 @@ class SettingsDialog(wx.Dialog):
 
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
         # Hearing only the window you are in, and tabs, need separate windows.
-        self.shown_only_box.Enable(self.buffers_box.GetValue())
-        self.window_tabs_box.Enable(self.buffers_box.GetValue())
-        self.no_line_count_box.Enable(self.buffers_box.GetValue())
+        on = self.buffers_box.GetValue() or self.window_tabs_box.GetValue()  # tabs are those windows
+        self.shown_only_box.Enable(on)
+        self.no_line_count_box.Enable(on)
 
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
         # What Enter does in the people list only matters with the list on.

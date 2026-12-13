@@ -482,6 +482,11 @@ class ThreadWindowTests(WindowTestCase):
             ]
             self.thread_title = dialog.GetTitle()
             dialog.message_list.SetSelection(0)
+            if getattr(self, "copy_instead", False):
+                with mock.patch("simple_irc.ui.list_reading.copy_to_clipboard", return_value=True) as copied:
+                    press(dialog.reading.copy_button)
+                self.copied_text = copied.call_args[0][0]
+                return wx.ID_CANCEL
             press(dialog.reply_button)
             return getattr(dialog, "ended", wx.ID_CANCEL)
         return super().show_modal(dialog)
@@ -498,6 +503,21 @@ class ThreadWindowTests(WindowTestCase):
         self.assertEqual(self.thread_lines, ["bob: tea?", "carol: yes"])
         self.assertEqual(self.thread_title, "Conversation in #test, 2 messages")
         self.assertIn("Replying to bob's message: tea?", self.speaker.spoken[-1])
+
+    def test_copying_from_the_thread(self):
+        """Release 9.12: Alt+P copies the message you are on, and you hear Copied."""
+        conn = self.sign_in()
+        conn.caps.enabled = {"message-tags"}
+        conn.handle_line("@msgid=a :bob!u@h PRIVMSG #test :tea?")
+        conn.handle_line("@msgid=b;+draft/reply=a :carol!u@h PRIVMSG #test :yes")
+        settle()
+        conn.sent.clear()
+        self.copy_instead = True
+        self.frame.commands.handle("/thread")
+        settle()
+        self.assertEqual(self.copied_text, "bob: tea?")
+        self.assertEqual(self.speaker.spoken[-1], "Copied.")
+        self.assertEqual(conn.sent, [], "copying does not reply")
 
     def test_no_replies(self):
         conn = self.sign_in()

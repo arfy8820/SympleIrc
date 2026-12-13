@@ -1,13 +1,15 @@
 """The conversation window (release 3.10, Control+F2 or /thread): a message, and
 every reply to it and to its replies that the program remembers, oldest first,
 so a run of replies can be read in order. Enter, or Reply (Alt+R), replies to
-the message you are on; Escape closes it."""
+the message you are on; Escape closes it. Release 9.12: Alt+T reads the message
+you are on in full, and Alt+P or Control+C copies it (list_reading.py)."""
 
 from __future__ import annotations
 
 import wx
 
 from simple_irc.network.message_refs import MessageRef
+from simple_irc.ui.list_reading import LineReading
 
 
 def thread_lines(refs: list[MessageRef]) -> list[str]:
@@ -40,6 +42,7 @@ class ThreadDialog(wx.Dialog):
         at = next((i for i, ref in enumerate(refs) if ref.msgid == current.msgid), len(refs) - 1)
         if refs:
             self.message_list.SetSelection(at)
+        self.reading = LineReading(self, self.message_list, "message")  # release 9.12
         self.reply_button = wx.Button(self, label="&Reply to this message")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         self.reply_button.SetDefault()  # Enter replies to the message you are on
@@ -48,10 +51,13 @@ class ThreadDialog(wx.Dialog):
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(self.reply_button, 0, wx.RIGHT, 8)
+        buttons.Add(self.reading.copy_button, 0, wx.RIGHT, 8)
         buttons.Add(self.close_button, 0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         sizer.Add(self.message_list, 1, wx.EXPAND | wx.ALL, 10)
+        self.reading.add_box(sizer)
+        self.reading.show()
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.SetSizerAndFit(sizer)
         self.message_list.SetFocus()

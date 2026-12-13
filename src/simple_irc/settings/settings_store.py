@@ -307,6 +307,12 @@ class Settings:
     # Release 3.56, /pin: favourite channels, (server id, place, "pin") each, in the order pinned.
     pinned: tuple[tuple[str, str, str], ...] = ()
 
+    @property
+    def separate_windows(self) -> bool:
+        """Separate windows are on: ticked, or the tabs choice is, as tabs are those
+        windows (release 9.11)."""
+        return self.buffers or self.window_tabs
+
 
 DEFAULT_PROFILE = ServerProfile()
 DEFAULT_SETTINGS = Settings()

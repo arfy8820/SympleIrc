@@ -6,6 +6,10 @@ newest MAX_KEPT), and the window lists them newest first, each read as
 place, and to that line in the messages if it is still there. Alt+C clears
 the list.
 
+Release 9.12: the box under the list, "This message in full" (Alt+T), holds
+the one you are on, to read word by word or letter by letter and to copy part
+of. Alt+P, or Control+C in the list, copies the whole of it (list_reading.py).
+
 Coming back: if you choose it in settings (Away tab, off at first), when
 auto-away or /back marks you back, it says "While you were away: 3 mentions
 and 2 private messages. Control M to read them.\""""
@@ -21,6 +25,7 @@ import wx
 from simple_irc.network.whois_info import how_long
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui.alerts import who_said
+from simple_irc.ui.list_reading import LineReading
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -77,6 +82,8 @@ class MissedDialog(wx.Dialog):
         self.list = wx.ListBox(
             self, choices=[line.describe(now, several) for line in self.lines], name="Missed", size=(560, 260)
         )
+        self.reading = LineReading(self, self.list, "message")  # release 9.12
+        self.full, self.copy_button = self.reading.full, self.reading.copy_button
         self.go_button = wx.Button(self, label="&Go there")
         self.clear_button = wx.Button(self, label="&Clear the list")
         close = wx.Button(self, wx.ID_CANCEL, "Cl&ose")
@@ -85,11 +92,12 @@ class MissedDialog(wx.Dialog):
         self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.go())
         self.clear_button.Bind(wx.EVT_BUTTON, lambda event: self.clear())
         row = wx.BoxSizer(wx.HORIZONTAL)
-        for button in (self.go_button, self.clear_button, close):
+        for button in (self.go_button, self.copy_button, self.clear_button, close):
             row.Add(button, 0, wx.RIGHT, 8)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(self.list_label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
+        self.reading.add_box(sizer)
         sizer.Add(row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.SetSizerAndFit(sizer)
         self.show_state()
@@ -105,6 +113,7 @@ class MissedDialog(wx.Dialog):
             self.list.SetSelection(0)
         self.go_button.Enable(bool(self.lines))
         self.clear_button.Enable(bool(self.lines))
+        self.reading.show()
         (self.list if self.lines else self.FindWindowById(wx.ID_CANCEL)).SetFocus()
 
     def go(self) -> None:
@@ -165,9 +174,12 @@ class Missed:
                 self.lines = []
                 self.away_since = {server: 0 for server in self.away_since}
             chosen = dialog.chosen if answer == wx.ID_OK else None
+            copied = dialog.reading.copied
         finally:
             dialog.Destroy()
             frame.input_box.SetFocus()
+        if copied:
+            frame.review.speak_now("Copied.")
         if chosen is not None:
             self.go_to(chosen)
 

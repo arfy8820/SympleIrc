@@ -306,6 +306,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/links", "List the links people have posted"),
     ("/copylink", "Copy the newest link"),
     ("/openlink", "Open the newest link in your web browser"),
+    ("/open link", "Open the newest link, written with a space"),
+    ("/copy link", "Copy the newest link, written with a space"),
     # Files and direct chats
     ("/dcc send ...", "Offer someone a file"),
     ("/dcc chat ...", "Offer someone a direct chat"),

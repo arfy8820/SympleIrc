@@ -123,6 +123,20 @@ class WindowLabelTests(unittest.TestCase):
         check_labels(self, view)
         self.assertEqual(view.text.PositionToXY(view.text.GetInsertionPoint())[2], 2, "on the line wanted")
 
+    def test_reading_and_copying_in_the_list(self):
+        """Release 9.12: Alt+T reads the line in full, and Alt+P copies it."""
+        pick = PickDialog(None, "Chat logs", "&Logs, newest first", ["first log", "second log"], search=True)
+        self.addCleanup(pick.Destroy)
+        self.assertEqual(pick.reading.full.GetValue(), "first log")
+        self.assertEqual(pick.reading.full_label.GetLabel(), "&This line in full")
+        with (
+            mock.patch("simple_irc.ui.list_reading.copy_to_clipboard", return_value=True) as copied,
+            mock.patch.object(pick, "EndModal"),
+        ):
+            pick.reading.copy()
+        copied.assert_called_once_with("first log")
+        self.assertTrue(pick.reading.copied)
+
 
 class ReadlogCommandTests(WindowTestCase):
     def setUp(self):

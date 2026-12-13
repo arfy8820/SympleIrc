@@ -65,7 +65,9 @@ def command_of(frame: MainFrame, key: str) -> str:
     """The command a key runs now, or "" if none. Keys in a group that is off do not count."""
     settings = frame.settings
     off = {
-        name for name, on in (("repeat", settings.repeat_shortcuts), ("window", settings.buffers)) if not on
+        name
+        for name, on in (("repeat", settings.repeat_shortcuts), ("window", settings.separate_windows))
+        if not on
     }
     for table_key, command, group in key_table(settings.key_bindings):
         if table_key == key and group not in off:

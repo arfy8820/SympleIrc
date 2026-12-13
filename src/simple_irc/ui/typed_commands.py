@@ -145,6 +145,7 @@ HELP = (
     "Control L, or slash links, lists the links people have posted, and you can copy one or open it. "
     "Control Shift C copies the newest link. "
     "Slash copylink and slash openlink take a number, so slash copylink 2 is the second newest. "
+    "Slash open link and slash copy link, with a space, work too. "
     "Slash scripts lists your scripts. Slash load, slash unload and slash reload manage them. "
     "Slash scriptsfolder opens the scripts folder. "
     "Slash timers off stops every script timer. "
@@ -488,6 +489,8 @@ COMMANDS = (
     "links",
     "copylink",
     "openlink",
+    "open",  # release 9.12: /open link, with a space
+    "copy",
     "load",
     "unload",
     "reload",
@@ -1219,7 +1222,10 @@ class TypedCommands:
             self.say(f"{spoken_key(key)}: {command}" if command else f"{spoken_key(key)} does nothing.")
             return
         for key, command, group in table:
-            off = {"repeat": not frame.settings.repeat_shortcuts, "window": not frame.settings.buffers}
+            off = {
+                "repeat": not frame.settings.repeat_shortcuts,
+                "window": not frame.settings.separate_windows,
+            }
             note = " (off in settings)" if off.get(group) else ""
             frame.add_message(f"{spoken_key(key)}: {command}{note}")
         self.say(
@@ -1839,6 +1845,13 @@ class TypedCommands:
             frame.servers.command(command, argument)
         elif command in ("links", "copylink", "openlink"):
             frame.links.command(command, argument)
+        elif command in ("open", "copy"):
+            # Release 9.12: /open link and /copy link, with a space, are /openlink and
+            # /copylink, as are /open and /copy on their own, or with a number.
+            words = argument.split()
+            if words and words[0].lower() in ("link", "links"):
+                words = words[1:]
+            frame.links.command(command + "link", " ".join(words))
         elif command in ("sound", "soundpack", "soundsfolder", "soundvolume", "channelsound"):
             frame.sound_choices.command(command, argument)
         elif command in ("load", "unload", "reload", "scripts", "timers", "scriptraw"):

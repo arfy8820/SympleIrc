@@ -1,4 +1,4 @@
-SIMPLE IRC CLIENT 9.10: USER GUIDE
+SIMPLE IRC CLIENT 9.12: USER GUIDE
 
 Simple IRC Client is a chat program for IRC, made for people who use the NVDA
 screen reader on Windows. New messages are spoken as they arrive, everything
@@ -18,7 +18,7 @@ PART ONE: LEARNING IT
 
 YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-9.10-setup.exe and press Enter on each page; the
+1. Install it. Run SimpleIRC-9.12-setup.exe and press Enter on each page; the
    choices it starts with are fine. At the end it starts the program.
    Windows may first say "Windows protected your PC", because the installer
    is not signed by a company Windows knows. Choose "More info", then
@@ -486,7 +486,7 @@ Control+Shift+4, or /namelast, does it for whoever last spoke there, mention
 or not: "bob: " in an empty typing box, or just the name where the cursor is.
 
 Control+Shift+5, or /shareclient, puts a message about this program in the
-typing box: "This client is the latest version of Simple IRC, version 9.10
+typing box: "This client is the latest version of Simple IRC, version 9.12
 by" your nickname, and the GitHub address of the newest release. Change it
 if you like, and Enter sends it.
 
@@ -846,7 +846,7 @@ PART TWO: EVERYTHING IN DETAIL
 
 STARTING IT
 
-Run SimpleIRC-9.10-setup.exe to install it. It asks whether to install for
+Run SimpleIRC-9.12-setup.exe to install it. It asks whether to install for
 everyone on the computer (Windows asks you to allow that) or only for you,
 and whether to put a shortcut on the desktop. Afterwards Simple IRC Client is
 in the Start menu, with its user guide. To uninstall it, use Installed apps in
@@ -906,7 +906,8 @@ The commands for the older keys, to type instead (release 5.1):
   /windows (Alt+0) for separate windows; /nextserver and /previousserver
   (Control+Page Down and Page Up), and /server and a name, for servers.
 - Links: /links (Control+L) lists them, /copylink (Control+Shift+C) copies the
-  newest, and /openlink (Control+Shift+O) opens it.
+  newest, and /openlink (Control+Shift+O) opens it. Written with a space,
+  /open link and /copy link do the same, as do /open and /copy on their own.
 - Windows: /people (Control+N) lists who is in the channel, /settings opens
   settings, /logs opens the chat logs folder, and /soundpack (F6) lists the
   sound packs; /soundpack next changes to the next.
@@ -986,7 +987,9 @@ HEARING MESSAGES AGAIN
     Control+F               find in the messages; F3 and Shift+F3 find again
     Control+T               when the line you are on arrived
     Control+O               read your chat logs, newest first (/readlog); Enter
-                            opens one, and Control+F there searches every log
+                            opens one, and Control+F there searches every log;
+                            in its lists, Alt+T reads the line in full and Alt+P
+                            or Control+C copies it
     Control+D               the misspelt words in what you have typed (/spell),
                             once spell checking is on (Speech tab); Control+D
                             again offers spellings for the word you are on,
@@ -1018,7 +1021,10 @@ HEARING MESSAGES AGAIN
                             since the program started, newest first, such as
                             "bob in #python, 3 minutes ago: Apple, are you
                             there?" Enter goes to that place and that line;
-                            Alt+C clears the list (/missed; also in the File menu)
+                            Alt+C clears the list (/missed; also in the File menu).
+                            Alt+T goes to the message you are on in full, to read
+                            word by word and copy part of; Alt+P, or Control+C
+                            in the list, copies all of it and closes the window
 
 
 TALKING
@@ -1166,7 +1172,8 @@ nobody saw it: programs that do not know about it still show the message.
 Control+F2, or /thread, shows the conversation a message belongs to: it, and
 every reply to it or to its replies, oldest first, in a window. Each says
 whom it answers when that is not the one just before it. Enter, or Reply
-(Alt+R), replies to the one you are on; Escape closes it. It needs replies
+(Alt+R), replies to the one you are on; Escape closes it. Alt+T reads the one
+you are on in full, and Alt+P or Control+C copies it. It needs replies
 ticked, and shows what the program has seen since it started.
 
 Reacting again with a reaction you already gave takes it back; in the list
@@ -1693,10 +1700,12 @@ own window instead.
     Alt+1 to 9              straight to a window
     Control+F4              close the window you are in (/closewindow); a channel is
                             left first, and a private conversation is ended
-"Show the separate windows as tabs instead of a list" (Window tab, Alt+5), off
-at first, shows the same windows as a row of tabs, which NVDA reads as tabs,
-such as "Local, #test, tab, 3 of 4". Alt+N goes to them, Left and Right choose
-a window, and Enter goes to the typing box. It needs separate windows ticked.
+"Windows as tabs, for each server, channel and conversation" (Window tab,
+Alt+5), off at first, gives you the same windows as a row of tabs, which NVDA
+reads as tabs, such as "Local, #test, tab, 3 of 4". Alt+N goes to them, Left and
+Right choose a window, and Enter goes to the typing box. It works on its own:
+ticking it turns separate windows on, whether "Separate windows" is ticked or
+not.
 
 Moving to a window says its name and how many lines it has, such as "Local,
 #blue, 12 lines". "Moving to a window says its name without how many lines it
@@ -1704,7 +1713,7 @@ has" (Window tab, Alt+7), off at first, says only "Local, #blue".
 
 "The title bar also says your channel and server" (Window tab, Alt+6), off at
 first, makes the title bar say where you are typing as well as the program and
-its version, such as "Simple IRC Client version 9.10, #python, Libera", or
+its version, such as "Simple IRC Client version 9.12, #python, Libera", or
 "bob, private" for a private conversation. NVDA reads it with NVDA+T, and when
 you Alt+Tab to the program.
 
@@ -1806,11 +1815,11 @@ PRIVACY
 
 CHECKING WHAT YOU DOWNLOADED
 
-Each release on GitHub has a checksums file, such as SimpleIRC-9.10-checksums.txt,
+Each release on GitHub has a checksums file, such as SimpleIRC-9.12-checksums.txt,
 with a long code for the installer and the zip. If you got the program from
 somewhere else, you can check it is the real one. In PowerShell, in the folder
 with the file, type:
-    Get-FileHash SimpleIRC-9.10-setup.exe
+    Get-FileHash SimpleIRC-9.12-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
 

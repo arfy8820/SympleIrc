@@ -3,6 +3,7 @@ summary when you come back."""
 
 import unittest
 from datetime import datetime, timedelta
+from unittest import mock
 
 import wx
 
@@ -47,6 +48,35 @@ class WordsTests(unittest.TestCase):
         dialog.clear()
         self.assertEqual(dialog.list_label.GetLabel(), "&Missed: nothing")
         self.assertFalse(dialog.go_button.IsEnabled())
+        self.assertFalse(dialog.copy_button.IsEnabled())
+        self.assertEqual(dialog.full.GetValue(), "")
+
+    def test_the_message_in_full(self):
+        """Release 9.12: the box under the list holds the message you are on."""
+        dialog = MissedDialog(None, [line("bob: one", "#x", 5), line("bob: two", "#x")], False)
+        self.addCleanup(dialog.Destroy)
+        self.assertEqual(dialog.full.GetValue(), dialog.list.GetString(0))
+        self.assertTrue(dialog.full.IsEditable() is False)
+        dialog.list.SetSelection(1)
+        event = wx.CommandEvent(wx.wxEVT_LISTBOX, dialog.list.GetId())
+        event.SetEventObject(dialog.list)
+        dialog.list.GetEventHandler().ProcessEvent(event)
+        self.assertIn("one", dialog.full.GetValue())
+
+    def test_control_c_in_the_list(self):
+        dialog = MissedDialog(None, [line("bob: one", "#x")], False)
+        self.addCleanup(dialog.Destroy)
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(ord("C"))
+        key.SetControlDown(True)
+        with (
+            mock.patch("simple_irc.ui.list_reading.copy_to_clipboard", return_value=True) as copied,
+            mock.patch.object(dialog, "EndModal") as ended,
+        ):
+            dialog.reading.on_key(key)
+        self.assertIn("one", copied.call_args[0][0])
+        ended.assert_called_once()
+        self.assertTrue(dialog.reading.copied)
 
     def test_away_and_back_reach_the_window(self):
         conn = registered(make_connection())
@@ -60,12 +90,16 @@ class MissedTestCase(WindowTestCase):
         super().setUp()
         self.choose_line = 0
         self.press_clear = False
+        self.press_copy = False
 
     def show_modal(self, dialog):
         if isinstance(dialog, MissedDialog):
             self.shown.append("MissedDialog")
             if self.press_clear:
                 press(dialog.clear_button)
+                return wx.ID_CANCEL
+            if self.press_copy:
+                press(dialog.copy_button)
                 return wx.ID_CANCEL
             if dialog.list.GetCount():
                 dialog.list.SetSelection(self.choose_line)
@@ -104,6 +138,17 @@ class MissedTests(MissedTestCase):
         messages = self.frame.messages
         self.assertIn("Apple, are you there?", messages.GetString(messages.GetSelection()))
         self.assertEqual(conn.channel, "#test")
+
+    def test_copying(self):
+        """Release 9.12: Alt+P copies the message you are on, and you hear Copied."""
+        conn = self.sign_in()
+        self.mention_and_private(conn)
+        self.press_copy = True
+        with mock.patch("simple_irc.ui.list_reading.copy_to_clipboard", return_value=True) as copied:
+            self.frame.commands.handle("/missed")
+            settle()
+        self.assertIn("hi there", copied.call_args[0][0])  # carol's, the newest
+        self.assertEqual(self.speaker.spoken[-1], "Copied.")
 
     def test_clearing(self):
         conn = self.sign_in()

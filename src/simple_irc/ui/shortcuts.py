@@ -91,6 +91,6 @@ class Shortcuts:
         entries = list(self.always_entries)
         if self.frame.settings.repeat_shortcuts:
             entries += self.repeat_entries
-        if self.frame.settings.buffers:
+        if self.frame.settings.separate_windows:
             entries += self.window_entries
         self.frame.SetAcceleratorTable(wx.AcceleratorTable(entries))

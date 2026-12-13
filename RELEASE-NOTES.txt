@@ -27,6 +27,22 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.12
+
+- What you missed (Control+M), the conversation window (Control+F2) and the
+  chat log lists (Control+O) can copy: Alt+P, or Control+C in the list,
+  copies the line you are on. Alt+T goes to a box holding it in full, to
+  read word by word or letter by letter, and to copy part of it.
+- /open link, written with a space, said "Unknown command". It now opens the
+  newest link, as /openlink does; /copy link copies it, and /open and /copy
+  on their own do the same.
+
+NEW IN 9.11
+
+- The tabs choice, now called "Windows as tabs, for each server, channel and
+  conversation" (Window tab, Alt+5), works on its own: ticking it turns
+  separate windows on, even with "Separate windows" unticked.
+
 NEW IN 9.10
 
 - "The title bar also says your channel and server" (Window tab, Alt+6, off

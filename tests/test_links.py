@@ -152,3 +152,28 @@ class OpeningLookalikeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenWithASpaceTests(unittest.TestCase):
+    """Release 9.12: /open link, with a space, opened nothing and said Unknown command."""
+
+    def setUp(self):
+        from test_window import WindowTestCase  # noqa: F401 (wx is set up)
+
+    def test_open_and_copy_with_a_space(self):
+        from simple_irc.ui.typed_commands import TypedCommands
+
+        frame = mock.Mock()
+        commands = TypedCommands.__new__(TypedCommands)
+        commands.frame = frame
+        for typed, wanted in (
+            ("/open link", ("openlink", "")),
+            ("/open", ("openlink", "")),
+            ("/open link 2", ("openlink", "2")),
+            ("/open 3", ("openlink", "3")),
+            ("/copy link", ("copylink", "")),
+            ("/Copy Link 2", ("copylink", "2")),
+        ):
+            frame.links.command.reset_mock()
+            commands.handle(typed)
+            frame.links.command.assert_called_once_with(*wanted)

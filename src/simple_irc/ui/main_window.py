@@ -602,7 +602,7 @@ class MainFrame(wx.Frame):
 
     def show_windows_list(self, on: bool) -> None:
         """Show the windows, as a list or, if you chose that, as tabs (release 9.8)."""
-        tabs = on and self.settings.window_tabs
+        tabs = self.settings.window_tabs  # on its own, it turns separate windows on (9.11)
         self.sizer.Show(self.windows_label, on)
         self.sizer.Show(self.windows_list, on and not tabs)
         self.sizer.Show(self.window_tabs, tabs)

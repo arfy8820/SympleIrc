@@ -158,6 +158,33 @@ opened: list[str] = []
 os.startfile = lambda path: opened.append(str(path))  # pyright: ignore[reportAttributeAccessIssue]
 webbrowser.open = lambda url, *args, **kwargs: opened.append(url) or True
 
+
+class PretendClipboard:
+    """/copylink and /copy link copy here, never to your real clipboard (release 9.12)."""
+
+    def __init__(self) -> None:
+        self.text = ""
+
+    def Open(self) -> bool:  # noqa: N802 (wx's own names)
+        return True
+
+    def Close(self) -> None:  # noqa: N802
+        pass
+
+    def Flush(self) -> bool:  # noqa: N802
+        return True
+
+    def SetData(self, data: wx.TextDataObject) -> bool:  # noqa: N802
+        self.text = data.GetText()
+        return True
+
+    def GetData(self, data: wx.TextDataObject) -> bool:  # noqa: N802
+        data.SetText(self.text)
+        return True
+
+
+wx.TheClipboard = PretendClipboard()  # pyright: ignore[reportAttributeAccessIssue]
+
 errors: list[str] = []
 
 
@@ -211,6 +238,8 @@ TYPED = [
     "/servers",
     "/server Local",
     "/copylink 1",
+    "/copy link",
+    "/open link",
     "/openlink 1",
     "/scripts",
     "/motd",
@@ -522,7 +551,9 @@ missing = (
     - covered
     - {"nextserver", "previousserver", "window", "bind", "unbind", "connect", "disconnect"}
 )
-assert not missing, f"the release check does not run {missing}"
+if missing:  # said aloud: the error hook above would keep an assert quiet
+    print(f"FAIL: the release check does not run {sorted(missing)}. Add them to TYPED or WAITS.")
+    sys.exit(1)
 
 results: list[tuple[str, bool, str]] = []
 

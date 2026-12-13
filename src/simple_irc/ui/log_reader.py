@@ -6,6 +6,9 @@ reads line by line. Control+F (or Alt+S) searches every log for words and lists
 where they were said; Enter on one opens that day at that line. /readlog #python
 lists only that channel's logs. /logs still opens the folder.
 
+Release 9.12: in the lists, Alt+T reads the line you are on in full, and Alt+P or
+Control+C copies it (list_reading.py).
+
 Only files inside the logs folder are ever opened. A log is read up to
 MAX_READ bytes, and the list only reads file names, so a year of logs opens
 at once."""
@@ -22,6 +25,7 @@ import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings import chat_logs
+from simple_irc.ui.list_reading import LineReading
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -147,6 +151,7 @@ class PickDialog(wx.Dialog):
         self.choices = wx.ListBox(self, choices=items, name=label.replace("&", ""), size=(640, 300))
         if items:
             self.choices.SetSelection(0)
+        self.reading = LineReading(self, self.choices)  # release 9.12
         self.open_button = wx.Button(self, label="&Open")
         self.open_button.SetDefault()
         self.search_button = wx.Button(self, label="&Search every log...")
@@ -161,11 +166,14 @@ class PickDialog(wx.Dialog):
             self.SetAcceleratorTable(wx.AcceleratorTable([(wx.ACCEL_CTRL, ord("F"), find_id)]))
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.Add(self.open_button, 0, wx.RIGHT, 8)
+        buttons.Add(self.reading.copy_button, 0, wx.RIGHT, 8)
         buttons.Add(self.search_button, 0, wx.RIGHT, 8)
         buttons.Add(self.close_button, 0)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(list_label, 0, wx.LEFT | wx.TOP | wx.RIGHT, 10)
         sizer.Add(self.choices, 1, wx.EXPAND | wx.ALL, 10)
+        self.reading.add_box(sizer)
+        self.reading.show()
         sizer.Add(buttons, 0, wx.ALL, 10)
         self.SetSizerAndFit(sizer)
         self.choices.SetFocus()
@@ -220,6 +228,9 @@ class LogReader:
     def say(self, text: str) -> None:
         self.frame.add_message(text, speak=True)
 
+    def say_copied(self) -> None:
+        self.frame.review.speak_now("Copied.")
+
     def open(self, argument: str = "") -> None:
         folder = chat_logs.logs_folder()
         place = argument.strip().split(" ")[0] if argument.strip() else ""
@@ -234,7 +245,10 @@ class LogReader:
                     self.frame, title, "&Logs, newest first", [log.describe() for log in logs], search=True
                 )
                 try:
-                    if dialog.ShowModal() != wx.ID_OK:
+                    answer = dialog.ShowModal()
+                    if dialog.reading.copied:  # release 9.12
+                        self.say_copied()
+                    if answer != wx.ID_OK:
                         return
                     opened, wants_search = dialog.opened, dialog.wants_search
                 finally:
@@ -265,7 +279,10 @@ class LogReader:
                 self.frame, f"{text} in the logs", label, [h.describe() for h in hits], search=False
             )
             try:
-                if dialog.ShowModal() != wx.ID_OK or dialog.opened is None:
+                answer = dialog.ShowModal()
+                if dialog.reading.copied:  # release 9.12
+                    self.say_copied()
+                if answer != wx.ID_OK or dialog.opened is None:
                     return
                 hit = hits[dialog.opened]
             finally:

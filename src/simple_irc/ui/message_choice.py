@@ -174,7 +174,10 @@ class MessageChoice:
             self.say(f"No replies to {ref.whose()} are known: {ref.short()}")
             return
         with ThreadDialog(self.frame, refs, ref) as dialog:
-            if dialog.ShowModal() != wx.ID_OK or dialog.chosen is None:
+            answer = dialog.ShowModal()
+            if dialog.reading.copied:  # release 9.12
+                self.frame.review.speak_now("Copied.")
+            if answer != wx.ID_OK or dialog.chosen is None:
                 return
             chosen = dialog.chosen
         self.reply_to(conn, chosen)

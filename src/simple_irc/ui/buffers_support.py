@@ -73,7 +73,7 @@ class Buffers:
 
     @property
     def enabled(self) -> bool:
-        return self.frame.settings.buffers
+        return self.frame.settings.separate_windows
 
     # ---- which window a line belongs to ---------------------------------------------
 

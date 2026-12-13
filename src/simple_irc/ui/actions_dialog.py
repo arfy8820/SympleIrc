@@ -95,7 +95,7 @@ class ActionsDialog(wx.Dialog):
 def open_actions(frame: MainFrame, text: str = "") -> None:
     """Control+K, or /actions [words]: find an action, and do it once the window has closed."""
     settings = frame.settings
-    actions = all_actions(settings.key_bindings, settings.repeat_shortcuts, settings.buffers)
+    actions = all_actions(settings.key_bindings, settings.repeat_shortcuts, settings.separate_windows)
     dialog = ActionsDialog(frame, actions, text.strip())
     try:
         if dialog.ShowModal() != wx.ID_OK or dialog.chosen is None:
