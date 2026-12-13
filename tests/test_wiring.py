@@ -43,13 +43,10 @@ class ModuleTests(unittest.TestCase):
                 importlib.import_module(name)
 
     def test_entry_points_lead_to_main(self):
-        # pyproject.toml's installed command, python -m simple_irc, and main.py.
+        # The uv project runs the source launcher, which also starts standalone builds.
         project = tomllib.loads((support.ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        target = project["project"]["gui-scripts"]["simple-irc"]
-        module_name, _, function_name = target.partition(":")
-        main = getattr(importlib.import_module(module_name), function_name)
-        self.assertTrue(callable(main))
-        self.assertEqual(module_name, "simple_irc.__main__")
+        self.assertFalse(project["tool"]["uv"]["package"])
+        self.assertTrue(callable(importlib.import_module("simple_irc.__main__").main))
         main_py = (support.ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn("from simple_irc.__main__ import main", main_py)
 
