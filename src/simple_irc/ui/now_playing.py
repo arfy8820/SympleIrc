@@ -686,11 +686,12 @@ class SongWatch:
         self.sleep_until = 0.0
         self.started = False  # the first look only learns what is playing, saying nothing
         self.busy = False
+        self.stopped = False
         self.apply_setting()
 
     def apply_setting(self) -> None:
         """Start or stop looking, to follow the setting."""
-        wanted = self.frame.settings.song_changes and sys.platform in ("win32", "darwin")
+        wanted = not self.stopped and self.frame.settings.song_changes and sys.platform in ("win32", "darwin")
         if wanted and not self.timer.IsRunning():
             self.started = False
             self.timer.Start(WATCH_MS)
@@ -699,14 +700,22 @@ class SongWatch:
             self.timer.Stop()
 
     def look(self, event: wx.TimerEvent | None = None) -> None:
-        if not self.busy:
+        if not self.stopped and not self.busy:
             self.busy = True
             find_playing(self.got, fastplay_window=self.frame.settings.fastplay_window)
+
+    def stop(self) -> None:
+        """Cancel media timers before wx destroys their window."""
+        self.stopped = True
+        self.timer.Stop()
+        if self.sleep is not None:
+            self.sleep.Stop()
+            self.sleep = None
 
     def got(self, playing: Playing | None, problem: str) -> None:
         """What plays now: said if it is new and playing."""
         self.busy = False
-        if problem or not self.frame:  # not into a window closed meanwhile
+        if self.stopped or problem or not self.frame:  # not into a window closed meanwhile
             return
         first, self.started = not self.started, True
         remember(self.frame, playing)

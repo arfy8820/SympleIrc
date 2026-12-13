@@ -1091,6 +1091,7 @@ class MainFrame(wx.Frame):
         self.alerts.stop()
         self.auto_away.stop()
         self.updates.stop()
+        self.song_watch.stop()
         self.reminders.stop_all()
         for conn in self.servers.connections:
             conn.dcc.close_all()
