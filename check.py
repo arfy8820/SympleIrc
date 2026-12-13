@@ -1,12 +1,7 @@
 """Run every check on the code with one command, from the project folder:
 
-<<<<<<< HEAD
     python check.py          check only: change nothing
     python check.py --fix    first tidy the layout and fix what ruff can
-=======
-    uv run --locked check.py          check only: change nothing
-    uv run --locked check.py --fix    first tidy the layout and fix what ruff can
->>>>>>> bbc0510 (Run and package SimpleIRC with uv)
 
 It runs, in order: ruff format (layout), ruff check (style and likely mistakes),
 pyright (type mistakes) and the tests. Each one runs even if an earlier one
@@ -80,7 +75,7 @@ def checks(fix: bool) -> list[tuple[str, list[str]]]:
     return [
         ("layout (ruff format)", [python, "-m", *layout]),
         ("style (ruff check)", [python, "-m", *style]),
-        ("types (pyright)", [python, "-m", "pyright", "--pythonpath", python]),
+        ("types (pyright)", [python, "-m", "pyright"]),
         # faulthandler: if the tests ever crash, it says which test and where
         (TESTS, [python, "-X", "faulthandler", "-m", "unittest", "discover", "-s", "tests"]),
     ]

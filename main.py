@@ -1,6 +1,7 @@
-"""Start Simple IRC Client from this folder with python main.py.
+"""Start Simple IRC Client. From this folder, type:  python main.py
 
-Load the client from src without installing it as a package."""
+The program itself lives in src\\simple_irc. This file just points Python at it,
+so nothing needs installing first."""
 
 import sys
 from pathlib import Path
