@@ -11,6 +11,7 @@ dependencies = [
     # always a choice you make, never a change underneath you).
     "wxPython==4.3.2",       # the window, so NVDA can read its controls
     "prismatoid==0.18.4",    # speaking through NVDA
+    "pyinstaller>=6.22.3",
 ]
 
 [project.gui-scripts]
