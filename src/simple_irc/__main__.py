@@ -40,8 +40,7 @@ def main() -> None:
         sys.exit(self_check())
     setup_logging()
     app = SimpleIRCApp()
-    if sys.platform != "darwin":
-        speech.initialise()
+    speech.initialise()
     if is_first_run():
         first_run.welcome()  # asks for your nickname, before anything connects
     frame = MainFrame()
