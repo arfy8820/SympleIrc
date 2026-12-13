@@ -155,6 +155,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.13: the documents as Markdown
+
+**Built**, 13 December 2026, as one release (9.13), and waiting for your checklist. You asked for every .txt document to be Markdown, for good.
+
+**What you get:** USER-GUIDE.md, RELEASE-NOTES.md, README.md, THIRD-PARTY-NOTICES.md and LICENSE.md.
+
+**Your checklist:** in the CHANGELOG, version 9.13.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

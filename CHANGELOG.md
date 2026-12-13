@@ -210,6 +210,24 @@ You asked for copying and easier reading with NVDA in the history window, which 
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.13: the documents as Markdown
+
+You asked for every .txt document to be Markdown, for good.
+
+- **USER-GUIDE.md, RELEASE-NOTES.md, README.md, THIRD-PARTY-NOTICES.md and LICENSE.md** replace the .txt files, and tests/certificates/README.md too. The headings in capitals now start with # signs (one for the title, two for a part or a section, three for a section of the guide), and a blank line comes before each indented key table, so it shows as a table. Nothing else changed: in Notepad they read as before. In a web browser or a Markdown viewer the headings are real, and NVDA's H key moves between them. The licence was only renamed, as its capital paragraphs are not headings. The certificates' fingerprints.txt is a data file, not a document, and stays.
+- **The program** reads its "what's new" from RELEASE-NOTES.md, and understands the # headings.
+- **The installer** puts the .md files in, and the Start menu's "Simple IRC Client user guide" opens the guide in Notepad, as Windows may have no program for .md files and would ask which to use. Installing over an older version takes the old .txt copies away.
+- **The build, pyproject.toml and the documents themselves** use the new names.
+- **Pull request 20 (from jextern), merged at your yes**: versions 1 to 8.9 of this change log and their plans moved, word for word, into CHANGELOG-ARCHIVE.md and PLAN-ARCHIVE.md, checked line by line with none lost, and a CLAUDE.md of notes for Claude was added. 9.13 went on top of it, and CLAUDE.md was corrected: the .md names, the project's own way of running one test file, your name in place of guessed pronouns, and that documents are Markdown.
+
+**Your checklist**
+
+- [ ] Open USER-GUIDE.md in Notepad: it reads as before, with # before each heading.
+- [ ] After installing 9.13, the Start menu's user guide opens in Notepad.
+- [ ] /whatsnew says what is new in 9.13.
+
+- Status: built, 13 December 2026, and waiting for your checklist.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.12, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -218,7 +236,7 @@ You asked for copying and easier reading with NVDA in the history window, which 
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.12 you have, braille included.
 
-## Quick reference for version 9.12
+## Quick reference for version 9.13
 
 ### Keys
 

@@ -8,8 +8,8 @@ It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
 the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
-    dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.txt, RELEASE-NOTES.txt,
-                               LICENSE.txt, THIRD-PARTY-NOTICES.txt, licenses\\
+    dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,
+                               LICENSE.md, THIRD-PARTY-NOTICES.md, licenses\\
     dist\\SimpleIRC-3.14.zip     the same, zipped, to run without installing
     dist\\SimpleIRC-3.14-setup.exe   the installer (installer.iss)
     dist\\latest-version.txt   just the version number: put it on the GitHub
@@ -40,7 +40,12 @@ from simple_irc.app_info import VERSION  # noqa: E402
 
 NAME = "SimpleIRC"
 RELEASE = HERE / "dist" / f"{NAME}-{VERSION}"
-DOCUMENTS = ("USER-GUIDE.txt", "RELEASE-NOTES.txt", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt")
+DOCUMENTS = (
+    "USER-GUIDE.md",
+    "RELEASE-NOTES.md",
+    "LICENSE.md",
+    "THIRD-PARTY-NOTICES.md",
+)  # Markdown since 9.13
 PACKAGES = ("wxPython", "prismatoid", "cffi", "pycparser", "pyinstaller")
 INSTALLER_SCRIPT = HERE / "installer.iss"
 

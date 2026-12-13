@@ -1,18 +1,18 @@
 ; The installer (since release 2.0), built by build_exe.py with Inno Setup 6:
 ;
-;     ISCC.exe /DAppVersion=9.12 /DSourceDir=dist\SimpleIRC-9.12 /DOutputDir=dist installer.iss
+;     ISCC.exe /DAppVersion=9.13 /DSourceDir=dist\SimpleIRC-9.13 /DOutputDir=dist installer.iss
 ;
-; It makes dist\SimpleIRC-9.12-setup.exe. That asks whether to install for everyone
+; It makes dist\SimpleIRC-9.13-setup.exe. That asks whether to install for everyone
 ; (Program Files, which Windows asks you to allow) or only for you, adds the
 ; program and its user guide to the Start menu, and a desktop shortcut only if
 ; you tick it. Windows' installed apps list uninstalls it, and asks whether to
 ; remove your settings in AppData\SimpleIRC too; the answer at first is No.
 
 #ifndef AppVersion
-  #error Give the version: /DAppVersion=9.12
+  #error Give the version: /DAppVersion=9.13
 #endif
 #ifndef SourceDir
-  #error Give the release folder: /DSourceDir=dist\SimpleIRC-9.12
+  #error Give the release folder: /DSourceDir=dist\SimpleIRC-9.13
 #endif
 #ifndef OutputDir
   #define OutputDir "dist"
@@ -48,16 +48,25 @@ Name: "desktopicon"; Description: "Put a shortcut on the &desktop"; Flags: unche
 
 [Files]
 Source: "{#SourceDir}\SimpleIRC.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\USER-GUIDE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\RELEASE-NOTES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourceDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\USER-GUIDE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\RELEASE-NOTES.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Simple IRC Client"; Filename: "{app}\SimpleIRC.exe"
-Name: "{autoprograms}\Simple IRC Client user guide"; Filename: "{app}\USER-GUIDE.txt"
+; The guide is Markdown (release 9.13). Notepad opens it, as Windows may have no program
+; for .md files and would ask which to use.
+Name: "{autoprograms}\Simple IRC Client user guide"; Filename: "{win}\notepad.exe"; Parameters: """{app}\USER-GUIDE.md"""
 Name: "{autodesktop}\Simple IRC Client"; Filename: "{app}\SimpleIRC.exe"; Tasks: desktopicon
+
+[InstallDelete]
+; The documents were plain text before release 9.13; upgrading takes the old copies away.
+Type: files; Name: "{app}\USER-GUIDE.txt"
+Type: files; Name: "{app}\RELEASE-NOTES.txt"
+Type: files; Name: "{app}\LICENSE.txt"
+Type: files; Name: "{app}\THIRD-PARTY-NOTICES.txt"
 
 [Run]
 Filename: "{app}\SimpleIRC.exe"; Description: "Start Simple IRC Client now"; Flags: nowait postinstall skipifsilent

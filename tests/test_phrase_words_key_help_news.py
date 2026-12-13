@@ -71,6 +71,9 @@ class WhatsNewTests(WindowTestCase):
             key_help_news.whats_new(notes, "2.0"), "New in 2.0: One thing, which goes on here. Another."
         )
         self.assertEqual(key_help_news.whats_new(notes, "3.0"), "")
+        markdown = "# NOTES\n\n## NEW IN 2.0\n\n- One thing.\n\n## NEW IN 1.9\n\n- Old.\n"  # since 9.13
+        self.assertEqual(key_help_news.whats_new(markdown, "2.0"), "New in 2.0: One thing.")
+        self.assertEqual(key_help_news.notes_path().name, "RELEASE-NOTES.md")
         self.sign_in()
         self.frame.commands.handle("/whatsnew")
         self.assertTrue(self.speaker.spoken[-1].startswith(f"New in {VERSION}: "), self.speaker.spoken[-1])

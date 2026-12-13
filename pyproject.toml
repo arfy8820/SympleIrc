@@ -2,10 +2,10 @@
 name = "simple-irc"
 version = "1.1"
 description = "An accessible IRC client for Windows, built for NVDA users."
-readme = "README.txt"
+readme = "README.md"
 requires-python = ">=3.13"  # tested on 3.13, 3.14 and 3.15
 license = "MIT"
-license-files = ["LICENSE.txt", "THIRD-PARTY-NOTICES.txt"]
+license-files = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"]
 dependencies = [
     # The exact versions tested with NVDA (release 9.1: exact, so a new version is
     # always a choice you make, never a change underneath you).

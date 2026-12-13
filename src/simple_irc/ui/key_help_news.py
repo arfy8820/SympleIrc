@@ -4,7 +4,7 @@
              does instead of doing it, like NVDA's input help. Escape, or
              Control+Shift+6 again, turns it off.
 /whatsnew    says what is new in the version you have, from the release notes
-             that come with the program (RELEASE-NOTES.txt)."""
+             that come with the program (RELEASE-NOTES.md)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from simple_irc.ui.shortcuts import KEY_CODES
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
-NOTES_FILE = "RELEASE-NOTES.txt"
+NOTES_FILE = "RELEASE-NOTES.md"  # Markdown since release 9.13
 ONLY_MODIFIERS = {wx.WXK_CONTROL, wx.WXK_SHIFT, wx.WXK_ALT, wx.WXK_WINDOWS_LEFT, wx.WXK_WINDOWS_RIGHT}
 OTHER_KEYS: dict[int, str] = {
     wx.WXK_ESCAPE: "Escape",
@@ -107,15 +107,15 @@ def on_key(frame: MainFrame, event: wx.KeyEvent) -> bool:
 
 
 def notes_path() -> Path:
-    """RELEASE-NOTES.txt beside SimpleIRC.exe, or in the source folder."""
+    """RELEASE-NOTES.md beside SimpleIRC.exe, or in the source folder."""
     folder = program_folder()
     return (folder if folder is not None else Path(__file__).resolve().parents[3]) / NOTES_FILE
 
 
 def whats_new(text: str, version: str = VERSION) -> str:
     """The "NEW IN" part of the release notes for version, as one spoken line."""
-    lines = text.splitlines()
-    heading = f"NEW IN {version}"
+    lines = [line.lstrip("#").strip() if line.startswith("#") else line for line in text.splitlines()]
+    heading = f"NEW IN {version}"  # "## NEW IN 9.13" in the Markdown notes
     if heading not in lines:
         return ""
     items: list[str] = []
