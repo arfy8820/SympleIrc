@@ -1,8 +1,8 @@
 """Run every check on the code with one command, from the project folder:
 
-    python check.py          check only: change nothing
-    python check.py --fix    first tidy the layout and fix what ruff can
-
+    .venv\\Scripts\\python check.py          check only: change nothing
+    .venv\\Scripts\\python check.py --fix    first tidy the layout and fix what ruff can
+    
 It runs, in order: ruff format (layout), ruff check (style and likely mistakes),
 pyright (type mistakes) and the tests. Each one runs even if an earlier one
 failed, and a short summary at the end says which passed. The exit code is 0
