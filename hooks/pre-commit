@@ -9,19 +9,18 @@
 # Git runs this because the project sets: git config core.hooksPath hooks
 
 root=$(git rev-parse --show-toplevel) || exit 1
-python="$root/.venv/Scripts/python.exe"
-[ -x "$python" ] || python="$root/.venv/bin/python"
-if [ ! -x "$python" ]; then
-    echo "Commit refused: the checks need the project's .venv, and it was not found."
+if ! command -v uv >/dev/null 2>&1; then
+    echo "Commit refused: install uv to run the project's checks."
     exit 1
 fi
 
+cd "$root" || exit 1
 snapshot=$(mktemp -d) || exit 1
 trap 'rm -rf "$snapshot"' EXIT
 git checkout-index --all --prefix="$snapshot/" || exit 1
 
 echo "Checking what is about to be committed..."
-if "$python" "$snapshot/check.py"; then
+if uv run --locked --directory "$snapshot" check.py; then
     exit 0
 fi
 echo
