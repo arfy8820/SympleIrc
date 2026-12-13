@@ -222,19 +222,19 @@ You asked for every .txt document to be Markdown, for good.
 
 **Your checklist**
 
-- [ ] Open USER-GUIDE.md in Notepad: it reads as before, with # before each heading.
-- [ ] After installing 9.13, the Start menu's user guide opens in Notepad.
-- [ ] /whatsnew says what is new in 9.13.
+- [x] Open USER-GUIDE.md in Notepad: it reads as before, with # before each heading.
+- [x] After installing 9.13, the Start menu's user guide opens in Notepad.
+- [x] /whatsnew says what is new in 9.13.
 
-- Status: built, 13 December 2026, and waiting for your checklist.
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.12, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.13, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.12 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.13 you have, braille included.
 
 ## Quick reference for version 9.13
 
