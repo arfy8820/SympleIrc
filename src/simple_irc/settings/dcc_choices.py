@@ -9,7 +9,8 @@ program works it out, which suits most people."""
 from __future__ import annotations
 
 import ipaddress
-from pathlib import PureWindowsPath
+import sys
+from pathlib import PurePosixPath, PureWindowsPath
 
 LOWEST_PORT = 1024  # ports below this need the computer's administrator
 MOST_PORTS = 1000  # the widest range of ports
@@ -23,6 +24,10 @@ def folder_problem(text: str) -> str:
     if text.startswith(("\\\\", "//")):
         # Even looking at another computer's folder makes Windows offer it your sign-in.
         return "The folder for received files must be on this computer, not another one on the network."
+    if sys.platform == "darwin":
+        if not PurePosixPath(text).is_absolute():
+            return "The folder for received files needs its full path, such as /Users/you/Downloads."
+        return ""
     if not PureWindowsPath(text).is_absolute():
         return "The folder for received files needs its full path, such as C:\\Users\\you\\Documents."
     return ""

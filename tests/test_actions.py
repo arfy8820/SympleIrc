@@ -8,7 +8,7 @@ import wx
 import support  # noqa: F401  (finds the program)
 
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
-from simple_irc.settings.key_bindings import DEFAULT_KEYS, FINISH
+from simple_irc.settings.key_bindings import DEFAULT_KEYS, FINISH, spoken_key
 from simple_irc.ui.actions import ACTIONS, Action, all_actions, search
 from simple_irc.ui.actions_dialog import ActionsDialog
 from simple_irc.ui.typed_commands import COMMANDS
@@ -39,7 +39,7 @@ class ListTests(unittest.TestCase):
     def test_how_one_is_read(self):
         self.assertEqual(
             Action("/join ...", "Join a channel", "Ctrl+Shift+J").describe(),
-            "Join a channel, Control+Shift+J (/join)",
+            f"Join a channel, {spoken_key('Ctrl+Shift+J')} (/join)",
         )
         self.assertEqual(
             Action("/channels", "List the channels you are in").describe(),
@@ -74,7 +74,7 @@ class ListTests(unittest.TestCase):
             [a.command for a in search(actions, "SOUNDVOL")], ["/soundvolume down", "/soundvolume up"]
         )
         self.assertEqual([a.command for a in search(actions, "pack louder")], ["/soundvolume up"])
-        self.assertEqual([a.command for a in search(actions, "control+k")], ["/actions"])
+        self.assertEqual([a.command for a in search(actions, spoken_key("Ctrl+K"))], ["/actions"])
         self.assertEqual(search(actions, "zzz"), [])
         self.assertEqual(len(search(actions, "  ")), len(actions))
 

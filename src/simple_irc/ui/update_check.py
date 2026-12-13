@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import logging
 import re
-import ssl
 import threading
 import urllib.request
 from collections.abc import Callable
@@ -29,6 +28,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc import app_info
+from simple_irc.network.tls import client_context
 from simple_irc.settings.paths import data_folder, write_safely
 
 if TYPE_CHECKING:
@@ -67,7 +67,7 @@ def fetch(address: str) -> str:
     if not address.lower().startswith("https://"):
         raise ValueError("the address is not https")
     request = urllib.request.Request(address, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT, context=ssl.create_default_context()) as answer:
+    with urllib.request.urlopen(request, timeout=TIMEOUT, context=client_context()) as answer:
         if not answer.geturl().lower().startswith("https://"):
             raise ValueError("the address sent it on to one that is not https")
         data = answer.read(MAX_ANSWER + 1)

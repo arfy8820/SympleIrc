@@ -102,7 +102,10 @@ class VolumeTests(WindowTestCase):
         self.assertIsNot(support.REAL_VOLUME, support.PretendVolume)
 
     def test_battery_command(self):
-        with mock.patch("simple_irc.ui.battery_volume.power_status", return_value=status(ac=1, flag=8)):
+        with (
+            mock.patch("simple_irc.ui.battery_volume.power_status", return_value=status(ac=1, flag=8)),
+            mock.patch("simple_irc.ui.mac_system.battery", return_value="Battery 64 percent, charging."),
+        ):
             self.frame.commands.handle("/battery")
         self.assertEqual(self.speaker.spoken[-1], "Battery 64 percent, charging.")
 

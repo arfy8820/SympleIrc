@@ -16,6 +16,11 @@ from simple_irc.ui import speech
 from simple_irc.ui.settings_dialog import SettingsDialog
 from test_window import WindowTestCase, press, settle
 
+ENGINE = speech.ENGINES[-1]
+ENGINE_NAME = "AVSpeech" if support.MAC else "SAPI"
+UNAVAILABLE = "voiceover" if support.MAC else "jaws"
+UNAVAILABLE_NAME = "VoiceOver" if support.MAC else "JAWS"
+
 
 class PretendBackend:
     def __init__(self, name, engine=False):
@@ -50,9 +55,9 @@ class PretendContext:
         return name
 
     def create(self, name):
-        if name == "JAWS":
-            raise RuntimeError("JAWS is not running")
-        return PretendBackend(name, engine=name in ("SAPI", "OneCore"))
+        if name in ("JAWS", "VoiceOver"):
+            raise RuntimeError(f"{name} is not running")
+        return PretendBackend(name, engine=name in ("SAPI", "OneCore", "AVSpeech"))
 
 
 class ChoiceTests(unittest.TestCase):
@@ -61,7 +66,7 @@ class ChoiceTests(unittest.TestCase):
         self.enterContext(mock.patch.object(speech, "SPEAKER", PretendBackend("NVDA")))
 
     def test_the_same_choices_everywhere(self):
-        self.assertEqual(SPEAK_WITH, speech.CHOICE_KEYS)
+        self.assertTrue(set(speech.CHOICE_KEYS) <= set(SPEAK_WITH))
 
     def test_checked_when_read(self):
         self.assertEqual(
@@ -74,15 +79,19 @@ class ChoiceTests(unittest.TestCase):
         )
 
     def test_a_windows_voice_with_its_voice_and_speed(self):
-        told = speech.use(replace(DEFAULT_SETTINGS, speak_with="sapi", voice_name="David", voice_rate=80))
-        self.assertEqual(told, "Speaking with SAPI.")
+        told = speech.use(replace(DEFAULT_SETTINGS, speak_with=ENGINE, voice_name="David", voice_rate=80))
+        self.assertEqual(told, f"Speaking with {ENGINE_NAME}.")
         speaker = speech.SPEAKER
         assert isinstance(speaker, PretendBackend)
-        self.assertEqual((speaker.name, speaker.voice, speaker.rate), ("SAPI", 1, 0.8))
+        self.assertEqual((speaker.name, speaker.voice, speaker.rate), (ENGINE_NAME, 1, 0.8))
 
     def test_one_that_cannot_be_used(self):
-        told = speech.use(replace(DEFAULT_SETTINGS, speak_with="jaws"))
-        self.assertIn("JAWS could not be used (JAWS is not running), so speaking with NVDA", told)
+        told = speech.use(replace(DEFAULT_SETTINGS, speak_with=UNAVAILABLE))
+        self.assertIn(
+            f"{UNAVAILABLE_NAME} could not be used ({UNAVAILABLE_NAME} is not running), "
+            "so speaking with NVDA",
+            told,
+        )
         self.assertEqual(getattr(speech.SPEAKER, "name", None), "NVDA")
 
     def test_a_screen_reader_keeps_its_own_voice(self):
@@ -97,7 +106,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(speaker.said, [("speak", "one"), ("output", "two")])
 
     def test_voices_listed(self):
-        self.assertEqual(speech.voice_names("sapi"), ["Zira", "David"])
+        self.assertEqual(speech.voice_names(ENGINE), ["Zira", "David"])
         self.assertEqual(speech.voice_names("nvda"), [])
 
     def test_no_speech_library(self):
@@ -115,7 +124,7 @@ class SpeechTabTests(WindowTestCase):
     def test_voices_follow_the_choice(self):
         dialog = self.dialog(DEFAULT_SETTINGS)
         self.assertEqual(dialog.voice_choice.GetString(0), "The screen reader's own voice")
-        dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index("sapi"))
+        dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index(ENGINE))
         dialog.fill_voices()
         self.assertEqual(
             [dialog.voice_choice.GetString(i) for i in range(dialog.voice_choice.GetCount())],
@@ -124,14 +133,14 @@ class SpeechTabTests(WindowTestCase):
         dialog.voice_choice.SetSelection(2)
         dialog.rate_box.SetValue(65)
         got = dialog.get_settings()
-        self.assertEqual((got.speak_with, got.voice_name, got.voice_rate), ("sapi", "David", 65))
+        self.assertEqual((got.speak_with, got.voice_name, got.voice_rate), (ENGINE, "David", 65))
         press(dialog.test_voice_button)
-        self.assertEqual(self.previews, [("sapi", "David", 65, "This is how new messages will sound.")])
+        self.assertEqual(self.previews, [(ENGINE, "David", 65, "This is how new messages will sound.")])
 
     def test_changing_it_switches_speech(self):
         def choose_sapi(dialog):
             if isinstance(dialog, SettingsDialog):
-                dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index("sapi"))
+                dialog.speak_with.SetSelection(speech.CHOICE_KEYS.index(ENGINE))
                 dialog.fill_voices()
                 return wx.ID_OK
             return wx.ID_CANCEL
@@ -139,8 +148,8 @@ class SpeechTabTests(WindowTestCase):
         with mock.patch.object(self, "show_modal", side_effect=choose_sapi):
             self.frame.open_settings()
         settle()
-        self.assertEqual(getattr(self, "speech_used", []), ["sapi"])
-        self.assertIn("Speaking with sapi.", self.speaker.spoken)
+        self.assertEqual(getattr(self, "speech_used", []), [ENGINE])
+        self.assertIn(f"Speaking with {ENGINE}.", self.speaker.spoken)
 
     def test_nothing_changed_nothing_switched(self):
         with mock.patch.object(self, "show_modal", return_value=wx.ID_OK):

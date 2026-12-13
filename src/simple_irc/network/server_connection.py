@@ -50,6 +50,7 @@ from simple_irc.network.profiles import Profiles
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.network.tells import Tells
+from simple_irc.network.tls import client_context
 from simple_irc.protocol.irc_protocol import (
     decode_line,
     irc_lower,
@@ -127,7 +128,7 @@ async def open_stream(
     With trust_own, a certificate nobody vouches for is let through on a second
     try, unchecked; ServerConnection.open then compares it with the remembered
     one (known_certificates.py). The tests swap this for a plain one."""
-    context = ssl.create_default_context()
+    context = client_context()
     if certificate:
         client_certificate.load_into(context, certificate)
     try:
@@ -135,7 +136,7 @@ async def open_stream(
     except ssl.SSLCertVerificationError as error:
         if not trust_own or error.verify_code not in OWN_CERTIFICATE:
             raise
-    unchecked = ssl.create_default_context()
+    unchecked = client_context()
     unchecked.check_hostname = False
     unchecked.verify_mode = ssl.CERT_NONE
     if certificate:

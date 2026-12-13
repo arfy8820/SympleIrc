@@ -1,13 +1,13 @@
-"""A Windows voice for one channel's messages (release 3.29).
+"""A system voice for one channel's messages (release 3.29).
 
-New messages in that channel or conversation are spoken by a Windows voice of
+New messages in that channel or conversation are spoken by a system voice of
 its own, at a speed of its own, so you know where they are from without
 hearing the name. Everything else is spoken as before, by your screen reader.
 The two can speak at the same time. Kept in the settings for each server and
 place, and it follows a channel the server renames.
 
   /channelvoice              say this place's voice
-  /channelvoice list         say the Windows voices, numbered
+  /channelvoice list         say the system voices, numbered
   /channelvoice 2            use the second, at its own speed (50)
   /channelvoice 2 70         use the second, at speed 70 (0 to 100)
   /channelvoice speed 70     change only the speed
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 DEFAULT_RATE = speech.DEFAULT_RATE
 USAGE = (
-    "Usage: /channelvoice list says the Windows voices. /channelvoice and a number uses one here, "
+    "Usage: /channelvoice list says the system voices. /channelvoice and a number uses one here, "
     "and a speed from 0 to 100 after it changes how fast. /channelvoice speed and a number changes "
     "only the speed, and /channelvoice off goes back to your usual speech."
 )
@@ -57,7 +57,7 @@ def command(frame: MainFrame, argument: str) -> None:
         if current is None:
             say(
                 f"{place} is spoken as everything else is. "
-                "/channelvoice list says the Windows voices to choose."
+                "/channelvoice list says the system voices to choose."
             )
         else:
             say(f"{place} is spoken by {current[0]}, at speed {current[1]}.")
@@ -71,10 +71,10 @@ def command(frame: MainFrame, argument: str) -> None:
     voices = speech.all_voices()
     if words == ["list"]:
         if not voices:
-            say("No Windows voices were found on this computer.")
+            say("No system voices were found on this computer.")
             return
         listed = ". ".join(f"{n}, {name}" for n, name in enumerate(voices, 1))
-        say(f"{len(voices)} Windows voices: {listed}. /channelvoice and a number uses one here.")
+        say(f"{len(voices)} system voices: {listed}. /channelvoice and a number uses one here.")
         return
     if words[0] == "speed" and len(words) == 2:
         rate = speed(words[1])

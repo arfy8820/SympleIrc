@@ -17,6 +17,7 @@ without passwords in "channels". Whichever is locked is read first."""
 import json
 import re
 import shutil
+import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
@@ -547,12 +548,14 @@ def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] 
     return text
 
 
-def lock_more(server: dict[str, Any]) -> None:
+def lock_more(server: dict[str, Any]) -> bool:
     """Lock one server's commands, and its channels if any has a password (release 3.3).
-    Whatever Windows cannot lock is saved as it is, so connecting keeps working."""
+    Return False if macOS could not protect a secret."""
     commands = server.get("connect_commands", "")
     if commands:
         locked = secret.lock(commands)
+        if locked is None and sys.platform == "darwin":
+            return False
         if locked is not None:
             server["connect_commands_locked"] = locked
             server["connect_commands"] = ""
@@ -560,9 +563,13 @@ def lock_more(server: dict[str, Any]) -> None:
     keys = parse_channel_keys(channels)
     if any(key for _channel, key in keys):
         locked = secret.lock(channels)
+        if locked is None and sys.platform == "darwin":
+            return False
         if locked is not None:
             server["channels_locked"] = locked
             server["channels"] = ", ".join(channel for channel, _key in keys)
+
+    return True
 
 
 def read_settings() -> tuple[Settings, str]:
@@ -596,7 +603,7 @@ def read_settings() -> tuple[Settings, str]:
     if locked_out:
         return settings, (
             f"The saved password for {', '.join(locked_out)} could not be unlocked. "
-            "It was probably saved on another computer or by another Windows account. "
+            "It was probably saved on another computer or by another user account. "
             "Type it again in the settings window to sign in."
         )
     return settings, ""
@@ -1063,7 +1070,18 @@ def with_place_voice(
 
 
 # What can speak (release 2.11). ui/speech.py has what each one is called.
-SPEAK_WITH = ("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi")
+SPEAK_WITH = (
+    "auto",
+    "nvda",
+    "jaws",
+    "narrator",
+    "zoomtext",
+    "systemaccess",
+    "onecore",
+    "sapi",
+    "voiceover",
+    "avspeech",
+)
 MAX_VOICE_NAME = 200
 
 
@@ -1173,11 +1191,13 @@ def save_settings(settings: Settings) -> bool:
         if password:
             locked = secret.lock(password)
             if locked is None:
+                if sys.platform == "darwin":
+                    return False
                 server["password"] = password  # Windows could not lock it; keep signing in working
             else:
                 server["password_locked"] = locked
-        if settings.lock_more:
-            lock_more(server)
+        if settings.lock_more and not lock_more(server):
+            return False
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))
         return True

@@ -9,9 +9,12 @@
 from __future__ import annotations
 
 import math
+import subprocess
 import sys
+import tempfile
 import threading
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import wx
@@ -174,7 +177,7 @@ def beep(hertz: int, milliseconds: int) -> None:
     import winsound  # pyright: ignore[reportMissingModuleSource]
 
     if hertz:
-        winsound.Beep(hertz, milliseconds)
+        winsound.Beep(hertz, milliseconds)  # pyright: ignore[reportAttributeAccessIssue]
     else:
         time.sleep(milliseconds / 1000)
 
@@ -204,7 +207,7 @@ class Morse:
         if not text:
             say(MORSE_USAGE)
             return
-        if sys.platform != "win32":
+        if sys.platform not in ("win32", "darwin"):
             say("/morse needs Windows.")
             return
         codes = to_morse(text[:MAX_MORSE])
@@ -220,6 +223,25 @@ class Morse:
 
     @staticmethod
     def play(played: list[tuple[int, int]], stopping: threading.Event) -> None:
+        if sys.platform == "darwin":
+            from simple_irc.ui.sounds import write_tone_file
+
+            try:
+                with tempfile.TemporaryDirectory(prefix="simpleirc-morse-") as folder:
+                    path = Path(folder) / "morse.wav"
+                    write_tone_file(path, played, rate=8000, gap=0)
+                    if stopping.is_set():
+                        return
+                    with subprocess.Popen(
+                        ["/usr/bin/afplay", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    ) as player:
+                        while player.poll() is None:
+                            if stopping.wait(0.05):
+                                player.terminate()
+                                break
+            except OSError:
+                pass
+            return
         for hertz, milliseconds in played:
             if stopping.is_set():
                 return

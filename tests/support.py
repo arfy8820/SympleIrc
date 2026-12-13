@@ -17,6 +17,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+MAC = sys.platform == "darwin"
+DCC_FOLDER = "/Users/test/Downloads" if MAC else r"C:\Files"
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = str(ROOT / "src")
 if SRC not in sys.path:
@@ -69,7 +72,7 @@ def keep_media_local() -> None:
     def refuse(script: str = "") -> str:
         raise OSError("tests never ask Windows")
 
-    def at_once(script, then) -> None:
+    def at_once(script, then, **mac_options) -> None:
         try:
             output, problem = now_playing.ask_windows(script), ""
         except OSError as error:
@@ -274,3 +277,17 @@ from simple_irc.ui import countdown_moon_morse as _morse  # noqa: E402
 BEEPS: list[tuple[int, int]] = []
 REAL_BEEP = _morse.beep
 _morse.beep = lambda hertz, milliseconds: BEEPS.append((hertz, milliseconds))
+
+
+# GUI tests use throwaway settings. Keep their credentials out of the user's Keychain too.
+if sys.platform == "darwin":
+    from simple_irc.settings import secret
+
+    def test_keychain(data: bytes, *, encrypt: bool) -> bytes | None:
+        if encrypt:
+            return b"test-keychain:" + bytes(value ^ 0xFF for value in data)
+        if data.startswith(b"test-keychain:"):
+            return bytes(value ^ 0xFF for value in data.removeprefix(b"test-keychain:"))
+        return None
+
+    secret.mac_crypt = test_keychain

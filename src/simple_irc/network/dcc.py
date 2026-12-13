@@ -31,11 +31,13 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import contextlib
+import ctypes
 import ipaddress
 import json
 import os
 import shutil
 import struct
+import sys
 import threading
 import time
 from collections.abc import Callable, Coroutine
@@ -222,9 +224,25 @@ def free_path(folder: Path, name: str) -> Path:
 
 def mark_from_internet(path: Path) -> bool:
     """Mark a received file as coming from the internet, as browsers do, so Windows
-    warns before running it. False where that cannot be done, such as on a USB stick
-    formatted FAT32 or exFAT (release 9.1: then you are told)."""
+    warns before running it. macOS uses the quarantine attribute. False if marking fails."""
     try:
+        if sys.platform == "darwin":
+            quarantine = f"0001;{int(time.time()):x};SimpleIRC;".encode("ascii")
+            setxattr = ctypes.CDLL(None).setxattr
+            setxattr.argtypes = (
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_size_t,
+                ctypes.c_uint32,
+                ctypes.c_int,
+            )
+            setxattr.restype = ctypes.c_int
+            return (
+                setxattr(os.fsencode(path), b"com.apple.quarantine", quarantine, len(quarantine), 0, 1) == 0
+            )
+        if sys.platform != "win32":
+            return False
         with open(str(path) + ":Zone.Identifier", "w", encoding="ascii") as mark:
             mark.write("[ZoneTransfer]\r\nZoneId=3\r\n")
     except OSError:
@@ -1116,7 +1134,7 @@ class Dcc:
         unmarked = (
             ""
             if marked
-            else " Windows could not be told this file came from the internet, so be careful opening it."
+            else " This file could not be marked as coming from the internet, so be careful opening it."
         )
         self.say(
             f"Received {transfer.path.name} from {transfer.nick}, {size_words(transfer.size)}. "

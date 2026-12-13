@@ -12,6 +12,7 @@ typing box for you to finish, the way its key does.
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -57,6 +58,10 @@ class ActionsDialog(wx.Dialog):
         sizer.Add(self.action_list, 1, wx.EXPAND | wx.ALL, 10)
         sizer.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         self.SetSizerAndFit(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label_named_fields
+
+            label_named_fields(self)
 
         self.show_found()
         self.search_box.SetFocus()

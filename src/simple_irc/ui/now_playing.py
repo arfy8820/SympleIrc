@@ -1,9 +1,8 @@
-"""What is playing (/nowplaying, release 3.99): the song or video playing in
-Spotify, YouTube in a browser, Apple Music, iTunes, VLC and other players.
+"""Report local playback from desktop players and supported browser tabs.
 
-Windows already knows: players tell it, for the media keys and the volume
-panel. The program asks Windows through its own PowerShell, so nothing extra
-is installed. Nothing is ever sent unless you type /nowplaying.
+Windows reads system media sessions through PowerShell. macOS uses Apple
+Events for scriptable players and browser tabs. FastPlay also exposes playback
+state in its accessible status bar. Only /nowplaying without "me" shares playback in IRC.
 
   /nowplaying, /np     says what is playing in the channel you are in, as an
                        action: "* Apple is listening to Song by Artist on YouTube"
@@ -46,12 +45,13 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import wx
 
 from simple_irc.settings.settings_store import save_settings
-from simple_irc.ui import speech
+from simple_irc.ui import fastplay_media, mac_system, speech
 from simple_irc.ui.reminders import MAX_SECONDS, TIME_HELP, how_long, parse_time
 
 if TYPE_CHECKING:
@@ -85,7 +85,8 @@ $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
   $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
 function Wait-Op($op, [Type]$type) {
   $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
-function Clean($text) { if ($null -eq $text) { '' } else { $text -replace "[`t`r`n]", ' ' } }
+function Clean($text) {
+  if ($null -eq $text) { '' } else { $text -replace '[\x00-\x1f\x7f-\x9f\u2028\u2029]', ' ' } }
 [void][{MT}Manager, Windows.Media.Control, ContentType = WindowsRuntime]
 $mgr = Wait-Op ([{MT}Manager]::RequestAsync()) ([{MT}Manager])
 function Tell($s) {
@@ -98,7 +99,33 @@ function Tell($s) {
 SCRIPT = (
     HEAD
     + r"""
-foreach ($s in $mgr.GetSessions()) { Tell $s }
+$sessions = $mgr.GetSessions()
+foreach ($s in $sessions) {
+  try { Tell $s } catch { }
+}
+# FastPlay handles the media keys directly on Windows. Its native status bar exposes
+# playback state through the Win32 accessibility provider.
+if (-not ($sessions | Where-Object { $_.SourceAppUserModelId -match 'fastplay' })) {
+  $players = @(Get-Process -Name FastPlay -ErrorAction SilentlyContinue |
+    Where-Object { $_.MainWindowHandle -and $_.MainWindowTitle -like 'FastPlay - *' })
+  if ($players.Count) {
+    try {
+      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+      $descendants = [System.Windows.Automation.TreeScope]::Descendants
+      $statusBar = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ClassNameProperty, 'msctls_statusbar32')
+      foreach ($player in $players) {
+        $window = [System.Windows.Automation.AutomationElement]::FromHandle($player.MainWindowHandle)
+        $bar = $window.FindFirst($descendants, $statusBar)
+        if ($null -eq $bar) { continue }
+        $parts = $bar.FindAll($descendants, [System.Windows.Automation.Condition]::TrueCondition)
+        foreach ($part in $parts) {
+          "FP`t" + (Clean $player.MainWindowTitle) + "`t" + (Clean $part.Current.Name)
+        }
+      }
+    } catch { }
+  }
+}
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
 """
 )
@@ -181,6 +208,7 @@ REPEAT_SAID = {
 
 # Part of the player's name Windows gives -> the name to say. First match wins.
 APPS = (
+    ("fastplay", "FastPlay"),
     ("spotify", "Spotify"),
     ("applemusic", "Apple Music"),
     ("itunes", "iTunes"),
@@ -194,6 +222,7 @@ APPS = (
     ("tidal", "Tidal"),
     ("deezer", "Deezer"),
     ("amazonmusic", "Amazon Music"),
+    ("safari", "Safari"),
     ("msedge", "Edge"),
     ("chrome", "Chrome"),
     ("firefox", "Firefox"),
@@ -201,9 +230,21 @@ APPS = (
     ("brave", "Brave"),
     ("vivaldi", "Vivaldi"),
 )
-BROWSERS = {"Edge", "Chrome", "Firefox", "Opera", "Brave", "Vivaldi"}
+BROWSERS = {"Safari", "Edge", "Chrome", "Firefox", "Opera", "Brave", "Vivaldi"}
 # Sites a browser window's title can name. YouTube Music before YouTube.
-SITES = ("YouTube Music", "YouTube", "SoundCloud", "Bandcamp", "Twitch", "Spotify", "Deezer", "Tidal")
+SITES = (
+    "YouTube Music",
+    "YouTube",
+    "SoundCloud",
+    "Bandcamp",
+    "Twitch",
+    "Spotify",
+    "Deezer",
+    "Tidal",
+    "Amazon Music",
+    "Apple Music",
+    "Vimeo",
+)
 
 
 @dataclass
@@ -219,7 +260,7 @@ class Playing:
 
     @property
     def song(self) -> str:
-        """The title, and who by when Windows was told."""
+        """The title and artist, when available."""
         return f"{self.title} by {self.artist}" if self.artist else self.title
 
     @property
@@ -249,11 +290,18 @@ def parse(output: str) -> list[Playing]:
         parts = line.split("\t")
         if parts[0] == "S" and len(parts) >= 6 and parts[3].strip():
             app, status, title, artist, album = (part.strip() for part in parts[1:6])
-            found.append(Playing(app_name(app), status, title, artist, album))
+            site = parts[6].strip() if len(parts) > 6 else ""
+            found.append(Playing(app_name(app), status, title, artist, album, site))
+        elif parts[0] == "FP" and len(parts) == 3:
+            if item := fastplay_media.playback(parts[1], parts[2]):
+                title, status = item
+                playing = Playing("FastPlay", status, title)
+                if playing not in found:
+                    found.append(playing)
         elif parts[0] == "W" and len(parts) >= 2:
             windows.append(parts[1])
     for playing in found:
-        if playing.app in BROWSERS:
+        if not playing.site and playing.app in BROWSERS:
             playing.site = site_for(playing.title, windows)
     return found
 
@@ -306,12 +354,44 @@ def error_text(stderr: str) -> str:
     return "PowerShell could not answer"
 
 
-def in_background(script: str, then: Callable[[str, str], None]) -> None:
+def ask_mac(action: str, delta: int) -> tuple[str, str]:
+    path = Path(__file__).with_name("mac_media.js")
+    fastplay = ""
+    problem = ""
+    if action == "query":
+        from simple_irc.ui import mac_fastplay
+
+        try:
+            if found := mac_fastplay.current():
+                title, state = found
+                title = re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]", " ", title)
+                fastplay = f"S\tFastPlay\t{state}\t{title}\t\t"
+                if state == "Playing":
+                    return fastplay, ""
+        except OSError as error:
+            problem = str(error)
+    try:
+        output = mac_system.command("/usr/bin/osascript", "-l", "JavaScript", str(path), action, str(delta))
+    except OSError as error:
+        if fastplay:
+            return fastplay, ""
+        return "", " ".join(filter(None, (problem, str(error))))
+    if fastplay:
+        output = "\n".join(filter(None, (output, fastplay)))
+    return output, "" if parse(output) or action != "query" else problem
+
+
+def in_background(
+    script: str, then: Callable[[str, str], None], *, mac_action: str = "query", delta: int = 0
+) -> None:
     """Run script in the background, then call then(output, problem) on the window's thread."""
 
     def work() -> None:
         try:
-            output, problem = ask_windows(script), ""
+            if sys.platform == "darwin":
+                output, problem = ask_mac(mac_action, delta)
+            else:
+                output, problem = ask_windows(script), ""
         except (OSError, subprocess.SubprocessError) as error:
             output, problem = "", str(error) or "no answer"
         if wx.GetApp() is not None:  # not when the program has closed meanwhile
@@ -321,7 +401,7 @@ def in_background(script: str, then: Callable[[str, str], None]) -> None:
 
 
 def find_playing(then: Callable[[Playing | None, str], None]) -> None:
-    """Ask Windows in the background, then call then(playing, problem) on the window's thread."""
+    """Find playback in the background and return the result on the window thread."""
     in_background(SCRIPT, lambda output, problem: then(choose(parse(output)), problem))
 
 
@@ -379,8 +459,8 @@ def now_playing(frame: MainFrame, argument: str) -> None:
             "/nowplaying words changes what it says."
         )
         return
-    if sys.platform != "win32":
-        say("Now playing needs Windows.")
+    if sys.platform not in ("win32", "darwin"):
+        say("Now playing is unavailable on this platform.")
         return
     conn = frame.servers.active
     channel = conn.channel if conn else None
@@ -411,6 +491,8 @@ def media_answer(output: str) -> str:
     """What you hear after /media, from what its script printed."""
     lines = output.strip().splitlines()
     if not lines or lines[0].strip() == "NONE":
+        if sys.platform == "darwin":
+            return "No player is open, or Music and Spotify are unavailable to control."
         return "No player is open, or none that Windows can control."
     if lines[0].startswith("F\t"):
         return f"{app_name(lines[0][2:].strip())} did not do that."
@@ -493,11 +575,11 @@ def media(frame: MainFrame, argument: str) -> None:
             return
     else:
         seconds = 0
-    if sys.platform != "win32":
-        say("/media needs Windows.")
+    if sys.platform not in ("win32", "darwin"):
+        say("/media is unavailable on this platform.")
         return
+    delta = -seconds if word == "rewind" else seconds
     if timeline:
-        delta = -seconds if word == "rewind" else seconds
         script = TIMELINE_SCRIPT.replace("{DELTA}", str(delta))
         answer = timeline_answer
     elif wanted is None:
@@ -516,7 +598,10 @@ def media(frame: MainFrame, argument: str) -> None:
         remember(frame, found[0] if found else None)
         say(answer(output))
 
-    in_background(script, then)
+    if sys.platform == "darwin":
+        in_background(script, then, mac_action=word, delta=delta)
+    else:
+        in_background(script, then)
 
 
 class SongWatch:
@@ -536,7 +621,7 @@ class SongWatch:
 
     def apply_setting(self) -> None:
         """Start or stop looking, to follow the setting."""
-        wanted = self.frame.settings.song_changes and sys.platform == "win32"
+        wanted = self.frame.settings.song_changes and sys.platform in ("win32", "darwin")
         if wanted and not self.timer.IsRunning():
             self.started = False
             self.timer.Start(WATCH_MS)
@@ -616,8 +701,8 @@ def sleep_timer(frame: MainFrame, word: str) -> None:
     if seconds is None:
         say("Usage: /media sleep and how long, such as 30m or 1h; /media sleep off stops it. " + TIME_HELP)
         return
-    if sys.platform != "win32":
-        say("/media needs Windows.")
+    if sys.platform not in ("win32", "darwin"):
+        say("/media is unavailable on this platform.")
         return
     if running and watch.sleep is not None:
         watch.sleep.Stop()
@@ -645,4 +730,7 @@ def fall_asleep(frame: MainFrame) -> None:
             told = f"The sleep timer is up: {app} is paused."
         frame.add_message(told, speak=True)
 
-    in_background(script, then)
+    if sys.platform == "darwin":
+        in_background(script, then, mac_action="sleep")
+    else:
+        in_background(script, then)

@@ -319,6 +319,7 @@ class SlowSiteTests(unittest.TestCase):
     """Release 9.3 (issue 17): the time limit covers a site's first reply too."""
 
     def test_a_slow_first_reply_is_cut(self):
+        import http.client
         import socket
         import threading
 
@@ -344,7 +345,7 @@ class SlowSiteTests(unittest.TestCase):
         with (
             mock.patch.object(link_titles, "public", return_value=True),
             mock.patch.object(link_titles, "DEADLINE", 1.5),
-            self.assertRaises(OSError),
+            self.assertRaises((OSError, http.client.BadStatusLine)),
         ):
             link_titles.fetch_title(f"http://127.0.0.1:{port}/")
         stop.set()

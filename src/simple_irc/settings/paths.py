@@ -18,7 +18,12 @@ PORTABLE_FOLDER = "SimpleIRC-data"
 
 def program_folder() -> Path | None:
     """The folder SimpleIRC.exe is in, or None when run from the source code."""
-    return Path(sys.executable).parent if getattr(sys, "frozen", False) else None
+    if not getattr(sys, "frozen", False):
+        return None
+    folder = Path(sys.executable).parent
+    if sys.platform == "darwin" and folder.parent.name == "Contents":
+        return folder.parents[2]  # alongside the .app
+    return folder
 
 
 def portable_folder() -> Path | None:
@@ -34,8 +39,12 @@ def data_folder() -> Path:
     portable = portable_folder()
     if portable is not None:
         return portable
-    base = os.environ.get("APPDATA")
-    return (Path(base) if base else Path.home()) / "SimpleIRC"
+    base = os.environ.get("APPDATA")  # also used by the test suite
+    if base:
+        return Path(base) / "SimpleIRC"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "SimpleIRC"
+    return Path.home() / "SimpleIRC"
 
 
 def write_safely(path: Path, text: str) -> None:

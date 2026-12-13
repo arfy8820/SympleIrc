@@ -8,6 +8,7 @@ from unittest import mock
 import support  # noqa: F401  (a throwaway settings folder)
 
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, refused
+from simple_irc.ui import speech
 from test_window import WindowTestCase, settle
 
 
@@ -46,7 +47,7 @@ class SpeedTests(WindowTestCase):
     def test_speed(self):
         self.frame.commands.handle("/faster")
         self.assertIn("Your screen reader keeps its own speed", self.speaker.spoken[-1])
-        self.frame.settings = replace(self.frame.settings, speak_with="onecore", voice_rate=50)
+        self.frame.settings = replace(self.frame.settings, speak_with=speech.ENGINES[0], voice_rate=50)
         self.frame.commands.handle("/faster")
         self.assertEqual(self.speaker.spoken[-1], "Faster: speed 60 of 100.")
         self.assertEqual(self.saved[-1].voice_rate, 60)

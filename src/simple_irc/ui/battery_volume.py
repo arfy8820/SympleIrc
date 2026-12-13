@@ -17,6 +17,7 @@ import sys
 from ctypes import POINTER, byref, c_float, c_int, c_void_p
 from typing import TYPE_CHECKING
 
+from simple_irc.ui import mac_system
 from simple_irc.ui.reminders import how_long
 
 if TYPE_CHECKING:
@@ -76,7 +77,14 @@ def battery_text(status: PowerStatus | None) -> str:
 
 def battery(frame: MainFrame) -> None:
     """/battery."""
-    frame.review.speak_now(battery_text(power_status()))
+    if sys.platform == "darwin":
+        try:
+            text = mac_system.battery()
+        except OSError as error:
+            text = f"Could not ask macOS about the battery: {error}"
+    else:
+        text = battery_text(power_status())
+    frame.review.speak_now(text)
 
 
 # ---- the computer's volume: Windows' audio endpoint, through COM by hand ----
@@ -112,7 +120,8 @@ RELEASE = 2
 def call(thing: c_void_p, place: int, *args: object, types: tuple = ()) -> int:
     """Call function number place of a COM object; raise OSError if it fails."""
     table = ctypes.cast(thing, POINTER(POINTER(c_void_p))).contents
-    function = ctypes.WINFUNCTYPE(ctypes.c_long, c_void_p, *types)(table[place])
+    prototype = ctypes.WINFUNCTYPE(ctypes.c_long, c_void_p, *types)  # pyright: ignore[reportAttributeAccessIssue]
+    function = prototype(table[place])
     result = function(thing, *args)
     if result < 0:
         raise OSError(f"Windows said no ({result & 0xFFFFFFFF:#010x})")
@@ -127,7 +136,9 @@ class Volume:
         self.opened: list[c_void_p] = []
         self.initialised = False
 
-    def __enter__(self) -> Volume:
+    def __enter__(self) -> Volume | mac_system.Volume:
+        if sys.platform == "darwin":
+            return mac_system.Volume()
         if sys.platform != "win32":
             raise OSError("this needs Windows")
         # Done already for the window's thread; again only counts up, so count down after.
@@ -167,7 +178,7 @@ class Volume:
             if thing:
                 call(thing, RELEASE)
         if self.initialised:
-            ctypes.windll.ole32.CoUninitialize()
+            ctypes.windll.ole32.CoUninitialize()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def level(self) -> int:

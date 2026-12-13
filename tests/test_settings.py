@@ -269,11 +269,20 @@ class PasswordLockTests(SettingsTestCase):
             write_settings({"servers": [{"server": "irc.example.org", "password_locked": value}]})
             self.assertEqual(load_settings().servers[0].password, "")
 
+    @unittest.skipIf(support.MAC, "Only Windows falls back to a plain password")
     def test_if_windows_cannot_lock_it_signing_in_still_works(self):
         with mock.patch.object(secret, "lock", return_value=None):
             settings = self.save_with_password("hunter2")
         self.assertEqual(self.saved_server()["password"], "hunter2")
         self.assertEqual(load_settings(), settings)
+
+    @unittest.skipUnless(support.MAC, "macOS Keychain")
+    def test_keychain_failure_keeps_the_previous_settings_file(self):
+        old = self.save_with_password("existing credential")
+        updated = replace(old, servers=(replace(old.servers[0], password="new credential"),))
+        with mock.patch.object(secret, "mac_crypt", return_value=None):
+            self.assertFalse(save_settings(updated))
+        self.assertEqual(load_settings(), old)
 
 
 class DefaultNameTests(unittest.TestCase):

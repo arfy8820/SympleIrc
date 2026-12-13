@@ -53,9 +53,10 @@ class FollowTests(WindowTestCase):
         def press(code):
             event = mock.Mock()
             event.GetKeyCode.return_value = code
-            event.ControlDown.return_value = False
+            event.CmdDown.return_value = support.MAC
+            event.RawControlDown.return_value = False
             event.AltDown.return_value = True
-            event.ShiftDown.return_value = True
+            event.ShiftDown.return_value = not support.MAC
             review.on_key(event)
 
         press(wx.WXK_UP)
