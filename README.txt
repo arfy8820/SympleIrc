@@ -356,4 +356,4 @@ only the folder and the zip.
 LICENCE
 MIT; see LICENSE.txt. What it is built with is in THIRD-PARTY-NOTICES.txt.
 
-See CHANGELOG.md for the full history of the project.
+See CHANGELOG.md for the newest versions, and CHANGELOG-ARCHIVE.md for versions 1 to 8.9.

@@ -4,8 +4,8 @@ SIMPLE IRC CLIENT 3.0: RELEASE NOTES
 
 This is the first release of Simple IRC Client, an IRC chat program for
 Windows made for people who use the NVDA screen reader. It was built and
-tested in 44 small versions; the full history is in CHANGELOG.md, with the
-source code.
+tested in 44 small versions; the full history is in CHANGELOG.md and
+CHANGELOG-ARCHIVE.md, with the source code.
 
 WHAT IT DOES
 
