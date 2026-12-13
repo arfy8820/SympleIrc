@@ -10,7 +10,7 @@ Some files here are large. Reading one whole costs as much as a long conversatio
 - **Adding a version to CHANGELOG.md:** new versions go just before "## Where things stand". Grep for that heading, read the few lines above it, and insert there. Then update "Where things stand" and the quick reference the same way, a section at a time.
 - **Adding a version to PLAN.md:** new plans go at the end of the newest versions, just before "## Alongside: the rare test crash".
 - **CHANGELOG-ARCHIVE.md and PLAN-ARCHIVE.md** hold versions 1 to 8.9, all finished. Don't open them unless Lisa asks about an old version, and then Grep for it.
-- **Tests:** run `python check.py` (inside .venv) once, when a change is ready, not after each small edit. To check one thing while working, run only that test file, from the tests folder: `..\.venv\Scripts\python -m unittest test_name`.
+- **Tests:** run `uv run --locked check.py` once, when a change is ready, not after each small edit. To check one thing while working, run only that test file, from the project folder: `uv run --locked python -m unittest discover -s tests -p test_name.py`.
 - **When a task is done** and the next one is unrelated, suggest Lisa types /clear. A fresh start costs less than carrying the old conversation along.
 
 ## Safety rules

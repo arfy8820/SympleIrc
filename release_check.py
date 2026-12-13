@@ -3,7 +3,7 @@ pretend IRC server on this computer, then run every command and press every
 shortcut through the window's own handlers, and check what reached the server,
 the settings file and the chat logs.
 
-    .venv\\Scripts\\python release_check.py
+    uv run --locked release_check.py
 
 The window shows for a few seconds and closes by itself. Your own settings are
 not touched: everything happens in a new folder that is deleted afterwards.
@@ -114,10 +114,20 @@ sys.path.insert(0, str(PROJECT / "src"))
 import wx  # noqa: E402
 
 from simple_irc import __main__ as entry  # noqa: E402
+from simple_irc.app_info import VERSION  # noqa: E402
 from simple_irc.network import server_connection  # noqa: E402
 from simple_irc.scripting.script_host import ScriptHost  # noqa: E402
 from simple_irc.settings.key_bindings import FINISH  # noqa: E402
-from simple_irc.ui import countdown_moon_morse, now_playing, sounds  # noqa: E402
+from simple_irc.ui import (  # noqa: E402
+    countdown_moon_morse,
+    finding_support,
+    now_playing,
+    scripts_support,
+    sound_support,
+    sounds,
+    typed_commands,
+    update_check,
+)
 from simple_irc.ui.main_window import MainFrame  # noqa: E402
 from simple_irc.ui.typed_commands import COMMANDS  # noqa: E402
 
@@ -130,32 +140,30 @@ server_connection.open_stream = open_plain  # the pretend server does not do TLS
 
 # Your music and videos are never touched (fixed in release 4.20): this check presses
 # every key, and Alt+Shift+K, PageDown and PageUp would really pause or skip what
-# plays. Windows is never asked; what would have been asked is kept to check.
+# plays. Keep the requests for the check without contacting a player.
 media_asked: list[str] = []
 
 
-def refuse_media(script: str = "") -> str:
-    media_asked.append(script)
-    raise OSError("the release check never asks Windows about media")
+def media_at_once(script, then, *, mac_action="query", delta=0) -> None:
+    media_asked.append(mac_action if sys.platform == "darwin" else script)
+    then("", "the release check never contacts a media player")
 
 
-def media_at_once(script, then) -> None:
-    try:
-        output, problem = now_playing.ask_windows(script), ""
-    except OSError as error:
-        output, problem = "", str(error)
-    then(output, problem)
-
-
-now_playing.ask_windows = refuse_media
 now_playing.in_background = media_at_once
-morse_beeps: list[tuple[int, int]] = []  # /morse beeps nothing aloud here (release 4.24)
-countdown_moon_morse.beep = lambda hertz, ms: morse_beeps.append((hertz, ms))
+update_check.fetch = lambda address: VERSION
+countdown_moon_morse.Morse.play = staticmethod(lambda played, stopping: None)
 server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
 asked: list[tuple[str, str]] = []
 ScriptHost.ask_raw = lambda self, script, line: asked.append((script, line)) or True  # the Yes/No box
 opened: list[str] = []
-os.startfile = lambda path: opened.append(str(path))  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def record_folder(path: Path) -> None:
+    opened.append(str(path))
+
+
+finding_support.open_folder = scripts_support.open_folder = sound_support.open_folder = record_folder
+typed_commands.open_folder = record_folder
 webbrowser.open = lambda url, *args, **kwargs: opened.append(url) or True
 
 
@@ -540,6 +548,7 @@ TYPED = [
     "/history 10",
     "/dcc",
     "/downloads",
+    "/focus input",
     "/notify add bob",
     "/notify",
     "/notify remove bob",
@@ -616,7 +625,7 @@ def drive(frame: MainFrame) -> None:
     check("keys that need more put the command in the typing box", not finish_wrong, finish_wrong)
     check(
         "the media keys ran, but nothing reached your music or videos",
-        any("TryTogglePlayPauseAsync" in s for s in media_asked),
+        any(s == "pause" or "TryTogglePlayPauseAsync" in s for s in media_asked),
         len(media_asked),
     )
 

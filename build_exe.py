@@ -2,7 +2,7 @@
 installed, in a folder with the guide, the licences and the release notes, a
 zip of that folder, and an installer. From this folder, type:
 
-    .venv\\Scripts\\python build_exe.py
+    uv run --locked --group build build_exe.py
 
 It needs exactly the packages in requirements-build.txt, a lock file with
 checksums (release 9.14), installed once with:
