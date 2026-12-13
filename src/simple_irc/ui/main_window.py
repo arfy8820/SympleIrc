@@ -286,6 +286,30 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_IDLE, self.catchup.on_idle)
         self.Bind(wx.EVT_IDLE, self.on_idle_title)
 
+        if sys.platform == "darwin":
+            # Prism's VoiceOver backend requires an AppKit window when it starts.
+            def start_on_show(event: wx.ShowEvent) -> None:
+                event.Skip()
+                if event.IsShown():
+                    self.Unbind(wx.EVT_SHOW, handler=start_on_show)
+                    self.start_speech(settings_problem)
+
+            self.Bind(wx.EVT_SHOW, start_on_show)
+        else:
+            self.start_speech(settings_problem)
+        self.input_box.SetFocus()
+
+        self.scripting.start()
+        self.servers.setup()
+        self.buffers.apply_setting()
+        self.people.apply_setting()
+        self.alerts.apply_setting()
+        self.tidy_parts()
+        self.reminders.load_kept()  # if you chose to keep them (release 3.25)
+
+    def start_speech(self, settings_problem: str) -> None:
+        if sys.platform == "darwin":
+            speech.initialise()
         if self.chose_speech(self.settings):
             self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
         if speech.SPEAKER is None:
@@ -296,15 +320,6 @@ class MainFrame(wx.Frame):
                 self.review.speak_now(f"New messages are not spoken. {spoken_key('Alt+S')} switches them on.")
         if settings_problem:
             self.add_message(settings_problem, speak=True)
-        self.input_box.SetFocus()
-
-        self.scripting.start()
-        self.servers.setup()
-        self.buffers.apply_setting()
-        self.people.apply_setting()
-        self.alerts.apply_setting()
-        self.tidy_parts()
-        self.reminders.load_kept()  # if you chose to keep them (release 3.25)
 
     def tidy_parts(self) -> None:
         """Delete files that stopped arriving more than a week ago (DCC resuming, dcc.py)."""

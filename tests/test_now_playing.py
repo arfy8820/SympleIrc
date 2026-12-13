@@ -76,6 +76,17 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(parse("FP\tFastPlay\tPlaying"), [])
         self.assertEqual(app_name("FastPlay.exe"), "FastPlay")
 
+    def test_fastplay_window_supplies_playback_if_its_session_is_unusable(self):
+        window = "FP\tFastPlay - Track\tPlaying | 320 kbps\n"
+        self.assertEqual(
+            choose(parse("S\tFastPlay.exe\tPlaying\t\t\t\n" + window)),
+            Playing("FastPlay", "Playing", "Track"),
+        )
+        self.assertEqual(
+            parse(window + "S\tFastPlay.exe\tPlaying\tTrack\tArtist\t\n"),
+            [Playing("FastPlay", "Playing", "Track", "Artist")],
+        )
+
     def test_explicit_browser_site_beats_window_title_guessing(self):
         rows = "S\tSafari\tPlaying\tTrack\tSinger\t\tAmazon Music\nW\tTrack - YouTube"
         playing = choose(parse(rows))

@@ -76,17 +76,19 @@ SLEEP_PAUSE = "TryPauseAsync"  # pause only: a toggle would start a paused playe
 # Asks Windows for every player's media session, then lists the window titles,
 # which say the site (such as YouTube) a browser is playing from. Tabs and line
 # breaks in titles become spaces, so each line is one thing.
-HEAD = r"""
+OUTPUT = r"""
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
+function Clean($text) {
+  if ($null -eq $text) { '' } else { $text -replace '[\x00-\x1f\x7f-\x9f\u2028\u2029]', ' ' } }
+"""
+HEAD = r"""
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
   $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and
   $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
 function Wait-Op($op, [Type]$type) {
   $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
-function Clean($text) {
-  if ($null -eq $text) { '' } else { $text -replace '[\x00-\x1f\x7f-\x9f\u2028\u2029]', ' ' } }
 [void][{MT}Manager, Windows.Media.Control, ContentType = WindowsRuntime]
 $mgr = Wait-Op ([{MT}Manager]::RequestAsync()) ([{MT}Manager])
 function Tell($s) {
@@ -109,27 +111,74 @@ WINDOW_TITLES = r"""
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
 """
 FASTPLAY_WINDOW = r"""
-# FastPlay handles the media keys directly on Windows. Its native status bar exposes
-# playback state through the Win32 accessibility provider.
-if (-not ($sessions | Where-Object { $_.SourceAppUserModelId -match 'fastplay' })) {
-  $players = @(Get-Process -Name FastPlay -ErrorAction SilentlyContinue |
-    Where-Object { $_.MainWindowHandle -and $_.MainWindowTitle -like 'FastPlay - *' })
-  if ($players.Count) {
-    try {
-      Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-      $descendants = [System.Windows.Automation.TreeScope]::Descendants
-      $statusBar = [System.Windows.Automation.PropertyCondition]::new(
-        [System.Windows.Automation.AutomationElement]::ClassNameProperty, 'msctls_statusbar32')
-      foreach ($player in $players) {
-        $window = [System.Windows.Automation.AutomationElement]::FromHandle($player.MainWindowHandle)
-        $bar = $window.FindFirst($descendants, $statusBar)
-        if ($null -eq $bar) { continue }
-        $parts = $bar.FindAll($descendants, [System.Windows.Automation.Condition]::TrueCondition)
-        foreach ($part in $parts) {
-          "FP`t" + (Clean $player.MainWindowTitle) + "`t" + (Clean $part.Current.Name)
-        }
-      }
-    } catch { }
+# Find FastPlay's native status bar even when the player is hidden in the tray.
+# MSAA exposes the pane text directly as the name of each child ID.
+$players = @(Get-Process -Name FastPlay -ErrorAction SilentlyContinue)
+if ($players.Count) {
+  Add-Type -ReferencedAssemblies Accessibility -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+using Accessibility;
+
+public static class FastPlayStatus {
+    private delegate bool WindowCallback(IntPtr window, IntPtr data);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(WindowCallback callback, IntPtr data);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder text, int capacity);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string className, string title);
+
+    [DllImport("oleacc.dll")]
+    private static extern int AccessibleObjectFromWindow(IntPtr window, uint objectId, ref Guid iid,
+        [MarshalAs(UnmanagedType.Interface)] out IAccessible accessible);
+
+    public static List<Tuple<string, string>> Read(int processId) {
+        var result = new List<Tuple<string, string>>();
+        EnumWindows((window, data) => {
+            int owner;
+            GetWindowThreadProcessId(window, out owner);
+            if (owner != processId) return true;
+
+            var caption = new StringBuilder(32768);
+            GetWindowText(window, caption, caption.Capacity);
+            string title = caption.ToString();
+            if (!title.StartsWith("FastPlay - ", StringComparison.Ordinal)) return true;
+
+            var bar = FindWindowEx(window, IntPtr.Zero, "msctls_statusbar32", null);
+            if (bar == IntPtr.Zero) return true;
+            var iid = typeof(IAccessible).GUID;
+            IAccessible accessible;
+            const uint OBJID_CLIENT = 0xFFFFFFFC;
+            if (AccessibleObjectFromWindow(bar, OBJID_CLIENT, ref iid, out accessible) != 0) return true;
+            try {
+                int count = accessible.accChildCount;
+                for (int pane = 1; pane <= count; pane++) {
+                    result.Add(Tuple.Create(title, accessible.get_accName(pane)));
+                }
+            } catch (COMException) {
+                // The player may have closed while its panes were being read.
+            } finally {
+                Marshal.ReleaseComObject(accessible);
+            }
+            return true;
+        }, IntPtr.Zero);
+        return result;
+    }
+}
+'@
+  foreach ($player in $players) {
+    foreach ($pane in [FastPlayStatus]::Read($player.Id)) {
+      "FP`t" + (Clean $pane.Item1) + "`t" + (Clean $pane.Item2)
+    }
   }
 }
 """
@@ -200,11 +249,22 @@ if ($delta -ne 0) {
 """
 )
 MT = "Windows.Media.Control.GlobalSystemMediaTransportControlsSession"
-SCRIPT = (SESSIONS + WINDOW_TITLES).replace("{MT}", MT)
-SCRIPT_WITH_FASTPLAY = (SESSIONS + FASTPLAY_WINDOW + WINDOW_TITLES).replace("{MT}", MT)
-MEDIA_SCRIPT = MEDIA_SCRIPT.replace("{MT}", MT)
-TOGGLE_SCRIPT = TOGGLE_SCRIPT.replace("{MT}", MT)
-TIMELINE_SCRIPT = TIMELINE_SCRIPT.replace("{MT}", MT)
+SCRIPT = (OUTPUT + SESSIONS + WINDOW_TITLES).replace("{MT}", MT)
+SCRIPT_WITH_FASTPLAY = (
+    OUTPUT
+    + "try {\n"
+    + SESSIONS
+    + "} catch { $sessionError = $_ }\n"
+    + "try { $fastPlay = @(& {\n"
+    + FASTPLAY_WINDOW
+    + "}) } catch { $fastPlayError = $_ }\n"
+    + "if ($sessionError -and -not $fastPlay.Count) { throw $sessionError }\n"
+    + "if ($fastPlayError) { Write-Verbose $fastPlayError }\n$fastPlay\n"
+    + WINDOW_TITLES
+).replace("{MT}", MT)
+MEDIA_SCRIPT = (OUTPUT + MEDIA_SCRIPT).replace("{MT}", MT)
+TOGGLE_SCRIPT = (OUTPUT + TOGGLE_SCRIPT).replace("{MT}", MT)
+TIMELINE_SCRIPT = (OUTPUT + TIMELINE_SCRIPT).replace("{MT}", MT)
 REPEAT_SAID = {
     "None": "Repeat is off",
     "List": "Repeat is on, for all",
@@ -290,6 +350,7 @@ def app_name(app_id: str) -> str:
 def parse(output: str) -> list[Playing]:
     """The players in what the script printed, with the site for those in a browser."""
     found: list[Playing] = []
+    fastplay: list[Playing] = []
     windows: list[str] = []
     for line in output.splitlines():
         parts = line.split("\t")
@@ -301,10 +362,12 @@ def parse(output: str) -> list[Playing]:
             if item := fastplay_media.playback(parts[1], parts[2]):
                 title, status = item
                 playing = Playing("FastPlay", status, title)
-                if playing not in found:
-                    found.append(playing)
+                if playing not in fastplay:
+                    fastplay.append(playing)
         elif parts[0] == "W" and len(parts) >= 2:
             windows.append(parts[1])
+    if not any(entry.app == "FastPlay" and entry.status in {"Playing", "Paused"} for entry in found):
+        found.extend(fastplay)
     for playing in found:
         if not playing.site and playing.app in BROWSERS:
             playing.site = site_for(playing.title, windows)

@@ -156,6 +156,16 @@ class SpeechTabTests(WindowTestCase):
             self.frame.open_settings()
         self.assertEqual(getattr(self, "speech_used", []), [])
 
+    @unittest.skipUnless(support.MAC, "Prism VoiceOver startup is specific to macOS")
+    def test_mac_initialises_speech_only_after_the_window_is_shown(self):
+        with mock.patch.object(speech, "initialise") as initialise:
+            self.assertFalse(self.frame.IsShown())
+            self.assertFalse(any(line.startswith("Speech is ready") for line in self.speaker.spoken))
+            self.frame.Show()
+            settle()
+            initialise.assert_called_once_with()
+            self.assertIn("Speech is ready, using test speech.", self.speaker.spoken)
+
 
 class BrailleTests(WindowTestCase):
     settings_changes = {"braille": True}
