@@ -3,7 +3,7 @@ pretend IRC server on this computer, then run every command and press every
 shortcut through the window's own handlers, and check what reached the server,
 the settings file and the chat logs.
 
-    uv run --locked release_check.py
+    python release_check.py
 
 The window shows for a few seconds and closes by itself. Your own settings are
 not touched: everything happens in a new folder that is deleted afterwards.
