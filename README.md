@@ -2,17 +2,20 @@ SIMPLE IRC CLIENT, version 9.13
 An accessible IRC client for Windows and macOS. It supports NVDA on Windows
 and VoiceOver on macOS and can connect to several IRC servers at the same time.
 
-## RUN FROM SOURCE WITH UV
+## RUN FROM SOURCE
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Open
-Terminal on macOS or PowerShell on Windows in the project folder and run:
+Install Python 3.13, 3.14 or 3.15. In the project folder, create a local
+environment with `python -m venv .venv` (use `python3` on macOS). Activate
+it with `.venv\Scripts\Activate.ps1` in Windows PowerShell or
+`source .venv/bin/activate` in macOS Terminal. Then run:
 
-    uv run --locked --no-dev main.py
+    python -m pip install -e .
+    python main.py
 
-uv selects or downloads a compatible Python, creates the local `.venv`,
-and installs the runtime dependencies from `uv.lock`. The project runs
-from `src`. Python 3.13 through 3.15 are supported. To select a version
-explicitly, use `uv run --locked --no-dev --python 3.14 main.py`.
+If you already use [uv](https://docs.astral.sh/uv/getting-started/installation/),
+you can create the same environment with `uv venv` and install the project
+with `uv pip install -e .`. Activate the environment and use the same
+`python main.py` command.
 
 ## RUN A STANDALONE RELEASE
 
@@ -49,8 +52,8 @@ when a newer version is available.
   When you choose to keep running in the Dock, selecting the Dock icon
   reopens the window. /spell uses macOS spelling. Folder commands such as
   /logs and /downloads open Finder.
-- /nowplaying reports FastPlay on Windows and macOS. On the Mac it also
-  reads Music, Spotify, VLC, and supported browser services such as YouTube,
+- On macOS, /nowplaying reads FastPlay, Music, Spotify, VLC, and supported
+  browser services such as YouTube,
   Deezer, and Amazon Music. See [Now Playing](USER-GUIDE.md#now-playing) for
   setup. /media controls Music and Spotify on the Mac.
 - /wifi can report signal strength when macOS withholds the network name.
@@ -358,22 +361,23 @@ scripting: the mIRC-style extensions
 
 ## TESTING AND DEVELOPMENT
 
-Run these commands from the project folder. uv syncs the development
-dependencies from the lockfile.
+Activate `.venv` as described above. Install the development tools with
+`python -m pip install pytest ruff "pyright[nodejs]"`. If you use uv, the
+equivalent is `uv pip install --group dev`. From the project folder, run:
 
-    uv run --locked check.py
-    uv run --locked check.py --fix
-    uv run --locked python -m unittest discover -s tests
-    uv run --locked pytest
-    uv run --locked release_check.py
+    python check.py
+    python check.py --fix
+    python -m unittest discover -s tests
+    python -m pytest
+    python release_check.py
 
 `check.py` runs formatting, linting, type checking and the unittest suite.
 The tests use temporary settings and a local test server. The release check
 opens the app briefly to exercise the real window and startup path. Run both
 from a signed-in desktop session on macOS.
 
-The optional pre-commit hook runs the checks against the staged snapshot.
-Enable it with `git config core.hooksPath hooks`.
+The optional pre-commit hook uses the project's `.venv` to check the
+staged snapshot. Enable it with `git config core.hooksPath hooks`.
 
 ## BUILDING THE RELEASE
     .venv\Scripts\python -m pip install --require-hashes -r requirements-build.txt    once
@@ -382,10 +386,9 @@ Enable it with `git config core.hooksPath hooks`.
                                                       and SimpleIRC-9.13-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
-=======
 On macOS:
 
-    uv run --locked --group build build_macos.py
+    python build_macos.py
 
 This builds and checks `SimpleIRC.app` and writes an architecture-specific
 zip to `dist/`. The app uses the architecture of the selected Python.

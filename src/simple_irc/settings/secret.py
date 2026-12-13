@@ -62,24 +62,26 @@ def _crypt(name: str, data: bytes) -> bytes | None:
 
 
 def mac_crypt(data: bytes, *, encrypt: bool) -> bytes | None:
-    from simple_irc.settings.mac_keychain import keychain
-
-    try:
-        if not encrypt:
-            return keychain().crypt(data, False)
-
-        # All copies for this user share the signing-in key, including portable copies.
-        # Serialize creation across processes so two simultaneous first saves use one key.
+    if sys.platform == "darwin":
         import fcntl
         from pathlib import Path
 
-        folder = Path.home() / "Library" / "Application Support" / "SimpleIRC"
-        folder.mkdir(parents=True, exist_ok=True)
-        with (folder / ".keychain.lock").open("ab") as lock_file:
-            fcntl.flock(lock_file, fcntl.LOCK_EX)
-            return keychain().crypt(data, True)
-    except (OSError, ValueError):
-        return None
+        from simple_irc.settings.mac_keychain import keychain
+
+        try:
+            if not encrypt:
+                return keychain().crypt(data, False)
+
+            # All copies for this user share the signing-in key, including portable copies.
+            # Serialize creation across processes so two simultaneous first saves use one key.
+            folder = Path.home() / "Library" / "Application Support" / "SimpleIRC"
+            folder.mkdir(parents=True, exist_ok=True)
+            with (folder / ".keychain.lock").open("ab") as lock_file:
+                fcntl.flock(lock_file, fcntl.LOCK_EX)
+                return keychain().crypt(data, True)
+        except (OSError, ValueError):
+            return None
+    return None
 
 
 def lock(password: str) -> str | None:

@@ -728,7 +728,9 @@ class DialogTests(unittest.TestCase):
             switched += changed
         self.assertEqual(len(switched), len(set(switched)), "two checkboxes change the same setting")
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
-        self.assertEqual(switches - set(switched), set(), "a switch with no checkbox")
+        if sys.platform != "win32":
+            switches.remove("fastplay_window")
+        self.assertEqual(set(switched), switches, "the checkboxes differ from the switches on this platform")
         self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
 
     def test_settings_tabs(self):
