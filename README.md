@@ -358,12 +358,19 @@ Then:
 The .venv folder is only for these tools. The program itself does not need it.
 
 ## BUILDING THE RELEASE
-    .venv\Scripts\python -m pip install pyinstaller    once
+    .venv\Scripts\python -m pip install --require-hashes -r requirements-build.txt    once
     winget install JRSoftware.InnoSetup               once, for the installer
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
                                                       and SimpleIRC-9.13-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
+
+requirements-build.txt is a lock file: the exact version and checksum of every
+package in the build. pip refuses any file that differs, and build_exe.py stops
+if a different version is installed. To change a version, edit
+requirements-build.in, make the lock file again, and test:
+
+    .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
 
 ## LICENCE
 MIT; see LICENSE.md. What it is built with is in THIRD-PARTY-NOTICES.md.

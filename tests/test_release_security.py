@@ -238,6 +238,33 @@ class DependencyTests(unittest.TestCase):
                 self.assertTrue(pinned, f"{requirement} is not pinned exactly")
                 self.assertEqual(version(name), pinned, "a different version is installed")
 
+    def test_build_lock_file(self):
+        """Release 9.14: every build package is locked with == and a checksum."""
+        import pathlib
+
+        import build_exe
+
+        lock = pathlib.Path(support.SRC).parent / "requirements-build.txt"
+        packages = [line for line in lock.read_text(encoding="utf-8").splitlines() if line[:1].isalpha()]
+        self.assertGreater(len(packages), 3)
+        for line in packages:
+            with self.subTest(line):
+                self.assertIn("==", line)
+        self.assertGreaterEqual(lock.read_text(encoding="utf-8").count("--hash=sha256:"), len(packages))
+        locked = build_exe.locked_versions(lock)
+        for name in ("pyinstaller", "wxpython", "prismatoid", "cffi", "pycparser"):
+            self.assertIn(name, locked)
+        build_exe.check_locked()  # what is installed now matches
+
+    def test_build_stops_on_a_different_version(self):
+        import build_exe
+
+        wrong = mock.patch.object(build_exe, "locked_versions", return_value={"pyinstaller": "0.0.1"})
+        with wrong, self.assertRaises(SystemExit) as stopped:
+            build_exe.check_locked()
+        self.assertIn("pyinstaller", str(stopped.exception))
+        self.assertIn("requirements-build.txt", str(stopped.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -27,6 +27,14 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.14
+
+- Safer downloads. Every package the release is built from is now fixed to an
+  exact version with a checksum, so nothing can change in a build without
+  being chosen. On GitHub, published releases and their version tags can no
+  longer be changed, and you can report a security problem privately from the
+  Security tab, as SECURITY.md says. The program itself works as before.
+
 ## NEW IN 9.13
 
 - The documents that come with the program are Markdown now: USER-GUIDE.md,

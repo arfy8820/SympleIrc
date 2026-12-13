@@ -165,6 +165,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.14: a locked build, and GitHub's protections
+
+**Done**, 13 December 2026, as one release (9.14), and confirmed by you with NVDA. From jextern's issues 15 and 19, at your yes. Nothing in the program changes.
+
+**What you get:** requirements-build.txt, the build's lock file, and four protections on GitHub.
+
+**Your checklist:** in the CHANGELOG, version 9.14.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
