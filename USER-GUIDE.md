@@ -46,6 +46,7 @@ option to keep the app running in the Dock after you close the window.
 
 1. Start the program. On Windows, run the installer or open SimpleIRC.exe
    from the release zip. On macOS, unzip the archive for your Mac and open
+<<<<<<< HEAD
    SimpleIRC.app. For a source checkout on either platform, follow the
    [source setup](README.md#run-from-source) and run `python main.py`.
 
