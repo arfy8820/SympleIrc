@@ -377,6 +377,14 @@ class SettingsDialog(wx.Dialog):
             "F1 and /help open the help in a window, to read line by line and search (&4)",
             settings.help_window,
         )
+        self.no_line_count_box = self.check(  # release 9.10
+            page,
+            "Moving to a window says its name without how many lines it has (&7)",
+            settings.no_line_count,
+        )
+        self.title_place_box = self.check(  # release 9.10
+            page, "The title bar also says your channel and server (&6)", settings.title_place
+        )
         self.window_tabs_box = self.check(  # release 9.8
             page, "Show the separate windows as tabs instead of a list (&5)", settings.window_tabs
         )
@@ -480,6 +488,8 @@ class SettingsDialog(wx.Dialog):
                 self.start_where_left_box,
                 self.help_window_box,
                 self.window_tabs_box,
+                self.title_place_box,
+                self.no_line_count_box,
                 self.op_menu_box,
                 self.label_box,
                 self.times_box,
@@ -1010,6 +1020,7 @@ class SettingsDialog(wx.Dialog):
         # Hearing only the window you are in, and tabs, need separate windows.
         self.shown_only_box.Enable(self.buffers_box.GetValue())
         self.window_tabs_box.Enable(self.buffers_box.GetValue())
+        self.no_line_count_box.Enable(self.buffers_box.GetValue())
 
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
         # What Enter does in the people list only matters with the list on.
@@ -1361,6 +1372,8 @@ class SettingsDialog(wx.Dialog):
             start_where_left=self.start_where_left_box.GetValue(),
             help_window=self.help_window_box.GetValue(),
             window_tabs=self.window_tabs_box.GetValue(),
+            title_place=self.title_place_box.GetValue(),
+            no_line_count=self.no_line_count_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
             bouncers=self.bouncers_box.GetValue(),
             whois_window=self.whois_window_box.GetValue(),

@@ -423,3 +423,16 @@ class CloseWindowOffTests(WindowTestCase):
         self.frame.commands.handle("/closewindow")
         settle()
         self.assertIn("tick Separate windows", self.speaker.spoken[-1])
+
+
+class NoLineCountTests(KeyTests):
+    """Release 9.10: moving to a window can leave out how many lines it has."""
+
+    settings_changes = {"buffers": True, "no_line_count": True}
+
+    def test_control_tab_goes_round(self):
+        self.sign_in()
+        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.assertEqual(self.speaker.spoken[-1], "Local status")
+        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.assertEqual(self.speaker.spoken[-1], "Local, #test")

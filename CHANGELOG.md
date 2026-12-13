@@ -4460,15 +4460,31 @@ You asked for Control+F4 to close tabs.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.10: your channel and server in the title bar
+
+You asked for the title bar to say Simple IRC, its version, your channel and your server. It already said "Simple IRC Client version" and the number.
+
+- **"The title bar also says your channel and server"** (Window tab, Alt+6), off at first: the title bar becomes, for example, "Simple IRC Client version 9.10, #python, Libera", or "bob, private" in a private conversation, or only the server before you join a channel. It follows you as you move, and changes only when what it says changes. Off, the title bar is as before.
+- **"Moving to a window says its name without how many lines it has"** (Window tab, Alt+7), off at first: you asked to remove the line count, such as "12 lines", said when you move to a window with Control+Tab, Alt+1 to 9 or /window. Ticked, you hear only the window's name. It needs separate windows.
+
+**Your checklist**
+
+- [x] Tick the new choice on the Window tab (Alt+6) and press OK, then press NVDA+T: you hear the version, your channel and the server.
+- [x] Go to another channel or a private conversation and press NVDA+T again: it has changed.
+- [x] Untick it: NVDA+T says only the program and its version.
+- [x] Tick "Moving to a window says its name without how many lines it has" (Alt+7), then press Control+Tab: you hear the window's name with no "lines".
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.9, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.10, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.9 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.10 you have, braille included.
 
-## Quick reference for version 9.9
+## Quick reference for version 9.10
 
 ### Keys
 

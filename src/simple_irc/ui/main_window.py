@@ -271,6 +271,7 @@ class MainFrame(wx.Frame):
         self.Bind(wx.EVT_IDLE, self.drafts.on_idle)
         self.Bind(wx.EVT_IDLE, self.topic_on_move.on_idle)
         self.Bind(wx.EVT_IDLE, self.catchup.on_idle)
+        self.Bind(wx.EVT_IDLE, self.on_idle_title)
 
         if self.chose_speech(self.settings):
             self.add_message(speech.use(self.settings))  # Speak with (release 2.11)
@@ -811,6 +812,29 @@ class MainFrame(wx.Frame):
         """The server renamed a channel you are in (release 3.13). Safe to call from
         any thread."""
         wx.CallAfter(self.follow_rename, conn, old, new)
+
+    def title_text(self) -> str:
+        """The title bar: the program and its version and, if you chose that (release
+        9.10), where you are typing and its server, such as
+        "Simple IRC Client version 9.10, #python, Libera"."""
+        conn = self.servers.active
+        if not self.settings.title_place or conn is None:
+            return TITLE
+        parts = [TITLE]
+        if conn.channel:
+            parts.append(conn.channel if conn.channel[:1] in "#&" else f"{conn.channel}, private")
+        parts.append(conn.name)
+        return ", ".join(parts)
+
+    def update_title(self) -> None:
+        """Change the title bar only when what it says has changed."""
+        title = self.title_text()
+        if self.GetTitle() != title:
+            self.SetTitle(title)
+
+    def on_idle_title(self, event: wx.IdleEvent) -> None:
+        event.Skip()
+        self.update_title()
 
     def left_channel(self, conn: ServerConnection, channel: str) -> None:
         """You left a channel (release 9.9). Safe to call from any thread."""

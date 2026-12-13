@@ -243,7 +243,10 @@ class Buffers:
         self.frame.review.speak_now(self.label(buffer) if buffer.key == ALL else self.label_after(buffer))
 
     def label_after(self, buffer: Buffer) -> str:
-        """A window's name once you are in it, with how many lines it has."""
+        """A window's name once you are in it, with how many lines it has, unless you
+        chose to leave that out (release 9.10)."""
+        if self.frame.settings.no_line_count:
+            return self.label(buffer)
         count = len(buffer.lines)
         return f"{self.label(buffer)}, {count} line{'' if count == 1 else 's'}"
 

@@ -1411,6 +1411,16 @@ The keys first suggested, Control+Shift with brackets, comma and period, cannot 
 
 ---
 
+## Version 9.10: your channel and server in the title bar
+
+**Done**, 13 December 2026, as one release (9.10), and confirmed by you with NVDA. You asked for the title bar to say the version, your channel and the server.
+
+**What you get:** "The title bar also says your channel and server" (Window tab, Alt+6, off at first), and "Moving to a window says its name without how many lines it has" (Alt+7, off at first).
+
+**Your checklist:** in the CHANGELOG, version 9.10.
+
+---
+
 ## The order, and why
 
 | Version | What | Why there |

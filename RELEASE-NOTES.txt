@@ -27,6 +27,14 @@ WHAT IT DOES
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+NEW IN 9.10
+
+- "The title bar also says your channel and server" (Window tab, Alt+6, off
+  at first): the title bar says the program, its version, where you are
+  typing and the server. NVDA reads it with NVDA+T.
+- "Moving to a window says its name without how many lines it has" (Window
+  tab, Alt+7, off at first): "Local, #blue" instead of "Local, #blue, 12 lines".
+
 NEW IN 9.9
 
 - Control+F4, or /closewindow, closes the window or tab you are in, with
