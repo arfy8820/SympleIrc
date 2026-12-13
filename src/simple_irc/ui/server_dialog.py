@@ -5,6 +5,8 @@ back (REGAIN), channel passwords (#secret password in the channels box), and
 lines to send after connecting. Release 3.2 added signing in without sending
 the password (SCRAM), and accepting a server's own certificate."""
 
+import sys
+
 import wx
 
 from simple_irc.settings.settings_store import ServerProfile, validate_profile
@@ -44,7 +46,7 @@ class ServerDialog(wx.Dialog):
         )
         self.account_box = wx.TextCtrl(self, value=profile.account, name="Login name")
         password_label = wx.StaticText(
-            self, label="&Password for signing in (saved locked to your Windows account)"
+            self, label="&Password for signing in (saved securely on this computer)"
         )
         self.password_box = wx.TextCtrl(self, value=profile.password, style=wx.TE_PASSWORD, name="Password")
         certificate_label = wx.StaticText(
@@ -136,6 +138,10 @@ class ServerDialog(wx.Dialog):
         sizer.Add(self.trust_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label_named_fields
+
+            label_named_fields(self)
         self.name_box.SetFocus()
 
     def on_browse(self, event: wx.CommandEvent) -> None:

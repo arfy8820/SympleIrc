@@ -10,7 +10,7 @@ import wx
 
 import support  # a throwaway settings folder, and Windows never really asked
 
-from simple_irc.ui import now_playing
+from simple_irc.ui import mac_fastplay, now_playing
 from simple_irc.ui.now_playing import Playing, app_name, choose, heard, parse, shared, site_for
 from test_window import WindowTestCase, settle
 
@@ -59,6 +59,59 @@ class ReadingTests(unittest.TestCase):
         assert playing is not None
         self.assertEqual(shared(playing), "is listening to A Talk")
         self.assertEqual(site_for("Mix", ["Mix - YouTube Music"]), "YouTube Music")
+
+    def test_fastplay_status_is_required_before_reporting_playback(self):
+        title = "FastPlay - Artist - Track"
+        prefix = f"FP\t{title}\t"
+        self.assertEqual(
+            parse(prefix + "Playing in reverse | 320 kbps"),
+            [Playing("FastPlay", "Playing", "Artist - Track")],
+        )
+        self.assertEqual(
+            parse(prefix + "00:10 / 03:00, Vol: 90%, Paused | 320 kbps"),
+            [Playing("FastPlay", "Paused", "Artist - Track")],
+        )
+        self.assertEqual(parse(prefix + "Vol: 90%"), [])
+        self.assertEqual(parse(prefix + "Stopped | 320 kbps"), [])
+        self.assertEqual(parse("FP\tFastPlay\tPlaying"), [])
+        self.assertEqual(app_name("FastPlay.exe"), "FastPlay")
+
+    def test_explicit_browser_site_beats_window_title_guessing(self):
+        rows = "S\tSafari\tPlaying\tTrack\tSinger\t\tAmazon Music\nW\tTrack - YouTube"
+        playing = choose(parse(rows))
+        self.assertEqual(playing, Playing("Safari", "Playing", "Track", "Singer", "", "Amazon Music"))
+
+    def test_mac_falls_through_from_paused_fastplay_to_a_playing_browser(self):
+        rows = "S\tChrome\tPlaying\tTrack\tSinger\t\tDeezer"
+        with (
+            mock.patch.object(mac_fastplay, "current", return_value=("Local Track", "Paused")),
+            mock.patch.object(now_playing.mac_system, "command", return_value=rows),
+        ):
+            output, problem = now_playing.ask_mac("query", 0)
+        self.assertEqual(problem, "")
+        self.assertEqual(choose(parse(output)), Playing("Chrome", "Playing", "Track", "Singer", "", "Deezer"))
+        self.assertIn(Playing("FastPlay", "Paused", "Local Track"), parse(output))
+
+    def test_mac_fastplay_playing_needs_no_browser_access(self):
+        with (
+            mock.patch.object(mac_fastplay, "current", return_value=("Local Track", "Playing")),
+            mock.patch.object(now_playing.mac_system, "command") as command,
+        ):
+            output, problem = now_playing.ask_mac("query", 0)
+        command.assert_not_called()
+        self.assertEqual(problem, "")
+        self.assertEqual(parse(output), [Playing("FastPlay", "Playing", "Local Track")])
+
+    def test_mac_can_report_when_fastplay_permission_is_missing(self):
+        row = "S\tSafari\tPlaying\tGorilla Facts\t\t\tYouTube"
+        with (
+            mock.patch.object(
+                mac_fastplay, "current", side_effect=OSError("Accessibility permission needed")
+            ),
+            mock.patch.object(now_playing.mac_system, "command", side_effect=[row, ""]),
+        ):
+            self.assertEqual(now_playing.ask_mac("query", 0), (row, ""))
+            self.assertEqual(now_playing.ask_mac("query", 0), ("", "Accessibility permission needed"))
 
     def test_nothing(self):
         self.assertIsNone(choose(parse("")))

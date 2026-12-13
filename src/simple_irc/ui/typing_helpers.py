@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import difflib
 import re
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -144,7 +145,9 @@ class TypingHelpers:
 
     def on_key(self, event: wx.KeyEvent) -> None:
         code = event.GetKeyCode()
-        plain = not (event.ControlDown() or event.AltDown())
+        plain = not (
+            event.CmdDown() or event.AltDown() or (sys.platform == "darwin" and event.RawControlDown())
+        )
         if code == wx.WXK_TAB and plain and not event.ShiftDown():
             if self.tab():
                 return
@@ -162,7 +165,12 @@ class TypingHelpers:
             return  # kept Control+Enter lines thrown away (release 2.7)
         if code == wx.WXK_ESCAPE and plain and not event.ShiftDown() and self.escape_clears():
             return
-        word_key = code == wx.WXK_BACK and event.ControlDown() and not event.AltDown()
+        word_modifier = (
+            event.AltDown() and not (event.CmdDown() or event.RawControlDown())
+            if sys.platform == "darwin"
+            else event.ControlDown() and not event.AltDown()
+        )
+        word_key = code == wx.WXK_BACK and word_modifier
         if word_key and not event.ShiftDown() and self.frame.settings.ctrl_backspace:
             self.delete_word()  # release 4.81
             return

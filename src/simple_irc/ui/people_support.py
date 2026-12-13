@@ -20,6 +20,7 @@ move you; it catches up once you leave it, or go to another channel."""
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -250,7 +251,11 @@ class PeopleList:
             elif nick := self.chosen():
                 self.insert(nick)
             return
-        plain_control = event.ControlDown() and not (event.AltDown() or event.ShiftDown())
+        plain_control = (
+            event.RawControlDown() and not event.CmdDown()
+            if sys.platform == "darwin"
+            else event.ControlDown()
+        ) and not (event.AltDown() or event.ShiftDown())
         if plain_control and code in (ord("Q"), ord("P")):
             self.act(self.actions[0 if code == ord("Q") else 1][1])
             return

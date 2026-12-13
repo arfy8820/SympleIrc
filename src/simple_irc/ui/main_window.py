@@ -22,6 +22,7 @@ each in its own file:
 from __future__ import annotations
 
 import re
+import sys
 import threading
 import time
 import weakref
@@ -36,6 +37,7 @@ from simple_irc.network import dcc
 from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
 from simple_irc.protocol.links import short_links
 from simple_irc.settings import say_as
+from simple_irc.settings.key_bindings import spoken_key
 from simple_irc.settings.settings_store import (
     ServerProfile,
     Settings,
@@ -181,7 +183,7 @@ class MainFrame(wx.Frame):
 
         self.settings, settings_problem = read_settings()
         self.typing_names_said: dict[str, float] = {}  # person -> when the typing click said them
-        self.sound_files = sounds.make_sound_files() if sounds.winsound else {}
+        self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
         self.review = ReviewBuffer(self)
         self.links = LinkList(self)
@@ -283,6 +285,17 @@ class MainFrame(wx.Frame):
         # Speaking new messages (Alt+S) and your own (Alt+W) are in settings, on the
         # Speech tab, and the keys switch them (key_bindings.py).
         panel.SetSizer(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label
+
+            for control in (
+                self.windows_list,
+                self.window_tabs,
+                self.messages,
+                self.people_list,
+                self.input_box,
+            ):
+                label(control, control.GetName())
 
         self.build_menu()
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
@@ -304,7 +317,7 @@ class MainFrame(wx.Frame):
         else:
             self.add_message("Speech is ready, using " + str(speech.SPEAKER.name) + ".", speak=True)
             if not self.settings.speak_new:
-                self.review.speak_now("New messages are not spoken. Alt+S switches them on.")
+                self.review.speak_now(f"New messages are not spoken. {spoken_key('Alt+S')} switches them on.")
         if settings_problem:
             self.add_message(settings_problem, speak=True)
         self.input_box.SetFocus()
@@ -717,9 +730,11 @@ class MainFrame(wx.Frame):
 
     def build_menu(self) -> None:
         menu = wx.Menu()
-        actions_item = menu.Append(wx.ID_ANY, "Find an &action... (Control+K)")
-        missed_item = menu.Append(wx.ID_ANY, "What you &missed... (Control+M)")
-        settings_item = menu.Append(wx.ID_ANY, "&Settings...\tCtrl+,")
+        actions_item = menu.Append(wx.ID_ANY, f"Find an &action... ({spoken_key('Ctrl+K')})")
+        missed_item = menu.Append(wx.ID_ANY, f"What you &missed... ({spoken_key('Ctrl+M')})")
+        settings_item = menu.Append(
+            wx.ID_PREFERENCES if sys.platform == "darwin" else wx.ID_ANY, "&Settings...\tCtrl+,"
+        )
         register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
@@ -727,8 +742,6 @@ class MainFrame(wx.Frame):
         exit_item = menu.Append(wx.ID_EXIT, "E&xit")
         bar = wx.MenuBar()
         bar.Append(menu, "&File")
-        self.SetMenuBar(bar)
-        # Like the shortcuts, each menu item runs a slash command (shortcuts.py).
         self.menu_commands = {
             actions_item.GetId(): "/actions",
             missed_item.GetId(): "/missed",
@@ -738,8 +751,37 @@ class MainFrame(wx.Frame):
             logs_item.GetId(): "/logs",
             exit_item.GetId(): "/quit",
         }
+        if sys.platform == "darwin":
+            focus = wx.Menu()
+            for pane, name, key in (
+                ("input", "&Type a message", "I"),
+                ("messages", "Messa&ges", "M"),
+                ("people", "Pe&ople", "P"),
+                ("windows", "&Windows", "N"),
+            ):
+                item = focus.Append(wx.ID_ANY, f"{name}\tCtrl+Alt+{key}")
+                self.menu_commands[item.GetId()] = f"/focus {pane}"
+            bar.Append(focus, "&Go")
+        self.SetMenuBar(bar)
         for item_id, command in self.menu_commands.items():
             self.Bind(wx.EVT_MENU, lambda event, typed=command: self.commands.handle(typed), id=item_id)
+
+    def focus_pane(self, name: str) -> None:
+        control = {
+            "input": self.input_box,
+            "messages": self.messages,
+            "people": self.people_list,
+            "windows": self.windows_list,
+        }.get(name.strip().lower())
+        if control is None:
+            self.review.speak_now("Usage: /focus input, messages, people or windows.")
+            return
+        if control is self.windows_list and self.window_tabs.IsShown():
+            control = self.window_tabs
+        if control.IsShown():
+            control.SetFocus()
+        else:
+            self.review.speak_now(f"The {control.GetName().lower()} pane is hidden.")
 
     def set_speak_new(self, on: bool) -> bool:
         """Speak new messages, or not (Alt+S, /speech), and save it. Returns True if saved."""

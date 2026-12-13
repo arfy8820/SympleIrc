@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from support import FakeFrame, make_connection, registered
+from support import MAC, FakeFrame, make_connection, registered
 
 from simple_irc.settings import chat_logs
 from simple_irc.settings.chat_logs import log_path, logs_folder, safe_name
@@ -85,7 +85,8 @@ class SettingsTests(unittest.TestCase):
         self.assertTrue(settings.show_times and settings.chat_logs)
 
     def test_in_the_help(self):
-        for words in ("Control F", "F3", "Control T", "Slash logs", "slash find"):
+        primary = "Command" if MAC else "Control"
+        for words in (f"{primary} F", "F3", f"{primary} T", "Slash logs", "slash find"):
             self.assertIn(words, HELP)
 
 

@@ -18,6 +18,7 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from simple_irc.ui import mac_system
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
 
@@ -88,6 +89,8 @@ def pc_facts() -> tuple[float | None, tuple[int, int, int] | None, tuple[str, in
         status.dwLength = ctypes.sizeof(MemoryStatus)
         if kernel.GlobalMemoryStatusEx(ctypes.byref(status)):
             memory = (status.dwMemoryLoad, status.ullTotalPhys, status.ullAvailPhys)
+    elif sys.platform == "darwin":
+        up, memory = mac_system.uptime(), mac_system.memory()
     drive = os.environ.get("SYSTEMDRIVE", "C:") if sys.platform == "win32" else "/"
     try:
         usage = shutil.disk_usage(drive + "\\" if sys.platform == "win32" else drive)
@@ -154,8 +157,14 @@ def ask_netsh() -> str:
 def wifi(frame: MainFrame) -> None:
     """/wifi."""
     say = frame.review.speak_now
+    if sys.platform == "darwin":
+        try:
+            say(mac_system.wifi(), as_written=True)
+        except OSError as error:
+            say(f"Could not ask macOS about Wi-Fi: {error}")
+        return
     if sys.platform != "win32":
-        say("/wifi needs Windows.")
+        say("/wifi is unavailable on this platform.")
         return
     try:
         say(wifi_text(ask_netsh()), as_written=True)

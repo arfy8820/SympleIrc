@@ -35,13 +35,24 @@ class KeyTextTests(unittest.TestCase):
             with self.subTest(typed):
                 self.assertEqual(parse_key(typed), kept)
 
+    @unittest.skipUnless(support.MAC, "macOS keyboard conventions")
+    def test_mac_keystrokes(self):
+        from simple_irc.ui.shortcuts import wx_key
+
+        self.assertEqual(parse_key("Command+W"), "Ctrl+F4")
+        self.assertEqual(parse_key("Command+Option+3"), "Alt+3")
+        self.assertIsNone(parse_key("Command+Tab"))
+        self.assertEqual(wx_key("Ctrl+Tab"), (wx.ACCEL_RAW_CTRL, wx.WXK_TAB))
+        self.assertEqual(wx_key("Alt+3"), (wx.ACCEL_CTRL | wx.ACCEL_ALT, ord("3")))
+        self.assertEqual(spoken_key("Alt+Shift+Q"), "Command+Option+Shift+Q")
+
     def test_not_keys(self):
         for typed in ("", "Ctrl", "Ctrl+Shift", "Ctrl+Home", "Ctrl+é", "Ctrl+JK", "F13", "Ctrl+Up"):
             with self.subTest(typed):
                 self.assertIsNone(parse_key(typed))
 
     def test_said_with_control_in_full(self):
-        self.assertEqual(spoken_key("Ctrl+Shift+J"), "Control+Shift+J")
+        self.assertEqual(spoken_key("Ctrl+Shift+J"), "Command+Shift+J" if support.MAC else "Control+Shift+J")
 
     def test_keys_that_are_kept_clear(self):
         for key in (
@@ -137,20 +148,22 @@ class KeyWindowTests(WindowTestCase):
 
     def test_bind(self):
         self.typed("/bind Control+Shift+Z /msg nickserv ...")
-        self.assertEqual(self.speaker.spoken[-1], "Control+Shift+Z now does /msg nickserv ...")
+        self.assertEqual(self.speaker.spoken[-1], f"{spoken_key('Ctrl+Shift+Z')} now does /msg nickserv ...")
         self.assertEqual(self.saved[-1].key_bindings, (("Ctrl+Shift+Z", "/msg nickserv ..."),))
         self.press("Ctrl+Shift+Z")
         self.assertEqual(self.frame.input_box.GetValue(), "/msg nickserv ")
 
     def test_bind_says_what_a_key_did(self):
         self.typed("/bind ctrl shift t /help")
-        self.assertEqual(self.speaker.spoken[-1], "Control+Shift+T now does /help. It was /topic.")
+        self.assertEqual(
+            self.speaker.spoken[-1], f"{spoken_key('Ctrl+Shift+T')} now does /help. It was /topic."
+        )
         self.press("Ctrl+Shift+T")
         self.assertTrue(self.speaker.spoken[-1].startswith("Commands:"))
 
     def test_bind_a_script_alias(self):
         self.typed("/bind Alt+Shift+F12 /hi")
-        self.assertEqual(self.speaker.spoken[-1], "Alt+Shift+F12 now does /hi.")
+        self.assertEqual(self.speaker.spoken[-1], f"{spoken_key('Alt+Shift+F12')} now does /hi.")
         self.press("Alt+Shift+F12")
         self.assertIn("script alias works", self.lines()[-1])
 
@@ -160,8 +173,8 @@ class KeyWindowTests(WindowTestCase):
             ("/bind", "Usage: /bind key /command"),
             ("/bind Control+Shift+Z", "Usage: /bind key /command"),
             ("/bind Banana /help", "Banana is not a key I know."),
-            ("/bind Control+C /help", "Control+C is needed for typing"),
-            ("/bind Control+Alt+H /help", "Control+Alt keys are left for NVDA"),
+            ("/bind Control+C /help", f"{spoken_key('Ctrl+C')} is needed for typing"),
+            ("/bind Control+Alt+H /help", refused("Ctrl+Alt+H") or ""),
             ("/bind Control+Shift+Z /nonsense", "/nonsense is not a command."),
         ):
             with self.subTest(typed):
@@ -199,11 +212,11 @@ class KeyWindowTests(WindowTestCase):
         settle()
         table = key_table(())
         listed = [line.split(" ", 1)[1] for line in self.lines()[before:]]  # without the time
-        self.assertIn("Control+Shift+J: /join ...", listed)
-        self.assertIn("Alt+3: /window 3 (off in settings)", listed)
+        self.assertIn(f"{spoken_key('Ctrl+Shift+J')}: /join ...", listed)
+        self.assertIn(f"{spoken_key('Alt+3')}: /window 3 (off in settings)", listed)
         self.assertTrue(self.speaker.spoken[-1].startswith(f"{len(table)} shortcut keys"))
         self.typed("/keys control j")
-        self.assertEqual(self.speaker.spoken[-1], "Control+J: /jump")
+        self.assertEqual(self.speaker.spoken[-1], f"{spoken_key('Ctrl+J')}: /jump")
 
     def test_speak_next(self):
         self.sign_in()

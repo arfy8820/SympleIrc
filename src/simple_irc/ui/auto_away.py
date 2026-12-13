@@ -17,6 +17,7 @@ messages, but not spoken."""
 from __future__ import annotations
 
 import ctypes
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -35,7 +36,14 @@ class LastInput(ctypes.Structure):
 
 
 def idle_seconds() -> float | None:
-    """How long since any key or mouse was used, in any program; None where Windows cannot say."""
+    """How long since any key or mouse was used, in any program."""
+    if sys.platform == "darwin":
+        from simple_irc.ui import mac_system
+
+        try:
+            return mac_system.idle_seconds()
+        except OSError:
+            return None
     try:
         user32 = ctypes.windll.user32  # pyright: ignore[reportAttributeAccessIssue]
         kernel32 = ctypes.windll.kernel32  # pyright: ignore[reportAttributeAccessIssue]
@@ -51,6 +59,13 @@ def idle_seconds() -> float | None:
 def computer_locked() -> bool:
     """Whether the computer is locked (release 8.4): the desktop taking the keyboard is not
     your own, or cannot be opened at all. It only looks; it changes nothing."""
+    if sys.platform == "darwin":
+        from simple_irc.ui import mac_system
+
+        try:
+            return mac_system.locked()
+        except OSError:
+            return False
     try:
         user32 = ctypes.windll.user32  # pyright: ignore[reportAttributeAccessIssue]
         desk = user32.OpenInputDesktop(0, False, 0x0001)  # DESKTOP_READOBJECTS

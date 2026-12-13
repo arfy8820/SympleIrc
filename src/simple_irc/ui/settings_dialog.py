@@ -22,6 +22,7 @@ Some switches only work on servers that offer them (IRCv3, capabilities.py):
 history and echo (Window), hearing typing (Speech), sharing typing and read
 markers (Privacy). Alt keys only reach the tab you are on, so each tab has its own."""
 
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -271,16 +272,18 @@ class SettingsDialog(wx.Dialog):
         self.speak_with = wx.Choice(
             page, choices=[label for _, label, _ in speech.CHOICES], name="Speak with"
         )
-        self.speak_with.SetSelection(speech.CHOICE_KEYS.index(settings.speak_with))
+        self.speak_with.SetSelection(
+            speech.CHOICE_KEYS.index(settings.speak_with) if settings.speak_with in speech.CHOICE_KEYS else 0
+        )
         self.speak_with.Bind(wx.EVT_CHOICE, lambda event: self.fill_voices())
-        voice_label = wx.StaticText(page, label="&Voice, for a Windows voice")
-        self.voice_choice = wx.Choice(page, name="Voice, for a Windows voice")
+        voice_label = wx.StaticText(page, label="&Voice, for a system voice")
+        self.voice_choice = wx.Choice(page, name="Voice, for a system voice")
         self.saved_voice = settings.voice_name
         rate_label = wx.StaticText(
-            page, label="Speed of a Windows voice, from 0 to 100 (50 is its own spee&d)"
+            page, label="Speed of a system voice, from 0 to 100 (50 is its own spee&d)"
         )
         self.rate_box = wx.SpinCtrl(
-            page, min=0, max=100, initial=settings.voice_rate, name="Speed of a Windows voice"
+            page, min=0, max=100, initial=settings.voice_rate, name="Speed of a system voice"
         )
         self.test_voice_button = wx.Button(page, label="Try this voic&e")
         self.test_voice_button.Bind(wx.EVT_BUTTON, self.on_test_voice)
@@ -522,7 +525,11 @@ class SettingsDialog(wx.Dialog):
         # ---- Keys: reviewing and repeating messages ----
         page = pages["Keys"]
         self.review_box = self.check(
-            page, "Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)", settings.review_buffer
+            page,
+            "Enable hidden &review buffer (Command+Option+Shift+Up or Down)"
+            if sys.platform == "darwin"
+            else "Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)",
+            settings.review_buffer,
         )
         self.chat_box = self.check(
             page,
@@ -577,7 +584,11 @@ class SettingsDialog(wx.Dialog):
             page, "The reading keys say a quiet of 10 minutes or more before a message (&3)", settings.say_gap
         )
         self.repeat_box = self.check(
-            page, "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)", settings.repeat_shortcuts
+            page,
+            "Enable re&peat shortcuts (Command+1 to 9, Command+0)"
+            if sys.platform == "darwin"
+            else "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)",
+            settings.repeat_shortcuts,
         )
         self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
         self.window_tabs_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)  # tabs turn them on (9.11)
@@ -638,7 +649,11 @@ class SettingsDialog(wx.Dialog):
             page, "Ask before sending the same message twice in a row (&2)", settings.ask_repeat
         )
         self.ctrl_backspace_box = self.check(  # release 4.81
-            page, "Control+Backspace deletes the word before the cursor (&4)", settings.ctrl_backspace
+            page,
+            "Option+Delete speaks the word it deletes (&4)"
+            if sys.platform == "darwin"
+            else "Control+Backspace deletes the word before the cursor (&4)",
+            settings.ctrl_backspace,
         )
         self.enter_reads_box = self.check(  # release 4.89
             page, "Enter in an empty typing box reads the next message (&5)", settings.enter_reads
@@ -756,7 +771,7 @@ class SettingsDialog(wx.Dialog):
         page = pages["Notifications"]
         self.toasts_box = self.check(
             page,
-            "Show a &Windows notification for mentions and private messages when the program is not in front",
+            "Show a &desktop notification for mentions and private messages when the program is not in front",
             settings.toasts,
         )
         self.toast_message_box = self.check(
@@ -764,17 +779,21 @@ class SettingsDialog(wx.Dialog):
         )
         self.flash_box = self.check(
             page,
-            "&Flash the taskbar button for mentions and private messages when the program is not in front",
+            "&Bounce the Dock icon for mentions and private messages when the program is not in front"
+            if sys.platform == "darwin"
+            else "&Flash the taskbar button for mentions and private messages in the background",
             settings.flash_taskbar,
         )
         self.tray_box = self.check(
             page,
-            "&Keep running in the system tray when the window is closed (/quit really closes)",
+            "&Keep running in the Dock when the window is closed (Command+Q quits)"
+            if sys.platform == "darwin"
+            else "&Keep running in the system tray when the window is closed (/quit really closes)",
             settings.tray,
         )
         self.song_changes_box = self.check(  # release 4.1
             page,
-            "Tell me when the song &playing changes, in Spotify, YouTube and others (nothing is sent)",
+            "Tell me when the song &playing changes (nothing is sent)",
             settings.song_changes,
         )
         self.hourly_time_box = self.check(  # release 4.18
@@ -1030,6 +1049,10 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label_named_fields
+
+            label_named_fields(self)
 
         self.on_review_toggle(None)
         self.on_buffers_toggle(None)

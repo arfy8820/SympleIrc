@@ -132,7 +132,7 @@ class VoiceWindowTests(WindowTestCase):
         self.frame.commands.handle("/channelvoice")
         self.assertIn("#test is spoken as everything else is", self.speaker.spoken[-1])
         self.frame.commands.handle("/channelvoice list")
-        self.assertIn("2 Windows voices: 1, Microsoft David. 2, Microsoft Zira.", self.speaker.spoken[-1])
+        self.assertIn("2 system voices: 1, Microsoft David. 2, Microsoft Zira.", self.speaker.spoken[-1])
         self.frame.commands.handle("/channelvoice 2 70")
         self.assertEqual(
             self.speaker.spoken[-1], "New messages in #test are now spoken by Microsoft Zira, at speed 70."

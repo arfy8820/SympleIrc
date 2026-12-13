@@ -4,6 +4,7 @@
 import os
 import socket
 import struct
+import subprocess
 import tempfile
 import threading
 import time
@@ -124,7 +125,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertIn("such as 5000-5010", dcc_choices.ports_problem("lots"))
 
     def test_folder_and_address(self):
-        self.assertEqual(dcc_choices.folder_problem("C:\\Files"), "")
+        self.assertEqual(dcc_choices.folder_problem(support.DCC_FOLDER), "")
         self.assertIn("this computer", dcc_choices.folder_problem("\\\\pc\\share"))
         self.assertIn("full path", dcc_choices.folder_problem("Files"))
         self.assertEqual(dcc_choices.address_problem("203.0.113.7"), "")
@@ -134,10 +135,10 @@ class ChoiceTests(unittest.TestCase):
 
     def test_the_settings_file_is_checked(self):
         good = settings_from_data(
-            {"dcc_folder": "C:\\Files", "dcc_ports": "5000 - 5010", "dcc_address": "8.8.8.8"}
+            {"dcc_folder": support.DCC_FOLDER, "dcc_ports": "5000 - 5010", "dcc_address": "8.8.8.8"}
         )
         self.assertEqual(
-            (good.dcc_folder, good.dcc_ports, good.dcc_address), ("C:\\Files", "5000-5010", "8.8.8.8")
+            (good.dcc_folder, good.dcc_ports, good.dcc_address), (support.DCC_FOLDER, "5000-5010", "8.8.8.8")
         )
         bad = settings_from_data({"dcc_folder": "\\\\pc\\x", "dcc_ports": "21", "dcc_address": 7})
         self.assertEqual((bad.dcc_folder, bad.dcc_ports, bad.dcc_address), ("", "", ""))
@@ -384,8 +385,12 @@ class ReceivingTests(TransferTestCase):
         self.assertEqual(transfer.state, dcc.DONE)
         self.assertIn("Received notes.txt from bob, 293 kilobytes.", self.conn.frame.last().text)
         self.assertEqual(list(self.folder.glob("*.part")), [])
-        with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
-            self.assertIn("ZoneId=3", mark.read())  # Windows warns before running it
+        if support.MAC:
+            mark = subprocess.check_output(["/usr/bin/xattr", "-p", "com.apple.quarantine", str(saved)])
+            self.assertIn(b"SimpleIRC", mark)
+        else:
+            with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
+                self.assertIn("ZoneId=3", mark.read())
 
     def test_a_file_that_stops_short_keeps_its_part(self):
         acks = []

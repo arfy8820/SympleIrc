@@ -42,9 +42,10 @@ class EndsMentionsPositionTests(WindowTestCase):
         self.talk(conn)
         event = mock.Mock()
         event.GetKeyCode.return_value = wx.WXK_END
-        event.ControlDown.return_value = False
+        event.CmdDown.return_value = support.MAC
+        event.RawControlDown.return_value = False
         event.AltDown.return_value = True
-        event.ShiftDown.return_value = True
+        event.ShiftDown.return_value = not support.MAC
         self.frame.review.on_key(event)
         self.assertEqual(self.said(), "Newest. Local, carol: plain two")
         event.Skip.assert_not_called()

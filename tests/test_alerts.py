@@ -155,7 +155,7 @@ class TrayTests(WindowTestCase):
         self.frame.Close()
         settle()
         self.assertFalse(self.frame.IsShown(), "hidden, not closed")
-        self.assertIn("still running in the system tray", self.speaker.spoken[-1])
+        self.assertIn("still running", self.speaker.spoken[-1])
         self.frame.alerts.bring_back()
         self.assertTrue(self.frame.IsShown())
         self.frame.commands.handle("/quit")

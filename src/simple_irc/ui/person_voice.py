@@ -1,12 +1,12 @@
-"""A Windows voice for one person's messages (release 4.94).
+"""A system voice for one person's messages (release 4.94).
 
-Their new messages are spoken by a Windows voice of its own, at a speed of its
+Their new messages are spoken by a system voice of its own, at a speed of its
 own, so you know who is talking without hearing the name. It comes before a
 channel's own voice (/channelvoice). Everything else is spoken as before. Kept
 in the settings for each server, by nickname.
 
   /personvoice               say who has a voice of their own
-  /personvoice list          say the Windows voices, numbered
+  /personvoice list          say the system voices, numbered
   /personvoice bob           say bob's voice
   /personvoice bob 2         use the second for bob, at its own speed (50)
   /personvoice bob 2 70      use the second, at speed 70 (0 to 100)
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 USAGE = (
-    "Usage: /personvoice list says the Windows voices. /personvoice, a name and a number has "
+    "Usage: /personvoice list says the system voices. /personvoice, a name and a number has "
     "that voice speak their messages, and a speed from 0 to 100 after it changes how fast. "
     "/personvoice, a name and speed and a number changes only the speed, and "
     "/personvoice, a name and off goes back to your usual speech."
@@ -53,10 +53,10 @@ def command(frame: MainFrame, argument: str) -> None:
         return
     if [word.lower() for word in words] == ["list"]:
         if not voices:
-            say("No Windows voices were found on this computer.")
+            say("No system voices were found on this computer.")
             return
         listed = ". ".join(f"{n}, {name}" for n, name in enumerate(voices, 1))
-        say(f"{len(voices)} Windows voices: {listed}. /personvoice, a name and a number uses one.")
+        say(f"{len(voices)} system voices: {listed}. /personvoice, a name and a number uses one.")
         return
     who, rest = words[0], [word.lower() for word in words[1:]]
     current = place_voice(table, server, who)

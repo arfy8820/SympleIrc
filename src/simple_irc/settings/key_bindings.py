@@ -11,10 +11,19 @@ does nothing."""
 
 from __future__ import annotations
 
+import sys
+
 FINISH = " ..."  # a command ending in this is put in the typing box, not run
 
 MODIFIERS = ("Ctrl", "Alt", "Shift")  # in the order they are written
 MODIFIER_WORDS = {"ctrl": "Ctrl", "control": "Ctrl", "ctl": "Ctrl", "alt": "Alt", "shift": "Shift"}
+MAC_KEYS = {
+    "Ctrl+Tab": "RawCtrl+Tab",
+    "Ctrl+Shift+Tab": "RawCtrl+Shift+Tab",
+    "Ctrl+F4": "Ctrl+W",
+    "Ctrl+F5": "Ctrl+Alt+Shift+F5",
+}
+MAC_MODIFIERS = MODIFIER_WORDS | {"cmd": "Cmd", "command": "Cmd", "option": "Alt"}
 NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgdn": "PageDown", "tab": "Tab"}
 NAMED_KEYS |= {"enter": "Enter", "return": "Enter", "delete": "Delete", "del": "Delete"}
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
@@ -220,11 +229,48 @@ def parse_key(text: str) -> str | None:
     """A key as typed ("control shift j", "Ctrl+Page Up", "F5") written the one
     way it is kept ("Ctrl+Shift+J"), or None if it is not a key that can be used."""
     words = text.replace("+", " ").replace("-", " ").lower().split()
+    if sys.platform == "darwin":
+        return parse_mac_key(words)
+    return parse_parts(words, MODIFIER_WORDS)
+
+
+def mac_key(key: str) -> str:
+    if key in MAC_KEYS:
+        return MAC_KEYS[key]
+    # Leave Option with printable keys available for composing text.
+    if key.startswith("Alt+") and len(key.rsplit("+", 1)[1]) == 1:
+        return "Ctrl+" + key
+    return key
+
+
+def portable_mac_key(native: str) -> str:
+    for portable, alternate in MAC_KEYS.items():
+        if alternate == native:
+            return portable
+    if native.startswith("Ctrl+Alt+") and len(native.rsplit("+", 1)[1]) == 1:
+        return native.removeprefix("Ctrl+")
+    return native
+
+
+def parse_mac_key(words: list[str]) -> str | None:
+    key = parse_parts(words, MAC_MODIFIERS)
+    if key is None:
+        return None
+    *mods, name = key.split("+")
+    if "Cmd" not in mods:
+        return key
+    if name == "Tab":
+        return None  # Command+Tab belongs to macOS
+    native = "+".join([*(part for part in MODIFIERS if part == "Ctrl" or part in mods), name])
+    return portable_mac_key(native)
+
+
+def parse_parts(words: list[str], modifiers: dict[str, str]) -> str | None:
     found: set[str] = set()
     rest: list[str] = []
     for word in words:
-        if word in MODIFIER_WORDS and not rest:
-            found.add(MODIFIER_WORDS[word])
+        if word in modifiers and not rest:
+            found.add(modifiers[word])
         else:
             rest.append(word)
     name = "".join(rest)
@@ -236,12 +282,15 @@ def parse_key(text: str) -> str | None:
         key = NAMED_KEYS[name]
     else:
         return None
-    return "+".join([m for m in MODIFIERS if m in found] + [key])
+    return "+".join([m for m in (*MODIFIERS, "Cmd") if m in found] + [key])
 
 
 def spoken_key(key: str) -> str:
     """How a key is said: "Control+Shift+J"."""
     names = {"Ctrl": "Control", "PageUp": "Page Up", "PageDown": "Page Down"}
+    if sys.platform == "darwin":
+        names.update(Ctrl="Command", Alt="Option", RawCtrl="Control", RawAlt="Option")
+        key = mac_key(key)
     return "+".join(names.get(part, part) for part in key.split("+"))
 
 
@@ -251,6 +300,8 @@ def refused(key: str) -> str | None:
     *mods, name = key.split("+")
     function_key = name.startswith("F") and name[1:].isdigit()
     if "Ctrl" in mods and "Alt" in mods:
+        if sys.platform == "darwin":
+            return "Use Command and Option for Mac shortcuts."
         return "Control+Alt keys are left for NVDA and other programs."
     if key in MENU_KEYS:
         return f"{spoken_key(key)} opens the settings window."
@@ -264,6 +315,8 @@ def refused(key: str) -> str | None:
         return f"{spoken_key(key)} belongs to Windows."
     if mods == ["Ctrl"] and name in "ACVXZY" and len(name) == 1:
         return f"{spoken_key(key)} is needed for typing: cut, copy, paste, undo and select all."
+    if sys.platform == "darwin" and key in ("Ctrl+H", "Ctrl+W"):
+        return f"{spoken_key(key)} belongs to macOS or the window."
     if mods == ["Ctrl"] and name in ("Q", "P"):
         return f"{spoken_key(key)} talks to someone in the people list."
     return None

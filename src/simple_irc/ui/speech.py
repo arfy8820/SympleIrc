@@ -16,6 +16,7 @@ it on the braille display. A Windows voice has no braille, so it only speaks."""
 from __future__ import annotations
 
 import contextlib
+import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -34,23 +35,42 @@ CHOICES: tuple[tuple[str, str, str | None], ...] = (
     ("onecore", "A Windows voice (the newer ones)", "OneCore"),
     ("sapi", "A Windows voice (the older SAPI ones)", "SAPI"),
 )
+if sys.platform == "darwin":
+    CHOICES = (
+        ("auto", "Automatic: VoiceOver if it is running, otherwise a macOS voice", None),
+        ("voiceover", "VoiceOver", "VoiceOver"),
+        ("avspeech", "A macOS voice", "AVSpeech"),
+    )
 CHOICE_KEYS = tuple(key for key, _, _ in CHOICES)
-ENGINES = ("onecore", "sapi")  # the ones with voices and speeds of their own
+ENGINES = (
+    ("avspeech",) if sys.platform == "darwin" else ("onecore", "sapi")
+)  # the ones with voices and speeds of their own
 DEFAULT_RATE = 50  # 0 to 100; 50 is the voice's own speed
 
-PRISM_CONTEXT: Context | None
-SPEAKER: Backend | None  # None when the library is missing or nothing can speak
-try:
-    import prism
+PRISM_CONTEXT: Context | None = None
+SPEAKER: Backend | None = None
+SPEAK_ERROR = ""
 
-    PRISM_CONTEXT = prism.Context()
-    SPEAKER = PRISM_CONTEXT.create_best()
-except Exception as error:
-    PRISM_CONTEXT = None
-    SPEAKER = None
-    SPEAK_ERROR = str(error)
-else:
-    SPEAK_ERROR = ""
+
+def initialise() -> None:
+    """On macOS, start Prism after wx has initialised AppKit."""
+    global PRISM_CONTEXT, SPEAKER, SPEAK_ERROR
+    if PRISM_CONTEXT is not None:
+        return
+    try:
+        import prism
+
+        context = prism.Context()
+        SPEAKER = context.create_best()
+    except Exception as error:
+        SPEAK_ERROR = str(error)
+    else:
+        PRISM_CONTEXT = context
+        SPEAK_ERROR = ""
+
+
+if sys.platform != "darwin":
+    initialise()
 
 
 def label_of(choice: str) -> str:
@@ -61,6 +81,8 @@ def create(choice: str) -> Backend:
     """A new speaker of the chosen kind. Raises if it cannot be used."""
     if PRISM_CONTEXT is None:
         raise RuntimeError(SPEAK_ERROR or "the speech library did not load")
+    if choice not in CHOICE_KEYS:
+        raise ValueError("this speech backend is unavailable on this platform")
     name = next((name for key, _, name in CHOICES if key == choice), None)
     if name is None:
         return PRISM_CONTEXT.create_best()

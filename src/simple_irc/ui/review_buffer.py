@@ -4,6 +4,7 @@ Ctrl with the arrow keys steps through history."""
 from __future__ import annotations
 
 import re
+import sys
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
@@ -227,19 +228,36 @@ class ReviewBuffer:
                 return
         settings = self.frame.settings
         code = event.GetKeyCode()
-        control, alt, shift = event.ControlDown(), event.AltDown(), event.ShiftDown()
-        if settings.review_buffer and control and not alt and not shift and code in (wx.WXK_UP, wx.WXK_DOWN):
+        control, alt, shift = event.CmdDown(), event.AltDown(), event.ShiftDown()
+        if sys.platform == "darwin":
+            if event.RawControlDown():
+                event.Skip()
+                return
+            if shift and not (control or alt) and code == wx.WXK_F10:
+                focused = wx.Window.FindFocus()
+                if focused in (self.frame.messages, self.frame.people_list):
+                    assert focused is not None
+                    menu = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, focused.GetId())
+                    menu.SetEventObject(focused)
+                    focused.GetEventHandler().ProcessEvent(menu)
+                    return
+            all_modifiers = control and alt and shift
+            chat_modifiers = control and alt and not shift
+        else:
+            all_modifiers = control and not alt and not shift
+            chat_modifiers = alt and shift and not control
+        if settings.review_buffer and all_modifiers and code in (wx.WXK_UP, wx.WXK_DOWN):
             self.step("all", -1 if code == wx.WXK_UP else 1)
             return
-        chat_key = alt and shift and not control and code in (wx.WXK_LEFT, wx.WXK_RIGHT)
+        chat_key = chat_modifiers and code in (wx.WXK_LEFT, wx.WXK_RIGHT)
         if settings.review_buffer and settings.chat_arrows and chat_key:
             self.step("chat", -1 if code == wx.WXK_LEFT else 1)
             return
-        person_key = alt and shift and not control and code in (wx.WXK_UP, wx.WXK_DOWN)
+        person_key = chat_modifiers and code in (wx.WXK_UP, wx.WXK_DOWN)
         if settings.review_buffer and person_key:  # release 4.25, also /follow
             self.follow(-1 if code == wx.WXK_UP else 1)
             return
-        end_key = alt and shift and not control and code in (wx.WXK_HOME, wx.WXK_END)
+        end_key = chat_modifiers and code in (wx.WXK_HOME, wx.WXK_END)
         if settings.review_buffer and end_key:  # release 4.28, also /oldest and /newest
             self.go_to_end(code == wx.WXK_END)
             return

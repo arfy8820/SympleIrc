@@ -18,11 +18,12 @@ than doing something, so they are keys only."""
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.settings.key_bindings import FINISH, key_table
+from simple_irc.settings.key_bindings import FINISH, key_table, mac_key
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -35,10 +36,12 @@ KEY_CODES |= {f"F{n}": getattr(wx, f"WXK_F{n}") for n in range(1, 13)}
 
 def wx_key(key: str) -> tuple[int, int]:
     """The flags and key code for a key written as "Ctrl+Shift+J"."""
+    if sys.platform == "darwin":
+        key = mac_key(key)
     *mods, name = key.split("+")
     flags = wx.ACCEL_NORMAL
     for mod in mods:
-        flags |= MODIFIER_FLAGS[mod]
+        flags |= wx.ACCEL_RAW_CTRL if mod == "RawCtrl" else MODIFIER_FLAGS[mod]
     return flags, KEY_CODES.get(name) or ord(name)
 
 

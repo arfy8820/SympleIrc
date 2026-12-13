@@ -7,6 +7,8 @@ from unittest import mock
 
 import wx
 
+import support
+
 from test_window import WindowTestCase, alt_key, check_labels, settle
 
 
@@ -139,7 +141,10 @@ class PeopleTests(PeopleTestCase):
     def press(self, letter, control=True, shift=False):
         key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
         key.SetKeyCode(ord(letter))
-        key.SetControlDown(control)
+        if support.MAC:
+            key.SetRawControlDown(control)
+        else:
+            key.SetControlDown(control)
         key.SetShiftDown(shift)
         key.SetEventObject(self.frame.people_list)
         self.frame.people_list.GetEventHandler().ProcessEvent(key)

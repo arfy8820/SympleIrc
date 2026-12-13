@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 import support
-from support import make_connection
+from support import MAC, make_connection
 
 from simple_irc.network import known_certificates
 from simple_irc.settings import backup, secret
@@ -81,6 +81,7 @@ class LockMoreTests(unittest.TestCase):
         self.assertEqual(server.channels, "#linux, #secret", "the names without passwords")
         self.assertIn("could not be unlocked", problem)
 
+    @unittest.skipIf(MAC, "Only Windows falls back to plain secrets")
     def test_windows_cannot_lock_so_kept_as_it_is(self):
         with mock.patch.object(secret, "lock", return_value=None):
             settings, text = self.save(True)

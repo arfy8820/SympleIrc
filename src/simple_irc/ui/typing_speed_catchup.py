@@ -3,7 +3,7 @@
 
   /typing     who is typing in the channel or conversation you are in right
               now, on servers that share it (IRCv3 typing)
-  /faster     Alt+Shift+F: the program's own Windows voice a step faster;
+  /faster     Alt+Shift+F: the program's own system voice a step faster;
   /slower     Alt+Shift+S: a step slower. Kept, like the Speech tab's speed.
               A screen reader keeps its own speed.
   /catchup    what was said in the channel you are in while you were last away
@@ -60,7 +60,7 @@ def change_speed(frame: MainFrame, step: int) -> None:
     say = frame.review.speak_now
     settings = frame.settings
     if settings.speak_with not in speech.ENGINES:
-        say("Your screen reader keeps its own speed. These change a Windows voice, chosen on the Speech tab.")
+        say("Your screen reader keeps its own speed. These change a system voice, chosen on the Speech tab.")
         return
     rate = max(0, min(100, settings.voice_rate + step))
     if rate == settings.voice_rate:
