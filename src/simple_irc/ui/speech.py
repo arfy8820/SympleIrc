@@ -53,7 +53,7 @@ SPEAK_ERROR = ""
 
 
 def initialise() -> None:
-    """On macOS, start Prism after wx has initialised AppKit."""
+    """On macOS, select the backend after the first window is shown."""
     global PRISM_CONTEXT, SPEAKER, SPEAK_ERROR
     if PRISM_CONTEXT is not None:
         return
