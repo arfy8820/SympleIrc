@@ -1,4 +1,4 @@
-"""Start the client with uv run --locked --no-dev main.py from the project folder.
+"""Start the client with python main.py from the project folder.
 The standalone Windows and Mac builds use this entry point too.
 
 With --check, nothing opens: it only checks that everything the program needs

@@ -129,7 +129,7 @@ class ReadingTests(unittest.TestCase):
 def answered(text: str):
     """find_playing, answering at once with what the script printed."""
 
-    def fake(then):
+    def fake(then, *, fastplay_window=False):
         then(choose(parse(text)), "")
 
     return mock.patch("simple_irc.ui.now_playing.find_playing", fake)
@@ -178,7 +178,7 @@ class CommandTests(WindowTestCase):
         self.assertIn("Usage: /nowplaying", self.speaker.spoken[-1])
 
     def test_a_problem_is_said(self):
-        def fake(then):
+        def fake(then, *, fastplay_window=False):
             then(None, "PowerShell could not answer")
 
         with mock.patch("simple_irc.ui.now_playing.find_playing", fake):
@@ -186,6 +186,18 @@ class CommandTests(WindowTestCase):
         self.assertEqual(
             self.speaker.spoken[-1], "Could not find out what is playing: PowerShell could not answer"
         )
+
+    def test_windows_fastplay_window_lookup_is_opt_in(self):
+        from dataclasses import replace
+
+        with mock.patch.object(now_playing, "in_background") as background:
+            self.frame.commands.handle("/nowplaying me")
+            self.assertNotIn("Get-Process -Name FastPlay", background.call_args.args[0])
+            self.frame.settings = replace(self.frame.settings, fastplay_window=True)
+            self.frame.commands.handle("/nowplaying me")
+            self.assertIn("Get-Process -Name FastPlay", background.call_args.args[0])
+            self.frame.song_watch.look()
+            self.assertIn("Get-Process -Name FastPlay", background.call_args.args[0])
 
     def test_asks_in_the_background(self):
         got = []
@@ -308,6 +320,20 @@ class SongWatchTests(WindowTestCase):
             self.assertFalse(dialog.song_changes_box.GetValue())
             dialog.song_changes_box.SetValue(True)
             self.assertTrue(dialog.get_settings().song_changes)
+        finally:
+            dialog.Destroy()
+
+    def test_windows_fastplay_option_is_off_by_default(self):
+        from simple_irc.ui.settings_dialog import SettingsDialog
+
+        with mock.patch("simple_irc.ui.settings_dialog.sys.platform", "win32"):
+            dialog = SettingsDialog(self.frame, self.frame.settings)
+        try:
+            box = dialog.fastplay_window_box
+            assert box is not None
+            self.assertFalse(box.GetValue())
+            box.SetValue(True)
+            self.assertTrue(dialog.get_settings().fastplay_window)
         finally:
             dialog.Destroy()
 

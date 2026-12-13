@@ -1,4 +1,4 @@
-"""Start Simple IRC Client from this folder with uv run --locked --no-dev main.py.
+"""Start Simple IRC Client from this folder with python main.py.
 
 Load the client from src without installing it as a package."""
 

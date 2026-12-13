@@ -1,6 +1,6 @@
 """Build a standalone Mac app and zip for the current Python architecture.
 
-uv run --locked --group build build_macos.py
+python build_macos.py
 """
 
 import platform

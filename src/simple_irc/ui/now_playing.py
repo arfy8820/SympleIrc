@@ -96,13 +96,19 @@ function Tell($s) {
   "S`t" + ($fields -join "`t")
 }
 """
-SCRIPT = (
+SESSIONS = (
     HEAD
     + r"""
 $sessions = $mgr.GetSessions()
 foreach ($s in $sessions) {
   try { Tell $s } catch { }
 }
+"""
+)
+WINDOW_TITLES = r"""
+Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
+"""
+FASTPLAY_WINDOW = r"""
 # FastPlay handles the media keys directly on Windows. Its native status bar exposes
 # playback state through the Win32 accessibility provider.
 if (-not ($sessions | Where-Object { $_.SourceAppUserModelId -match 'fastplay' })) {
@@ -126,9 +132,7 @@ if (-not ($sessions | Where-Object { $_.SourceAppUserModelId -match 'fastplay' }
     } catch { }
   }
 }
-Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
 """
-)
 # /media: {DO} and {WAIT} are filled in. NONE: no player; F: the player said no.
 MEDIA_SCRIPT = (
     HEAD
@@ -196,7 +200,8 @@ if ($delta -ne 0) {
 """
 )
 MT = "Windows.Media.Control.GlobalSystemMediaTransportControlsSession"
-SCRIPT = SCRIPT.replace("{MT}", MT)
+SCRIPT = (SESSIONS + WINDOW_TITLES).replace("{MT}", MT)
+SCRIPT_WITH_FASTPLAY = (SESSIONS + FASTPLAY_WINDOW + WINDOW_TITLES).replace("{MT}", MT)
 MEDIA_SCRIPT = MEDIA_SCRIPT.replace("{MT}", MT)
 TOGGLE_SCRIPT = TOGGLE_SCRIPT.replace("{MT}", MT)
 TIMELINE_SCRIPT = TIMELINE_SCRIPT.replace("{MT}", MT)
@@ -400,9 +405,10 @@ def in_background(
     threading.Thread(target=work, daemon=True).start()
 
 
-def find_playing(then: Callable[[Playing | None, str], None]) -> None:
+def find_playing(then: Callable[[Playing | None, str], None], *, fastplay_window: bool = False) -> None:
     """Find playback in the background and return the result on the window thread."""
-    in_background(SCRIPT, lambda output, problem: then(choose(parse(output)), problem))
+    script = SCRIPT_WITH_FASTPLAY if sys.platform == "win32" and fastplay_window else SCRIPT
+    in_background(script, lambda output, problem: then(choose(parse(output)), problem))
 
 
 def heard(playing: Playing) -> str:
@@ -484,7 +490,7 @@ def now_playing(frame: MainFrame, argument: str) -> None:
             own = "* " + conn.nick + " " + text
             conn.show_own(conn.channel_label(channel, own), channel, own)
 
-    find_playing(then)
+    find_playing(then, fastplay_window=frame.settings.fastplay_window)
 
 
 def media_answer(output: str) -> str:
@@ -632,7 +638,7 @@ class SongWatch:
     def look(self, event: wx.TimerEvent | None = None) -> None:
         if not self.busy:
             self.busy = True
-            find_playing(self.got)
+            find_playing(self.got, fastplay_window=self.frame.settings.fastplay_window)
 
     def got(self, playing: Playing | None, problem: str) -> None:
         """What plays now: said if it is new and playing."""

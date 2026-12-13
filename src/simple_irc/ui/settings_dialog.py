@@ -796,7 +796,14 @@ class SettingsDialog(wx.Dialog):
         )
         self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
         alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box]
-        self.lay_out(page, [*alerts, self.song_changes_box, self.hourly_time_box])
+        media = [self.song_changes_box]
+        self.fastplay_window_box = None
+        if sys.platform == "win32":
+            self.fastplay_window_box = self.check(
+                page, "Read the FastPlay &window for playback reporting", settings.fastplay_window
+            )
+            media.append(self.fastplay_window_box)
+        self.lay_out(page, [*alerts, *media, self.hourly_time_box])
 
         # ---- Friends: who you hear come and go (/notify, notify.py) ----
         page = pages["Friends"]
@@ -1489,6 +1496,11 @@ class SettingsDialog(wx.Dialog):
             flash_taskbar=self.flash_box.GetValue(),
             tray=self.tray_box.GetValue(),
             song_changes=self.song_changes_box.GetValue(),
+            fastplay_window=(
+                self.fastplay_window_box.GetValue()
+                if self.fastplay_window_box is not None
+                else self.original.fastplay_window
+            ),
             hourly_time=self.hourly_time_box.GetValue(),
             away_minutes=self.away_minutes_box.GetValue(),
             missed_summary=self.missed_box.GetValue(),

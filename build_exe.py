@@ -2,10 +2,10 @@
 installed, in a folder with the guide, the licences and the release notes, a
 zip of that folder, and an installer. From this folder, type:
 
-    uv run --locked --group build build_exe.py
+    .venv\\Scripts\\python build_exe.py
 
-The build dependency group installs PyInstaller. Inno Setup 6 makes the
-installer (winget install JRSoftware.InnoSetup). Without Inno Setup the script
+It needs PyInstaller (python -m pip install pyinstaller), and Inno Setup 6 for
+the installer (winget install JRSoftware.InnoSetup); without Inno Setup it
 still makes the folder and the zip. When it is done:
 
     dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,

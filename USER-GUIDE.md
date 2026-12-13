@@ -46,8 +46,8 @@ option to keep the app running in the Dock after you close the window.
 
 1. Start the program. On Windows, run the installer or open SimpleIRC.exe
    from the release zip. On macOS, unzip the archive for your Mac and open
-   SimpleIRC.app. If you are running from source on either system, install
-   uv and run `uv run --locked --no-dev main.py` from the project folder.
+   SimpleIRC.app. For a source checkout on either platform, follow the
+   [source setup](README.md#run-from-source) and run `python main.py`.
 
 2. Choose your nickname. The program asks for the name people will see you
    as. Type one, such as your first name and a number, and press Enter. If
@@ -802,10 +802,15 @@ ago, and what it said. Control+Shift+F9 then answers it.
 as an action, such as "* Apple is listening to Song by Artist on YouTube".
 On Windows it works with players that publish a system media session,
 including Spotify, VLC and browsers. On macOS it reads Music, Spotify and
-playing VLC tracks through Automation. Both versions also read FastPlay's
+playing VLC tracks through Automation. Both versions can read FastPlay's
 track title and playback status from its main window. Keep that window
-available and turn on FastPlay's "Show track name in window title" option. On macOS, allow Simple IRC in System Settings, Privacy & Security,
-Accessibility. For a source run, macOS may list Terminal or Python there.
+available and turn on FastPlay's "Show track name in window title" option.
+
+On Windows, enable "Read the FastPlay window for playback reporting" on
+Simple IRC's Notifications tab. This is off until you turn it on. It applies
+both to /nowplaying and to song change announcements. On macOS, allow
+Simple IRC in System Settings, Privacy & Security, Accessibility. For a
+source run, macOS may list Terminal or Python there.
 
 On macOS, Simple IRC can also check open media tabs in Safari, Chrome, Edge,
 Brave, Vivaldi and Opera. It checks YouTube, YouTube Music, Deezer, Amazon
@@ -900,8 +905,8 @@ works without it.
 
 On macOS 11 or later, unzip the release for Apple silicon (arm64) or Intel
 (x86_64) and open SimpleIRC.app. For a source checkout on either platform,
-install uv and run `uv run --locked --no-dev main.py` from the project folder.
-uv sets up Python and the dependencies for you.
+follow the [source setup](README.md#run-from-source) and run `python main.py`
+from the project folder.
 
 The first time, it asks for your nickname: the name people see you as. Type
 one and press Enter. A nickname can use letters, digits and _ - [ ] \ ` ^ { } |

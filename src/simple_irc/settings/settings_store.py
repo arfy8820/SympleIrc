@@ -294,6 +294,7 @@ class Settings:
     # Release 4.0, /nowplaying words: your own words instead of "is listening to"; "" for those.
     now_playing_words: str = ""
     # Release 4.1, Notifications tab, off at first: say a new song when one starts (now_playing.py).
+    fastplay_window: bool = False  # opt in to reading the FastPlay window on Windows
     song_changes: bool = False
     # Release 4.8, /todo: your to-do list, in the order added.
     todos: tuple[str, ...] = ()
