@@ -806,15 +806,15 @@ class SettingsDialog(wx.Dialog):
             settings.cursor_to_typing,
         )
         self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
-        alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box, self.notes_stay_back_box]
+        alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box]
+        alerts.append(self.notes_stay_back_box)
         later = [self.song_changes_box, self.hourly_time_box, self.cursor_to_typing_box]
         self.fastplay_window_box = None
         if sys.platform == "win32":
             self.fastplay_window_box = self.check(
                 page, "Read the FastPlay &window for playback reporting", settings.fastplay_window
             )
-            media.append(self.fastplay_window_box)
-        self.lay_out(page, [*alerts, *media, self.hourly_time_box, *later])
+        self.lay_out(page, [*alerts, self.fastplay_window_box, self.hourly_time_box, *later])
 
 
         # ---- Friends: who you hear come and go (/notify, notify.py) ----
