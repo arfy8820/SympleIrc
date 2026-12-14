@@ -263,6 +263,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.20: macOS support, from arfy8820
+
+**Done**, 14 December 2026, and confirmed by you with NVDA on Windows. arfy8820's pull request 21 adds macOS with VoiceOver. It passed every check on Windows and built the Windows release before it was merged.
+
+**What you get on Windows:** everything as before, plus "Read the FastPlay window for playback reporting" on the Notifications tab, Alt+W, off at first. The desktop notification choice moved from Alt+W to Alt+D.
+
+**Your checklist:** in the CHANGELOG, version 9.20.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

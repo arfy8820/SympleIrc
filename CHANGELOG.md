@@ -341,16 +341,32 @@ On Linux, with Orca 49 or later (once you or someone else has a Linux computer):
 
 - Status: the Windows part is confirmed. You tested it with NVDA on 14 December 2026, and every item passed. The Linux part is not tried yet.
 
+### Version 9.20: macOS support, from arfy8820
+
+- **macOS, with VoiceOver**, from arfy8820's pull request 21, merged on 14 December 2026. It runs as SimpleIRC.app, keeps saved passwords in the Mac's keychain, and uses Mac keys such as Command. arfy8820 tested it on a Mac. The build is `build_macos.py`.
+- **On Windows, two changes on the Notifications tab:** "Read the FastPlay window for playback reporting" (Alt+W, off at first) lets /nowplaying read FastPlay's window. The desktop notification choice is now Alt+D, where it was Alt+W.
+- Before merging, check.py passed on Windows (1,865 tests, pyright on Windows and as if on Linux), and the Windows release built and passed its own check.
+
+**Your checklist**
+
+On Windows, with NVDA:
+
+- [x] Messages are spoken, and the keys work as before.
+- [x] On the Notifications tab, Alt+D is the desktop notification choice and Alt+W the FastPlay choice, off at first.
+- [x] With the FastPlay choice on and FastPlay playing, /nowplaying says the song.
+
+- Status: you confirmed it worked. You tested the Windows side with NVDA on 14 December 2026, and every item passed. The Mac side was tested by arfy8820.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.19, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.20, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.19 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.20 you have, braille included.
 
-## Quick reference for version 9.19
+## Quick reference for version 9.20
 
 ### Keys
 
@@ -368,7 +384,7 @@ On Linux, with Orca 49 or later (once you or someone else has a Linux computer):
   Window tab, Alt+B: separate windows. Alt+1: notes in the people list. Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+6: skip /hidewords messages. Alt+7: Tab finishes words people used. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+T: typing history for each channel. Alt+0: remember what you typed after closing. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+N tell your channels when you go away, Alt+O only the channel you are in, Alt+E other channels that hear it too, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
-  Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
+  Notifications tab, Alt+D a desktop notification for mentions and private messages, Alt+W read the FastPlay window for /nowplaying, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.

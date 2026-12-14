@@ -27,6 +27,14 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.20
+
+- Simple IRC now runs on macOS too, with VoiceOver, thanks to arfy8820. On
+  Windows, everything works as before, with two changes in settings: on the
+  Notifications tab, the desktop notification choice is now Alt+D, and Alt+W
+  is a new choice, off at first, "Read the FastPlay window for playback
+  reporting", for /nowplaying with FastPlay.
+
 ## NEW IN 9.19
 
 - A first try on Linux, with the Orca screen reader. Run from the source code,
