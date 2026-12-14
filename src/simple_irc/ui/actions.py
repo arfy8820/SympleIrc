@@ -373,6 +373,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/takeback", "Put a message that is still waiting to be sent back in the typing box"),
     ("/sendwait", "Say how long a message waits before it is sent"),
     ("/sendwait ...", "Choose how many seconds a message waits before it is sent, 1 to 10"),
+    ("/fonts", "Choose fonts for the message list, people list, typing box and windows list"),
     ("/emoji", "Find an emoji by name and put it in the typing box"),
     ("/emoji ...", "Put the emoji that best matches a word in the typing box, such as /emoji smile"),
     ("/update", "Check whether a new version is out"),

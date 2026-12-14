@@ -58,6 +58,7 @@ class EverySettingReachableTests(unittest.TestCase):
     BY_COMMAND = {
         "servers": "the settings window's server list",
         "ignored": "/ignore",
+        "part_fonts": "/fonts",
         "scripts_raw_allowed": "/scriptraw",
         "place_speech": "/speak",
         "channel_noise": "/channelnoise",

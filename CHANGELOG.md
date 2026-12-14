@@ -357,16 +357,33 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the Windows side with NVDA on 14 December 2026, and every item passed. The Mac side was tested by arfy8820.
 
+### Version 9.21: fonts for parts of the window
+
+- **/fonts**, or **Fonts** in the File menu: a window listing four parts of the window, the message list, the people list, the typing box and the windows list (or tabs), each with its font, or "usual font".
+- **Choose font** (Alt+C) opens the system's font window for the part chosen; the new font is used at once and kept. **Default** (Alt+D) puts the usual font back.
+- Until you choose a font, every part looks as before. Speech and braille do not change.
+
+**Your checklist**
+
+- [x] /fonts opens the Fonts window, and the list says "usual font" for all four parts.
+- [x] The File menu has "Fonts... (/fonts)", and it opens the same window.
+- [x] Choose "People list", press Alt+C, pick a bigger size and press Enter. The list now says the font and size, and the people list looks bigger. The other parts do not change.
+- [x] Close the program and open it again: the people list keeps its font.
+- [x] In the Fonts window, choose "People list" and press Alt+D. It says "usual font" again.
+- [x] /whatsnew says what is new in 9.21.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.20, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.21, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.20 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.21 you have, braille included.
 
-## Quick reference for version 9.20
+## Quick reference for version 9.21
 
 ### Keys
 
@@ -471,6 +488,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /spell [text]: the misspelt words in the typing box, or in that text
 - /update: whether a new version is out, once this copy has an address to ask
 - /actions [words]: find any action by name
+- /fonts: choose the font and size of the message list, people list, typing box and windows list
 - /register: register your nickname with NickServ, or the server itself if you ticked that, and save the password. /verify code: finish registering with the server's code
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]

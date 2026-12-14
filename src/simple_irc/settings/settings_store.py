@@ -149,6 +149,8 @@ class Settings:
     away_skip: tuple[str, ...] = ()
     # Release 9.18: with away_here_only, these channels hear it too, besides the one you are in.
     away_also: tuple[str, ...] = ()
+    # Release 9.21, /fonts: (window part, font as wx describes it) for parts given their own font.
+    part_fonts: tuple[tuple[str, str], ...] = ()
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
@@ -664,6 +666,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "mention_words",
             "away_skip",
             "away_also",
+            "part_fonts",
             "place_speech",
             "channel_noise",
             "scripts_raw_allowed",
@@ -711,6 +714,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["away_skip"] = clean_channel_list(data.get("away_skip"))  # release 9.16
     switches["away_also"] = clean_channel_list(data.get("away_also"))  # release 9.18
+    switches["part_fonts"] = clean_part_fonts(data.get("part_fonts"))  # release 9.21
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
@@ -845,6 +849,28 @@ def clean_last_place(raw: object) -> tuple[str, ...]:
     ):
         return (raw[0], raw[1])
     return ()
+
+
+FONT_PARTS = ("messages", "people", "input", "windows")  # the same as ui/fonts.py's PARTS
+
+
+def clean_part_fonts(raw: object) -> tuple[tuple[str, str], ...]:
+    """Fonts chosen with /fonts (release 9.21): a known part, once, with a short description."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    kept: dict[str, str] = {}
+    for pair in raw:
+        if (
+            isinstance(pair, list | tuple)
+            and len(pair) == 2
+            and pair[0] in FONT_PARTS
+            and pair[0] not in kept
+            and isinstance(pair[1], str)
+            and 0 < len(pair[1]) <= 300
+            and not any(c in pair[1] for c in "\r\n")
+        ):
+            kept[pair[0]] = pair[1]
+    return tuple((part, kept[part]) for part in FONT_PARTS if part in kept)
 
 
 MAX_CHANNELS_KEPT = 200

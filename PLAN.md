@@ -273,6 +273,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.21: fonts for parts of the window
+
+**Done**, 15 December 2026, as one release (9.21), and confirmed by you with NVDA. You asked to be able to change the fonts of parts of the window, such as the people list.
+
+**What you get:** /fonts, or Fonts in the File menu, a window listing the message list, the people list, the typing box and the windows list, each with "Choose font" (Alt+C) and "Default" (Alt+D). Nothing changes until you choose a font.
+
+**Your checklist:** in the CHANGELOG, version 9.21.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

@@ -1026,6 +1026,15 @@ goes to the list; Enter does the one chosen (the first, until you choose
 another). One that needs more, such as joining a channel, is put in the
 typing box for you to finish. It is also in the File menu.
 
+/fonts, or Fonts in the File menu, chooses the font and size of four parts
+of the window: the message list, the people list, the typing box and the
+windows list (or tabs). Each part says its font, or "usual font". Choose a
+part, then "Choose font" (Alt+C) opens the font window, to pick the font,
+style and size; Enter there uses it at once. "Default" (Alt+D) gives the
+part the usual font back. Until you choose a font, nothing changes. This is
+mostly for reading on screen: speech and braille are the same whatever the
+font.
+
 
 ### HEARING MESSAGES AGAIN
 

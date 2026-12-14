@@ -61,6 +61,7 @@ from simple_irc.ui import (
     channel_settings_window,
     close_check,
     emoji_support,
+    fonts,
     quiet_hours,
     sounds,
     speech,
@@ -298,6 +299,7 @@ class MainFrame(wx.Frame):
                 label(control, control.GetName())
 
         self.build_menu()
+        fonts.apply(self)  # fonts you chose for parts of the window, if any (release 9.21)
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
         self.input_box.Bind(wx.EVT_KEY_DOWN, self.typing.on_key)
         self.input_box.Bind(wx.EVT_TEXT, self.typing.on_text)
@@ -752,6 +754,7 @@ class MainFrame(wx.Frame):
             wx.ID_PREFERENCES if sys.platform == "darwin" else wx.ID_ANY, "&Settings...\tCtrl+,"
         )
         register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
+        fonts_item = menu.Append(wx.ID_ANY, "&Fonts... (/fonts)")  # release 9.21
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
         menu.AppendSeparator()
@@ -763,6 +766,7 @@ class MainFrame(wx.Frame):
             missed_item.GetId(): "/missed",
             settings_item.GetId(): "/settings",
             register_item.GetId(): "/register",
+            fonts_item.GetId(): "/fonts",
             folder_item.GetId(): "/scriptsfolder",
             logs_item.GetId(): "/logs",
             exit_item.GetId(): "/quit",

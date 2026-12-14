@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.21
+
+- /fonts, or Fonts in the File menu: choose the font and size of the message
+  list, the people list, the typing box and the windows list. Until you
+  choose one, every part keeps the usual font.
+
 ## NEW IN 9.20
 
 - Simple IRC now runs on macOS too, with VoiceOver, thanks to arfy8820. On
