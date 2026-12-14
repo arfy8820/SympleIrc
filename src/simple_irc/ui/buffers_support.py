@@ -324,7 +324,7 @@ class Buffers:
         if not self.enabled:
             self.say(
                 "Control F4 closes a window when separate windows are on: in settings, "
-                "on the Window tab, tick Separate windows."
+                "on the Window tab, set Separate windows to Yes."
             )
             return
         if self.shown == ALL:

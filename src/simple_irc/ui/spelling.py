@@ -33,7 +33,7 @@ WORDS_FILE = "spelling_words.txt"
 MAX_WORDS = 5000  # your own words kept
 MAX_WORD = 100  # characters in one of them
 SKIPPED = re.compile(r"(?:[a-z][a-z0-9+.-]*://|www\.)\S+|[#&][^\s,]+|\S+@\S+\.\S+", re.IGNORECASE)
-SPELLING_OFF = "Spell checking is off. Check spelling of what I type is in settings, on the Speech tab."
+SPELLING_OFF = "Spell checking is off. Check spelling of what I type is in settings, on the Typing tab."
 NOTHING_TYPED = "Nothing is typed to check."
 
 

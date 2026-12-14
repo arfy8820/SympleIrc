@@ -75,11 +75,16 @@ def describe(profile: ServerProfile) -> str:
 # What the choices for the typing click's name read as, in the order of TYPING_NAMES.
 TYPING_NAME_LABELS = ("Every time", "At most once a minute for each person", "Never, only the click")
 
+# Release 9.26: the long Speech, Window and Keys tabs are split into smaller ones.
 TABS = (
     "Servers",
     "Speech",
+    "Speech details",
     "Window",
-    "Keys",
+    "Starting and closing",
+    "Reading keys",
+    "Typing",
+    "IRCv3 features",
     "Sounds",
     "Notifications",
     "Friends",
@@ -106,6 +111,8 @@ class SettingsDialog(wx.Dialog):
         self.servers = list(settings.servers)
         self.friends = list(settings.notify_list)  # (server id, nickname), changed on the Friends tab
         self.notebook = wx.Notebook(self, name="Settings tabs")
+        # Choice boxes that stand for two switches each (release 9.26): see switch_choice.
+        self.switch_choices: list[tuple[wx.Choice, list[dict[str, bool]], int]] = []
         pages = {name: wx.Panel(self.notebook) for name in TABS}
 
         # Each label is created just before its box, so screen readers
@@ -143,7 +150,18 @@ class SettingsDialog(wx.Dialog):
 
         # ---- Speech ----
         page = pages["Speech"]
-        self.speak_new_box = self.check(page, "&Speak new messages (Alt+S in the window)", settings.speak_new)
+        speak_label, self.speak_choice = self.switch_choice(  # release 9.26
+            page,
+            "&Speak new messages (Alt+S in the window)",
+            [
+                ("All of them", dict(speak_new=True, quiet_mode=False)),
+                (
+                    "Only mentions, private messages and important notices (quiet mode)",
+                    dict(speak_new=True, quiet_mode=True),
+                ),
+                ("None", dict(speak_new=False)),
+            ],
+        )
         words_label = wx.StaticText(
             page, label="Other words that count as me&ntions, separated by commas (your nickname always does)"
         )
@@ -161,11 +179,6 @@ class SettingsDialog(wx.Dialog):
             size=(-1, 80),
             name="Words and names said another way, one to a line",
         )
-        self.quiet_box = self.check(
-            page,
-            "&Quiet mode: speak only mentions, private messages and important notices",
-            settings.quiet_mode,
-        )
         self.own_box = self.check(page, "Speak your o&wn messages (Alt+W in the window)", settings.speak_own)
         self.parts_box = self.check(
             page, "Say how many &parts a long message of yours was sent in", settings.say_parts
@@ -179,10 +192,20 @@ class SettingsDialog(wx.Dialog):
         self.hear_typing_box = self.check(
             page, "Say when someone is &typing to you privately (IRCv3)", settings.hear_typing
         )
-        self.typing_click_box = self.check(  # release 5.0; every letter is taken on this tab
+        typing_label, self.typing_choice = self.switch_choice(  # releases 5.0 and 5.2; 9.26
             page,
-            "When someone starts typing to me or in the channel I am in, just a click and their name (&1)",
-            settings.typing_click,
+            "When someone starts typing to me or in a channel (&1)",
+            [
+                ("Say nothing", dict(typing_click=False)),
+                (
+                    "A click and their name, in the channel I am in",
+                    dict(typing_click=True, typing_everywhere=False),
+                ),
+                (
+                    "A click and their name in every channel I am in, with the channel's name",
+                    dict(typing_click=True, typing_everywhere=True),
+                ),
+            ],
         )
         # Release 9.5: how often the typing click says the name.
         typing_name_label = wx.StaticText(page, label="Say the name with the typing click (&9)")
@@ -190,11 +213,6 @@ class SettingsDialog(wx.Dialog):
             page, choices=list(TYPING_NAME_LABELS), name="Say the name with the typing click"
         )
         self.typing_name_choice.SetSelection(TYPING_NAMES.index(settings.typing_name))
-        self.typing_everywhere_box = self.check(  # release 5.2
-            page,
-            "The typing click for every channel I am in, not only the one in front, with its name (&3)",
-            settings.typing_everywhere,
-        )
         self.channel_wakes_box = self.check(  # release 5.6
             page,
             'Say "#python wakes up" when a channel talks after 10 minutes of quiet (&4)',
@@ -221,12 +239,12 @@ class SettingsDialog(wx.Dialog):
         )
         self.reply_mentions_box = self.check(
             page,
-            "&Replies and reactions to my messages count as mentions (IRCv3, needs echo on the Window tab)",
+            "&Replies and reactions to my messages count as mentions (IRCv3, needs echo, above)",
             settings.reply_mentions,
         )
         # Release 3.17: people's accounts, and invites to others (IRCv3).
         self.account_notices_box = self.check(
-            page, "Say when people si&gn in to or out of their accounts (IRCv3)", settings.account_notices
+            page, "Say when people sign in to or out of their accounts (IRCv3, &1)", settings.account_notices
         )
         self.invite_notices_box = self.check(
             page,
@@ -256,7 +274,7 @@ class SettingsDialog(wx.Dialog):
             page, "Say a channel's topic when I &move to it", settings.topic_on_move
         )
         self.spell_box = self.check(
-            page, "&Check spelling of what I type (Control+D in the window)", settings.spell_check
+            page, "Check spelling of what I type, Control+D in the window (&0)", settings.spell_check
         )
         self.star_box = self.check(  # release 3.76
             page,
@@ -302,35 +320,15 @@ class SettingsDialog(wx.Dialog):
         self.lay_out(
             page,
             [
-                self.speak_new_box,
+                speak_label,
+                self.speak_choice,
+                self.quiet_own_box,
                 self.own_box,
                 self.parts_box,
-                self.quiet_box,
-                self.quiet_own_box,
-                self.hear_typing_box,
-                self.typing_click_box,
+                typing_label,
+                self.typing_choice,
                 typing_name_label,
                 self.typing_name_choice,
-                self.typing_everywhere_box,
-                self.channel_wakes_box,
-                self.move_counts_box,
-                self.place_once_box,
-                self.emoji_names_box,
-                self.calm_capitals_box,
-                self.note_on_join_box,
-                self.reply_mentions_box,
-                self.account_notices_box,
-                self.invite_notices_box,
-                self.bots_box,
-                self.context_box,
-                self.join_count_box,
-                self.topic_on_move_box,
-                self.star_box,
-                self.repeats_box,
-                self.name_once_box,
-                self.short_links_box,
-                self.formatting_box,
-                self.spell_box,
                 words_label,
                 self.words_box,
                 say_as_label,
@@ -348,8 +346,14 @@ class SettingsDialog(wx.Dialog):
 
         # ---- Window ----
         page = pages["Window"]
-        self.buffers_box = self.check(
-            page, "Separate windows (&buffers) for each server, channel and conversation", settings.buffers
+        windows_label, self.windows_choice = self.switch_choice(  # releases 9.8; 9.26
+            page,
+            "Separate windows (&buffers) for each server, channel and conversation",
+            [
+                ("No, everything in one window", dict(buffers=False, window_tabs=False)),
+                ("Yes", dict(buffers=True, window_tabs=False)),
+                ("Yes, as tabs", dict(window_tabs=True)),
+            ],
         )
         self.shown_only_box = self.check(
             page,
@@ -382,6 +386,9 @@ class SettingsDialog(wx.Dialog):
             "When the program starts, join again every channel I was in when I closed it (&8)",
             settings.rejoin_all,
         )
+        self.actions_flat_box = self.check(  # release 9.25
+            page, "Show Control+K's actions as one long list, not in sections (&0)", settings.actions_flat
+        )
         colours_label = wx.StaticText(page, label="Colours of the text (&9)")  # release 9.24
         self.colours_choice = wx.Choice(
             page, choices=[fonts.colour_label(name) for name in TEXT_COLOURS], name="Colours of the text"
@@ -399,9 +406,6 @@ class SettingsDialog(wx.Dialog):
         )
         self.title_place_box = self.check(  # release 9.10
             page, "The title bar also says your channel and server (&6)", settings.title_place
-        )
-        self.window_tabs_box = self.check(  # release 9.8
-            page, "Windows as tabs, for each server, channel and conversation (&5)", settings.window_tabs
         )
         self.bouncers_box = self.check(
             page,
@@ -437,7 +441,7 @@ class SettingsDialog(wx.Dialog):
         )
         self.replies_box = self.check(
             page,
-            "Show which message a message &replies to, and let me reply to one (F2, IRCv3)",
+            "Show which message a message replies to, and let me reply to one (F2, IRCv3, &2)",
             settings.replies,
         )
         self.reactions_box = self.check(
@@ -494,44 +498,29 @@ class SettingsDialog(wx.Dialog):
         self.lay_out(
             page,
             [
-                self.buffers_box,
+                windows_label,
+                self.windows_choice,
                 self.shown_only_box,
+                self.no_line_count_box,
+                self.title_place_box,
                 self.people_box,
                 self.people_enter_box,
                 self.people_notes_box,
-                self.ask_close_box,
-                self.start_where_left_box,
-                self.rejoin_all_box,
+                self.op_menu_box,
                 colours_label,
                 self.colours_choice,
+                self.actions_flat_box,
                 self.help_window_box,
-                self.window_tabs_box,
-                self.title_place_box,
-                self.no_line_count_box,
-                self.op_menu_box,
                 self.label_box,
                 self.times_box,
                 self.history_box,
-                self.echo_box,
                 self.whois_window_box,
                 self.paste_box,
-                self.multiline_box,
-                self.replies_box,
-                self.reactions_box,
-                self.redaction_box,
-                self.server_notes_box,
-                self.renames_box,
-                self.registration_box,
-                self.real_names_box,
-                self.profiles_box,
-                self.bouncers_box,
-                self.keep_reminders_box,
-                self.keep_drafts_box,
             ],
         )
 
         # ---- Keys: reviewing and repeating messages ----
-        page = pages["Keys"]
+        page = pages["Reading keys"]
         self.review_box = self.check(
             page,
             "Enable hidden &review buffer (Command+Option+Shift+Up or Down)"
@@ -544,10 +533,17 @@ class SettingsDialog(wx.Dialog):
             "Alt+Shift+&Left and Alt+Shift+Right step through chat only",
             settings.chat_arrows,
         )
-        self.review_here_box = self.check(  # release 4.34
+        review_here_label, self.review_here_choice = self.switch_choice(  # releases 4.34 and 4.44; 9.26
             page,
-            "Alt+Shift+Left, Right and the other reading keys stay in the c&hannel I am in",
-            settings.review_here,
+            "Alt+Shift+Left, Right and the other reading keys move through (c&hannels)",
+            [
+                ("Every channel's messages together", dict(review_here=False)),
+                ("Only the channel I am in", dict(review_here=True, place_per_channel=False)),
+                (
+                    "Only the channel I am in, and each channel keeps its own place",
+                    dict(review_here=True, place_per_channel=True),
+                ),
+            ],
         )
         self.answer_there_box = self.check(  # release 4.41
             page, "Alt+Shift+&Y answers in the message's own channel", settings.answer_there
@@ -557,11 +553,6 @@ class SettingsDialog(wx.Dialog):
         )
         self.say_arrived_box = self.check(  # release 4.43
             page, "Say how many messages came &while I was reading back", settings.say_arrived
-        )
-        self.place_per_channel_box = self.check(  # release 4.44
-            page,
-            "Each channel &keeps its own reading place, when the reading keys stay in it",
-            settings.place_per_channel,
         )
         self.skip_bots_box = self.check(  # release 4.50
             page, "The reading keys skip messages from &bots", settings.skip_bots
@@ -598,8 +589,7 @@ class SettingsDialog(wx.Dialog):
             else "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)",
             settings.repeat_shortcuts,
         )
-        self.buffers_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)
-        self.window_tabs_box.Bind(wx.EVT_CHECKBOX, self.on_buffers_toggle)  # tabs turn them on (9.11)
+        self.windows_choice.Bind(wx.EVT_CHOICE, self.on_buffers_toggle)
         self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
         self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
         self.typed_history_box = self.check(
@@ -687,11 +677,11 @@ class SettingsDialog(wx.Dialog):
             [
                 self.review_box,
                 self.chat_box,
-                self.review_here_box,
+                review_here_label,
+                self.review_here_choice,
                 self.answer_there_box,
                 self.list_follows_box,
                 self.say_arrived_box,
-                self.place_per_channel_box,
                 self.skip_bots_box,
                 self.say_ago_box,
                 self.skip_short_box,
@@ -700,28 +690,97 @@ class SettingsDialog(wx.Dialog):
                 self.say_number_box,
                 self.skip_hushed_box,
                 self.say_gap_box,
-                self.repeat_box,
-                self.typed_history_box,
-                self.keep_typed_box,
-                self.tab_commands_box,
-                self.tab_channels_box,
-                self.tab_words_box,
-                self.escape_clears_box,
-                self.warn_not_here_box,
-                self.suggest_commands_box,
-                self.forgot_slash_box,
-                self.refused_back_box,
-                self.ask_split_box,
-                self.shift_enter_box,
-                self.ask_big_box,
-                self.ask_repeat_box,
-                self.ctrl_backspace_box,
-                self.enter_reads_box,
                 self.skip_hidden_box,
-                self.emoji_codes_box,
-                self.wait_to_send_box,
-                self.capital_start_box,
+                self.enter_reads_box,
+                self.repeat_box,
             ],
+        )
+        self.lay_out(
+            pages["Typing"],
+            self.moved(
+                pages["Typing"],
+                [
+                    self.typed_history_box,
+                    self.tab_commands_box,
+                    self.tab_channels_box,
+                    self.tab_words_box,
+                    self.escape_clears_box,
+                    self.warn_not_here_box,
+                    self.suggest_commands_box,
+                    self.forgot_slash_box,
+                    self.refused_back_box,
+                    self.ask_split_box,
+                    self.shift_enter_box,
+                    self.ask_big_box,
+                    self.ask_repeat_box,
+                    self.ctrl_backspace_box,
+                    self.emoji_codes_box,
+                    self.wait_to_send_box,
+                    self.capital_start_box,
+                    self.spell_box,
+                ],
+            ),
+        )
+        # The rest of the split tabs (release 9.26), each from boxes made above.
+        self.lay_out(
+            pages["Speech details"],
+            self.moved(
+                pages["Speech details"],
+                [
+                    self.channel_wakes_box,
+                    self.move_counts_box,
+                    self.place_once_box,
+                    self.join_count_box,
+                    self.topic_on_move_box,
+                    self.note_on_join_box,
+                    self.name_once_box,
+                    self.emoji_names_box,
+                    self.calm_capitals_box,
+                    self.star_box,
+                    self.repeats_box,
+                    self.short_links_box,
+                    self.formatting_box,
+                ],
+            ),
+        )
+        self.lay_out(
+            pages["Starting and closing"],
+            self.moved(
+                pages["Starting and closing"],
+                [
+                    self.ask_close_box,
+                    self.start_where_left_box,
+                    self.rejoin_all_box,
+                    self.keep_reminders_box,
+                    self.keep_drafts_box,
+                    self.keep_typed_box,
+                    self.bouncers_box,
+                ],
+            ),
+        )
+        self.lay_out(
+            pages["IRCv3 features"],
+            self.moved(
+                pages["IRCv3 features"],
+                [
+                    self.echo_box,
+                    self.hear_typing_box,
+                    self.reply_mentions_box,
+                    self.account_notices_box,
+                    self.invite_notices_box,
+                    self.bots_box,
+                    self.context_box,
+                    self.multiline_box,
+                    self.replies_box,
+                    self.reactions_box,
+                    self.redaction_box,
+                    self.server_notes_box,
+                    self.renames_box,
+                    self.registration_box,
+                    self.real_names_box,
+                    self.profiles_box,
+                ],
+            ),
         )
 
         # ---- Sounds: the sound pack, and the sounds for people joining and leaving (sound_choices.py) ----
@@ -783,13 +842,14 @@ class SettingsDialog(wx.Dialog):
 
         # ---- Notifications: when the program is not in front (alerts.py), each off at first ----
         page = pages["Notifications"]
-        self.toasts_box = self.check(
+        toasts_label, self.toasts_choice = self.switch_choice(  # release 9.26
             page,
-            "Show a &desktop notification for mentions and private messages when the program is not in front",
-            settings.toasts,
-        )
-        self.toast_message_box = self.check(
-            page, "Show the &message in notifications, not just who and where", settings.toast_message
+            "&Desktop notifications for mentions and private messages, when the program is not in front",
+            [
+                ("None", dict(toasts=False)),
+                ("Who and where", dict(toasts=True, toast_message=False)),
+                ("Who, where and the message", dict(toasts=True, toast_message=True)),
+            ],
         )
         self.flash_box = self.check(
             page,
@@ -825,8 +885,8 @@ class SettingsDialog(wx.Dialog):
             "Put the cursor in the t&yping box when I come back to the program or switch windows by key",
             settings.cursor_to_typing,
         )
-        self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
-        alerts = [self.toasts_box, self.toast_message_box, self.notes_stay_back_box]
+        self.toasts_choice.Bind(wx.EVT_CHOICE, self.on_toasts_toggle)
+        alerts = [toasts_label, self.toasts_choice, self.notes_stay_back_box]
         alerts += [self.flash_box, self.tray_box]
         later = [self.hourly_time_box, self.cursor_to_typing_box]
         media = [self.song_changes_box]
@@ -917,15 +977,17 @@ class SettingsDialog(wx.Dialog):
         self.back_on_talk_box = self.check(  # release 4.61
             page, "Mark me back when I &talk in a channel after /away", settings.back_on_talk
         )
-        self.away_announce_box = self.check(  # release 4.90
+        away_label, self.away_choice = self.switch_choice(  # releases 4.90 and 9.18; 9.26
             page,
             "Tell my channels when I go away or come back with /away (a&nnounce)",
-            settings.away_announce,
-        )
-        self.away_here_only_box = self.check(  # release 9.18
-            page,
-            "Announce it &only in the channel I am in and the channels below, not in every channel",
-            settings.away_here_only,
+            [
+                ("No", dict(away_announce=False)),
+                ("Yes, in every channel", dict(away_announce=True, away_here_only=False)),
+                (
+                    "Yes, only in the channel I am in and the channels below",
+                    dict(away_announce=True, away_here_only=True),
+                ),
+            ],
         )
         away_also_label = wx.StaticText(  # release 9.18
             page, label="Also announce it in th&ese channels, with the choice above, separated by spaces"
@@ -969,8 +1031,8 @@ class SettingsDialog(wx.Dialog):
                 self.missed_box,
                 self.away_reply_box,
                 self.back_on_talk_box,
-                self.away_announce_box,
-                self.away_here_only_box,
+                away_label,
+                self.away_choice,
                 away_also_label,
                 self.away_also_box,
                 away_skip_label,
@@ -1093,6 +1155,43 @@ class SettingsDialog(wx.Dialog):
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
 
+    def switch_choice(
+        self, page: wx.Window, label: str, options: list[tuple[str, dict[str, bool]]]
+    ) -> tuple[wx.StaticText, wx.Choice]:
+        """Release 9.26: one choice box in place of two linked checkboxes, saving the same
+        switches. Each option is what it reads as, and the switches it sets; a switch it
+        leaves out stays as it was. The box starts on the first option that fits."""
+        text = wx.StaticText(page, label=label)
+        name = label.split(" (")[0].replace("&", "")
+        choice = wx.Choice(page, choices=[shown for shown, _ in options], name=name)
+        start = next(
+            (
+                index
+                for index, (_, sets) in enumerate(options)
+                if all(getattr(self.original, field) == value for field, value in sets.items())
+            ),
+            0,
+        )
+        choice.SetSelection(start)
+        self.switch_choices.append((choice, [sets for _, sets in options], start))
+        return text, choice
+
+    def switch_values(self) -> dict[str, bool]:
+        """The switches the choice boxes set. One left where it started keeps the
+        switches exactly as they were."""
+        values: dict[str, bool] = {}
+        for choice, options, start in self.switch_choices:
+            if choice.GetSelection() != start:
+                values.update(options[choice.GetSelection()])
+        return values
+
+    @staticmethod
+    def moved(page: wx.Window, items: list) -> list:
+        """Release 9.26: put boxes made on one tab on another, in this order."""
+        for item in items:
+            item.Reparent(page)
+        return items
+
     @staticmethod
     def check(page: wx.Window, label: str, value: bool) -> wx.CheckBox:
         box = wx.CheckBox(page, label=label)
@@ -1113,7 +1212,7 @@ class SettingsDialog(wx.Dialog):
 
     def on_buffers_toggle(self, event: wx.CommandEvent | None) -> None:
         # Hearing only the window you are in, and tabs, need separate windows.
-        on = self.buffers_box.GetValue() or self.window_tabs_box.GetValue()  # tabs are those windows
+        on = self.windows_choice.GetSelection() > 0  # tabs are those windows too
         self.shown_only_box.Enable(on)
         self.no_line_count_box.Enable(on)
 
@@ -1125,8 +1224,7 @@ class SettingsDialog(wx.Dialog):
 
     def on_toasts_toggle(self, event: wx.CommandEvent | None) -> None:
         # Showing the message only matters with notifications on.
-        self.toast_message_box.Enable(self.toasts_box.GetValue())
-        self.notes_stay_back_box.Enable(self.toasts_box.GetValue())
+        self.notes_stay_back_box.Enable(self.toasts_choice.GetSelection() > 0)
 
     def on_dcc_toggle(self, event: wx.CommandEvent | None) -> None:
         # The folder, ports and address only matter with DCC on.
@@ -1168,10 +1266,9 @@ class SettingsDialog(wx.Dialog):
         # The chat-only arrows are part of the review buffer, so they follow it.
         self.chat_box.Enable(self.review_box.GetValue())
         for box in (
-            self.review_here_box,
+            self.review_here_choice,
             self.list_follows_box,
             self.say_arrived_box,
-            self.place_per_channel_box,
             self.skip_bots_box,
             self.say_ago_box,
             self.skip_short_box,
@@ -1432,10 +1529,10 @@ class SettingsDialog(wx.Dialog):
         return replace(
             self.original,
             servers=tuple(self.servers),
+            **self.switch_values(),
             always_label=self.label_box.GetValue(),
             sounds=self.sounds_box.GetValue(),
             sound_words=self.sound_words_box.GetValue(),
-            quiet_mode=self.quiet_box.GetValue(),
             scripts=self.scripts_box.GetValue(),
             review_buffer=self.review_box.GetValue(),
             chat_arrows=self.chat_box.GetValue(),
@@ -1460,7 +1557,6 @@ class SettingsDialog(wx.Dialog):
             show_times=self.times_box.GetValue(),
             chat_logs=self.logs_box.GetValue(),
             scripts_ask_raw=self.raw_box.GetValue(),
-            buffers=self.buffers_box.GetValue(),
             speak_shown_only=self.shown_only_box.GetValue(),
             people_list=self.people_box.GetValue(),
             people_enter_query=self.people_enter_box.GetValue(),
@@ -1468,9 +1564,9 @@ class SettingsDialog(wx.Dialog):
             ask_close=self.ask_close_box.GetValue(),
             start_where_left=self.start_where_left_box.GetValue(),
             rejoin_all=self.rejoin_all_box.GetValue(),
+            actions_flat=self.actions_flat_box.GetValue(),
             text_colours=TEXT_COLOURS[max(0, self.colours_choice.GetSelection())],
             help_window=self.help_window_box.GetValue(),
-            window_tabs=self.window_tabs_box.GetValue(),
             title_place=self.title_place_box.GetValue(),
             no_line_count=self.no_line_count_box.GetValue(),
             op_menu_when_op=self.op_menu_box.GetValue(),
@@ -1522,23 +1618,17 @@ class SettingsDialog(wx.Dialog):
             ctrl_backspace=self.ctrl_backspace_box.GetValue(),
             enter_reads=self.enter_reads_box.GetValue(),
             skip_hidden=self.skip_hidden_box.GetValue(),
-            away_announce=self.away_announce_box.GetValue(),
-            away_here_only=self.away_here_only_box.GetValue(),
             away_skip=clean_channel_list(self.away_skip_box.GetValue()),
             away_also=clean_channel_list(self.away_also_box.GetValue()),
             away_said=own_wording(self.away_said_box.GetValue(), AWAY_SAID),
             back_said=own_wording(self.back_said_box.GetValue(), BACK_SAID, BACK_STATS_SAID),
             back_stats=self.back_stats_box.GetValue(),
-            review_here=self.review_here_box.GetValue(),
             answer_there=self.answer_there_box.GetValue(),
             list_follows=self.list_follows_box.GetValue(),
             say_arrived=self.say_arrived_box.GetValue(),
-            place_per_channel=self.place_per_channel_box.GetValue(),
             link_titles=self.link_titles_box.GetValue(),
             hear_typing=self.hear_typing_box.GetValue(),
-            typing_click=self.typing_click_box.GetValue(),
             typing_name=TYPING_NAMES[max(0, self.typing_name_choice.GetSelection())],
-            typing_everywhere=self.typing_everywhere_box.GetValue(),
             channel_wakes=self.channel_wakes_box.GetValue(),
             move_counts=self.move_counts_box.GetValue(),
             place_once=self.place_once_box.GetValue(),
@@ -1557,13 +1647,10 @@ class SettingsDialog(wx.Dialog):
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.chosen_sounds,
             pack_volumes=self.volumes,
-            speak_new=self.speak_new_box.GetValue(),
             spell_check=self.spell_box.GetValue(),
             notify_list=self.kept_friends(),
             notify_speak=self.notify_speak_box.GetValue(),
             notify_first=self.notify_first_box.GetValue(),
-            toasts=self.toasts_box.GetValue(),
-            toast_message=self.toast_message_box.GetValue(),
             notes_stay_back=self.notes_stay_back_box.GetValue(),
             cursor_to_typing=self.cursor_to_typing_box.GetValue(),
             flash_taskbar=self.flash_box.GetValue(),

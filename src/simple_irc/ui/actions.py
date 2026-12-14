@@ -390,6 +390,87 @@ ACTIONS: tuple[tuple[str, str], ...] = (
 )
 
 
+# Release 9.25: the sections of the actions window, in order, each with the command
+# words in it. Every action's command word is in exactly one; test_actions.py checks.
+SECTIONS: tuple[tuple[str, str], ...] = (
+    (
+        "Channels",
+        "join part close channel channels list rejoin topic topicwho oldtopic topics invite kick ban mode "
+        "ops channelsettings channelnoise channelsound channelwords channelvoice channelnote history "
+        "follow joined busiest quietest active created closeall",
+    ),
+    (
+        "Talking",
+        "msg query me amsg notice reply react unreact deletemessage thread answer phrase remind later "
+        "reminders tell sayas autofix fix length letters cite slap flip emoji takeback sendwait addline "
+        "bold colour shareclient typing waitfor",
+    ),
+    (
+        "People and nicknames",
+        "nick away awayfor back profile myprofile setname whois info seen last lastgo from whoami nicks "
+        "namelast awaylist names people mentioned whosaid talkers stats notify ignore unignore hush "
+        "unhush personnote personsound personvoice lastprivate register verify",
+    ),
+    (
+        "Reading messages",
+        "readall readon repeat unread missed peek sayagain catchup snooze snoozeall hidewords count "
+        "topwords copylast where pin unpin pinned saved savemessage exportsaved find findnext "
+        "findprevious readlog",
+    ),
+    (
+        "Moving through messages",
+        "jump when ago return gothere oldest newest mark gomark position mentionback mentionnext "
+        "friendback friendnext sincemine tenback tennext firstback firstnext mineback minenext actionback "
+        "actionnext longback longnext gapback gapnext toback tonext opback opnext linkback linknext "
+        "questionback questionnext speakerback speakernext betweenback betweennext askedback askednext",
+    ),
+    (
+        "The message you are on",
+        "jointhis usethis namethis answerthis copythis openthis linkthis aboutthis privatethis "
+        "forwardthis notethis answered answeredby unanswered myquestion",
+    ),
+    ("Speech", "speech speak speakown speakwords faster slower quiethours spell"),
+    ("Sounds", "sound soundpack soundvolume soundsoff soundsfolder"),
+    ("Links", "links copylink openlink open copy"),
+    ("Files and direct chats", "dcc downloads"),
+    (
+        "Servers",
+        "servers server nextserver previousserver connect disconnect reconnect caps fingerprint "
+        "forgetcertificate servercertificate raw motd quote lag ping version time ctcp bouncer uptime",
+    ),
+    ("Windows", "window windows closewindow focus clear"),
+    ("Scripts", "scripts reload load unload timers scriptraw scriptsfolder"),
+    (
+        "Tools and fun",
+        "calc convert roll pick random clock stopwatch until days pomodoro breathe countdown moon morse "
+        "nowplaying np media songs todo battery volume pc wifi",
+    ),
+    (
+        "The program",
+        "actions settings keys bind unbind help keyhelp whatsnew fonts textsize textcolours logs backup "
+        "restore update quit",
+    ),
+)
+SECTION_OF = {word: name for name, words in SECTIONS for word in words.split()}
+OTHER = "Your own keys"
+
+
+def section_of(command: str) -> str:
+    """The section an action is in, by its command word, such as "Channels" for /join."""
+    word = command.split()[0].lstrip("/") if command.strip() else ""
+    return SECTION_OF.get(word, OTHER)
+
+
+def in_sections(actions: list[Action]) -> list[tuple[str, list[Action]]]:
+    """The actions in their sections, in the order of SECTIONS; empty sections left out."""
+    grouped: dict[str, list[Action]] = {name: [] for name, _ in SECTIONS}
+    grouped[OTHER] = []
+    for action in actions:
+        mine = action.description == "Your key"
+        grouped[OTHER if mine else section_of(action.command)].append(action)
+    return [(name, found) for name, found in grouped.items() if found]
+
+
 @dataclass(frozen=True)
 class Action:
     command: str  # what is run, or put in the typing box if it ends in " ..."

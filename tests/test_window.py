@@ -735,6 +735,15 @@ class DialogTests(unittest.TestCase):
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
         if sys.platform != "win32":
             switches.remove("fastplay_window")
+        # Release 9.26: some pairs of switches are set by one choice box instead.
+        for choice, options, _ in dialog.switch_choices:
+            in_choice = {name for sets in options for name in sets}
+            self.assertFalse(in_choice & set(switched), "a switch with a checkbox and a choice box")
+            for index in range(len(options)):
+                choice.SetSelection(index)
+                for name, value in options[index].items():
+                    self.assertEqual(getattr(dialog.get_settings(), name), value, (choice.GetName(), index))
+            switched += sorted(in_choice)
         self.assertEqual(set(switched), switches, "the checkboxes differ from the switches on this platform")
         self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
 
@@ -754,17 +763,21 @@ class DialogTests(unittest.TestCase):
         for control, tab in (
             (dialog.server_list, "Servers"),
             (dialog.words_box, "Speech"),
-            (dialog.quiet_box, "Speech"),
-            (dialog.speak_new_box, "Speech"),
+            (dialog.speak_choice, "Speech"),
             (dialog.own_box, "Speech"),
-            (dialog.hear_typing_box, "Speech"),
-            (dialog.buffers_box, "Window"),
+            (dialog.typing_choice, "Speech"),
+            (dialog.star_box, "Speech details"),
+            (dialog.hear_typing_box, "IRCv3 features"),
+            (dialog.windows_choice, "Window"),
             (dialog.shown_only_box, "Window"),  # beside the box it depends on
             (dialog.history_box, "Window"),
-            (dialog.echo_box, "Window"),
-            (dialog.review_box, "Keys"),
-            (dialog.chat_box, "Keys"),  # beside the box it depends on
-            (dialog.repeat_box, "Keys"),
+            (dialog.rejoin_all_box, "Starting and closing"),
+            (dialog.echo_box, "IRCv3 features"),
+            (dialog.review_box, "Reading keys"),
+            (dialog.chat_box, "Reading keys"),  # beside the box it depends on
+            (dialog.repeat_box, "Reading keys"),
+            (dialog.tab_words_box, "Typing"),
+            (dialog.spell_box, "Typing"),
             (dialog.pack_choice, "Sounds"),
             (dialog.friend_list, "Friends"),
             (dialog.scripts_box, "Scripts"),

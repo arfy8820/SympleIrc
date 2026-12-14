@@ -180,12 +180,13 @@ class NotificationsTabTests(unittest.TestCase):
         settings = replace(DEFAULT_SETTINGS, servers=(make_profile(),))
         dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
         self.addCleanup(dialog.Destroy)
-        boxes = (dialog.toasts_box, dialog.toast_message_box, dialog.flash_box, dialog.tray_box)
+        boxes = (dialog.flash_box, dialog.tray_box)
         self.assertFalse(any(box.GetValue() for box in boxes), "all off at first")
-        self.assertFalse(dialog.toast_message_box.IsEnabled(), "only with notifications on")
-        dialog.toasts_box.SetValue(True)
+        self.assertEqual(dialog.toasts_choice.GetStringSelection(), "None")
+        self.assertFalse(dialog.notes_stay_back_box.IsEnabled(), "only with notifications on")
+        dialog.toasts_choice.SetSelection(2)  # who, where and the message (release 9.26)
         dialog.on_toasts_toggle(None)
-        self.assertTrue(dialog.toast_message_box.IsEnabled())
+        self.assertTrue(dialog.notes_stay_back_box.IsEnabled())
         for box in boxes:
             box.SetValue(True)
         chosen = dialog.get_settings()

@@ -2,6 +2,7 @@
 Control+K and /actions."""
 
 import unittest
+from unittest import mock
 
 import wx
 
@@ -9,7 +10,7 @@ import support  # noqa: F401  (finds the program)
 
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, FINISH, spoken_key
-from simple_irc.ui.actions import ACTIONS, Action, all_actions, search
+from simple_irc.ui.actions import ACTIONS, SECTIONS, Action, all_actions, in_sections, search, section_of
 from simple_irc.ui.actions_dialog import ActionsDialog
 from simple_irc.ui.typed_commands import COMMANDS
 from test_window import WindowTestCase, check_labels
@@ -106,6 +107,71 @@ class DialogTests(unittest.TestCase):
         dialog = ActionsDialog(None, all_actions(()), "pack louder")
         self.addCleanup(dialog.Destroy)
         self.assertEqual(dialog.action_list.GetCount(), 1)
+
+
+class SectionTests(unittest.TestCase):
+    """Release 9.25: the actions in sections you can open and close."""
+
+    def setUp(self):
+        self.actions = all_actions(())
+        self.dialog = ActionsDialog(None, self.actions, sections=True)
+        self.addCleanup(self.dialog.Destroy)
+        self.tree = self.dialog.action_tree
+
+    def sections(self):
+        found, (item, cookie) = [], self.tree.GetFirstChild(self.dialog.tree_root)
+        while item.IsOk():
+            found.append(item)
+            item, cookie = self.tree.GetNextChild(self.dialog.tree_root, cookie)
+        return found
+
+    def test_every_command_in_one_section(self):
+        words = {command.split()[0].lstrip("/") for command, _ in ACTIONS}
+        listed = [word for _, names in SECTIONS for word in names.split()]
+        self.assertEqual(sorted(words - set(listed)), [], "an action with no section")
+        self.assertEqual(sorted(set(listed) - words), [], "a section word with no action")
+        self.assertEqual(len(listed), len(set(listed)), "a word in two sections")
+        self.assertEqual(section_of("/join #python"), "Channels")
+
+    def test_closed_sections_at_first(self):
+        check_labels(self, self.dialog)
+        sections = self.sections()
+        self.assertEqual(len(sections), len(SECTIONS))
+        self.assertEqual(self.tree.GetItemText(sections[0]), "Channels, 35")
+        self.assertFalse(any(self.tree.IsExpanded(item) for item in sections))
+        self.assertEqual(self.tree.GetSelection(), sections[0])
+        self.assertIn(f"in {len(SECTIONS)} sections", self.dialog.list_label.GetLabel())
+        self.assertFalse(self.dialog.do_button.IsEnabled(), "a section is not an action")
+        total = sum(self.tree.GetChildrenCount(item, False) for item in sections)
+        self.assertEqual(total, len(self.actions))
+
+    def test_enter_opens_a_section_then_does_the_action(self):
+        self.dialog.do()
+        first = self.sections()[0]
+        self.assertTrue(self.tree.IsExpanded(first))
+        chosen = self.dialog.chosen_action()
+        self.assertEqual(chosen and chosen.command, "/join ...")
+        self.assertTrue(self.dialog.do_button.IsEnabled())
+        with mock.patch.object(self.dialog, "EndModal"):
+            self.dialog.do()
+        self.assertEqual(self.dialog.chosen, chosen)
+
+    def test_search_opens_the_matches(self):
+        self.dialog.search_box.SetValue("pack louder")
+        sections = self.sections()
+        self.assertEqual([self.tree.GetItemText(item) for item in sections], ["Sounds, 1"])
+        self.assertTrue(self.tree.IsExpanded(sections[0]))
+        chosen = self.dialog.chosen_action()
+        self.assertIn("louder", chosen.description if chosen else "")
+        self.assertEqual(self.dialog.list_label.GetLabel(), "&Actions: 1 match")
+        self.dialog.search_box.SetValue("zzz")
+        self.assertEqual(self.sections(), [])
+        self.assertFalse(self.dialog.do_button.IsEnabled())
+
+    def test_your_own_keys(self):
+        mine = all_actions((("F11", "/msg bob hi"),))
+        grouped = dict(in_sections(mine))
+        self.assertEqual([a.command for a in grouped["Your own keys"]], ["/msg bob hi"])
 
 
 class ActionsCommandTests(WindowTestCase):

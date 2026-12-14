@@ -433,7 +433,7 @@ class CloseWindowOffTests(WindowTestCase):
     def test_says_what_it_needs(self):
         self.frame.commands.handle("/closewindow")
         settle()
-        self.assertIn("tick Separate windows", self.speaker.spoken[-1])
+        self.assertIn("set Separate windows to Yes", self.speaker.spoken[-1])
 
 
 class NoLineCountTests(KeyTests):

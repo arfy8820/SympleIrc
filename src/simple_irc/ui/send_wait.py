@@ -72,7 +72,7 @@ class SendWait:
         on = (
             ""
             if frame.settings.wait_to_send
-            else ' Tick "Wait before sending a message" on the Keys tab to use it.'
+            else ' Tick "Wait before sending a message" on the Typing tab to use it.'
         )
         if not words:
             say(f"Messages wait {frame.settings.send_wait} seconds before they are sent.{on}")
@@ -98,6 +98,6 @@ class SendWait:
         elif asked:
             self.commands.frame.review.speak_now(
                 'Nothing is waiting to be sent. Tick "Wait before sending a message" '
-                "on the Keys tab to be able to take messages back."
+                "on the Typing tab to be able to take messages back."
             )
         return bool(text)

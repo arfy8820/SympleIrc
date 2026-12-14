@@ -42,7 +42,7 @@ TYPED_KEYS = {
     "website": "homepage",
 }
 MAX_VALUE = 300  # longer values are cut, so one line stays readable
-OFF = "Profiles are off. Switch them on in settings, Window tab: Show people's profiles (Alt+P)."
+OFF = "Profiles are off. Switch them on in settings, IRCv3 features tab: Show people's profiles (Alt+P)."
 NOT_OFFERED = "This server has no profiles (IRCv3 metadata)."
 MY_USAGE = (
     "Usage: /myprofile says yours. /myprofile pronouns she/her, or status, name or homepage "

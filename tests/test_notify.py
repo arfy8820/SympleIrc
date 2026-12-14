@@ -283,7 +283,7 @@ class FriendsTabTests(unittest.TestCase):
         self.assertTrue(dialog.notify_speak_box.GetValue())
         dialog.notify_speak_box.SetValue(False)
         dialog.notify_first_box.SetValue(False)
-        dialog.speak_new_box.SetValue(False)
+        dialog.speak_choice.SetStringSelection("None")
         result = dialog.get_settings()
         self.assertEqual((result.notify_speak, result.notify_first, result.speak_new), (False, False, False))
 

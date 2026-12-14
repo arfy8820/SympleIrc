@@ -1026,6 +1026,34 @@ goes to the list; Enter does the one chosen (the first, until you choose
 another). One that needs more, such as joining a channel, is put in the
 typing box for you to finish. It is also in the File menu.
 
+Since 9.25 the actions come in sections, such as Channels, Talking, People
+and nicknames, Speech and Sounds, each saying how many actions it has. They
+start closed. Right arrow or Enter opens a section and Left closes it; Enter
+on an action does it. Typing in the search box shows only the matches, with
+their sections open. To have the old single list instead, tick "Show
+Control+K's actions as one long list, not in sections" on the Window tab of
+settings (Alt+0).
+
+The settings window's tabs (9.26). The long tabs were split, so some
+settings in this guide are now on a smaller tab than the one named:
+
+- Speech details: what else is said, such as a channel waking up, emoji by
+  name, /me without the star, links as their site, and formatting.
+- Starting and closing: asking before closing, where the program starts,
+  joining your channels again, keeping reminders, half-typed and typed text,
+  and bouncers.
+- Reading keys: what was on the Keys tab about the review and reading keys.
+- Typing: what was on the Keys tab about the typing box, plus spell checking.
+- IRCv3 features: echo, replies, reactions, deleting, profiles, typing to
+  you, sign-ins, invites, bots, and the other IRCv3 boxes.
+
+Some pairs of checkboxes are one choice box now: Speak new messages (Speech
+tab, Alt+S: all, quiet mode, or none); when someone starts typing (Speech
+tab, Alt+1); Separate windows (Window tab, Alt+B: no, yes, or as tabs); what
+the reading keys move through (Reading keys tab, Alt+H); Desktop
+notifications (Notifications tab, Alt+D); and telling your channels you are
+away (Away tab, Alt+N).
+
 /fonts, or Fonts in the File menu, chooses the font and size of four parts
 of the window: the message list, the people list, the typing box and the
 windows list (or tabs). Each part says its font, or "usual font". Choose a

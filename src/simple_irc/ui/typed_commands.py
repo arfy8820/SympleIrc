@@ -263,7 +263,7 @@ HELP = (
     "Control F2, or slash thread, shows the conversation a message belongs to: it and every reply, "
     "oldest first, and Enter there replies to the one you are on. "
     "Reacting again with the same reaction takes it back, as does slash unreact. "
-    "With replies and reactions counting as mentions, ticked on the Speech tab, they are spoken in "
+    "With replies and reactions counting as mentions, ticked on the IRCv3 features tab, they are spoken in "
     "quiet mode and listed by Control M. The reply and reaction sounds can be chosen on the Sounds tab. "
     "Control F11, or slash savemessage, saves the message you are on in the message list, or the newest, "
     "to keep. Shift F11, or slash saved, lists your saved messages, to copy or remove. "
@@ -401,7 +401,7 @@ HELP = (
     "in the typing box. "
     "Control Shift 6, or slash keyhelp, makes each key say what it does instead of doing it; "
     "Escape stops. Slash whatsnew says what is new in this version. "
-    "With Wait before sending ticked on the Keys tab, Escape, or slash takeback, "
+    "With Wait before sending ticked on the Typing tab, Escape, or slash takeback, "
     "puts a message that is still waiting back in the typing box. "
     "Slash sendwait 5 makes messages wait 5 seconds, from 1 to 10. "
     "Slash fonts, or Fonts in the File menu, chooses the font and size of the message list, "
@@ -415,7 +415,7 @@ HELP = (
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
     "Slash personvoice bob 2 has the second system voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
-    "On the Keys tab, new messages can stay quiet while you read back, "
+    "On the Reading keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
     "The reading keys can say where each message is, such as 12 of 40, "
     "and Shift Enter can send what you typed as an action, as slash me does. "
@@ -435,13 +435,13 @@ HELP = (
     "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
     "Alt Shift F9, or slash privatethis, talks privately with them. "
     "Slash forwardthis and a name, or Alt Shift F11, sends it on to someone privately. "
-    "On the Keys tab, the reading keys can skip very short messages, such as ok. "
+    "On the Reading keys tab, the reading keys can skip very short messages, such as ok. "
     "Alt Shift G, or slash readon, reads every message from there to the newest. "
     "Slash ago 10m goes to the first message from 10 minutes ago, "
     "and slash ago at 14:00 to the first from then. "
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
     "Alt Shift Enter, or slash gothere, goes to the channel the message you are on came from. "
-    "On the Keys tab you can have the message list follow the reading keys, hear how many messages "
+    "On the Reading keys tab you can have the message list follow the reading keys, hear how many messages "
     "came while you read back, and keep a reading place for each channel. "
     "It also has choices for the typing box: Tab finishes channel names, Escape empties it, "
     "and a warning when you address someone who is not in the channel. "
@@ -1405,7 +1405,7 @@ class TypedCommands:
         if not conn.bouncer.has_networks():
             self.say(
                 f"{conn.name} has not offered a list of networks. That needs a soju bouncer, "
-                "and Bouncers ticked in settings (Window tab) before connecting."
+                "and Bouncers ticked in settings (Starting and closing tab) before connecting."
             )
             return
         word, _, rest = argument.partition(" ")

@@ -415,16 +415,62 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.25: Control+K in sections
+
+- **Control+K comes in sections** you can open and close: Channels, Talking, People and nicknames, Reading messages, Moving through messages, The message you are on, Speech, Sounds, Links, Files and direct chats, Servers, Windows, Scripts, Tools and fun, and The program. Each says how many actions it has.
+- In the sections, Right arrow or Enter opens one and Left closes it. Enter on an action does it, as before.
+- **Typing in the search box** still shows only the matches, with their sections open and the first match chosen.
+- **"Show Control+K's actions as one long list, not in sections"** (Window tab, Alt+0), off at first, brings back the old single list.
+
+**Your checklist**
+
+- [x] Control+K: the list says "Actions: all", then how many, "in 15 sections". The sections are closed, starting with Channels.
+- [x] Right arrow (or Enter) on Channels opens it; Down reads "Join a channel" and the rest. Left closes it again.
+- [x] Enter on "Join a channel" puts /join in the typing box, as before.
+- [x] Type "louder" in the search box: only Sounds shows, open, with the match chosen. Enter does it.
+- [x] Window tab, Alt+0, tick "Show Control+K's actions as one long list", OK. Control+K is the old single list again.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.26: a tidier settings window
+
+- **Smaller tabs.** The three long tabs are split, so each has fewer checkboxes:
+  - Speech: speaking, voices and words. Speech details: the extra things that are said, such as a channel waking up.
+  - Window: how the window looks. Starting and closing: what happens when the program starts or closes, and bouncers.
+  - Reading keys: the review and reading keys. Typing: the typing box, Tab and asking before sending.
+  - IRCv3 features: the newer IRC features, such as echo, replies, reactions and profiles, gathered from the Speech and Window tabs.
+- **Choice boxes instead of linked checkboxes.** Six pairs of checkboxes that went together are one choice box each now:
+  - Speech tab, Alt+S, Speak new messages: all of them, only mentions and private messages (quiet mode), or none.
+  - Speech tab, Alt+1, when someone starts typing: say nothing, a click and their name in the channel you are in, or in every channel.
+  - Window tab, Alt+B, separate windows: no, yes, or yes as tabs.
+  - Reading keys tab, Alt+H, what the reading keys move through: every channel together, only the channel you are in, or that with a place kept for each channel.
+  - Notifications tab, Alt+D, desktop notifications: none, who and where, or with the message too.
+  - Away tab, Alt+N, telling your channels when you go away: no, in every channel, or only the channel you are in and the ones listed below.
+- **Your settings are kept.** Each choice saves the same settings as the checkboxes did, so nothing changes until you choose something else.
+- A few Alt keys moved, where two would have clashed on a new tab: "Check spelling" is Alt+0 on the Typing tab, "Say when people sign in" is Alt+1 and "Show which message a message replies to" is Alt+2 on the IRCv3 features tab.
+
+**Your checklist**
+
+- [x] Control+comma: Control+Tab goes through Servers, Speech, Speech details, Window, Starting and closing, Reading keys, Typing, IRCv3 features, then Sounds and the rest as before.
+- [x] Speech tab, Alt+S: the choice says "All of them". Down arrow reads the other two.
+- [x] Window tab, Alt+B: the choice says how your windows are now (no, yes, or yes as tabs).
+- [x] Reading keys tab, Alt+H; Notifications tab, Alt+D; Away tab, Alt+N: each choice says what you had before.
+- [x] Change one choice, OK, then open settings again: it kept your choice, and the program behaves that way.
+- [x] Starting and closing tab: Alt+8 is "join again every channel I was in", as before.
+- [x] /whatsnew says what is new in 9.25 and 9.26.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.26, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.24 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.26 you have, braille included.
 
-## Quick reference for version 9.24
+## Quick reference for version 9.26
 
 ### Keys
 
@@ -437,12 +483,15 @@ On Windows, with NVDA:
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
-  Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
-  Alt+T: say when someone is typing to you. Alt+1: just a click and their name. Alt+3: in every channel. Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+2: your note when they join. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters.
-  Window tab, Alt+B: separate windows. Alt+1: notes in the people list. Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+9: colours of the text. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
+  Speech tab, Alt+S: speak new messages (all, quiet mode, or none). Alt+W: speak your own messages. Alt+A: quiet mode also silences your own messages. Alt+P: say how many parts. Alt+1: when someone starts typing (nothing, a click and their name here, or in every channel). Alt+9: how often the name is said. Alt+N: other words that count as mentions. Alt+Y: words and names said another way. Alt+H: speak with. Alt+V: voice. Alt+D: speed. Alt+B: braille.
+  Speech details tab, Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+2: your note when they join. Alt+Z: a name only once. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters. Alt+K: /me without the star. Alt+X: long runs of a letter shorter. Alt+L: say links as just their site. Alt+F: say formatting.
+  Window tab, Alt+B: separate windows (no, yes, or yes as tabs). Alt+Y: speak only the window you are in. Alt+I: the people list. Alt+E: Enter in the people list. Alt+1: notes in the people list. Alt+O: operator choices. Alt+9: colours of the text. Alt+0: Control+K as one long list. Alt+4: help in a window. Alt+7: window names without line counts. Alt+6: the title bar. Alt+C: the channel name on every message. Alt+T: times. Alt+F: fetch history when joining. Alt+K: ask about pasted lines. Alt+W: the who-is window.
+  Starting and closing tab, Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+V: keep reminders and /tell messages. Alt+X: keep half-typed text for each channel. Alt+0: remember what you typed. Alt+U: bouncers.
+  IRCv3 features tab, Alt+H: echo. Alt+T: say when someone is typing to you. Alt+R: replies and reactions to you count as mentions. Alt+1: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+M: long and pasted messages as one. Alt+2: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
   Sounds tab, Alt+O: sounds on or off. Alt+W: each sound as words in a status bar.
-  Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+6: skip /hidewords messages. Alt+7: Tab finishes words people used. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+T: typing history for each channel. Alt+0: remember what you typed after closing. Alt+P: the repeat keys.
-  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+N tell your channels when you go away, Alt+O only the channel you are in, Alt+E other channels that hear it too, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
+  Reading keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: what the reading keys move through (every channel, the channel you are in, or that with a place for each channel). Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+6: skip /hidewords messages. Alt+5: Enter in an empty box reads on. Alt+P: the repeat keys.
+  Typing tab, Alt+T: typing history for each channel. Alt+C: Tab finishes commands. Alt+N: Tab finishes channel names. Alt+7: Tab finishes words people used. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+0: check spelling.
+  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+N tell your channels when you go away (no, every channel, or only the channel you are in), Alt+E other channels that hear it too, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
   Notifications tab, Alt+D a desktop notification for mentions and private messages, Alt+W read the FastPlay window for /nowplaying, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,

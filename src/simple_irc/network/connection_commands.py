@@ -513,7 +513,7 @@ class ConnectionCommands:
         if not conn.frame.settings.real_names:
             self.usage(
                 "Changing your real name while connected is off. Switch it on in settings, "
-                "Window tab: Let me change my real name (Alt+N)."
+                "IRCv3 features tab: Let me change my real name (Alt+N)."
             )
         elif not conn.caps.has("setname"):
             self.usage("This server cannot change your real name while you are connected.")

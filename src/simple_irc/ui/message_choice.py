@@ -103,7 +103,7 @@ class MessageChoice:
     def ready(self, feature: str, own: bool = False) -> tuple[ServerConnection, MessageRef] | None:
         """The server and message to act on, or None, having said why not."""
         if not self.switched_on(feature):
-            self.say(f'{OFF[feature]}. Tick "{SETTINGS[feature]}" on the Window tab of settings.')
+            self.say(f'{OFF[feature]}. Tick "{SETTINGS[feature]}" on the IRCv3 features tab of settings.')
             return None
         ref = self.chosen(own)
         if ref is None:

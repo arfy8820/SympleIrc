@@ -153,6 +153,7 @@ class Settings:
     part_fonts: tuple[tuple[str, str], ...] = ()
     text_zoom: int = 0  # points added to every part's font, /textsize (release 9.22)
     sound_words: bool = False  # each sound also written in a status bar (release 9.23)
+    actions_flat: bool = False  # Control+K as one long list, not in sections (release 9.25)
     text_colours: str = ""  # one of TEXT_COLOURS for the window's text, "" for the usual (release 9.24)
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0

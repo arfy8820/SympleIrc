@@ -297,6 +297,19 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Versions 9.25 and 9.26: a tidier Control+K and settings window
+
+**Done**, 15 December 2026, as one release (9.26), and confirmed by you with NVDA. You asked to tidy the settings window, with choice boxes where checkboxes go together, and to put Control+K's actions in sections you can open and close. You chose both parts, and sections as the usual look with the long list as a choice.
+
+**What you get:**
+
+- 9.25: Control+K in 15 sections, such as Channels and People and nicknames. Searching still shows only the matches. "Show Control+K's actions as one long list" (Window tab, Alt+0), off at first, keeps the old list.
+- 9.26: the Speech, Window and Keys tabs split into eight smaller tabs, and six pairs of checkboxes made into choice boxes. Your saved settings stay as they were.
+
+**Your checklists:** in the CHANGELOG, versions 9.25 and 9.26.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

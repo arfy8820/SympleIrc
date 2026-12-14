@@ -27,6 +27,26 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.26
+
+- A tidier settings window. The long Speech, Window and Keys tabs are split
+  into smaller ones: Speech, Speech details, Window, Starting and closing,
+  Reading keys, Typing, and IRCv3 features.
+- Checkboxes that went together are one choice box each now: speaking new
+  messages (all, quiet mode, or none), the typing click, separate windows
+  (no, yes, or as tabs), where the reading keys go, desktop notifications,
+  and telling your channels you are away. Your settings are kept.
+- A few Alt keys moved: check spelling is Alt+0 on the Typing tab; saying
+  sign-ins is Alt+1 and replies Alt+2 on the IRCv3 features tab.
+
+## NEW IN 9.25
+
+- Control+K comes in sections you can open and close, such as Channels,
+  People and nicknames, and Speech. Right arrow or Enter opens a section,
+  Left closes it. Typing in the search box still shows only the matches.
+- "Show Control+K's actions as one long list, not in sections" on the
+  Window tab (Alt+0), off at first, keeps the old single list.
+
 ## NEW IN 9.24
 
 - "Colours of the text" on the Window tab (Alt+9), or /textcolours: strong
