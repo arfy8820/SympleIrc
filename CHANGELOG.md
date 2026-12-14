@@ -307,15 +307,50 @@ Once, typing meant for Discord went into Simple IRC. The program has no keys tha
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 14 December 2026, and every item passed.
 
+### Version 9.19: first steps on Linux, with Orca
+
+- **Runs on Linux, from the source code.** Everything for Linux sits behind a check for which system it is on, so Windows works exactly as before. The user guide's new part, "On Linux, with Orca", says how to start it.
+- **Speech:** on Linux, "Speak with" offers Automatic, Orca and Speech Dispatcher, through the same speech library (prismatoid 0.18.4, which already supports Linux). Speech Dispatcher's voice and speed can be chosen.
+- **Sounds** are played with paplay, or aplay if there is no paplay, one at a time as on Windows.
+- **Folders:** /soundsfolder, /scriptsfolder, /logs and /downloads open the folder with xdg-open on Linux. The four now share one small helper (ui/desktop.py), shaped like the Mac pull request's, so the two can meet.
+- **Settings** are kept in the SimpleIRC folder inside .config in your home folder (or XDG_CONFIG_HOME).
+- **Not on Linux yet:** server passwords are not saved, since nothing locks them there (the server window says so); idle and lock away (the Away tab says so); the system tray, when the desktop has none; and the Windows-only commands, which already say they need Windows.
+- **Checks:** check.py now also runs pyright as if on Linux, and tests/test_linux.py checks the Linux parts, pretending to be Linux.
+- **No new dependency.** On Linux, installing wxPython builds it from its source, which needs the GTK 3 development packages.
+
+**What could not be checked:** this computer runs Windows, so nothing was run or heard on Linux. The tests only pretend to be Linux. Whether Orca reads the window, speaks, and shows braille can only be found on a real Linux computer.
+
+**Your checklist**
+
+On Windows, with NVDA (nothing should have changed):
+
+- [x] Messages are spoken, and the Speech tab offers the same choices as before.
+- [x] A sound plays when a message comes in.
+- [x] /soundsfolder opens the sounds folder.
+- [x] In a server's window, the password box still says "saved locked to your Windows account", and a password is still remembered after a restart.
+- [x] /whatsnew says what is new in 9.19.
+
+On Linux, with Orca 49 or later (once you or someone else has a Linux computer):
+
+- [ ] The program starts with the commands in "On Linux, with Orca", and Orca reads the window, the message list and the typing box.
+- [ ] Messages are spoken. The Speech tab offers Automatic, Orca and Speech Dispatcher, and each speaks.
+- [ ] A sound plays when a message comes in.
+- [ ] Connect to a server, join a channel, and send a message.
+- [ ] /soundsfolder opens the sounds folder in the file manager.
+- [ ] /nowplaying says it needs Windows, and the Away tab says idle away is not on Linux yet.
+
+- Status: the Windows part is confirmed. You tested it with NVDA on 14 December 2026, and every item passed. The Linux part is not tried yet.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.18, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.19, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
+- **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.18 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.19 you have, braille included.
 
-## Quick reference for version 9.18
+## Quick reference for version 9.19
 
 ### Keys
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import contextlib
 import logging
-import os
 from collections.abc import Iterator
 from pathlib import Path, PureWindowsPath
 from typing import TYPE_CHECKING
@@ -15,6 +14,7 @@ import wx
 from simple_irc.scripting.mirc_engine import ScriptEngine
 from simple_irc.scripting.script_host import ScriptHost, make_example_script, scripts_folder
 from simple_irc.settings.paths import data_folder
+from simple_irc.ui import desktop
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -129,7 +129,7 @@ class Scripting:
         make_example_script()
         folder = scripts_folder()
         try:
-            os.startfile(folder)
+            desktop.open_folder(folder)
         except Exception:
             self.say(f"The scripts folder is {folder}")
 

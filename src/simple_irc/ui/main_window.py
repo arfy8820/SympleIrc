@@ -181,7 +181,7 @@ class MainFrame(wx.Frame):
 
         self.settings, settings_problem = read_settings()
         self.typing_names_said: dict[str, float] = {}  # person -> when the typing click said them
-        self.sound_files = sounds.make_sound_files() if sounds.winsound else {}
+        self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
         self.review = ReviewBuffer(self)
         self.links = LinkList(self)

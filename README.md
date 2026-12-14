@@ -23,6 +23,10 @@ Your settings, sounds and scripts are kept in the SimpleIRC folder inside
 AppData. They are not in this folder, so a new version keeps them. Settings
 from older versions, which had one server, are carried over automatically.
 
+On Linux, with the Orca screen reader (a first try, since 9.19): see "On
+Linux, with Orca" in USER-GUIDE.md. Settings are then kept in the SimpleIRC
+folder inside .config in your home folder.
+
 ## SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
     holding WAV files named after the sounds: message.wav, mention.wav,
@@ -264,6 +268,7 @@ ui: the window, and what you hear
     breathe.py           /breathe: a calm breathing guide.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
+    desktop.py           opening the program's folders: File Explorer, or xdg-open on Linux.
     drafts.py            half-typed text kept for each channel, if you choose.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.

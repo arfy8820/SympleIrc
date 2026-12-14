@@ -4,7 +4,6 @@ nick ...) are in connection_commands.py."""
 
 from __future__ import annotations
 
-import os
 import re
 import time
 from datetime import datetime, timedelta
@@ -42,6 +41,7 @@ from simple_irc.ui import (
     clock_rejoin_ops,
     closeall_topwords_clear,
     countdown_moon_morse,
+    desktop,
     emoji_support,
     fix_quote_active,
     help_window,
@@ -915,7 +915,7 @@ class TypedCommands:
         folder = dcc.downloads_folder(self.frame.settings.dcc_folder)
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            os.startfile(folder)
+            desktop.open_folder(folder)
         except Exception:
             self.say(f"The downloads folder is {folder}")
 

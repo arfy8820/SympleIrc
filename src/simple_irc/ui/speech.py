@@ -11,11 +11,15 @@ are told.
 
 Braille: with "Also show what is said on the braille display" ticked, what
 is said goes through the screen reader's output, which speaks it and shows
-it on the braille display. A Windows voice has no braille, so it only speaks."""
+it on the braille display. A Windows voice has no braille, so it only speaks.
+
+Linux (release 9.19): the choices are automatic, Orca, and Speech Dispatcher,
+whose voice and speed can be chosen like a Windows voice's."""
 
 from __future__ import annotations
 
 import contextlib
+import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -24,7 +28,7 @@ if TYPE_CHECKING:
     from simple_irc.settings.settings_store import Settings
 
 # (setting, what you hear, Prism's name for it; None for its own best choice)
-CHOICES: tuple[tuple[str, str, str | None], ...] = (
+WINDOWS_CHOICES: tuple[tuple[str, str, str | None], ...] = (
     ("auto", "Automatic: your screen reader if one is running, otherwise a Windows voice", None),
     ("nvda", "NVDA", "NVDA"),
     ("jaws", "JAWS", "JAWS"),
@@ -34,8 +38,16 @@ CHOICES: tuple[tuple[str, str, str | None], ...] = (
     ("onecore", "A Windows voice (the newer ones)", "OneCore"),
     ("sapi", "A Windows voice (the older SAPI ones)", "SAPI"),
 )
+# Release 9.19: on Linux, Orca, or Speech Dispatcher's voices.
+LINUX_CHOICES: tuple[tuple[str, str, str | None], ...] = (
+    ("auto", "Automatic: Orca if it is running, otherwise Speech Dispatcher", None),
+    ("orca", "Orca", "Orca"),
+    ("speechd", "Speech Dispatcher", "Speech Dispatcher"),
+)
+LINUX = sys.platform == "linux"
+CHOICES = LINUX_CHOICES if LINUX else WINDOWS_CHOICES
+ENGINES = ("speechd",) if LINUX else ("onecore", "sapi")  # the ones with voices and speeds of their own
 CHOICE_KEYS = tuple(key for key, _, _ in CHOICES)
-ENGINES = ("onecore", "sapi")  # the ones with voices and speeds of their own
 DEFAULT_RATE = 50  # 0 to 100; 50 is the voice's own speed
 
 PRISM_CONTEXT: Context | None

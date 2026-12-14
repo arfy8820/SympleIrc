@@ -11,7 +11,6 @@ unpacked into packs, and said, when you look at the packs."""
 
 from __future__ import annotations
 
-import os
 from typing import TYPE_CHECKING
 
 from simple_irc.settings.sound_choices import (
@@ -31,7 +30,7 @@ from simple_irc.settings.sound_choices import (
     with_event_sound,
     with_pack_volume,
 )
-from simple_irc.ui import sounds
+from simple_irc.ui import desktop, sounds
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -64,7 +63,7 @@ class SoundChoices:
         sounds.make_sound_files()  # so the folder is there, with the standard sounds to copy
         folder = sounds.sounds_folder()
         try:
-            os.startfile(folder)
+            desktop.open_folder(folder)
         except Exception:
             self.say(f"The sounds folder is {folder}")
 

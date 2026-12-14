@@ -112,7 +112,7 @@ RELEASE = 2
 def call(thing: c_void_p, place: int, *args: object, types: tuple = ()) -> int:
     """Call function number place of a COM object; raise OSError if it fails."""
     table = ctypes.cast(thing, POINTER(POINTER(c_void_p))).contents
-    function = ctypes.WINFUNCTYPE(ctypes.c_long, c_void_p, *types)(table[place])
+    function = ctypes.WINFUNCTYPE(ctypes.c_long, c_void_p, *types)(table[place])  # pyright: ignore[reportAttributeAccessIssue]
     result = function(thing, *args)
     if result < 0:
         raise OSError(f"Windows said no ({result & 0xFFFFFFFF:#010x})")
@@ -167,7 +167,7 @@ class Volume:
             if thing:
                 call(thing, RELEASE)
         if self.initialised:
-            ctypes.windll.ole32.CoUninitialize()
+            ctypes.windll.ole32.CoUninitialize()  # pyright: ignore[reportAttributeAccessIssue]
 
     @property
     def level(self) -> int:

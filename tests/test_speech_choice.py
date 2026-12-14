@@ -61,7 +61,19 @@ class ChoiceTests(unittest.TestCase):
         self.enterContext(mock.patch.object(speech, "SPEAKER", PretendBackend("NVDA")))
 
     def test_the_same_choices_everywhere(self):
-        self.assertEqual(SPEAK_WITH, speech.CHOICE_KEYS)
+        windows = tuple(key for key, _, _ in speech.WINDOWS_CHOICES)
+        linux = tuple(key for key, _, _ in speech.LINUX_CHOICES)
+        self.assertEqual(SPEAK_WITH, windows + linux[1:])  # release 9.19: Linux's too
+        self.assertEqual(speech.CHOICE_KEYS, windows)  # these tests run on Windows
+
+    def test_linux_names_are_ones_prism_knows(self):
+        """Release 9.19: Orca and Speech Dispatcher are Prism's own names for them."""
+        import prism
+
+        context = prism.Context()
+        for _key, _label, name in speech.LINUX_CHOICES:
+            if name is not None:
+                self.assertTrue(context.id_of(name), name)
 
     def test_checked_when_read(self):
         self.assertEqual(

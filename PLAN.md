@@ -215,6 +215,54 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.19: first steps on Linux, with Orca
+
+**Done on Windows**, 14 December 2026: you confirmed with NVDA that Windows works as before. Not yet tried on Linux. Your checklist is in the CHANGELOG, version 9.19.
+
+**Planned:** You asked for Simple IRC to work with the Orca screen reader, which means running on Linux. Today it runs on Windows only. Nothing changes for Windows: every Linux part sits behind a "this is Linux" check, so the Windows program behaves exactly as before.
+
+**How it would be built.** The same way as the Mac pull request from arfy8820 (number 21, still open): each Linux part is behind a `sys.platform == "linux"` check, which pyright understands, and the bits that differ by system live in small helpers, such as one that opens a folder. If that pull request is merged first, Linux uses its helpers; if not, they are made the same way so the two fit together.
+
+**What would work on Linux, probably without much change:**
+
+- Connecting, channels, messages, settings, logs, scripts, DCC: plain Python, nothing Windows in them.
+- The window. wxPython on Linux uses GTK, and GTK tells Orca about text boxes, lists, buttons and menus. How well Orca reads each window is only known once tried.
+- Speech. The speech library already supports Linux in the version we use (prismatoid 0.18.4): it can speak through Orca (Orca 49 or later) or through Speech Dispatcher, the usual Linux voices. Speech settings would offer "Automatic", "Orca" and "Speech Dispatcher" on Linux instead of the Windows choices. Whether braille goes through Orca is not known until tried.
+- Notifications. wxPython shows them through the Linux desktop's own notifications.
+
+**What needs small changes:**
+
+- Where files are kept: a SimpleIRC folder inside your home's .config folder, the Linux custom, instead of AppData.
+- Sounds: Windows plays them itself. On Linux the program would play the same sound files with paplay or aplay, programs most Linux desktops already have.
+- Opening a folder (sounds, scripts, logs, downloads): xdg-open instead of Windows Explorer.
+- Saved passwords: Windows locks them to your account. Linux has no such lock in the program yet, so at first it would not save a server password, and say so. Locking them later needs your choice.
+
+**What would not work at first, and says "not on Linux yet" instead:**
+
+- Going away when the computer is idle or locked. Each Linux desktop tells this differently; GNOME first, later.
+- What's playing and the media keys commands. Linux players have their own standard (MPRIS); later.
+- Battery and volume, the Windows spell checker, and the system tray (GNOME has no tray at all).
+
+**New dependencies:** none for the program itself. But there is one catch to decide with you: wxPython has no ready-made Linux download on the usual Python site. It either builds itself on the Linux computer (slow, needs extra system packages) or comes from wxPython's own site, which has ready-made versions for Ubuntu and Fedora. You chose, on 14 December 2026: build it with pip, as the guide says, after installing the GTK 3 development packages.
+
+**Not in this version:** an installer or single-file program for Linux. build_exe.py and installer.iss are for Windows. At first you run it from the source code, with a few typed commands written in the guide.
+
+**Hotkeys:** Orca uses Insert or Caps Lock as its own key, and GNOME takes some Alt and Super keys. A few of the program's keys may clash; the first tries will show which.
+
+**What can't be checked here:** this computer runs Windows, so nothing Linux can be run or heard here. The tests and pyright can check the Linux code is written correctly (pyright can be told to check as if on Linux), but whether it speaks and reads well needs someone on Linux with Orca.
+
+**A first small version to try:** it starts on Linux, speaks with Orca, keeps its settings in the .config folder, plays sounds, connects to a server and joins a channel. Everything else that is Windows only says "not on Linux yet" and does no harm.
+
+**Your checklist, once built:** on Windows with NVDA, that everything works as before. On Linux with Orca:
+
+- The program starts, and Orca reads the window, the message list and the input box.
+- Messages are spoken; Speech settings offer Automatic, Orca and Speech Dispatcher.
+- A sound plays when a message comes in.
+- Connect to a server, join a channel, send a message.
+- /nowplaying and idle away say they are not on Linux yet.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

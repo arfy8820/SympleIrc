@@ -17,6 +17,7 @@ without passwords in "channels". Whichever is locked is read first."""
 import json
 import re
 import shutil
+import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
 from pathlib import Path
@@ -1112,7 +1113,10 @@ def with_place_voice(
 
 
 # What can speak (release 2.11). ui/speech.py has what each one is called.
-SPEAK_WITH = ("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi")
+SPEAK_WITH = (
+    *("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi"),
+    *("orca", "speechd"),  # Linux (release 9.19)
+)
 MAX_VOICE_NAME = 200
 
 
@@ -1221,7 +1225,9 @@ def save_settings(settings: Settings) -> bool:
         password = server.pop("password")
         if password:
             locked = secret.lock(password)
-            if locked is None:
+            if locked is None and sys.platform == "linux":
+                pass  # release 9.19: nothing locks it on Linux yet, so it is not saved at all
+            elif locked is None:
                 server["password"] = password  # Windows could not lock it; keep signing in working
             else:
                 server["password_locked"] = locked

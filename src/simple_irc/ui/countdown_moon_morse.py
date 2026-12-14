@@ -174,7 +174,7 @@ def beep(hertz: int, milliseconds: int) -> None:
     import winsound  # pyright: ignore[reportMissingModuleSource]
 
     if hertz:
-        winsound.Beep(hertz, milliseconds)
+        winsound.Beep(hertz, milliseconds)  # pyright: ignore[reportAttributeAccessIssue]
     else:
         time.sleep(milliseconds / 1000)
 

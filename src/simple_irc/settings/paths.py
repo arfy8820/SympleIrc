@@ -1,4 +1,5 @@
-"""Where the program keeps your files: the SimpleIRC folder inside AppData.
+"""Where the program keeps your files: the SimpleIRC folder inside AppData, or on
+Linux (release 9.19) inside the .config folder in your home folder.
 
 Your settings, sounds, scripts and the connection log all live there, not in
 the program's own folder, so a new version keeps them.
@@ -34,8 +35,17 @@ def data_folder() -> Path:
     portable = portable_folder()
     if portable is not None:
         return portable
-    base = os.environ.get("APPDATA")
+    base = os.environ.get("APPDATA")  # Windows; the tests set it on every system
+    if not base and sys.platform == "linux":
+        return linux_config_folder() / "SimpleIRC"
     return (Path(base) if base else Path.home()) / "SimpleIRC"
+
+
+def linux_config_folder() -> Path:
+    """Where Linux programs keep settings (release 9.19): XDG_CONFIG_HOME if it is
+    set to a full path, otherwise the .config folder in your home folder."""
+    base = os.environ.get("XDG_CONFIG_HOME", "")
+    return Path(base) if base and Path(base).is_absolute() else Path.home() / ".config"
 
 
 def write_safely(path: Path, text: str) -> None:

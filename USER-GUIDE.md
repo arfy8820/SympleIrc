@@ -891,6 +891,43 @@ Your settings are kept in the SimpleIRC folder inside your AppData folder, not
 next to the program, so a new version keeps them.
 
 
+### ON LINUX, WITH ORCA
+
+Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
+screen reader. It is new and has not been heard on Linux yet, so expect rough
+edges, and say what you find.
+
+There is no installer for Linux. It runs from the source code, with Python
+3.13 or later. In the program's folder, type:
+
+    python3 -m venv .venv
+    .venv/bin/pip install .
+    .venv/bin/python main.py
+
+The second line installs wxPython, which on Linux builds itself and can take
+a long time; it needs your Linux's GTK 3 development packages first.
+
+What works on Linux:
+
+- Speech. "Speak with" on the Speech tab of settings offers Automatic (Orca if
+  it is running, otherwise Speech Dispatcher), Orca (version 49 or later), and
+  Speech Dispatcher, whose voice and speed can be chosen.
+- Sounds, played with paplay or aplay, whichever the computer has.
+- The folder commands, such as /soundsfolder, open the folder in your file
+  manager with xdg-open.
+- Your settings are kept in the SimpleIRC folder inside the .config folder in
+  your home folder.
+
+What does not work on Linux yet:
+
+- Server passwords are not saved: nothing locks them on Linux yet, so you type
+  the password again after a restart. The server window says so.
+- Going away when the computer is idle or locked. The Away tab says so.
+- Now playing, /media, /wifi, /morse, battery and volume, and the spelling
+  check, which use Windows.
+- The system tray: when the desktop has none (GNOME has none), closing the
+  window really closes the program.
+
 ### THE WINDOW
 
 There are two places to be:

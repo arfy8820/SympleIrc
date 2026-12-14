@@ -64,6 +64,9 @@ def _crypt(name: str, data: bytes) -> bytes | None:
 def lock(password: str) -> str | None:
     """Lock a password for saving. None if Windows could not lock it."""
     locked = _crypt("CryptProtectData", password.encode("utf-8"))
+    if locked is None and sys.platform == "linux":
+        logger.info("Nothing locks passwords on Linux yet (release 9.19).")
+        return None
     if locked is None:
         logger.warning("A password could not be locked, so it is saved as it is.")
         return None
