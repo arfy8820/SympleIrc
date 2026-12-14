@@ -322,6 +322,7 @@ class MainFrame(wx.Frame):
         else:
             self.start_speech(settings_problem)
         self.input_box.SetFocus()
+        watch_coming_back(self)  # release 9.15: the cursor can come back to the typing box
 
         self.scripting.start()
         self.servers.setup()
