@@ -150,7 +150,9 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(main_window, "save_settings", side_effect=save),
             mock.patch.object(servers_support, "ServerConnection", WindowConnection),
             mock.patch.object(speech, "SPEAKER", self.speaker),
-            # Never the real screen reader or Windows voices (release 2.11).
+            # The first show on macOS also tries to initialise speech.
+            mock.patch.object(speech, "initialise"),
+            # Never the real screen reader or system voices.
             mock.patch.object(speech, "use", side_effect=self.use_speech),
             mock.patch.object(
                 speech, "voice_names", lambda choice: ["Zira", "David"] if choice in speech.ENGINES else []
