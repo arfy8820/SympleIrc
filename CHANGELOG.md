@@ -374,16 +374,57 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.22: text size keys
+
+- **Control+Shift+Up and Control+Shift+Down** make the text of the message list, people list, typing box and windows list bigger or smaller, 2 points at a time, and say the new size. Fonts chosen with /fonts get bigger too.
+- **/textsize bigger, smaller and normal** do the same; /textsize on its own says the size. All three are in the File menu.
+- Your own key choices (/bind) can now use Control+Shift+Up and Down too. Other arrow keys stay free for reading and typing.
+
+**Your checklist**
+
+- [x] Control+Shift+Up says the new size, and the text looks bigger. Control+Shift+Down makes it smaller again.
+- [x] /textsize normal says "Text size normal", and /textsize says the size.
+- [x] The File menu has "Text bigger (Control+Shift+Up)", "Text smaller (Control+Shift+Down)" and "Text normal size".
+- [x] Close and open the program: the size is kept.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.23: sounds as words
+
+- **Show each sound as words in a status bar at the bottom of the window** (Sounds tab, Alt+W, off at first): for people who cannot hear the sounds. Each sound is also written there, such as "Sound: a mention of you, #python, 14:02", even with sounds off. Nothing is spoken; NVDA+End reads it.
+
+**Your checklist**
+
+- [x] On the Sounds tab, Alt+W reaches the new choice, and it is off at first.
+- [x] With it on, have someone mention you, then press NVDA+End. NVDA reads "Sound: a mention of you", the channel and the time.
+- [x] With it off again, the status bar goes away.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.24: your own colours
+
+- **Colours of the text** (Window tab, Alt+9): usual colours, white on black, yellow on black, green on black, black on white, or black on yellow, for the message list, people list, typing box and windows list.
+- **/textcolours** says the colours and the choices; /textcolours next goes to the next (also in the File menu), /textcolours yellow on black chooses one, and /textcolours usual puts them back.
+
+**Your checklist**
+
+- [x] On the Window tab, Alt+9 reaches "Colours of the text", and it says usual colours at first.
+- [x] /textcolours next says "The text is now in white on black". The File menu's "Next colours for the text" does the same.
+- [x] /textcolours usual puts the usual colours back.
+- [x] /whatsnew says what is new in 9.22, 9.23 and 9.24.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.21, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.24, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.21 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.24 you have, braille included.
 
-## Quick reference for version 9.21
+## Quick reference for version 9.24
 
 ### Keys
 
@@ -398,7 +439,8 @@ On Windows, with NVDA:
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages. Alt+W: speak your own messages. Alt+Q: quiet mode. Alt+A: quiet mode also silences your own messages. Alt+C: check spelling of what you type.
   Alt+T: say when someone is typing to you. Alt+1: just a click and their name. Alt+3: in every channel. Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+2: your note when they join. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters.
-  Window tab, Alt+B: separate windows. Alt+1: notes in the people list. Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
+  Window tab, Alt+B: separate windows. Alt+1: notes in the people list. Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+9: colours of the text. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
+  Sounds tab, Alt+O: sounds on or off. Alt+W: each sound as words in a status bar.
   Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+6: skip /hidewords messages. Alt+7: Tab finishes words people used. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+T: typing history for each channel. Alt+0: remember what you typed after closing. Alt+P: the repeat keys.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+N tell your channels when you go away, Alt+O only the channel you are in, Alt+E other channels that hear it too, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
   Notifications tab, Alt+D a desktop notification for mentions and private messages, Alt+W read the FastPlay window for /nowplaying, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
@@ -412,6 +454,7 @@ On Windows, with NVDA:
   Alt+P the ports people connect to, Alt+I your internet address.
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
 - Control+L: list of links. Control+Shift+C: copy the newest link.
+- Control+Shift+Up and Control+Shift+Down: text bigger or smaller.
 - Control+Page Down and Control+Page Up: next and previous server.
 - Control+N: who is in the channel. Control+U: what is unread. Control+J: go there and hear what you missed.
 - Control+F: find in the messages. F3 and Shift+F3: the next older and newer match. Control+T: when the line you are on arrived.
@@ -489,6 +532,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /update: whether a new version is out, once this copy has an address to ask
 - /actions [words]: find any action by name
 - /fonts: choose the font and size of the message list, people list, typing box and windows list
+- /textsize bigger, smaller or normal (Control+Shift+Up and Down): the size of that text
+- /textcolours next, usual, or a choice such as yellow on black: the colours of that text
 - /register: register your nickname with NickServ, or the server itself if you ticked that, and save the password. /verify code: finish registering with the server's code
 - /windows, /window name or number, /close: separate windows, if you switched them on
 - /servers, /server name, /connect [name], /disconnect [name]

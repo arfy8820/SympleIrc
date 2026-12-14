@@ -406,6 +406,10 @@ HELP = (
     "Slash sendwait 5 makes messages wait 5 seconds, from 1 to 10. "
     "Slash fonts, or Fonts in the File menu, chooses the font and size of the message list, "
     "the people list, the typing box and the windows list. "
+    "Control Shift Up and Control Shift Down, or slash textsize bigger and slash textsize smaller, "
+    "make all that text bigger or smaller; slash textsize normal puts it back. "
+    "Slash textcolours next gives that text other colours, such as yellow on black; "
+    "slash textcolours usual puts the usual ones back. "
     "Control Shift 7, or slash emoji, opens a list of emoji to search; slash emoji and a word, "
     "such as slash emoji smile, puts the best match in the typing box. "
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
@@ -623,6 +627,8 @@ COMMANDS = (
     "autofix",  # release 8.1
     "sendwait",  # release 8.6
     "fonts",  # release 9.21
+    "textsize",  # release 9.22
+    "textcolours",  # release 9.24
     "emoji",  # release 7.1
     "awaylist",  # release 3.73
     "uptime",  # release 3.74
@@ -1693,6 +1699,10 @@ class TypedCommands:
             self.waiting.set_wait(argument)
         elif command == "fonts":
             fonts.open_fonts(frame)
+        elif command == "textsize":
+            fonts.text_size(frame, argument)
+        elif command == "textcolours":
+            fonts.colours_command(frame, argument)
         elif command == "autofix":
             autofix_capital.autofix_command(frame, argument)
         elif command == "shareclient":

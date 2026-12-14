@@ -27,6 +27,23 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.24
+
+- "Colours of the text" on the Window tab (Alt+9), or /textcolours: strong
+  colours, such as yellow on black, for the message list, people list, typing
+  box and windows list. The usual colours at first.
+
+## NEW IN 9.23
+
+- "Show each sound as words in a status bar" on the Sounds tab (Alt+W), off
+  at first: for when you cannot hear a sound, it is also written at the
+  bottom of the window.
+
+## NEW IN 9.22
+
+- Control+Shift+Up and Control+Shift+Down, or /textsize bigger and smaller,
+  make the text bigger or smaller. /textsize normal puts it back.
+
 ## NEW IN 9.21
 
 - /fonts, or Fonts in the File menu: choose the font and size of the message

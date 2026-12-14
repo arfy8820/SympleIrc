@@ -27,6 +27,7 @@ MAC_MODIFIERS = MODIFIER_WORDS | {"cmd": "Cmd", "command": "Cmd", "option": "Alt
 NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgdn": "PageDown", "tab": "Tab"}
 NAMED_KEYS |= {"enter": "Enter", "return": "Enter", "delete": "Delete", "del": "Delete"}
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
+NAMED_KEYS |= {"up": "Up", "down": "Down"}  # release 9.22, only with Control+Shift
 
 MAX_BINDINGS = 200  # most of your own key choices kept
 # Alt and a letter no box or menu in the window uses (the window had checkboxes on these).
@@ -41,6 +42,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+PageDown", "/nextserver", ""),
     ("Ctrl+L", "/links", ""),
     ("Ctrl+Shift+C", "/copylink", ""),
+    ("Ctrl+Shift+Up", "/textsize bigger", ""),  # release 9.22
+    ("Ctrl+Shift+Down", "/textsize smaller", ""),
     ("Ctrl+N", "/people", ""),
     ("Ctrl+U", "/unread", ""),
     ("Ctrl+J", "/jump", ""),
@@ -305,6 +308,9 @@ def refused(key: str) -> str | None:
         return "Control+Alt keys are left for NVDA and other programs."
     if key in MENU_KEYS:
         return f"{spoken_key(key)} opens the settings window."
+    if name in ("Up", "Down") and mods != ["Ctrl", "Shift"]:
+        reason = "is needed for reading and typing; only Control+Shift with an arrow can be used."
+        return f"{spoken_key(key)} {reason}"
     if name == "F10" or key == "Alt+F4":
         return f"{spoken_key(key)} belongs to Windows."
     if not function_key and mods in ([], ["Shift"]):

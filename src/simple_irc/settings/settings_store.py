@@ -151,6 +151,9 @@ class Settings:
     away_also: tuple[str, ...] = ()
     # Release 9.21, /fonts: (window part, font as wx describes it) for parts given their own font.
     part_fonts: tuple[tuple[str, str], ...] = ()
+    text_zoom: int = 0  # points added to every part's font, /textsize (release 9.22)
+    sound_words: bool = False  # each sound also written in a status bar (release 9.23)
+    text_colours: str = ""  # one of TEXT_COLOURS for the window's text, "" for the usual (release 9.24)
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
@@ -667,6 +670,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "away_skip",
             "away_also",
             "part_fonts",
+            "text_zoom",
+            "text_colours",
             "place_speech",
             "channel_noise",
             "scripts_raw_allowed",
@@ -715,6 +720,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["away_skip"] = clean_channel_list(data.get("away_skip"))  # release 9.16
     switches["away_also"] = clean_channel_list(data.get("away_also"))  # release 9.18
     switches["part_fonts"] = clean_part_fonts(data.get("part_fonts"))  # release 9.21
+    switches["text_zoom"] = clean_text_zoom(data.get("text_zoom"))  # release 9.22
+    switches["text_colours"] = clean_text_colours(data.get("text_colours"))  # release 9.24
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
@@ -871,6 +878,32 @@ def clean_part_fonts(raw: object) -> tuple[tuple[str, str], ...]:
         ):
             kept[pair[0]] = pair[1]
     return tuple((part, kept[part]) for part in FONT_PARTS if part in kept)
+
+
+# Release 9.24: the colours you can choose for the window's text, text first, then background.
+TEXT_COLOURS = (
+    "",
+    "white on black",
+    "yellow on black",
+    "green on black",
+    "black on white",
+    "black on yellow",
+)
+
+
+def clean_text_colours(raw: object) -> str:
+    return raw if isinstance(raw, str) and raw in TEXT_COLOURS else ""
+
+
+ZOOM_STEP = 2  # points each Control+Shift+Up or Down adds or takes away (release 9.22)
+ZOOM_SMALLEST, ZOOM_BIGGEST = -6, 30
+
+
+def clean_text_zoom(raw: object) -> int:
+    """How many points bigger (or smaller) the text is, from the settings file."""
+    if isinstance(raw, bool) or not isinstance(raw, int):
+        return 0
+    return max(ZOOM_SMALLEST, min(ZOOM_BIGGEST, raw))
 
 
 MAX_CHANNELS_KEPT = 200

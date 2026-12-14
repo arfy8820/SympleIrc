@@ -1,13 +1,21 @@
 """Fonts for parts of the window (release 9.21): /fonts, or Fonts in the File menu, opens a
 window listing the message list, the people list, the typing box and the windows list. Choose
 one, then "Choose font" picks its font and size with the system's font window, and "Default"
-puts it back. Nothing changes until you choose a font: every part keeps the usual font."""
+puts it back. Nothing changes until you choose a font: every part keeps the usual font.
+
+Text size (release 9.22): Control+Shift+Up and Down, or /textsize bigger, smaller or normal,
+make the text of all four parts bigger or smaller together, chosen fonts included.
+
+Colours (release 9.24): "Colours of the text" on the Window tab, or /textcolours, gives the four
+parts strong colours, such as yellow on black. The usual colours at first."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import wx
+
+from simple_irc.settings.settings_store import TEXT_COLOURS, ZOOM_BIGGEST, ZOOM_SMALLEST, ZOOM_STEP
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -20,6 +28,26 @@ PARTS = (
     ("windows", "Windows list"),
 )
 PART_NAMES = tuple(name for name, _ in PARTS)
+
+
+COLOUR_VALUES = {
+    "white": (255, 255, 255),
+    "black": (0, 0, 0),
+    "yellow": (255, 255, 0),
+    "green": (0, 255, 0),
+}
+
+
+def colours_of(name: str) -> tuple[wx.Colour, wx.Colour] | None:
+    """The text and background colours of a choice such as "yellow on black"; None for usual."""
+    text, _, background = name.partition(" on ")
+    if text not in COLOUR_VALUES or background not in COLOUR_VALUES:
+        return None
+    return wx.Colour(*COLOUR_VALUES[text]), wx.Colour(*COLOUR_VALUES[background])
+
+
+def colour_label(name: str) -> str:
+    return name or "usual colours"
 
 
 def controls(frame: MainFrame) -> dict[str, list[wx.Window]]:
@@ -57,10 +85,22 @@ def saved(frame: MainFrame, part: str) -> str:
 def apply(frame: MainFrame) -> None:
     """Give every part its chosen font, or the usual one."""
     usual = frame.GetFont()
+    zoom = frame.settings.text_zoom
     for part, windows in controls(frame).items():
         font = font_from(saved(frame, part)) or usual
+        if zoom:
+            font = wx.Font(font)
+            font.SetPointSize(max(4, font.GetPointSize() + zoom))
         for window in windows:
             window.SetFont(font)
+    colours = colours_of(frame.settings.text_colours)
+    for part, windows in controls(frame).items():
+        if part == "windows":
+            windows = windows[:1]  # Windows draws tabs its own way
+        for window in windows:
+            window.SetForegroundColour(colours[0] if colours else wx.NullColour)
+            window.SetBackgroundColour(colours[1] if colours else wx.NullColour)
+            window.Refresh()
     frame.Layout()
 
 
@@ -141,6 +181,62 @@ class FontsDialog(wx.Dialog):
         set_font(self.frame, PARTS[index][0], None)
         self.fill(index)
         self.part_list.SetFocus()
+
+
+def text_size(frame: MainFrame, argument: str) -> None:
+    """/textsize bigger, smaller or normal (release 9.22), and /textsize to hear it."""
+    word = argument.strip().lower()
+    zoom = frame.settings.text_zoom
+    if word in ("bigger", "up", "+", "larger"):
+        zoom = min(ZOOM_BIGGEST, zoom + ZOOM_STEP)
+    elif word in ("smaller", "down", "-"):
+        zoom = max(ZOOM_SMALLEST, zoom - ZOOM_STEP)
+    elif word in ("normal", "reset", "0"):
+        zoom = 0
+    elif word:
+        frame.add_message("Usage: /textsize bigger, /textsize smaller or /textsize normal.", speak=True)
+        return
+    if word and zoom == frame.settings.text_zoom:
+        if zoom == 0:
+            said = "The text is already its normal size."
+        else:
+            said = "The text is as " + ("big" if zoom > 0 else "small") + " as it goes."
+        frame.add_message(said, speak=True)
+        return
+    if word:
+        frame.change_settings(text_zoom=zoom)
+        apply(frame)
+    size = frame.messages.GetFont().GetPointSize()
+    if zoom == 0:
+        said = f"Text size normal, {size} points."
+    else:
+        way = "bigger" if zoom > 0 else "smaller"
+        said = f"Text size {size} points, {abs(zoom)} points {way} than normal."
+    frame.add_message(said, speak=True)
+
+
+def colours_command(frame: MainFrame, argument: str) -> None:
+    """/textcolours says the colours; /textcolours next, or a name such as /textcolours yellow on black,
+    or /textcolours usual, chooses them (release 9.24)."""
+    wanted = " ".join(argument.lower().split())
+    current = frame.settings.text_colours
+    if not wanted:
+        names = ", ".join(colour_label(name) for name in TEXT_COLOURS)
+        frame.add_message(f"The text is in {colour_label(current)}. Choices: {names}.", speak=True)
+        return
+    if wanted == "next":
+        chosen = TEXT_COLOURS[(TEXT_COLOURS.index(current) + 1) % len(TEXT_COLOURS)]
+    elif wanted in ("usual", "usual colours", "normal", "off"):
+        chosen = ""
+    elif wanted in TEXT_COLOURS:
+        chosen = wanted
+    else:
+        usage = "Usage: /textcolours next, /textcolours usual, or a choice such as yellow on black."
+        frame.add_message(usage, speak=True)
+        return
+    frame.change_settings(text_colours=chosen)
+    apply(frame)
+    frame.add_message(f"The text is now in {colour_label(chosen)}.", speak=True)
 
 
 def open_fonts(frame: MainFrame) -> None:

@@ -63,6 +63,7 @@ from simple_irc.ui import (
     emoji_support,
     fonts,
     quiet_hours,
+    sound_words,
     sounds,
     speech,
     start_place,
@@ -300,6 +301,7 @@ class MainFrame(wx.Frame):
 
         self.build_menu()
         fonts.apply(self)  # fonts you chose for parts of the window, if any (release 9.21)
+        sound_words.apply_setting(self)  # the status bar for sounds as words (release 9.23)
         self.input_box.Bind(wx.EVT_TEXT_ENTER, self.commands.on_enter)
         self.input_box.Bind(wx.EVT_KEY_DOWN, self.typing.on_key)
         self.input_box.Bind(wx.EVT_TEXT, self.typing.on_text)
@@ -473,9 +475,8 @@ class MainFrame(wx.Frame):
         """Play the sound for an event, at its pack's volume. place, a channel or conversation
         on source, plays it the way /channelsound chose there: all, quiet, mentions or off.
         name may be several events, such as "reply|message": the first that has a sound
-        plays (release 3.9: the reply sound only once you choose one)."""
-        if not self.settings.sounds or time.time() < self.sounds_off_until:
-            return
+        plays (release 3.9: the reply sound only once you choose one). With sounds as words
+        on (release 9.23), it is also written in the status bar, even with sounds off."""
         settings = self.settings
         path = None
         for each in name.split("|"):
@@ -485,6 +486,10 @@ class MainFrame(wx.Frame):
                 break
         mode = place_sound(settings.place_sounds, source.profile.id, place) if source and place else "all"
         if mode == "off" or (mode == "mentions" and name not in LOUD_EVENTS):
+            return
+        if path:
+            sound_words.show(self, name, place)
+        if not settings.sounds or time.time() < self.sounds_off_until:
             return
         if path:
             percent = volume_of(settings.pack_volumes, sounds.pack_of(path))
@@ -755,6 +760,12 @@ class MainFrame(wx.Frame):
         )
         register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
         fonts_item = menu.Append(wx.ID_ANY, "&Fonts... (/fonts)")  # release 9.21
+        # Release 9.22: the text size, also on Control+Shift+Up and Down.
+        bigger_item = menu.Append(wx.ID_ANY, f"Text &bigger ({spoken_key('Ctrl+Shift+Up')})")
+        smaller_item = menu.Append(wx.ID_ANY, f"&Text smaller ({spoken_key('Ctrl+Shift+Down')})")
+        normal_item = menu.Append(wx.ID_ANY, "Text &normal size (/textsize normal)")
+        # Release 9.24: the colours of the text.
+        colours_item = menu.Append(wx.ID_ANY, "Next &colours for the text (/textcolours next)")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
         menu.AppendSeparator()
@@ -767,6 +778,10 @@ class MainFrame(wx.Frame):
             settings_item.GetId(): "/settings",
             register_item.GetId(): "/register",
             fonts_item.GetId(): "/fonts",
+            bigger_item.GetId(): "/textsize bigger",
+            smaller_item.GetId(): "/textsize smaller",
+            normal_item.GetId(): "/textsize normal",
+            colours_item.GetId(): "/textcolours next",
             folder_item.GetId(): "/scriptsfolder",
             logs_item.GetId(): "/logs",
             exit_item.GetId(): "/quit",
@@ -1049,6 +1064,8 @@ class MainFrame(wx.Frame):
         self.reminders.setting_changed(old)
         self.song_watch.apply_setting()
         self.hour_chime.apply_setting()
+        fonts.apply(self)  # a restored backup may have other fonts (release 9.21)
+        sound_words.apply_setting(self)  # release 9.23
         for conn in self.connections:
             conn.apply_settings()  # IRCv3 abilities that follow your settings
         for conn, before in friends_before:

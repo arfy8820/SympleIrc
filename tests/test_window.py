@@ -662,6 +662,8 @@ class DialogTests(unittest.TestCase):
             away_skip=("#idlerpg", "#quiet"),  # release 9.16
             away_also=("#python",),  # release 9.18
             part_fonts=(("people", "Arial 14"),),  # release 9.21
+            text_zoom=4,  # release 9.22
+            text_colours="yellow on black",  # release 9.24
             say_as=(("ty", "thank you"), ("xX_dragon_Xx", "dragon"), ("brb", "")),
             place_mentions=(("m1", "#a", "tea, cake"),),
             place_voices=(("m1", "#a", "70|Microsoft Zira"),),

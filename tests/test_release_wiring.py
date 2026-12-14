@@ -59,6 +59,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "servers": "the settings window's server list",
         "ignored": "/ignore",
         "part_fonts": "/fonts",
+        "text_zoom": "/textsize",
         "scripts_raw_allowed": "/scriptraw",
         "place_speech": "/speak",
         "channel_noise": "/channelnoise",

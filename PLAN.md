@@ -283,6 +283,20 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Versions 9.22 to 9.24: more ways to see and hear
+
+**Done**, 15 December 2026, as one release (9.24), and confirmed by you with NVDA. You asked for all three new access ideas: quick text size keys, sounds as words, and your own colours.
+
+**What you get:**
+
+- 9.22: Control+Shift+Up and Down, or /textsize, make the text bigger or smaller.
+- 9.23: "Show each sound as words in a status bar" on the Sounds tab, Alt+W, off at first.
+- 9.24: "Colours of the text" on the Window tab, Alt+9, or /textcolours, usual colours at first.
+
+**Your checklists:** in the CHANGELOG, versions 9.22, 9.23 and 9.24.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

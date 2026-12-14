@@ -39,6 +39,7 @@ from simple_irc.settings.settings_store import (
     DEFAULT_PROFILE,
     MAX_AWAY_MINUTES,
     MAX_NOTIFY,
+    TEXT_COLOURS,
     TYPING_NAMES,
     ServerProfile,
     Settings,
@@ -59,7 +60,7 @@ from simple_irc.settings.sound_choices import (
     with_event_sound,
     with_pack_volume,
 )
-from simple_irc.ui import sounds, speech
+from simple_irc.ui import fonts, sounds, speech
 from simple_irc.ui.network_choice import choose_network
 from simple_irc.ui.server_dialog import ServerDialog
 
@@ -381,6 +382,11 @@ class SettingsDialog(wx.Dialog):
             "When the program starts, join again every channel I was in when I closed it (&8)",
             settings.rejoin_all,
         )
+        colours_label = wx.StaticText(page, label="Colours of the text (&9)")  # release 9.24
+        self.colours_choice = wx.Choice(
+            page, choices=[fonts.colour_label(name) for name in TEXT_COLOURS], name="Colours of the text"
+        )
+        self.colours_choice.SetSelection(TEXT_COLOURS.index(settings.text_colours))
         self.help_window_box = self.check(  # release 9.6
             page,
             "F1 and /help open the help in a window, to read line by line and search (&4)",
@@ -496,6 +502,8 @@ class SettingsDialog(wx.Dialog):
                 self.ask_close_box,
                 self.start_where_left_box,
                 self.rejoin_all_box,
+                colours_label,
+                self.colours_choice,
                 self.help_window_box,
                 self.window_tabs_box,
                 self.title_place_box,
@@ -721,6 +729,11 @@ class SettingsDialog(wx.Dialog):
         self.sounds_box = self.check(
             page, "Play s&ounds for messages, mentions, private messages and joins", settings.sounds
         )
+        self.sound_words_box = self.check(  # release 9.23
+            page,
+            "Sho&w each sound as words in a status bar at the bottom of the window",
+            settings.sound_words,
+        )
         packs = sounds.pack_names()
         self.pack_values = with_missing(["", *packs], settings.sound_pack)
         pack_label = wx.StaticText(page, label="Sound pa&ck")
@@ -756,6 +769,7 @@ class SettingsDialog(wx.Dialog):
             page,
             [
                 self.sounds_box,
+                self.sound_words_box,
                 pack_label,
                 self.pack_choice,
                 volume_label,
@@ -1420,6 +1434,7 @@ class SettingsDialog(wx.Dialog):
             servers=tuple(self.servers),
             always_label=self.label_box.GetValue(),
             sounds=self.sounds_box.GetValue(),
+            sound_words=self.sound_words_box.GetValue(),
             quiet_mode=self.quiet_box.GetValue(),
             scripts=self.scripts_box.GetValue(),
             review_buffer=self.review_box.GetValue(),
@@ -1453,6 +1468,7 @@ class SettingsDialog(wx.Dialog):
             ask_close=self.ask_close_box.GetValue(),
             start_where_left=self.start_where_left_box.GetValue(),
             rejoin_all=self.rejoin_all_box.GetValue(),
+            text_colours=TEXT_COLOURS[max(0, self.colours_choice.GetSelection())],
             help_window=self.help_window_box.GetValue(),
             window_tabs=self.window_tabs_box.GetValue(),
             title_place=self.title_place_box.GetValue(),

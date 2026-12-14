@@ -1035,6 +1035,18 @@ part the usual font back. Until you choose a font, nothing changes. This is
 mostly for reading on screen: speech and braille are the same whatever the
 font.
 
+Control+Shift+Up and Control+Shift+Down make the text of those four parts
+bigger or smaller, 2 points at a time, fonts you chose included; each says
+the new size. /textsize bigger, /textsize smaller and /textsize normal do the
+same, and /textsize on its own says the size. They are also in the File menu.
+
+"Colours of the text" (Window tab, Alt+9), or /textcolours, gives those parts
+strong colours: white on black, yellow on black, green on black, black on
+white, or black on yellow. "Usual colours", the first choice, keeps the
+system's own. /textcolours next goes to the next choice (also in the File menu),
+/textcolours yellow on black chooses one, and /textcolours usual puts them back.
+Windows' own contrast themes work too, without this.
+
 
 ### HEARING MESSAGES AGAIN
 
@@ -1675,6 +1687,12 @@ site ("link to example.com").
 There are sounds for messages, mentions, private messages, people joining and
 leaving, connecting, and friends coming and going. Turn them on or off in
 settings, on the Sounds tab.
+
+"Show each sound as words in a status bar at the bottom of the window"
+(Sounds tab, Alt+W), off at first: for when you cannot hear the sounds, each
+one is also written in a status bar, such as "Sound: a mention of you,
+#python, 14:02". It is written even when sounds are off. Nothing is spoken;
+a screen reader reads the status bar on request, NVDA with NVDA+End.
 
 A sound for one person: /personsound bob join plays the join sound when bob
 says something in a channel, so you know who it is before the name. The
