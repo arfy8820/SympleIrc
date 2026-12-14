@@ -180,9 +180,11 @@ class Alerts:
         frame.input_box.SetFocus()
 
     def go_to(self, alert: Alert) -> None:
-        """A notification was chosen: come forward, in that conversation."""
-        self.bring_back()
+        """A notification was chosen: come forward, in that conversation.
+        With notes_stay_back on (9.15), only go to the conversation, staying behind."""
         frame = self.frame
+        if not frame.settings.notes_stay_back:
+            self.bring_back()
         conn = next((c for c in frame.connections if c.profile.id == alert.server), None)
         if conn is None or not alert.place:
             return

@@ -175,6 +175,26 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.15: the cursor and notifications
+
+**Done**, 14 December 2026, as one release (9.15), and confirmed by you with NVDA. Once, typing meant for Discord went into Simple IRC: most likely a notification was chosen, which brings the program forward with the cursor in the typing box. You asked for a choice about that, and for the cursor to go to the typing box by itself.
+
+**What you get:** two choices on the Notifications tab of settings, both off at first: Alt+N, choosing a notification does not bring the program in front; Alt+Y, put the cursor in the typing box.
+
+**Your checklist:** in the CHANGELOG, version 9.15.
+
+---
+
+## Version 9.16: channels that never hear you go away
+
+**Done**, 14 December 2026, as one release (9.16), and confirmed by you with NVDA. You asked for channels such as #idlerpg to be left out when /away tells your channels.
+
+**What you get:** "Never announce it in these channels" on the Away tab of settings, Alt+C, empty at first.
+
+**Your checklist:** in the CHANGELOG, version 9.16.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

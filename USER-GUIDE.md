@@ -765,6 +765,11 @@ some minutes without using the computer never does, so your channels are
 not filled when you step away. Below the box, you can change both wordings,
 what comes after your name; {reason} is replaced by your reason.
 
+"Never announce it in these channels" (Away tab, Alt+C there), empty at
+first: channels named here, separated by spaces, such as #idlerpg, never get
+the away or back message, where talking costs you or the channel does not
+want it. Every other channel still gets it.
+
 "When I come back, also say why and how long I was away" (Away tab, Alt+H
 there), off at first: /away on its own shows "* Apple is back, has been
 sleeping for 2 hours and 15 minutes". Your own back wording can use {reason}
@@ -1576,6 +1581,9 @@ On the Notifications tab of settings, each off until you switch it on:
                             you tick "Show the message in notifications".
                             Choosing it brings this program forward, there.
                             At most one every 5 seconds; more become one.
+    Not in front (Alt+N)    choosing a notification goes to its conversation
+                            but leaves the program behind, so what you type
+                            keeps going to the program you were using.
     Flash the taskbar       the program's taskbar button flashes for the same
     System tray             closing the window keeps the program running, and
                             still talking. Windows+B goes to the tray: Enter on
@@ -1585,6 +1593,12 @@ On the Notifications tab of settings, each off until you switch it on:
     Song changes            tells you when a new song or video starts playing
                             in Spotify, YouTube and others (see NOW PLAYING).
     The time every hour     says the time on the hour, not in quiet hours.
+    Cursor to typing box    (Alt+Y) the cursor goes to the typing box when you
+                            come back to the program with Alt+Tab or the
+                            taskbar, and when you switch windows by key, such
+                            as Control+Tab or Alt+1. Not while you arrow
+                            through the Windows list or tabs, where Enter
+                            already takes you to the typing box.
 
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,

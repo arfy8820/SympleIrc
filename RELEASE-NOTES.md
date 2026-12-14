@@ -27,6 +27,21 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.16
+
+- On the Away tab of settings, "Never announce it in these channels" (Alt+C):
+  channels such as #idlerpg that never get your away and back messages. Empty
+  at first, so every channel gets them, as before.
+
+## NEW IN 9.15
+
+- Two new choices on the Notifications tab of settings, both off until you
+  switch them on. "Choosing a notification does not bring the program in
+  front" (Alt+N) goes to that conversation but leaves you in the program you
+  were using, so your typing stays there. "Put the cursor in the typing box"
+  (Alt+Y) moves it there when you come back to the program with Alt+Tab or
+  the taskbar, and when you switch windows by key, such as Control+Tab.
+
 ## NEW IN 9.14
 
 - Safer downloads. Every package the release is built from is now fixed to an

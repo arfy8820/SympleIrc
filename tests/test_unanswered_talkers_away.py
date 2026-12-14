@@ -102,6 +102,20 @@ class AwayAnnounceTests(WindowTestCase):
         settle()
         self.assertIn("* Apple is back", "\n".join(self.lines()[-3:]))
 
+    def test_skipped_channels(self):
+        """Release 9.16: channels in away_skip, such as #idlerpg, never hear it."""
+        self.assertEqual(DEFAULT_SETTINGS.away_skip, ())
+        self.frame.settings = replace(self.frame.settings, away_announce=True, away_skip=("#TEST",))
+        self.frame.commands.handle("/away sleeping")
+        self.frame.commands.handle("/away")
+        self.assertEqual(self.actions(), [])
+
+    def test_channel_list_is_cleaned(self):
+        from simple_irc.settings.settings_store import clean_channel_list
+
+        self.assertEqual(clean_channel_list(" #idlerpg, #Test #idlerpg "), ("#idlerpg", "#Test"))
+        self.assertEqual(clean_channel_list(None), ())
+
     def test_own_wording(self):
         self.frame.settings = replace(
             self.frame.settings, away_announce=True, away_said="has gone ({reason})", back_said="returns"
