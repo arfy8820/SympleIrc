@@ -222,11 +222,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-atest_version(RELEASE.parent)
-    sums = write_checksums([Path(archive), *([Path(setup)] if setup else [])])
-    print(sums.read_text(encoding="utf-8"), end="")
-    print("Built", RELEASE, "and", archive, *(["and", setup] if setup else []))
-
-
-if __name__ == "__main__":
-    main()
