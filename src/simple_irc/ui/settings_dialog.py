@@ -355,6 +355,11 @@ class SettingsDialog(wx.Dialog):
                 ("Yes, as tabs", dict(window_tabs=True)),
             ],
         )
+        self.hide_all_box = self.check(  # release 9.27
+            page,
+            "With separate windows, leave out &All messages, the window with every message",
+            settings.hide_all_messages,
+        )
         self.shown_only_box = self.check(
             page,
             "With separate windows, speak onl&y the one you are in, and mentions",
@@ -500,6 +505,7 @@ class SettingsDialog(wx.Dialog):
             [
                 windows_label,
                 self.windows_choice,
+                self.hide_all_box,
                 self.shown_only_box,
                 self.no_line_count_box,
                 self.title_place_box,
@@ -1214,6 +1220,7 @@ class SettingsDialog(wx.Dialog):
         # Hearing only the window you are in, and tabs, need separate windows.
         on = self.windows_choice.GetSelection() > 0  # tabs are those windows too
         self.shown_only_box.Enable(on)
+        self.hide_all_box.Enable(on)
         self.no_line_count_box.Enable(on)
 
     def on_people_toggle(self, event: wx.CommandEvent | None) -> None:
@@ -1565,6 +1572,7 @@ class SettingsDialog(wx.Dialog):
             start_where_left=self.start_where_left_box.GetValue(),
             rejoin_all=self.rejoin_all_box.GetValue(),
             actions_flat=self.actions_flat_box.GetValue(),
+            hide_all_messages=self.hide_all_box.GetValue(),
             text_colours=TEXT_COLOURS[max(0, self.colours_choice.GetSelection())],
             help_window=self.help_window_box.GetValue(),
             title_place=self.title_place_box.GetValue(),

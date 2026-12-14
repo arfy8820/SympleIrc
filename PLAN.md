@@ -310,6 +310,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.27: leave out All messages
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You asked whether the All messages window could go. It is the only list with separate windows off, so it stays, but "With separate windows, leave out All messages" (Window tab, Alt+A), off at first, takes it out of the list, the tabs, Control+Tab and Alt+1 to 9.
+
+**Your checklist:** in the CHANGELOG, version 9.27.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

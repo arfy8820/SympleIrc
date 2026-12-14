@@ -11,7 +11,11 @@ Control+Page Down) takes you to its window, unless you are in All messages.
 You move between them with the Windows list (Alt+N), Control+Tab and
 Control+Shift+Tab, Alt+1 to 9, or /window. A line that belongs to no channel or
 conversation, such as a reply to /whois, goes to the window you are in if it is
-the same server's, and otherwise to that server's status window."""
+the same server's, and otherwise to that server's status window.
+
+Release 9.27: with "With separate windows, leave out All messages" ticked, All messages
+is not in the Windows list, the tabs, Control+Tab or Alt+1 to 9, once there is another
+window to show; until then it is still what the message list shows."""
 
 from __future__ import annotations
 
@@ -75,6 +79,11 @@ class Buffers:
     def enabled(self) -> bool:
         return self.frame.settings.separate_windows
 
+    def hides_all(self) -> bool:
+        """Whether All messages is left out (release 9.27): only with separate windows
+        on, and another window to show."""
+        return self.enabled and self.frame.settings.hide_all_messages and bool(self.others)
+
     # ---- which window a line belongs to ---------------------------------------------
 
     def connection(self, server_id: str) -> ServerConnection | None:
@@ -122,11 +131,14 @@ class Buffers:
             return True
         buffer = self.buffer(key, place or "")
         buffer.add(text, when, ref)
+        if self.shown == ALL and self.hides_all():
+            self.show(key, take_typing=False)  # the first window, with All messages left out
+            return False  # it is in the message list already
         if key != self.shown and self.shown != ALL and chat:
             buffer.new += 1
             buffer.mentions += mention
             self.refresh_list()
-        elif len(self.others) != self.frame.windows_list.GetCount() - 1:
+        elif len(self.ordered()) != self.frame.windows_list.GetCount():
             self.refresh_list()  # a new window
         return self.shown == ALL or key == self.shown
 
@@ -142,7 +154,7 @@ class Buffers:
     def ordered(self) -> list[Buffer]:
         """All messages, then each server in the order of your settings: its status
         window first, then its channels and conversations, as they began."""
-        found = [self.all]
+        found = [] if self.hides_all() else [self.all]
         servers = [conn.profile.id for conn in self.frame.connections]
         gone = [b for b in self.others.values() if b.key[0] not in servers]
         for server in servers:
@@ -235,6 +247,9 @@ class Buffers:
         frame.show_windows_list(self.enabled)
         if not self.enabled and self.shown != ALL:
             self.show(ALL, take_typing=False)
+        elif self.shown == ALL and self.hides_all():
+            now = self.typing_key()
+            self.show(now if now in self.others else self.ordered()[0].key, take_typing=False)
         self.synced = self.typing_key()
         self.refresh_list()
 
@@ -256,7 +271,9 @@ class Buffers:
         """Control+Tab goes to the next window, Control+Shift+Tab to the one before."""
         windows = self.ordered()
         keys = [b.key for b in windows]
-        index = keys.index(self.shown) if self.shown in keys else 0
+        # In All messages, when it is left out of the list: the first window, or the last.
+        outside = -1 if direction > 0 else 0
+        index = keys.index(self.shown) if self.shown in keys else outside
         self.go(windows[(index + direction) % len(windows)])
 
     def jump(self, number: int) -> None:
@@ -367,7 +384,13 @@ class Buffers:
     def forget(self, key: Key) -> None:
         """Close a window, and go to the one before it in the list."""
         keys = [b.key for b in self.ordered()]
-        before = keys[max(keys.index(key) - 1, 0)] if key in keys else ALL
+        others = [k for k in keys if k != key]
+        if key in keys and keys.index(key) > 0:
+            before = keys[keys.index(key) - 1]
+        else:  # the first window, when All messages is left out (release 9.27): the next one
+            before = others[0] if others else ALL
         self.others.pop(key, None)
+        if before not in self.others:
+            before = ALL
         self.show(before, take_typing=True)
         self.frame.review.speak_now(self.label(self.buffer(before)))

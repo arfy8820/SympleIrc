@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.27
+
+- "With separate windows, leave out All messages" on the Window tab (Alt+A),
+  off at first: All messages is not in the Windows list, the tabs,
+  Control+Tab or Alt+1 to 9, so Alt+1 is your first real window.
+
 ## NEW IN 9.26
 
 - A tidier settings window. The long Speech, Window and Keys tabs are split

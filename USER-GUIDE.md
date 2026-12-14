@@ -1886,12 +1886,16 @@ own window instead.
     Alt+1 to 9              straight to a window
     Control+F4              close the window you are in (/closewindow); a channel is
                             left first, and a private conversation is ended
-"Windows as tabs, for each server, channel and conversation" (Window tab,
-Alt+5), off at first, gives you the same windows as a row of tabs, which NVDA
-reads as tabs, such as "Local, #test, tab, 3 of 4". Alt+N goes to them, Left and
-Right choose a window, and Enter goes to the typing box. It works on its own:
-ticking it turns separate windows on, whether "Separate windows" is ticked or
-not.
+Since 9.26 "Separate windows" is a choice box: no, yes, or yes as tabs. As
+tabs, the same windows are a row of tabs, which NVDA reads as tabs, such as
+"Local, #test, tab, 3 of 4". Alt+N goes to them, Left and Right choose a
+window, and Enter goes to the typing box.
+
+All messages is the first window: every message from everywhere, the one list
+the program has always had. "With separate windows, leave out All messages"
+(Window tab, Alt+A, release 9.27), off at first, takes it out of the Windows
+list, the tabs, Control+Tab and Alt+1 to 9, so Alt+1 is your first real
+window. Until you are connected, All messages is still what you see.
 
 Moving to a window says its name and how many lines it has, such as "Local,
 #blue, 12 lines". "Moving to a window says its name without how many lines it

@@ -459,3 +459,59 @@ class TabsAloneKeyTests(KeyTests):
 
         self.assertFalse(DEFAULT_SETTINGS.separate_windows)
         self.assertTrue(self.frame.settings.separate_windows)
+
+
+class HideAllTests(BuffersTestCase):
+    """Release 9.27: with separate windows, All messages can be left out."""
+
+    settings_changes = {"buffers": True, "hide_all_messages": True}
+
+    def test_off_at_first(self):
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS
+
+        self.assertFalse(DEFAULT_SETTINGS.hide_all_messages)
+
+    def test_left_out_of_the_list(self):
+        self.sign_in()
+        names = [label.split(", 1 ")[0] for label in self.labels()]
+        self.assertEqual(names, ["Local status", "Local, #test", "Local, #other"])
+        self.assertNotEqual(self.frame.buffers.shown, ALL, "a real window is shown instead")
+        self.assertNotEqual(self.frame.windows_list.GetSelection(), wx.NOT_FOUND)
+        self.frame.commands.handle("/window 1")
+        settle()
+        self.assertTrue(self.speaker.spoken[-1].startswith("Local status"))
+
+    def test_control_tab_never_reaches_it(self):
+        self.sign_in()
+        seen = set()
+        for _ in range(5):
+            self.frame.buffers.step(1)
+            seen.add(self.frame.buffers.shown)
+        self.assertNotIn(ALL, seen)
+        self.assertEqual(len(seen), 3)
+
+    def test_closing_the_first_window_goes_to_the_next(self):
+        self.sign_in()
+        self.frame.commands.handle("/query carol")
+        settle()
+        buffers = self.frame.buffers
+        first = buffers.ordered()[0].key
+        buffers.forget(first)
+        self.assertNotEqual(buffers.shown, first)
+        self.assertNotEqual(buffers.shown, ALL)
+        self.assertNotIn(first, buffers.others)
+
+    def test_switching_it_off_brings_it_back(self):
+        self.sign_in()
+        self.frame.settings = replace(self.frame.settings, hide_all_messages=False)
+        self.frame.buffers.apply_setting()
+        self.assertEqual(self.labels()[0], "All messages")
+
+    def test_switching_it_on_leaves_all_messages(self):
+        self.frame.settings = replace(self.frame.settings, hide_all_messages=False)
+        self.sign_in()
+        self.assertEqual(self.frame.buffers.shown, ALL)
+        self.frame.settings = replace(self.frame.settings, hide_all_messages=True)
+        self.frame.buffers.apply_setting()
+        self.assertNotEqual(self.frame.buffers.shown, ALL)
+        self.assertNotIn("All messages", self.labels())
