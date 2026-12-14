@@ -10,7 +10,7 @@ import wx
 
 import support  # a throwaway settings folder, and Windows never really asked
 
-from simple_irc.ui import now_playing
+from simple_irc.ui import mac_fastplay, now_playing
 from simple_irc.ui.now_playing import Playing, app_name, choose, heard, parse, shared, site_for
 from test_window import WindowTestCase, settle
 
@@ -60,6 +60,70 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(shared(playing), "is listening to A Talk")
         self.assertEqual(site_for("Mix", ["Mix - YouTube Music"]), "YouTube Music")
 
+    def test_fastplay_status_is_required_before_reporting_playback(self):
+        title = "FastPlay - Artist - Track"
+        prefix = f"FP\t{title}\t"
+        self.assertEqual(
+            parse(prefix + "Playing in reverse | 320 kbps"),
+            [Playing("FastPlay", "Playing", "Artist - Track")],
+        )
+        self.assertEqual(
+            parse(prefix + "00:10 / 03:00, Vol: 90%, Paused | 320 kbps"),
+            [Playing("FastPlay", "Paused", "Artist - Track")],
+        )
+        self.assertEqual(parse(prefix + "Vol: 90%"), [])
+        self.assertEqual(parse(prefix + "Stopped | 320 kbps"), [])
+        self.assertEqual(parse("FP\tFastPlay\tPlaying"), [])
+        self.assertEqual(app_name("FastPlay.exe"), "FastPlay")
+
+    def test_fastplay_window_supplies_playback_if_its_session_is_unusable(self):
+        window = "FP\tFastPlay - Track\tPlaying | 320 kbps\n"
+        self.assertEqual(
+            choose(parse("S\tFastPlay.exe\tPlaying\t\t\t\n" + window)),
+            Playing("FastPlay", "Playing", "Track"),
+        )
+        self.assertEqual(
+            parse(window + "S\tFastPlay.exe\tPlaying\tTrack\tArtist\t\n"),
+            [Playing("FastPlay", "Playing", "Track", "Artist")],
+        )
+
+    def test_explicit_browser_site_beats_window_title_guessing(self):
+        rows = "S\tSafari\tPlaying\tTrack\tSinger\t\tAmazon Music\nW\tTrack - YouTube"
+        playing = choose(parse(rows))
+        self.assertEqual(playing, Playing("Safari", "Playing", "Track", "Singer", "", "Amazon Music"))
+
+    def test_mac_falls_through_from_paused_fastplay_to_a_playing_browser(self):
+        rows = "S\tChrome\tPlaying\tTrack\tSinger\t\tDeezer"
+        with (
+            mock.patch.object(mac_fastplay, "current", return_value=("Local Track", "Paused")),
+            mock.patch.object(now_playing.mac_system, "command", return_value=rows),
+        ):
+            output, problem = now_playing.ask_mac("query", 0)
+        self.assertEqual(problem, "")
+        self.assertEqual(choose(parse(output)), Playing("Chrome", "Playing", "Track", "Singer", "", "Deezer"))
+        self.assertIn(Playing("FastPlay", "Paused", "Local Track"), parse(output))
+
+    def test_mac_fastplay_playing_needs_no_browser_access(self):
+        with (
+            mock.patch.object(mac_fastplay, "current", return_value=("Local Track", "Playing")),
+            mock.patch.object(now_playing.mac_system, "command") as command,
+        ):
+            output, problem = now_playing.ask_mac("query", 0)
+        command.assert_not_called()
+        self.assertEqual(problem, "")
+        self.assertEqual(parse(output), [Playing("FastPlay", "Playing", "Local Track")])
+
+    def test_mac_can_report_when_fastplay_permission_is_missing(self):
+        row = "S\tSafari\tPlaying\tGorilla Facts\t\t\tYouTube"
+        with (
+            mock.patch.object(
+                mac_fastplay, "current", side_effect=OSError("Accessibility permission needed")
+            ),
+            mock.patch.object(now_playing.mac_system, "command", side_effect=[row, ""]),
+        ):
+            self.assertEqual(now_playing.ask_mac("query", 0), (row, ""))
+            self.assertEqual(now_playing.ask_mac("query", 0), ("", "Accessibility permission needed"))
+
     def test_nothing(self):
         self.assertIsNone(choose(parse("")))
         self.assertIsNone(choose(parse("S\tChrome\tPlaying\t\t\t\r\n")))  # no title: nothing to say
@@ -76,7 +140,7 @@ class ReadingTests(unittest.TestCase):
 def answered(text: str):
     """find_playing, answering at once with what the script printed."""
 
-    def fake(then):
+    def fake(then, *, fastplay_window=False):
         then(choose(parse(text)), "")
 
     return mock.patch("simple_irc.ui.now_playing.find_playing", fake)
@@ -125,7 +189,7 @@ class CommandTests(WindowTestCase):
         self.assertIn("Usage: /nowplaying", self.speaker.spoken[-1])
 
     def test_a_problem_is_said(self):
-        def fake(then):
+        def fake(then, *, fastplay_window=False):
             then(None, "PowerShell could not answer")
 
         with mock.patch("simple_irc.ui.now_playing.find_playing", fake):
@@ -133,6 +197,18 @@ class CommandTests(WindowTestCase):
         self.assertEqual(
             self.speaker.spoken[-1], "Could not find out what is playing: PowerShell could not answer"
         )
+
+    def test_windows_fastplay_window_lookup_is_opt_in(self):
+        from dataclasses import replace
+
+        with mock.patch.object(now_playing, "in_background") as background:
+            self.frame.commands.handle("/nowplaying me")
+            self.assertNotIn("Get-Process -Name FastPlay", background.call_args.args[0])
+            self.frame.settings = replace(self.frame.settings, fastplay_window=True)
+            self.frame.commands.handle("/nowplaying me")
+            self.assertIn("Get-Process -Name FastPlay", background.call_args.args[0])
+            self.frame.song_watch.look()
+            self.assertIn("Get-Process -Name FastPlay", background.call_args.args[0])
 
     def test_asks_in_the_background(self):
         got = []
@@ -201,6 +277,29 @@ class WordsTests(WindowTestCase):
 class SongWatchTests(WindowTestCase):
     """Release 4.1: hearing when the song changes."""
 
+    def test_quit_stops_media_timers(self):
+        from dataclasses import replace
+
+        watch = self.frame.song_watch
+        with (
+            mock.patch("simple_irc.ui.now_playing.sys.platform", "win32"),
+            mock.patch("simple_irc.ui.now_playing.find_playing") as find,
+        ):
+            self.frame.settings = replace(self.frame.settings, song_changes=True)
+            watch.apply_setting()
+            now_playing.sleep_timer(self.frame, "30m")
+        sleep = watch.sleep
+        assert sleep is not None
+        self.assertTrue(watch.timer.IsRunning())
+        self.assertTrue(sleep.IsRunning())
+
+        self.frame.commands.handle("/quit")
+        self.closed = True
+        self.assertFalse(watch.timer.IsRunning())
+        self.assertFalse(sleep.IsRunning())
+        find.call_args.args[0](Playing("Spotify", "Playing", "Late Song"), "")
+        self.assertFalse(watch.songs)
+
     def test_off_at_first(self):
         self.assertFalse(self.frame.settings.song_changes)
         self.assertFalse(self.frame.song_watch.timer.IsRunning())
@@ -255,6 +354,20 @@ class SongWatchTests(WindowTestCase):
             self.assertFalse(dialog.song_changes_box.GetValue())
             dialog.song_changes_box.SetValue(True)
             self.assertTrue(dialog.get_settings().song_changes)
+        finally:
+            dialog.Destroy()
+
+    def test_windows_fastplay_option_is_off_by_default(self):
+        from simple_irc.ui.settings_dialog import SettingsDialog
+
+        with mock.patch("simple_irc.ui.settings_dialog.sys.platform", "win32"):
+            dialog = SettingsDialog(self.frame, self.frame.settings)
+        try:
+            box = dialog.fastplay_window_box
+            assert box is not None
+            self.assertFalse(box.GetValue())
+            box.SetValue(True)
+            self.assertTrue(dialog.get_settings().fastplay_window)
         finally:
             dialog.Destroy()
 

@@ -12,8 +12,13 @@ from pathlib import Path
 
 
 def open_folder(folder: Path) -> None:
-    """Open a folder of the program's own. Raises OSError if it cannot be opened."""
-    if sys.platform == "win32":
+    """Open a local directory in Finder or File Explorer."""
+    if sys.platform == "darwin":
+        try:
+            subprocess.run(["/usr/bin/open", str(folder.resolve())], check=True, timeout=10)
+        except subprocess.SubprocessError as error:
+            raise OSError(str(error)) from error
+    elif sys.platform == "win32":
         os.startfile(folder)
     elif sys.platform == "linux":
         opener = shutil.which("xdg-open")

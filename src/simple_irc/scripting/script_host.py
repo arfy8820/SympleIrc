@@ -229,14 +229,14 @@ class ScriptHost:
             return
         if not name.lower().endswith(".wav"):
             return
-        path = scripts_folder() / name  # a full path in name replaces the folder
-        if str(path).startswith(("\\\\", "//")):
+        if name.startswith(("\\\\", "//")):
             # A network path, like \\computer\share\x.wav. Even looking at one makes
             # Windows connect to that computer and offer your sign-in details.
             self.report(
                 "A script tried to play a sound from another computer. Only sounds on this computer play."
             )
             return
+        path = scripts_folder() / name  # a full path in name replaces the folder
         if path.is_file():
             sounds.play_file(path)
 

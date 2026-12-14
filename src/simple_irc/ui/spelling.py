@@ -16,6 +16,7 @@ language; if there is none, Control+D says so."""
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -124,7 +125,7 @@ class SuggestDialog(wx.Dialog):
         super().__init__(parent, title=f"Spelling of {word}")
         self.chosen: str | None = None  # once ShowModal returns OK
         self.add_word = False
-        label = "&Suggestions" if suggestions else "&Suggestions: Windows has none for this word"
+        label = "&Suggestions" if suggestions else "&Suggestions: No suggestions for this word"
         list_label = wx.StaticText(self, label=label)
         self.choices = wx.ListBox(self, choices=suggestions, name="Suggestions", size=(320, 200))
         if suggestions:
@@ -146,6 +147,10 @@ class SuggestDialog(wx.Dialog):
         sizer.Add(self.choices, 1, wx.EXPAND | wx.ALL, 10)
         sizer.Add(buttons, 0, wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label_named_fields
+
+            label_named_fields(self)
         (self.choices if suggestions else self.add_button).SetFocus()
 
     def use(self) -> None:
@@ -173,7 +178,12 @@ class Spelling:
 
     def get_checker(self) -> Checker:
         if self.checker is None:
-            self.checker = WindowsSpelling()
+            if sys.platform == "darwin":
+                from simple_irc.ui.mac_accessibility import MacSpelling
+
+                self.checker = MacSpelling()
+            else:
+                self.checker = WindowsSpelling()
         return self.checker
 
     def get_own_words(self) -> set[str]:
@@ -200,7 +210,7 @@ class Spelling:
             return
         checker = self.get_checker()
         if not checker.ready:
-            self.say(f"Spelling cannot be checked: {checker.problem or 'Windows has no spell checker'}.")
+            self.say(f"Spelling cannot be checked: {checker.problem or 'the system has no spell checker'}.")
             return
         if argument.strip():
             self.say(describe(argument, self.find(argument, checker)))

@@ -114,6 +114,9 @@ class NotificationTests(AlertTestCase):
         self.assertIn("Private message from dave", FakeNote.shown[-1].body)
 
     def test_choosing_it_goes_there(self):
+        self.frame.Show()
+        settle()  # Finish the first-show speech before testing the notification.
+        self.frame.Hide()
         self.private()
         self.conn.switch_to("#test")
         FakeNote.shown[0].clicked(None)  # pyright: ignore[reportOptionalCall]
@@ -152,10 +155,11 @@ class TrayTests(WindowTestCase):
         self.assertEqual([i.GetItemLabel() for i in menu.GetMenuItems()], ["&Show the window", "&Quit"])
         menu.Destroy()
         self.frame.Show()
+        settle()  # Finish the first-show speech before testing the close announcement.
         self.frame.Close()
         settle()
         self.assertFalse(self.frame.IsShown(), "hidden, not closed")
-        self.assertIn("still running in the system tray", self.speaker.spoken[-1])
+        self.assertIn("still running", self.speaker.spoken[-1])
         self.frame.alerts.bring_back()
         self.assertTrue(self.frame.IsShown())
         self.frame.commands.handle("/quit")

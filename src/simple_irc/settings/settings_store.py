@@ -307,6 +307,7 @@ class Settings:
     # Release 4.0, /nowplaying words: your own words instead of "is listening to"; "" for those.
     now_playing_words: str = ""
     # Release 4.1, Notifications tab, off at first: say a new song when one starts (now_playing.py).
+    fastplay_window: bool = False  # opt in to reading the FastPlay window on Windows
     song_changes: bool = False
     # Release 4.8, /todo: your to-do list, in the order added.
     todos: tuple[str, ...] = ()
@@ -561,12 +562,14 @@ def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] 
     return text
 
 
-def lock_more(server: dict[str, Any]) -> None:
+def lock_more(server: dict[str, Any]) -> bool:
     """Lock one server's commands, and its channels if any has a password (release 3.3).
-    Whatever Windows cannot lock is saved as it is, so connecting keeps working."""
+    Return False if macOS could not protect a secret."""
     commands = server.get("connect_commands", "")
     if commands:
         locked = secret.lock(commands)
+        if locked is None and sys.platform == "darwin":
+            return False
         if locked is not None:
             server["connect_commands_locked"] = locked
             server["connect_commands"] = ""
@@ -574,9 +577,13 @@ def lock_more(server: dict[str, Any]) -> None:
     keys = parse_channel_keys(channels)
     if any(key for _channel, key in keys):
         locked = secret.lock(channels)
+        if locked is None and sys.platform == "darwin":
+            return False
         if locked is not None:
             server["channels_locked"] = locked
             server["channels"] = ", ".join(channel for channel, _key in keys)
+
+    return True
 
 
 def read_settings() -> tuple[Settings, str]:
@@ -610,7 +617,7 @@ def read_settings() -> tuple[Settings, str]:
     if locked_out:
         return settings, (
             f"The saved password for {', '.join(locked_out)} could not be unlocked. "
-            "It was probably saved on another computer or by another Windows account. "
+            "It was probably saved on another computer or by another user account. "
             "Type it again in the settings window to sign in."
         )
     return settings, ""
@@ -1114,8 +1121,18 @@ def with_place_voice(
 
 # What can speak (release 2.11). ui/speech.py has what each one is called.
 SPEAK_WITH = (
-    *("auto", "nvda", "jaws", "narrator", "zoomtext", "systemaccess", "onecore", "sapi"),
-    *("orca", "speechd"),  # Linux (release 9.19)
+    "auto",
+    "nvda",
+    "jaws",
+    "narrator",
+    "zoomtext",
+    "systemaccess",
+    "onecore",
+    "sapi",
+    "voiceover",
+    "avspeech",
+    "orca",
+    "speechd",
 )
 MAX_VOICE_NAME = 200
 
@@ -1225,14 +1242,14 @@ def save_settings(settings: Settings) -> bool:
         password = server.pop("password")
         if password:
             locked = secret.lock(password)
-            if locked is None and sys.platform == "linux":
-                pass  # release 9.19: nothing locks it on Linux yet, so it is not saved at all
-            elif locked is None:
-                server["password"] = password  # Windows could not lock it; keep signing in working
-            else:
+            if locked is not None:
                 server["password_locked"] = locked
-        if settings.lock_more:
-            lock_more(server)
+            elif sys.platform == "darwin":
+                return False
+            elif sys.platform != "linux":
+                server["password"] = password  # Windows fallback if DPAPI fails
+        if settings.lock_more and not lock_more(server):
+            return False
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))
         return True

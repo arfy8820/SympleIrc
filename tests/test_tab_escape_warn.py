@@ -23,7 +23,7 @@ class TabEscapeWarnTests(WindowTestCase):
     def press(self, code):
         event = mock.Mock()
         event.GetKeyCode.return_value = code
-        event.ControlDown.return_value = False
+        event.CmdDown.return_value = event.RawControlDown.return_value = False
         event.AltDown.return_value = False
         event.ShiftDown.return_value = False
         self.frame.typing.on_key(event)

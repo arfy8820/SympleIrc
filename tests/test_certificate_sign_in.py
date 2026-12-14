@@ -219,7 +219,7 @@ class ServerWindowTests(unittest.TestCase):
         try:
             self.assertEqual(dialog.certificate_box.GetValue(), GOOD)
             labels = " ".join(w.GetLabel() for w in dialog.GetChildren() if isinstance(w, wx.StaticText))
-            self.assertIn("saved locked to your Windows account", labels)  # since version 23
+            self.assertIn("saved securely on this computer", labels)  # since version 23
             self.assertNotIn("plain text", labels)
             dialog.on_ok(wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_OK))
             assert dialog.result is not None

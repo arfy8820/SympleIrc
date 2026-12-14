@@ -12,7 +12,6 @@ checksums (release 9.14), installed once with:
 It stops at once if a different version of any of them is installed. It also
 needs Inno Setup 6 for the installer (winget install JRSoftware.InnoSetup);
 without Inno Setup it still makes the folder and the zip. When it is done:
-
     dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,
                                LICENSE.md, THIRD-PARTY-NOTICES.md, licenses\\
     dist\\SimpleIRC-3.14.zip     the same, zipped, to run without installing

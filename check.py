@@ -1,7 +1,7 @@
 """Run every check on the code with one command, from the project folder:
 
-    .venv\\Scripts\\python check.py          check only: change nothing
-    .venv\\Scripts\\python check.py --fix    first tidy the layout and fix what ruff can
+    python check.py          check only: change nothing
+    python check.py --fix    first tidy the layout and fix what ruff can
 
 It runs, in order: ruff format (layout), ruff check (style and likely mistakes),
 pyright (type mistakes), pyright again as if on Linux (release 9.19), and the

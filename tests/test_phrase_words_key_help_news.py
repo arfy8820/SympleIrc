@@ -6,7 +6,7 @@ import wx
 import support  # noqa: F401  (a throwaway settings folder)
 
 from simple_irc.app_info import VERSION
-from simple_irc.settings.key_bindings import DEFAULT_KEYS
+from simple_irc.settings.key_bindings import DEFAULT_KEYS, spoken_key
 from simple_irc.ui import key_help_news
 from test_window import WindowTestCase, settle
 
@@ -48,7 +48,7 @@ class KeyHelpTests(WindowTestCase):
         box.SetValue("")
         frame.review.on_key(key_event(ord("4"), control=True, shift=True))
         said = self.speaker.spoken[-1]
-        self.assertIn("Control+Shift+4: Put the name of whoever last spoke", said)
+        self.assertIn(f"{spoken_key('Ctrl+Shift+4')}: Put the name of whoever last spoke", said)
         self.assertIn("(/namelast)", said)
         self.assertEqual(box.GetValue(), "", "the key was not done")
         frame.review.on_key(key_event(wx.WXK_F11, shift=True, control=True, alt=True))

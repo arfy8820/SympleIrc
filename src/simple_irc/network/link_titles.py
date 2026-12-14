@@ -26,7 +26,6 @@ import http.client
 import ipaddress
 import re
 import socket
-import ssl
 import threading
 import time
 import urllib.request
@@ -34,6 +33,7 @@ from typing import TYPE_CHECKING, Any
 
 from simple_irc import app_info
 from simple_irc.network import proxy
+from simple_irc.network.tls import client_context
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -122,7 +122,7 @@ class CheckedHTTPHandler(urllib.request.HTTPHandler):
 
 class CheckedHTTPSHandler(urllib.request.HTTPSHandler):
     def https_open(self, req: urllib.request.Request) -> Any:
-        return self.do_open(CheckedHTTPS, req, context=ssl.create_default_context())
+        return self.do_open(CheckedHTTPS, req, context=client_context())
 
 
 class FewRedirects(urllib.request.HTTPRedirectHandler):

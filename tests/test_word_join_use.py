@@ -25,7 +25,10 @@ class WordBeforeTests(WindowTestCase):
     def key(self, code, control=True):
         event = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
         event.SetKeyCode(code)
-        event.SetControlDown(control)
+        if support.MAC:
+            event.SetAltDown(control)
+        else:
+            event.SetControlDown(control)
         skipped = []
         event.Skip = lambda skip=True: skipped.append(skip)  # pyright: ignore[reportAttributeAccessIssue]
         self.frame.typing.on_key(event)

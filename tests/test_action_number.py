@@ -27,7 +27,7 @@ class ActionNumberTests(WindowTestCase):
     def shift_enter(self):
         event = mock.Mock()
         event.GetKeyCode.return_value = wx.WXK_RETURN
-        event.ControlDown.return_value = False
+        event.CmdDown.return_value = event.RawControlDown.return_value = False
         event.AltDown.return_value = False
         event.ShiftDown.return_value = True
         self.frame.typing.on_key(event)

@@ -100,7 +100,8 @@ def all_children(window: wx.Window) -> list[wx.Window]:
     found = []
     for child in window.GetChildren():
         found.append(child)
-        found.extend(all_children(child))
+        if not isinstance(child, wx.SpinCtrl):  # Cocoa exposes the spin control’s editing field as a child
+            found.extend(all_children(child))
     return found
 
 
@@ -149,18 +150,27 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(main_window, "save_settings", side_effect=save),
             mock.patch.object(servers_support, "ServerConnection", WindowConnection),
             mock.patch.object(speech, "SPEAKER", self.speaker),
-            # Never the real screen reader or Windows voices (release 2.11).
+            # The first show on macOS also tries to initialise speech.
+            mock.patch.object(speech, "initialise"),
+            # Never the real screen reader or system voices.
             mock.patch.object(speech, "use", side_effect=self.use_speech),
             mock.patch.object(
                 speech, "voice_names", lambda choice: ["Zira", "David"] if choice in speech.ENGINES else []
             ),
             mock.patch.object(speech, "preview", side_effect=lambda *args: self.previews.append(args) or ""),
-            mock.patch.object(sounds, "winsound", None),
+            mock.patch.object(sounds, "available", return_value=False),
+            mock.patch.object(sounds, "play_mac"),
             mock.patch.object(links_support, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(typed_commands, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(saved_window, "copy_to_clipboard", side_effect=copy),
             mock.patch("webbrowser.open", side_effect=lambda url: self.opened.append(url)),
-            mock.patch("os.startfile", side_effect=lambda path: self.opened.append(str(path)), create=True),
+            *[
+                mock.patch(
+                    f"simple_irc.ui.{module}.open_folder",
+                    side_effect=lambda path: self.opened.append(str(path)),
+                )
+                for module in ("finding_support", "scripts_support", "sound_support", "typed_commands")
+            ],
             mock.patch("wx.MessageBox", side_effect=self.message_box),
             mock.patch.object(sys, "excepthook", lambda *info: self.raised.append(repr(info[1]))),
             mock.patch.object(wx.Dialog, "EndModal", lambda dialog, code: setattr(dialog, "ended", code)),
@@ -331,9 +341,9 @@ class ShortcutTests(WindowTestCase):
             spoken = len(self.speaker.spoken)
             event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
             event.SetKeyCode(code)
-            event.SetControlDown(keys == "ctrl")
-            event.SetAltDown(keys == "alt+shift")
-            event.SetShiftDown(keys == "alt+shift")
+            event.SetControlDown(support.MAC or keys == "ctrl")
+            event.SetAltDown(support.MAC or keys == "alt+shift")
+            event.SetShiftDown((keys == "ctrl") if support.MAC else (keys == "alt+shift"))
             with self.subTest(code=code):
                 self.frame.ProcessEvent(event)
                 settle()
@@ -399,10 +409,11 @@ class MenuAndBoxTests(WindowTestCase):
         self.closed = True
 
     def test_menu_alt_keys_are_different(self):
-        for item in self.menu_items():
+        items = [item for item in self.menu_items() if not (support.MAC and item.GetId() == wx.ID_EXIT)]
+        for item in items:
             with self.subTest(item=item.GetItemLabel()):
                 self.assertIsNotNone(alt_key(item.GetItemLabel()), "a menu item has no Alt key")
-        keys = [alt_key(item.GetItemLabel()) for item in self.menu_items()]
+        keys = [alt_key(item.GetItemLabel()) for item in items]
         self.assertEqual(len(keys), len(set(keys)), "two menu items share an Alt key")
 
     def test_no_settings_in_the_window_itself(self):
@@ -690,7 +701,7 @@ class DialogTests(unittest.TestCase):
             person_notes=(("m1", "bob", "met at the meetup"),),  # release 4.93
             person_voices=(("m1", "bob", "70|Voice"),),  # release 4.94
             # A voice this computer may not have: kept, not lost (release 2.11).
-            speak_with="sapi",
+            speak_with=speech.ENGINES[-1],
             voice_name="Hazel",
             voice_rate=70,
         )
@@ -719,7 +730,9 @@ class DialogTests(unittest.TestCase):
             switched += changed
         self.assertEqual(len(switched), len(set(switched)), "two checkboxes change the same setting")
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
-        self.assertEqual(switches - set(switched), set(), "a switch with no checkbox")
+        if sys.platform != "win32":
+            switches.remove("fastplay_window")
+        self.assertEqual(set(switched), switches, "the checkboxes differ from the switches on this platform")
         self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
 
     def test_settings_tabs(self):

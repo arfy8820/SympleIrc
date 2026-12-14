@@ -97,12 +97,13 @@ class Tray(wx.adv.TaskBarIcon):
     """The icon in the system tray, while the window may be closed into it."""
 
     def __init__(self, alerts: Alerts) -> None:
-        super().__init__()
+        super().__init__(wx.adv.TBI_DOCK if sys.platform == "darwin" else wx.adv.TBI_DEFAULT_TYPE)
         self.alerts = alerts
         self.show_id = wx.NewIdRef()
         self.quit_id = wx.NewIdRef()
         icon = wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
-        self.SetIcon(icon, TITLE)
+        if sys.platform != "darwin":
+            self.SetIcon(icon, TITLE)
         # Enter on the icon (Windows+B, then arrows) is a left click to Windows.
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_UP, lambda event: alerts.bring_back())
         self.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda event: alerts.bring_back())
@@ -136,7 +137,7 @@ class Alerts:
         settings = self.frame.settings
         if not (settings.toasts or settings.flash_taskbar) or self.in_front():
             return
-        if settings.flash_taskbar and self.frame.IsShown():
+        if settings.flash_taskbar and (self.frame.IsShown() or sys.platform == "darwin"):
             self.frame.RequestUserAttention(wx.USER_ATTENTION_INFO)
         if not settings.toasts or source is None:
             return
@@ -172,7 +173,7 @@ class Alerts:
             note.Bind(EVT_NOTE_CLICK, lambda event: self.go_to(alert))
             note.Show(wx.adv.NotificationMessage.Timeout_Auto)
         except Exception:
-            log.exception("A Windows notification could not be shown")
+            log.exception("A desktop notification could not be shown")
             return
         self.notes = [*self.notes[-9:], note]
 
@@ -224,7 +225,12 @@ class Alerts:
         if self.frame.settings.tray and self.tray is not None and not self.quitting and event.CanVeto():
             event.Veto()
             self.frame.Hide()
-            self.frame.review.speak_now(STILL_RUNNING)
+            told = (
+                "Simple IRC is still running. Choose its Dock icon to show the window. Command Q quits."
+                if sys.platform == "darwin"
+                else STILL_RUNNING
+            )
+            self.frame.review.speak_now(told)
             return True
         return False
 

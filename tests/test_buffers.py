@@ -11,6 +11,7 @@ import wx
 import support
 
 from simple_irc.ui.buffers_support import ALL
+from simple_irc.ui.shortcuts import wx_key
 from test_window import WindowTestCase, settle
 
 
@@ -38,8 +39,8 @@ class OffTests(WindowTestCase):
             self.frame.shortcuts.apply()
             entries = table.call_args.args[0]
         keys = {(e.GetFlags(), e.GetKeyCode()) for e in entries}
-        self.assertNotIn((wx.ACCEL_CTRL, wx.WXK_TAB), keys)
-        self.assertNotIn((wx.ACCEL_ALT, ord("1")), keys)
+        self.assertNotIn((wx_key("Ctrl+Tab")), keys)
+        self.assertNotIn(wx_key("Alt+1"), keys)
 
 
 class BuffersTestCase(WindowTestCase):
@@ -223,31 +224,31 @@ class KeyTests(BuffersTestCase):
 
     def test_control_tab_goes_round(self):
         self.sign_in()
-        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Tab"))
         self.assertEqual(self.speaker.spoken[-1], "Local status, " + self.speaker.spoken[-1].split(", ")[-1])
-        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Tab"))
         self.assertTrue(self.speaker.spoken[-1].startswith("Local, #test, "))
-        self.press(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, wx.WXK_TAB)
-        self.press(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Shift+Tab"))
+        self.press(*wx_key("Ctrl+Shift+Tab"))
         self.assertEqual(self.speaker.spoken[-1], "All messages")
-        self.press(wx.ACCEL_CTRL | wx.ACCEL_SHIFT, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Shift+Tab"))
         self.assertTrue(self.speaker.spoken[-1].startswith("Local, #other"))
 
     def test_alt_numbers(self):
         self.sign_in()
-        self.press(wx.ACCEL_ALT, ord("3"))
+        self.press(*wx_key("Alt+3"))
         self.assertEqual(self.frame.buffers.shown[1], "#test")
-        self.press(wx.ACCEL_ALT, ord("9"))
+        self.press(*wx_key("Alt+9"))
         self.assertEqual(self.speaker.spoken[-1], "There are only 4 windows.")
-        self.press(wx.ACCEL_ALT, ord("1"))
+        self.press(*wx_key("Alt+1"))
         self.assertEqual(self.frame.buffers.shown, ALL)
 
     def test_the_keys_are_switched_on(self):
         with mock.patch.object(wx, "AcceleratorTable", wraps=wx.AcceleratorTable) as table:
             self.frame.shortcuts.apply()
         keys = {(e.GetFlags(), e.GetKeyCode()) for e in table.call_args.args[0]}
-        self.assertIn((wx.ACCEL_CTRL, wx.WXK_TAB), keys)
-        self.assertIn((wx.ACCEL_ALT, ord("9")), keys)
+        self.assertIn((wx_key("Ctrl+Tab")), keys)
+        self.assertIn(wx_key("Alt+9"), keys)
 
 
 class SpeechTests(BuffersTestCase):
@@ -442,9 +443,9 @@ class NoLineCountTests(KeyTests):
 
     def test_control_tab_goes_round(self):
         self.sign_in()
-        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Tab"))
         self.assertEqual(self.speaker.spoken[-1], "Local status")
-        self.press(wx.ACCEL_CTRL, wx.WXK_TAB)
+        self.press(*wx_key("Ctrl+Tab"))
         self.assertEqual(self.speaker.spoken[-1], "Local, #test")
 
 

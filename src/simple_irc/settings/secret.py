@@ -1,11 +1,7 @@
 """Locking saved passwords, so they are not plain text in settings.json.
 
-Windows does the locking (its Data Protection API), tied to your Windows
-account: only you, signed in to Windows on this computer, can unlock them.
-Someone who copies settings.json to another computer, or opens it as another
-Windows user, gets nothing they can read. There is no extra password to
-remember. A program running as you could still unlock them, as with any
-password a program keeps for you."""
+Windows uses Data Protection. macOS uses a private key in the login Keychain.
+Both tie the saved secrets to your account on this computer."""
 
 import base64
 import binascii
@@ -15,7 +11,11 @@ import sys
 
 logger = logging.getLogger(__name__)
 
-PREFIX = "dpapi:"  # what a locked password starts with in settings.json
+WINDOWS_PREFIX = "dpapi:"
+MAC_PREFIX = "keychain:"
+PREFIX = (
+    MAC_PREFIX if sys.platform == "darwin" else WINDOWS_PREFIX
+)  # what a locked password starts with in settings.json
 _ENTROPY = b"SimpleIRC server password"  # so other programs' locked data is not mixed up with ours
 _UI_FORBIDDEN = 0x1  # never pop up a window asking about it
 
@@ -61,14 +61,38 @@ def _crypt(name: str, data: bytes) -> bytes | None:
         kernel32.LocalFree(ctypes.cast(out.data, ctypes.c_void_p))
 
 
+def mac_crypt(data: bytes, *, encrypt: bool) -> bytes | None:
+    if sys.platform == "darwin":
+        import fcntl
+        from pathlib import Path
+
+        from simple_irc.settings.mac_keychain import keychain
+
+        try:
+            if not encrypt:
+                return keychain().crypt(data, False)
+
+            # All copies for this user share the signing-in key, including portable copies.
+            # Serialize creation across processes so two simultaneous first saves use one key.
+            folder = Path.home() / "Library" / "Application Support" / "SimpleIRC"
+            folder.mkdir(parents=True, exist_ok=True)
+            with (folder / ".keychain.lock").open("ab") as lock_file:
+                fcntl.flock(lock_file, fcntl.LOCK_EX)
+                return keychain().crypt(data, True)
+        except (OSError, ValueError):
+            return None
+    return None
+
+
 def lock(password: str) -> str | None:
     """Lock a password for saving. None if Windows could not lock it."""
-    locked = _crypt("CryptProtectData", password.encode("utf-8"))
+    raw = password.encode("utf-8")
+    locked = mac_crypt(raw, encrypt=True) if sys.platform == "darwin" else _crypt("CryptProtectData", raw)
     if locked is None and sys.platform == "linux":
         logger.info("Nothing locks passwords on Linux yet (release 9.19).")
         return None
     if locked is None:
-        logger.warning("A password could not be locked, so it is saved as it is.")
+        logger.warning("A password could not be locked.")
         return None
     return PREFIX + base64.b64encode(locked).decode("ascii")
 
@@ -82,7 +106,7 @@ def unlock(saved: str) -> str | None:
         data = base64.b64decode(saved[len(PREFIX) :], validate=True)
     except (binascii.Error, ValueError):
         return None
-    plain = _crypt("CryptUnprotectData", data)
+    plain = mac_crypt(data, encrypt=False) if sys.platform == "darwin" else _crypt("CryptUnprotectData", data)
     if plain is None:
         return None
     try:

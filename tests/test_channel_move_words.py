@@ -72,7 +72,8 @@ class ChannelMoveWordsTests(WindowTestCase):
         box.SetInsertionPointEnd()
         event = mock.Mock()
         event.GetKeyCode.return_value = wx.WXK_TAB
-        event.ControlDown.return_value = event.AltDown.return_value = event.ShiftDown.return_value = False
+        event.CmdDown.return_value = event.RawControlDown.return_value = False
+        event.AltDown.return_value = event.ShiftDown.return_value = False
         self.frame.typing.on_key(event)
         self.assertEqual(self.said(), "No name starts with kube.", "off at first")
         self.choose(tab_words=True)

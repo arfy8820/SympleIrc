@@ -8,13 +8,14 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import wx
 
 from simple_irc.app_info import VERSION
-from simple_irc.settings.key_bindings import key_table, spoken_key
+from simple_irc.settings.key_bindings import key_table, portable_mac_key, spoken_key
 from simple_irc.settings.paths import program_folder
 from simple_irc.ui.actions import ACTIONS
 from simple_irc.ui.shortcuts import KEY_CODES
@@ -45,7 +46,7 @@ def key_of(event: wx.KeyEvent) -> str | None:
     """The key pressed, written as the key table writes it ("Ctrl+Shift+J"), or None
     for a Control, Shift or Alt key on its own."""
     code = event.GetKeyCode()
-    if code in ONLY_MODIFIERS:
+    if code in ONLY_MODIFIERS or code == wx.WXK_RAW_CONTROL:
         return None
     if code in KEY_NAMES:
         name = KEY_NAMES[code]
@@ -55,10 +56,17 @@ def key_of(event: wx.KeyEvent) -> str | None:
         name = ","
     else:
         name = f"key {code}"
-    mods = [m for m, down in (("Ctrl", event.ControlDown()), ("Alt", event.AltDown())) if down]
+    mods = [m for m, down in (("Ctrl", event.CmdDown()), ("Alt", event.AltDown())) if down]
     if event.ShiftDown():
         mods.append("Shift")
-    return "+".join([*mods, name])
+    if sys.platform == "darwin" and event.RawControlDown():
+        mods.insert(0, "RawCtrl")
+    key = "+".join([*mods, name])
+    if sys.platform == "darwin":
+        if key.startswith("Alt+") and len(name) == 1:
+            return key.replace("Alt+", "RawAlt+", 1)
+        return portable_mac_key(key)
+    return key
 
 
 def command_of(frame: MainFrame, key: str) -> str:
@@ -97,7 +105,7 @@ def toggle(frame: MainFrame) -> None:
 def on_key(frame: MainFrame, event: wx.KeyEvent) -> bool:
     """While key help is on: say what the key does. True if the key was used up."""
     key = key_of(event)
-    if key is None or key == "Alt+F4":
+    if key is None or key == "Alt+F4" or (sys.platform == "darwin" and key in ("Ctrl+Q", "Ctrl+H")):
         return False
     if key == TURNS_OFF or command_of(frame, key) == "/keyhelp":
         toggle(frame)
@@ -108,6 +116,8 @@ def on_key(frame: MainFrame, event: wx.KeyEvent) -> bool:
 
 def notes_path() -> Path:
     """RELEASE-NOTES.md beside SimpleIRC.exe, or in the source folder."""
+    if sys.platform == "darwin" and (resources := getattr(sys, "_MEIPASS", None)):
+        return Path(resources) / NOTES_FILE
     folder = program_folder()
     return (folder if folder is not None else Path(__file__).resolve().parents[3]) / NOTES_FILE
 

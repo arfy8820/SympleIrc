@@ -46,7 +46,11 @@ class SoundTests(unittest.TestCase):
         self.enterContext(mock.patch.object(sounds, "_linux_player", None))
 
     def test_windows_plays_with_winsound(self):
-        with mock.patch.object(sounds, "winsound") as winsound, mock.patch("subprocess.Popen") as popen:
+        with (
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch.object(sounds, "winsound") as winsound,
+            mock.patch("subprocess.Popen") as popen,
+        ):
             sounds.play_file(Path("tick.wav"))
         winsound.PlaySound.assert_called_once()
         popen.assert_not_called()
@@ -96,7 +100,10 @@ class SoundTests(unittest.TestCase):
 
 class OpenFolderTests(unittest.TestCase):
     def test_windows_uses_explorer(self):
-        with mock.patch("os.startfile", create=True) as startfile:
+        with (
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch("os.startfile", create=True) as startfile,
+        ):
             desktop.open_folder(Path("C:\\x"))
         startfile.assert_called_once_with(Path("C:\\x"))
 
@@ -126,7 +133,11 @@ class PasswordTests(unittest.TestCase):
         return json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]
 
     def test_windows_still_locks_it(self):
-        saved = self.save_with_password()
+        with (
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch("simple_irc.settings.secret._crypt", return_value=b"locked"),
+        ):
+            saved = self.save_with_password()
         self.assertTrue(saved["password_locked"])
         self.assertNotIn("hunter2", json.dumps(saved))
 

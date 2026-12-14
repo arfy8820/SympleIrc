@@ -50,7 +50,7 @@ class ServerDialog(wx.Dialog):
             label=(
                 "&Password for signing in (not saved on Linux: type it again after a restart)"
                 if sys.platform == "linux"
-                else "&Password for signing in (saved locked to your Windows account)"
+                else "&Password for signing in (saved securely on this computer)"
             ),
         )
         self.password_box = wx.TextCtrl(self, value=profile.password, style=wx.TE_PASSWORD, name="Password")
@@ -143,6 +143,10 @@ class ServerDialog(wx.Dialog):
         sizer.Add(self.trust_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        if sys.platform == "darwin":
+            from simple_irc.ui.mac_accessibility import label_named_fields
+
+            label_named_fields(self)
         self.name_box.SetFocus()
 
     def on_browse(self, event: wx.CommandEvent) -> None:

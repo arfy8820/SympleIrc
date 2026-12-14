@@ -30,7 +30,8 @@ from simple_irc.settings.sound_choices import (
     with_event_sound,
     with_pack_volume,
 )
-from simple_irc.ui import desktop, sounds
+from simple_irc.ui import sounds
+from simple_irc.ui.desktop import open_folder
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -63,7 +64,7 @@ class SoundChoices:
         sounds.make_sound_files()  # so the folder is there, with the standard sounds to copy
         folder = sounds.sounds_folder()
         try:
-            desktop.open_folder(folder)
+            open_folder(folder)
         except Exception:
             self.say(f"The sounds folder is {folder}")
 

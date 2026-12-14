@@ -1,31 +1,70 @@
-SIMPLE IRC CLIENT, version 9.13
-An accessible IRC client for Windows, built for NVDA users. It can be connected
-to several IRC servers at the same time.
+SIMPLE IRC CLIENT
+An accessible IRC client with NVDA support on Windows, VoiceOver support on
+macOS, and initial Orca support on Linux. It can connect to several IRC servers
+at the same time.
 
-## HOW TO RUN IT
-The easy way: run SimpleIRC-9.13-setup.exe, which installs the program and puts
-it in the Start menu. Or run SimpleIRC.exe from the release zip, without
-installing. Either needs nothing else.
-USER-GUIDE.md explains how to use the program.
+## RUN FROM SOURCE
 
-From this source code instead:
-1. Open a Command Prompt in this folder.
-2. Type:  python main.py   and press Enter.
+Install Python 3.13, 3.14 or 3.15. In the project folder, create a local
+environment with `python -m venv .venv` (use `python3` on macOS or Linux). Activate
+it with `.venv\Scripts\Activate.ps1` in Windows PowerShell or
+`source .venv/bin/activate` in a macOS or Linux terminal. Then run:
 
-You need Python 3.13 or newer, plus two things installed once:
+    python -m pip install -e .
+    python main.py
 
-    python -m pip install wxPython
-    python -m pip install prismatoid
+If you already use [uv](https://docs.astral.sh/uv/getting-started/installation/),
+you can create the same environment with `uv venv` and install the project
+with `uv pip install -e .`. Activate the environment and use the same
+`python main.py` command.
 
-The first time it runs, it asks for your nickname.
+## RUN A STANDALONE RELEASE
 
-Your settings, sounds and scripts are kept in the SimpleIRC folder inside
-AppData. They are not in this folder, so a new version keeps them. Settings
-from older versions, which had one server, are carried over automatically.
+On Windows, run the setup executable or unzip the portable release and open
+SimpleIRC.exe. On macOS, unzip the release for your Mac (`arm64` for Apple
+silicon or `x86_64` for Intel) and open SimpleIRC.app. macOS 11 or later is
+required. Standalone releases include their own Python and dependencies.
+
+The first run asks for your nickname. Settings, sounds, scripts and logs live
+in `%APPDATA%\SimpleIRC` on Windows and
+`~/Library/Application Support/SimpleIRC` on macOS. Windows uses Data
+Protection and macOS uses the login Keychain for saved passwords. When
+moving settings between systems, re-enter saved passwords, locked
+connection commands and channel keys.
+
+The update checker reads the existing version file and gives the
+[GitHub releases page](https://github.com/liseo21/SympleIrc/releases/latest)
+when a newer version is available.
+
+## MAC ACCESSIBILITY AND SHORTCUTS
+
+- Use Command+comma for Settings, Command+K for Actions, Command+F to find
+  messages, and Command+Q to quit. The Speech tab offers automatic speech,
+  VoiceOver, or a macOS system voice.
+- The Go menu focuses the typing box with Command+Option+I, Messages with
+  Command+Option+M, People with Command+Option+P, or Windows with
+  Command+Option+N. Use Control+Tab or Control+Shift+Tab to cycle separate
+  IRC windows. Command+W closes the current IRC window.
+- Command+Option+Shift+Up or Down reviews all messages.
+  Command+Option+Left or Right reviews chat. Command+Option+Up or Down
+  follows the last speaker. Option+Delete deletes a word, and the Keys tab
+  can make Simple IRC announce it. Use /keys or /keyhelp for the current bindings.
+- The Notifications tab offers desktop notifications and Dock attention.
+  When you choose to keep running in the Dock, selecting the Dock icon
+  reopens the window. /spell uses macOS spelling. Folder commands such as
+  /logs and /downloads open Finder.
+- On macOS, /nowplaying reads FastPlay, Music, Spotify, VLC, and supported
+  browser services such as YouTube,
+  Deezer, and Amazon Music. See [Now Playing](USER-GUIDE.md#now-playing) for
+  setup. /media controls Music and Spotify on the Mac.
+- /wifi can report signal strength when macOS withholds the network name.
+
+The [User Guide](USER-GUIDE.md) covers all three platforms.
 
 On Linux, with the Orca screen reader (a first try, since 9.19): see "On
 Linux, with Orca" in USER-GUIDE.md. Settings are then kept in the SimpleIRC
-folder inside .config in your home folder.
+folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
+`~/.config` by default.
 
 ## SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
@@ -86,8 +125,8 @@ folder inside .config in your home folder.
     settings, edit the server and fill in the login name (leave it blank to
     use your nickname) and the password. It signs in as it connects, before it
     joins your channels. A server with no password is not signed in to.
-    The password is locked by Windows before it is saved, so only you, signed
-    in to Windows on this computer, can read it. It is never shown, spoken or
+    The password is protected using Windows Data Protection or the macOS
+    login Keychain, tied to your account on this computer. It is never shown, spoken or
     written to the log. After moving to a new computer, type it again.
     "Sign in without sending my password" (Alt+H), off at first, uses SCRAM
     where the server offers it, so the password is proved, never sent.
@@ -96,7 +135,7 @@ folder inside .config in your home folder.
     time, and refused if it changes. /forgetcertificate forgets it.
     /servercertificate says the whole fingerprint of the server's certificate.
     "Lock each server's commands sent after connecting, and channel passwords"
-    (Privacy tab, Alt+O), off at first, locks those by Windows as well.
+    (Privacy tab, Alt+O), off at first, protects those the same way.
 
 ## SEVERAL SERVERS
     Control+comma opens settings. The Servers list there has Add, Edit and Remove.
@@ -212,7 +251,7 @@ ui: the window, and what you hear
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys, Alt+Shift+Home and End, /position, /mark, /openthis, /readon.
     buffers_support.py   Separate windows for each server, channel and conversation.
     people_support.py    The people list beside the messages, and its menu.
-    alerts.py            Windows notifications, the taskbar button and the system tray.
+    alerts.py            Desktop notifications, the Windows tray and the Mac Dock.
     auto_away.py         Marking you away when you have not used the computer for a while.
     log_reader.py        Control+O: reading and searching the chat logs in the program.
     missed.py            Control+M: the mentions and private messages you missed.
@@ -225,7 +264,7 @@ ui: the window, and what you hear
     reminders.py         /remind, /later and /reminders: reminders, and sending later,
                          at a time of day or repeating, and kept if you choose.
     channel_words.py     Control+Shift+F6 and /channelwords: mention words for one channel.
-    channel_voice.py     Control+Shift+F7 and /channelvoice: a Windows voice for one channel.
+    channel_voice.py     Control+Shift+F7 and /channelvoice: a system voice for one channel.
     tell_support.py      Control+Shift+F8 and /tell, typed.
     answer.py            Control+Shift+F9 and /answer: answer your last private message.
     peek.py              Control+Shift+F12 and /peek: another channel's last messages.
@@ -268,7 +307,7 @@ ui: the window, and what you hear
     breathe.py           /breathe: a calm breathing guide.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
-    desktop.py           opening the program's folders: File Explorer, or xdg-open on Linux.
+    desktop.py           opening the program's folders: File Explorer, Finder, or xdg-open on Linux.
     drafts.py            half-typed text kept for each channel, if you choose.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.
@@ -327,40 +366,25 @@ scripting: the mIRC-style extensions
     A command for one server . network\connection_commands.py
     A command for the whole program ... ui\typed_commands.py
 
-## RUNNING THE TESTS
-From this folder (the one with README.md in it), type:
+## TESTING AND DEVELOPMENT
 
+Activate `.venv` as described above. Install the development tools with
+`python -m pip install pytest ruff "pyright[nodejs]"`. If you use uv, the
+equivalent is `uv pip install --group dev`. From the project folder, run:
+
+    python check.py
+    python check.py --fix
     python -m unittest discover -s tests
-Nothing extra needs installing, and no window appears. The tests use a throwaway
-folder, never your real settings, and a fake IRC server on your own computer.
-Three of them do what audits used to do by hand, on every run:
-  test_wiring.py      the pieces are joined up: every command in /help is
-                      handled, every table points at real code, and the
-                      parts fit each other.
-  test_window.py      the real window, built hidden: every command, shortcut,
-                      menu item and checkbox does something, and every box
-                      has a label and its own Alt key.
-  test_robustness.py  awkward and hostile input for every server event,
-                      command, script command, script function and setting.
-A new command, event, function, setting or box is covered automatically.
+    python -m pytest
+    python release_check.py
 
-TOOLS FOR CHANGING THE CODE (optional)
-The project's details, what it needs and how its tools are set up are in
-pyproject.toml. To set up the tools once, from this folder:
+`check.py` runs formatting, linting, type checking and the unittest suite.
+The tests use temporary settings and a local test server. The release check
+opens the app briefly to exercise the real window and startup path. Run both
+from a signed-in desktop session on macOS.
 
-    python -m venv --system-site-packages .venv
-    .venv\Scripts\python -m pip install pytest ruff "pyright[nodejs]"
-Then:
-
-    .venv\Scripts\python check.py    runs every check below, then says which passed
-    .venv\Scripts\python check.py --fix   the same, but first tidies what it can
-    .venv\Scripts\python release_check.py   the real program, start to finish, on its own;
-                                            the window shows for a few seconds
-    .venv\Scripts\python -m pytest     runs the tests, with a tidier report
-    .venv\Scripts\ruff check           points out style problems and likely mistakes
-    .venv\Scripts\ruff format          tidies the layout of the code
-    .venv\Scripts\pyright              checks the code for type mistakes
-The .venv folder is only for these tools. The program itself does not need it.
+The optional pre-commit hook uses the project's `.venv` to check the
+staged snapshot. Enable it with `git config core.hooksPath hooks`.
 
 ## BUILDING THE RELEASE
     .venv\Scripts\python -m pip install --require-hashes -r requirements-build.txt    once
@@ -369,8 +393,17 @@ The .venv folder is only for these tools. The program itself does not need it.
                                                       and SimpleIRC-9.13-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
+On macOS:
 
-requirements-build.txt is a lock file: the exact version and checksum of every
+    python build_macos.py
+
+This builds and checks `SimpleIRC.app` and writes an architecture-specific
+zip to `dist/`. The app uses the architecture of the selected Python.
+Local builds are ad hoc signed. Sign and notarize a build for public
+distribution.
+
+
+requirements-build.txt is the Windows release build lockfile: the exact version and checksum of every
 package in the build. pip refuses any file that differs, and build_exe.py stops
 if a different version is installed. To change a version, edit
 requirements-build.in, make the lock file again, and test:

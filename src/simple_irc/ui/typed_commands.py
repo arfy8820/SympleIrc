@@ -5,6 +5,7 @@ nick ...) are in connection_commands.py."""
 from __future__ import annotations
 
 import re
+import sys
 import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -41,7 +42,6 @@ from simple_irc.ui import (
     clock_rejoin_ops,
     closeall_topwords_clear,
     countdown_moon_morse,
-    desktop,
     emoji_support,
     fix_quote_active,
     help_window,
@@ -79,6 +79,7 @@ from simple_irc.ui import (
     where_pins,
     whois_window,
 )
+from simple_irc.ui.desktop import open_folder
 from simple_irc.ui.links_support import copy_to_clipboard
 from simple_irc.ui.reminders import CLOCK_HELP, TIME_HELP, how_long, parse_clock, parse_time
 
@@ -113,6 +114,7 @@ HELP = (
     "/me action, /quit. Anything else you type is sent to the channel. "
     "Control K, or slash actions, finds anything the program can do by name, with its key, "
     "and does it. "
+    "Slash focus input, messages, people or windows moves to that part of the main window. "
     "Every shortcut key does the same as a command you can type, so anything a key does can be typed. "
     "Control 1 to 9 repeat the latest messages. Control 0 repeats the last mention. "
     "Slash repeat number, or slash repeat mention, does the same. "
@@ -283,7 +285,7 @@ HELP = (
     "Control Shift F8, or slash tell and a nickname, then a message, "
     "sends it to them when they are next seen. "
     "Slash tell lists them, and slash tell cancel and a number cancels one. "
-    "Control Shift F7, or slash channelvoice, gives the channel you are in a Windows voice of its own: "
+    "Control Shift F7, or slash channelvoice, gives the channel you are in a system voice of its own: "
     "slash channelvoice list says the voices, and slash channelvoice off goes back. "
     "Slash exportsaved writes your saved messages to a text file. "
     "Control Shift F9, or slash answer and words, sends them to whoever last sent you a private message. "
@@ -404,7 +406,7 @@ HELP = (
     "Control Shift 7, or slash emoji, opens a list of emoji to search; slash emoji and a word, "
     "such as slash emoji smile, puts the best match in the typing box. "
     "A saved phrase can have curly name, curly channel and curly me in it, filled in when it is used. "
-    "Slash personvoice bob 2 has the second Windows voice speak bob's messages. "
+    "Slash personvoice bob 2 has the second system voice speak bob's messages. "
     "Control Shift F11, or slash answeredby, goes to the next message answering the one you are on. "
     "On the Keys tab, new messages can stay quiet while you read back, "
     "and Control J can go to the first unread message instead of reading them all. "
@@ -451,6 +453,30 @@ HELP = (
     "Slash help says all this again, and Control K finds any action by name. "
     "Slash help window shows this help in a window, to read line by line and search."
 )
+
+
+if sys.platform == "darwin":
+    HELP = (
+        HELP.replace("Control", "Command")
+        .replace("Alt ", "Option ")
+        .replace("Command up and down", "Command Option Shift up and down")
+        .replace("Option Shift left and right", "Command Option left and right")
+        .replace("Option Shift Up and Down", "Command Option Up and Down")
+        .replace("Option Shift Home and End", "Command Option Home and End")
+        .replace("Option N, shows them", "in the Go menu, shows them")
+        .replace("Command Tab and Command Shift Tab", "Control Tab and Control Shift Tab")
+        .replace("Command F4, or slash closewindow", "Command W, or slash closewindow")
+        .replace("Command F5, or slash unanswered", "Command Option Shift F5, or slash unanswered")
+        .replace("Command Backspace", "Option Delete")
+        .replace("Option P goes to it", "The Go menu takes you to it")
+        .replace("Command Q talks privately", "Control Q talks privately")
+        .replace("Command P starts a private message", "Control P starts a private message")
+        .replace("The Applications key gives a menu", "Shift F10 opens a menu")
+        .replace("or Option W,", "or Command Option W,")
+        .replace("or Option S,", "or Command Option S,")
+        .replace("and Option 1 to 9", "and Command Option 1 to 9")
+    )
+    HELP = re.sub(r"(?<!Command )\bOption Shift ((?!F\d)[A-Z])\b", r"Command Option Shift \1", HELP)
 
 
 # The commands for the whole program that TypedCommands.handle knows by name.
@@ -586,6 +612,7 @@ COMMANDS = (
     "nicks",  # release 3.71
     "mentioned",  # release 3.72
     "namelast",  # release 6.5
+    "focus",
     "shareclient",  # release 6.7
     "keyhelp",  # release 6.9
     "whatsnew",  # release 7.0
@@ -915,7 +942,7 @@ class TypedCommands:
         folder = dcc.downloads_folder(self.frame.settings.dcc_folder)
         try:
             folder.mkdir(parents=True, exist_ok=True)
-            desktop.open_folder(folder)
+            open_folder(folder)
         except Exception:
             self.say(f"The downloads folder is {folder}")
 
@@ -1438,6 +1465,8 @@ class TypedCommands:
             frame.open_settings()
         elif command == "quit":
             frame.alerts.quit()
+        elif command == "focus":
+            frame.focus_pane(argument)
         elif command == "help":
             # Release 9.6: in a window, line by line, with /help window or if you chose it.
             if argument.strip().lower() == "window" or frame.settings.help_window:

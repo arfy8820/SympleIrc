@@ -1,8 +1,8 @@
 # SIMPLE IRC CLIENT 9.13: USER GUIDE
 
-Simple IRC Client is a chat program for IRC, made for people who use the NVDA
-screen reader on Windows. New messages are spoken as they arrive, everything
-has a hotkey, and every hotkey is also a command you can type.
+Simple IRC Client is an IRC chat program for Windows and macOS. It supports
+NVDA and VoiceOver. New messages can be spoken as they arrive, and commands
+and shortcuts let you use the client from the keyboard.
 
 This guide is written in Markdown, which reads as plain text in Notepad. Each
 section starts with a heading in capitals after one or more # signs, so you
@@ -15,16 +15,39 @@ time: they take you from installing the program to talking in a channel. Part
 two, after them, explains everything in detail, to look things up later.
 
 
+## MACOS KEYBOARD AND SPEECH
+
+Most key examples in this guide use Windows names. On the Mac, use Command
+for most Control shortcuts. /keys lists the current bindings and /keyhelp
+lets you press a key to hear its action. Use the Go menu or /focus to move between the main controls.
+
+- Command+comma opens Settings, Command+K opens Actions, and Command+Q quits.
+- Command+Option+I focuses the typing box, Command+Option+M focuses
+  Messages, Command+Option+P focuses People, and Command+Option+N focuses
+  Windows. Shift+F10 opens the context menu in Messages or People.
+- Command+1 through Command+9 repeat recent messages. Command+Option+S
+  switches new message speech off or back on. Command+Option+Shift+Up or
+  Down reviews all lines. Command+Option+Left or Right reviews chat.
+  Command+Option+Up or Down follows the last speaker.
+- Control+Tab and Control+Shift+Tab cycle separate IRC windows. Command+W
+  closes the current IRC window. In People, use Control+Q to open a private
+  conversation or Control+P to start typing a private message.
+- Option+Delete deletes the previous word. The Keys tab can also announce
+  which word you deleted.
+
+The Speech tab offers automatic speech, VoiceOver, or a macOS system voice.
+The Notifications tab offers desktop notifications, Dock attention and an
+option to keep the app running in the Dock after you close the window.
+
 ## PART ONE: LEARNING IT
 
 
 ### YOUR FIRST FIVE MINUTES
 
-1. Install it. Run SimpleIRC-9.13-setup.exe and press Enter on each page; the
-   choices it starts with are fine. At the end it starts the program.
-   Windows may first say "Windows protected your PC", because the installer
-   is not signed by a company Windows knows. Choose "More info", then
-   "Run anyway".
+1. Start the program. On Windows, run the installer or open SimpleIRC.exe
+   from the release zip. On macOS, unzip the archive for your Mac and open
+   SimpleIRC.app. For a source checkout on either platform, follow the
+   [source setup](README.md#run-from-source) and run `python main.py`.
 
 2. Choose your nickname. The program asks for the name people will see you
    as. Type one, such as your first name and a number, and press Enter. If
@@ -58,8 +81,8 @@ two, after them, explains everything in detail, to look things up later.
    program can do: type a word or two, such as "join", arrow down, and press
    Enter.
 
-To leave, close the window with Alt+F4. Next time it connects you to the same
-place on its own.
+To leave, press Alt+F4 on Windows or Command+Q on macOS. Next time it
+connects you to the same place on its own.
 
 
 ### TALKING TO SOMEONE PRIVATELY
@@ -444,9 +467,9 @@ but never wake it.
 Alt+5), off at first: after "Now talking in #python" you hear "12 new
 messages", and how many mention you. Control+J already says this itself.
 
-Alt+Shift+F, or /faster, makes the program's own Windows voice a step
-faster, and Alt+Shift+S, or /slower, a step slower; the speed is kept, as
-on the Speech tab. A screen reader keeps its own speed.
+/faster makes a system voice a step faster, and /slower makes it a step
+slower. The setting is saved on the Speech tab. A screen reader keeps
+its own speed.
 
 /catchup says what was said in the channel you are in while you were last
 away from it: how long, how many messages, from whom, and how many mentioned
@@ -549,7 +572,8 @@ just sent that. Press Enter again to send it again."
 
 "Control+Backspace deletes the word before the cursor" (Keys tab, Alt+4),
 off at first: you hear "Deleted friend." Left off, Windows puts an
-invisible character in the box instead, as before.
+invisible character in the box instead, as before. On macOS, the Keys tab
+offers "Option+Delete speaks the word it deletes."
 
 "Enter in an empty typing box reads the next message" (Keys tab, Alt+5), off
 at first: with nothing typed, Enter reads on as Alt+Shift+Right does, so you
@@ -643,7 +667,7 @@ work, and "in" as well as "to": /convert 70 f in c.
 ### BATTERY AND THE COMPUTER'S VOLUME
 
 /battery says your battery level and whether it is charging, such as
-"Battery 64 percent, charging", and how long is left when Windows knows. A
+"Battery 64 percent, charging", and how long is left when the system reports it. A
 computer with no battery says so.
 
 /volume says the whole computer's volume, out of 100, and whether it is
@@ -663,8 +687,7 @@ says the words, and /slap words off goes back to the trout.
 ### THE COMPUTER, A COIN, AND THE WI-FI
 
 /pc says how long the computer has been on since it last started, how much
-of its memory is used, and how much space is free on the drive Windows is
-on: "On for 3 days and 4 hours, since it last started. Memory 62 percent
+of its memory is used, and how much space is free on the system drive: "On for 3 days and 4 hours, since it last started. Memory 62 percent
 used, of 16 GB. Drive C has 120 GB free, of 476 GB."
 
 /flip tosses a coin and says heads or tails, just to you. /flip send sends
@@ -674,7 +697,7 @@ it to the channel, as /roll send does: "flipped a coin: heads".
 "Connected to HomeNet, signal 84 percent." On a cable, or with no Wi-Fi,
 it says you are not on Wi-Fi. Newer Windows only tells programs the network
 with location turned on for apps; if it is off, /wifi says where to turn
-it on.
+it on. On macOS, /wifi reports signal in dBm. macOS may withhold the network name.
 
 ### TIME, DATES AND A FOCUS TIMER
 
@@ -792,10 +815,30 @@ ago, and what it said. Control+Shift+F9 then answers it.
 
 /nowplaying, or /np, says in the channel you are in what you are playing,
 as an action, such as "* Apple is listening to Song by Artist on YouTube".
-It works with Spotify, YouTube in a browser, Apple Music, iTunes, VLC and
-other players, since they all tell Windows what they play. In a browser it
-names the site, such as YouTube, when that tab is the one showing. If
-nothing is playing, or it is paused, nothing is sent.
+On Windows it works with players that publish a system media session,
+including Spotify, VLC and browsers. On macOS it reads Music, Spotify and
+playing VLC tracks through Automation. Both versions can read FastPlay's
+track title and playback status from its main window. Keep that window
+available and turn on FastPlay's "Show track name in window title" option.
+
+On Windows, enable "Read the FastPlay window for playback reporting" on
+Simple IRC's Notifications tab. This is off until you turn it on. It applies
+both to /nowplaying and to song change announcements. On macOS, allow
+Simple IRC in System Settings, Privacy & Security, Accessibility. For a
+source run, macOS may list Terminal or Python there.
+
+On macOS, Simple IRC can also check open media tabs in Safari, Chrome, Edge,
+Brave, Vivaldi and Opera. It checks YouTube, YouTube Music, Deezer, Amazon
+Music, Spotify, Apple Music, Tidal, SoundCloud, Bandcamp, Twitch, and Vimeo.
+Allow the browser under macOS Automation when asked. In Safari, enable
+"Allow JavaScript from Apple Events" in the developer settings. In
+Chrome and compatible browsers, look under View, Developer for the same
+option. Simple IRC checks a tab's playback state and media metadata. A site
+that hides its player or provides no usable title may have nothing to report.
+
+Only playing media is shared. FastPlay, VLC on macOS, and the Mac browser
+integration provide playback reporting. On macOS, /media commands control
+Music and Spotify.
 
 Alt+Shift+N, or /nowplaying me, just tells you what is playing, and where,
 and sends nothing. Nothing about what you play ever leaves your computer
@@ -812,8 +855,8 @@ seconds and tells you when a new song or video starts: "Now playing: Song
 by Artist, on Spotify." It only tells you, and sends nothing. The same song
 going on again after a pause is not said.
 
-Control your player without leaving the chat, in whichever player Windows
-says is in use:
+Control your player without leaving the chat. On macOS, these commands
+control Music or Spotify when either is running:
 
     Alt+Shift+K             play or pause (/media pause)
     Alt+Shift+Page Down     the next song (/media next)
@@ -875,6 +918,11 @@ Or run SimpleIRC.exe from the zip, without installing. Either way it needs
 nothing else installed; NVDA is used if it is running, and the program still
 works without it.
 
+On macOS 11 or later, unzip the release for Apple silicon (arm64) or Intel
+(x86_64) and open SimpleIRC.app. For a source checkout on either platform,
+follow the [source setup](README.md#run-from-source) and run `python main.py`
+from the project folder.
+
 The first time, it asks for your nickname: the name people see you as. Type
 one and press Enter. A nickname can use letters, digits and _ - [ ] \ ` ^ { } |
 and cannot start with a digit or a dash. If you press Escape, you are given a
@@ -887,8 +935,8 @@ as #libera, to start in: Enter takes it, or clear the box for none. Escape on
 the list keeps Libera.Chat, in no channel. To join a channel later, type /join
 and its name, such as:  /join #python
 
-Your settings are kept in the SimpleIRC folder inside your AppData folder, not
-next to the program, so a new version keeps them.
+Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
+`~/Library/Application Support/SimpleIRC` on macOS, so a new version keeps them.
 
 
 ### ON LINUX, WITH ORCA
@@ -1361,18 +1409,18 @@ where you moved, or "No topic." Joining a channel says its topic anyway.
 
 ### WHAT SPEAKS, AND BRAILLE
 
-At first the program speaks through your screen reader if one is running,
-and otherwise through a Windows voice. To choose, use "Speak with" on the
-Speech tab of settings (Alt+H there): automatic, NVDA, JAWS, Narrator,
-ZoomText, System Access, or a Windows voice (the newer ones, or the older
-SAPI ones). With a Windows voice, choose the voice (Alt+V) and its speed from
+At first the program uses automatic speech. It prefers a running screen
+reader and can fall back to a system voice. The Speech tab has a "Speak
+with" setting. Windows offers NVDA, JAWS, Narrator, ZoomText, System Access,
+OneCore and SAPI. macOS offers VoiceOver and a system voice. With a system
+voice, choose the voice and its speed from
 0 to 100, where 50 is its own speed (Alt+D). "Try this voice" (Alt+E) says a
 sentence the way you have chosen. If the one you chose cannot be used, for
 example JAWS is not running, the program says so and speaks the automatic way.
 
 Tick "Also show what is said on the braille display" (Alt+B there) and what
 the program says also goes to your braille display, through the screen reader.
-A Windows voice has no braille.
+System voices speak. Braille output goes through the screen reader.
 
 Words and names said another way: some nicknames and short words sound wrong,
 or are long to listen to. On the Speech tab, "Words and names said another
@@ -1494,7 +1542,7 @@ messages from people count, from when the program started.
 ### A VOICE OF ITS OWN FOR ONE CHANNEL
 
 Control+Shift+F7 puts "/channelvoice " in the typing box. /channelvoice list
-says the Windows voices on your computer, numbered. /channelvoice 2 has the
+says the system voices on your computer, numbered. /channelvoice 2 has the
 second one speak the new messages in the channel or conversation you are in,
 so you know where they are from; /channelvoice 2 70 makes it faster (0 to
 100; 50 is the voice's own speed), and /channelvoice speed 70 changes only
@@ -1505,7 +1553,7 @@ voice is kept for each server and channel, and follows a renamed channel.
 Repeating messages with Control and a number uses your usual speech.
 
 A person can have a voice of their own too. /personvoice list says the
-Windows voices. /personvoice bob 2 has the second speak bob's new messages,
+system voices. /personvoice bob 2 has the second speak bob's new messages,
 wherever bob talks; /personvoice bob 2 70 makes it faster, and /personvoice
 bob speed 70 changes only the speed. A person's voice comes before a
 channel's. /personvoice bob says bob's voice, /personvoice bob off goes back
@@ -1526,7 +1574,7 @@ Control+G put bold and colours in what you type, and other people see them.
 On the Servers tab of settings, "Back up my settings..." (Alt+B), or
 /backup, makes one zip file of your settings, sounds, scripts, spelling
 words and saved messages. If you have chat logs, it asks whether to put them in too. Saved
-passwords are left out, as they only work on your Windows account, and so are
+passwords are left out, as they are tied to your account on this computer, and so are
 each server's commands sent after connecting (they can hold a NickServ
 password) and channel passwords, locked or not. Type them again after
 restoring.
@@ -1538,10 +1586,10 @@ the password saved now. /backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
 To run the program from a USB stick, unpack the zip there and put an empty
-file called portable.txt beside SimpleIRC.exe. Everything is then kept in a
-SimpleIRC-data folder beside it, instead of in your AppData folder. The
-installer never does this. Saved passwords are locked to the Windows account
-that saved them, so on another computer, type them again.
+file called portable.txt beside SimpleIRC.exe or SimpleIRC.app. Everything
+is then kept in a SimpleIRC-data folder beside it. Saved passwords are tied
+to the account and computer that saved them, so type them again when moving
+to another computer or between Windows and macOS.
 
 
 ### BOUNCERS (ZNC AND SOJU)
@@ -1573,8 +1621,8 @@ you reach through a proxy such as Tor.
     /downloads              open the folder received files go in (Downloads\SimpleIRC)
 Nothing is taken without you. Files that can run programs, such as .exe, are
 named as such when offered, and so are archives such as .zip, which may have
-programs inside; Windows warns before running one. If the downloads folder is
-on a drive where Windows cannot mark files as from the internet, such as some
+programs inside. Windows records the file's Internet zone and macOS applies
+its quarantine attribute. If the drive cannot store that information, such as some
 USB sticks, you are told. A file is never replaced: a second report.pdf is
 saved as report (2).pdf.
 
@@ -1626,7 +1674,7 @@ notify. A message that mentions you, and a private message, keep their own
 sounds. /personsound bob off takes it away, and /personsound on its own says
 who has one.
 
-### NOTIFICATIONS AND THE SYSTEM TRAY
+### NOTIFICATIONS, THE SYSTEM TRAY AND THE DOCK
 
 On the Notifications tab of settings, each off until you switch it on:
 
@@ -1654,6 +1702,10 @@ On the Notifications tab of settings, each off until you switch it on:
                             as Control+Tab or Alt+1. Not while you arrow
                             through the Windows list or tabs, where Enter
                             already takes you to the typing box.
+
+On macOS, the same settings offer desktop notifications and Dock attention.
+If you turn on "Keep running in the Dock", click the Dock icon to show the
+window again. Command+Q or /quit closes the app.
 
 A sound pack is a folder of WAV files inside the sounds folder (/soundsfolder
 opens it), named message.wav, mention.wav, private.wav, join.wav, leave.wav,
@@ -1754,8 +1806,8 @@ and the code to finish.
 If you registered some other way, edit the server in
 settings and fill in the password (and the login name, if it is not your
 nickname). It signs in as it
-connects. Windows locks the password before it is saved, and it is never
-shown, spoken or written to a log. Signing in with a certificate instead is
+connects. Windows Data Protection or the macOS Keychain protects the saved
+password. It is never shown, spoken or written to a log. Signing in with a certificate instead is
 also possible: see /fingerprint.
 
 "Sign in without sending my password" (Alt+H in the server's window), off at
@@ -1820,11 +1872,10 @@ tab you are on.
     Sounds                  sounds, the sound pack and its volume, and every
                             sound, each played as you move to it
     Notifications           for mentions and private messages while another
-                            program is in front: a Windows notification, and
-                            flashing the taskbar button; keeping the program
-                            in the system tray when its window is closed;
-                            hearing when the song playing changes; and the
-                            time every hour
+                            program is in front: desktop notifications and
+                            attention in the taskbar or Dock. This tab also
+                            controls keeping the app running with its window
+                            closed, song changes, and the hourly time
     Friends                 your friends list for each server, and whether you hear
                             friends come and go, and who is on when you connect
     Away                    marking you away after some minutes without using
@@ -1887,7 +1938,7 @@ with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 - File transfers and direct chats (DCC) are off until you switch them on.
 - Each server can go through a proxy, such as Tor: edit the server and fill in
   the proxy (tor, socks5://host:port or http://host:port).
-- Server passwords are always locked by Windows before they are saved. With
+- Saved server passwords use Windows Data Protection or the macOS login Keychain. With
   "Lock each server's commands sent after connecting, and channel passwords"
   (Privacy tab, Alt+O) ticked, those are locked the same way, as they can hold
   a password too, such as /msg NickServ identify. A backup always leaves them
@@ -1916,12 +1967,13 @@ know why.
 
 ### IF SOMETHING GOES WRONG
 
-- No speech: check NVDA is running. The first message says whether speech is
-  ready. The program works without speech; Alt+M reads the messages.
+- No speech: check that NVDA or VoiceOver is running and check the Speech
+  tab. The first message reports whether speech is ready. Use the Messages
+  list to read chat.
 - Cannot connect: the message list says why. /reconnect tries again.
-- Your files, in the SimpleIRC folder in AppData: settings.json (your
-  settings), connection.log (what happened on the network, useful when
-  something goes wrong), sounds, scripts and logs.
+- Your data folder contains settings.json, connection.log, sounds, scripts
+  and chat logs. It is `%APPDATA%\SimpleIRC` on Windows and
+  `~/Library/Application Support/SimpleIRC` on macOS.
 - If the settings file is ever damaged, the program says so, starts with the
   defaults, and keeps a copy as settings.broken.json.
 

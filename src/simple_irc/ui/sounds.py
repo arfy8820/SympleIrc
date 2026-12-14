@@ -29,8 +29,7 @@ from pathlib import Path
 from simple_irc.settings.paths import data_folder
 from simple_irc.settings.sound_choices import FALLBACK, OFF, STANDARD, clean_choice
 
-# Sounds. winsound comes with Python on Windows. On Linux (release 9.19) the
-# same WAV files are played by paplay or aplay; elsewhere there are no sounds.
+# Windows uses winsound. macOS plays WAV files with afplay, and linux (since 9.19) uses aplay or paplay.
 try:
     import winsound
 except ImportError:
@@ -67,7 +66,9 @@ def sounds_folder() -> Path:
     return data_folder() / "sounds"
 
 
-def write_tone_file(path: Path, notes: list[tuple[int, int]], volume: float = 0.3, rate: int = 44100) -> None:
+def write_tone_file(
+    path: Path, notes: list[tuple[int, int]], volume: float = 0.3, rate: int = 44100, *, gap: float = 0.012
+) -> None:
     """Make a small WAV file out of plain tones."""
     frames = bytearray()
     fade = int(rate * 0.006)  # a very short fade so there are no clicks
@@ -83,7 +84,7 @@ def write_tone_file(path: Path, notes: list[tuple[int, int]], volume: float = 0.
                 elif i > count - fade:
                     value *= (count - i) / fade
             frames += struct.pack("<h", int(value * 32767))
-        frames += struct.pack("<h", 0) * int(rate * 0.012)  # a tiny gap between notes
+        frames += struct.pack("<h", 0) * int(rate * gap)  # a tiny gap between notes
     with wave.open(str(path), "wb") as handle:  # older Pythons only take a str here
         handle.setnchannels(1)
         handle.setsampwidth(2)
@@ -147,6 +148,17 @@ def pack_file(pack: str, event: str) -> Path | None:
     if name is None or name in (STANDARD, OFF) or name.startswith("."):
         return None
     path = sounds_folder() / name / (event + ".wav")
+    if sys.platform == "darwin":
+        # The volume may be case sensitive. Use the actual directory name for a case-insensitive pack choice.
+        try:
+            canonical = next(
+                (folder for folder in sounds_folder().iterdir() if folder.name.casefold() == name.casefold()),
+                None,
+            )
+        except OSError:
+            return None
+        if canonical is not None:
+            path = canonical / (event + ".wav")
     return path if path.is_file() else None
 
 
@@ -176,6 +188,9 @@ def pack_of(path: Path) -> str:
 
 def play_file(path: Path) -> None:
     """Play a WAV file in the background. Does nothing where there is no way to play one."""
+    if sys.platform == "darwin":
+        play_mac(path)
+        return
     if sys.platform == "linux":
         play_linux(path)
         return
@@ -334,6 +349,31 @@ def unpack_zip(zip_path: Path, target: Path) -> bool:
     return True
 
 
+def available() -> bool:
+    """Whether this computer can play the program's sounds."""
+
+    if sys.platform == "linux":
+        return linux_player() is not None
+    return winsound is not None or sys.platform == "darwin"
+
+
+_mac_player: subprocess.Popen | None = None
+
+
+def play_mac(path: Path) -> None:
+    """Keep one sound playing at a time, as on Windows."""
+    global _mac_player
+    try:
+        if _mac_player is not None and _mac_player.poll() is None:
+            _mac_player.terminate()
+            _mac_player.wait(timeout=0.1)
+        _mac_player = subprocess.Popen(
+            ["/usr/bin/afplay", str(path.resolve())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 # ---- Linux (release 9.19) -------------------------------------------------------
 
 LINUX_PLAYERS = ("paplay", "aplay")  # PulseAudio or PipeWire first, then plain ALSA
@@ -347,13 +387,6 @@ def linux_player() -> str | None:
         if found:
             return found
     return None
-
-
-def available() -> bool:
-    """Whether this computer can play the program's sounds."""
-    if sys.platform == "linux":
-        return linux_player() is not None
-    return winsound is not None
 
 
 def play_linux(path: Path) -> None:
