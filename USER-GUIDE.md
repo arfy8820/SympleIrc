@@ -770,6 +770,16 @@ first: channels named here, separated by spaces, such as #idlerpg, never get
 the away or back message, where talking costs you or the channel does not
 want it. Every other channel still gets it.
 
+"Announce it only in the channel I am in and the channels below, not in
+every channel" (Away tab, Alt+O there), off at first: the away and back
+messages go only to the channel you are typing in, and to the channels you
+name in "Also announce it in these channels" (Alt+E there), separated by
+spaces, if you are in them. In a private conversation, only the named
+channels get them. "Never announce it in these channels" still wins. Some
+servers, such as blufudge, disconnect you for sending the same line to every
+channel at once, as if it were /amsg; this choice avoids that, as long as
+you leave at least one of your channels out.
+
 "When I come back, also say why and how long I was away" (Away tab, Alt+H
 there), off at first: /away on its own shows "* Apple is back, has been
 sleeping for 2 hours and 15 minutes". Your own back wording can use {reason}

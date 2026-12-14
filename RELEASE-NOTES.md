@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.18
+
+- On the Away tab of settings, "Announce it only in the channel I am in and
+  the channels below" (Alt+O), off at first, and "Also announce it in these
+  channels" (Alt+E), the channels that hear it too. Some servers disconnect
+  you for sending the same away message to every channel at once.
+
 ## NEW IN 9.17
 
 - On the Window tab of settings, "When the program starts, join again every

@@ -374,7 +374,9 @@ class ConnectionCommands:
     def announce_away(self, reason: str, was_reason: str = "", away_for: float = 0.0) -> None:
         """Tell the channels you are in that you went away, or came back, if you chose
         that (release 4.90): "* Apple is now away: sleeping". Only /away and /awayfor
-        do this; going away by yourself after some idle minutes never does."""
+        do this; going away by yourself after some idle minutes never does. With "Announce it
+        only in the channel I am in" (release 9.18), only that channel is told, and the
+        channels you list with it that you are in."""
         settings = self.conn.frame.settings
         if not settings.away_announce:
             return
@@ -387,7 +389,11 @@ class ConnectionCommands:
         if not said:
             return
         skip = {irc_lower(name) for name in settings.away_skip}  # release 9.16, such as #idlerpg
-        for channel in list(self.conn.joined):
+        channels = list(self.conn.joined)
+        if settings.away_here_only:  # release 9.18: some servers cut you off for the same line everywhere
+            chosen = {irc_lower(self.conn.channel or "")} | {irc_lower(name) for name in settings.away_also}
+            channels = [channel for channel in channels if irc_lower(channel) in chosen]
+        for channel in channels:
             if irc_lower(channel) in skip:
                 continue
             self.conn.send_chat(channel, said, action=True)

@@ -873,6 +873,17 @@ class SettingsDialog(wx.Dialog):
             "Tell my channels when I go away or come back with /away (a&nnounce)",
             settings.away_announce,
         )
+        self.away_here_only_box = self.check(  # release 9.18
+            page,
+            "Announce it &only in the channel I am in and the channels below, not in every channel",
+            settings.away_here_only,
+        )
+        away_also_label = wx.StaticText(  # release 9.18
+            page, label="Also announce it in th&ese channels, with the choice above, separated by spaces"
+        )
+        self.away_also_box = wx.TextCtrl(
+            page, value=" ".join(settings.away_also), name="Also announce it in these channels"
+        )
         away_skip_label = wx.StaticText(  # release 9.16
             page, label="Never announce it in these &channels, separated by spaces, such as #idlerpg"
         )
@@ -910,6 +921,9 @@ class SettingsDialog(wx.Dialog):
                 self.away_reply_box,
                 self.back_on_talk_box,
                 self.away_announce_box,
+                self.away_here_only_box,
+                away_also_label,
+                self.away_also_box,
                 away_skip_label,
                 self.away_skip_box,
                 away_said_label,
@@ -1454,7 +1468,9 @@ class SettingsDialog(wx.Dialog):
             enter_reads=self.enter_reads_box.GetValue(),
             skip_hidden=self.skip_hidden_box.GetValue(),
             away_announce=self.away_announce_box.GetValue(),
+            away_here_only=self.away_here_only_box.GetValue(),
             away_skip=clean_channel_list(self.away_skip_box.GetValue()),
+            away_also=clean_channel_list(self.away_also_box.GetValue()),
             away_said=own_wording(self.away_said_box.GetValue(), AWAY_SAID),
             back_said=own_wording(self.back_said_box.GetValue(), BACK_SAID, BACK_STATS_SAID),
             back_stats=self.back_stats_box.GetValue(),

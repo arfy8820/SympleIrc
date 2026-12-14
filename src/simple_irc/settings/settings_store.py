@@ -107,6 +107,7 @@ class Settings:
     # Release 4.90, Away tab, off at first: tell your channels when you go away or come back
     # by hand. The wordings are sent as /me; blank means AWAY_SAID or BACK_SAID.
     away_announce: bool = False
+    away_here_only: bool = False  # announce only in the channel you are in (release 9.18)
     back_stats: bool = False  # coming back also says why and how long you were away (release 4.91)
     skip_hidden: bool = False  # the reading keys pass over messages /hidewords hides (release 4.92)
     # /personnote (release 4.93): (server id, nickname in lower case, your note) each.
@@ -145,6 +146,8 @@ class Settings:
     away_said: str = ""
     # Release 9.16: channels /away never announces in, such as #idlerpg, where talking costs you.
     away_skip: tuple[str, ...] = ()
+    # Release 9.18: with away_here_only, these channels hear it too, besides the one you are in.
+    away_also: tuple[str, ...] = ()
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
@@ -652,6 +655,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "ignored",
             "mention_words",
             "away_skip",
+            "away_also",
             "place_speech",
             "channel_noise",
             "scripts_raw_allowed",
@@ -698,6 +702,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["ignored"] = clean_ignored(data.get("ignored"))
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["away_skip"] = clean_channel_list(data.get("away_skip"))  # release 9.16
+    switches["away_also"] = clean_channel_list(data.get("away_also"))  # release 9.18
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))

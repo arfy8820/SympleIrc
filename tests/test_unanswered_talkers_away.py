@@ -1,6 +1,7 @@
 """Releases 4.87 to 4.90: questions you have not answered (Control+F5), who talked
 since here (Shift+F1), Enter reading on (enter_reads, off at first), and telling your
-channels when you go away (away_announce, off at first)."""
+channels when you go away (away_announce, off at first). Release 9.18: only in the
+channel you are in (away_here_only)."""
 
 from dataclasses import replace
 
@@ -109,6 +110,34 @@ class AwayAnnounceTests(WindowTestCase):
         self.frame.commands.handle("/away sleeping")
         self.frame.commands.handle("/away")
         self.assertEqual(self.actions(), [])
+
+    def test_only_here(self):
+        """Release 9.18: only the channel you are in hears it, none from a private chat."""
+        self.assertFalse(DEFAULT_SETTINGS.away_here_only)
+        self.frame.settings = replace(self.frame.settings, away_announce=True, away_here_only=True)
+        self.conn.handle_line(":Apple!u@h JOIN #python")
+        self.conn.switch_to("#test")
+        self.frame.commands.handle("/away sleeping")
+        self.assertEqual(self.actions(), ["PRIVMSG #test :\x01ACTION is now away: sleeping\x01"])
+        self.conn.channel = "bob"
+        self.frame.commands.handle("/away")
+        self.assertEqual(len(self.actions()), 1)
+
+    def test_also_listed(self):
+        """Release 9.18: channels in away_also hear it too, if you are in them; away_skip still wins."""
+        self.assertEqual(DEFAULT_SETTINGS.away_also, ())
+        self.frame.settings = replace(
+            self.frame.settings, away_announce=True, away_here_only=True, away_also=("#PYTHON", "#gone")
+        )
+        for channel in ("#python", "#ruby"):
+            self.conn.handle_line(":Apple!u@h JOIN " + channel)
+        self.conn.channel = "bob"
+        self.frame.commands.handle("/away sleeping")
+        self.assertEqual(self.actions(), ["PRIVMSG #python :\x01ACTION is now away: sleeping\x01"])
+        self.conn.switch_to("#test")
+        self.frame.settings = replace(self.frame.settings, away_skip=("#python",))
+        self.frame.commands.handle("/away")
+        self.assertEqual(self.actions()[1:], ["PRIVMSG #test :\x01ACTION is back\x01"])
 
     def test_channel_list_is_cleaned(self):
         from simple_irc.settings.settings_store import clean_channel_list

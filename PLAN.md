@@ -205,6 +205,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.18: announce away in one channel only
+
+**Done**, 14 December 2026, as one release (9.18), and confirmed by you with NVDA. The blufudge server disconnected you five times with "Attempted to global message (/amsg or /ame)", because telling your channels you went away sends the same line to every channel at once. You asked for a choice to announce it only in the channel you are in, and in channels you list.
+
+**What you get:** on the Away tab of settings, "Announce it only in the channel I am in and the channels below", Alt+O, off at first, and "Also announce it in these channels", Alt+E, empty at first.
+
+**Your checklist:** in the CHANGELOG, version 9.18.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
