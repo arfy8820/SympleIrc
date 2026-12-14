@@ -29,7 +29,7 @@ from pathlib import Path
 from simple_irc.settings.paths import data_folder
 from simple_irc.settings.sound_choices import FALLBACK, OFF, STANDARD, clean_choice
 
-# Windows uses winsound. macOS plays WAV files with afplay.
+# Windows uses winsound. macOS plays WAV files with afplay, and linux (since 9.19) uses aplay or paplay.
 try:
     import winsound
 except ImportError:
@@ -187,9 +187,12 @@ def pack_of(path: Path) -> str:
 
 
 def play_file(path: Path) -> None:
-    """Play a WAV file in the background."""
+    """Play a WAV file in the background. Does nothing where there is no way to play one."""
     if sys.platform == "darwin":
         play_mac(path)
+        return
+    if sys.platform == "linux":
+        play_linux(path)
         return
     if winsound is None:
         return
@@ -347,6 +350,10 @@ def unpack_zip(zip_path: Path, target: Path) -> bool:
 
 
 def available() -> bool:
+    """Whether this computer can play the program's sounds."""
+
+    if sys.platform == "linux":
+        return linux_player() is not None
     return winsound is not None or sys.platform == "darwin"
 
 
@@ -365,3 +372,35 @@ def play_mac(path: Path) -> None:
         )
     except (OSError, subprocess.SubprocessError):
         pass
+
+
+# ---- Linux (release 9.19) -------------------------------------------------------
+
+LINUX_PLAYERS = ("paplay", "aplay")  # PulseAudio or PipeWire first, then plain ALSA
+_linux_player: subprocess.Popen[bytes] | None = None
+
+
+def linux_player() -> str | None:
+    """The full path of the first Linux sound player found, or None."""
+    for name in LINUX_PLAYERS:
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def play_linux(path: Path) -> None:
+    """Play one sound at a time, as Windows does: a new one stops the last."""
+    global _linux_player
+    player = linux_player()
+    if player is None:
+        return
+    with contextlib.suppress(OSError, subprocess.SubprocessError):
+        if _linux_player is not None and _linux_player.poll() is None:
+            _linux_player.terminate()
+        _linux_player = subprocess.Popen(
+            [player, str(path)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )

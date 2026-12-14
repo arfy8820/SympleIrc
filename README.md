@@ -1,13 +1,14 @@
-SIMPLE IRC CLIENT, version 9.13
-An accessible IRC client for Windows and macOS. It supports NVDA on Windows
-and VoiceOver on macOS and can connect to several IRC servers at the same time.
+SIMPLE IRC CLIENT
+An accessible IRC client with NVDA support on Windows, VoiceOver support on
+macOS, and initial Orca support on Linux. It can connect to several IRC servers
+at the same time.
 
 ## RUN FROM SOURCE
 
 Install Python 3.13, 3.14 or 3.15. In the project folder, create a local
-environment with `python -m venv .venv` (use `python3` on macOS). Activate
+environment with `python -m venv .venv` (use `python3` on macOS or Linux). Activate
 it with `.venv\Scripts\Activate.ps1` in Windows PowerShell or
-`source .venv/bin/activate` in macOS Terminal. Then run:
+`source .venv/bin/activate` in a macOS or Linux terminal. Then run:
 
     python -m pip install -e .
     python main.py
@@ -58,7 +59,12 @@ when a newer version is available.
   setup. /media controls Music and Spotify on the Mac.
 - /wifi can report signal strength when macOS withholds the network name.
 
-The [User Guide](USER-GUIDE.md) covers both platforms.
+The [User Guide](USER-GUIDE.md) covers all three platforms.
+
+On Linux, with the Orca screen reader (a first try, since 9.19): see "On
+Linux, with Orca" in USER-GUIDE.md. Settings are then kept in the SimpleIRC
+folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
+`~/.config` by default.
 
 ## SOUND PACKS
     A sound pack is a folder inside the sounds folder (/soundsfolder opens it),
@@ -301,6 +307,7 @@ ui: the window, and what you hear
     breathe.py           /breathe: a calm breathing guide.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
+    desktop.py           opening the program's folders: File Explorer, Finder, or xdg-open on Linux.
     drafts.py            half-typed text kept for each channel, if you choose.
     backup_support.py    /backup and /restore, and the Servers tab's buttons for them.
     formatting.py        Control+B and Control+G: bold and colours in what you type.
@@ -396,28 +403,7 @@ Local builds are ad hoc signed. Sign and notarize a build for public
 distribution.
 
 
-requirements-build.txt is a lock file: the exact version and checksum of every
-package in the build. pip refuses any file that differs, and build_exe.py stops
-if a different version is installed. To change a version, edit
-requirements-build.in, make the lock file again, and test:
-
-    .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
-
-requirements-build.txt is a lock file: the exact version and checksum of every
-package in the build. pip refuses any file that differs, and build_exe.py stops
-if a different version is installed. To change a version, edit
-requirements-build.in, make the lock file again, and test:
-
-    .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
-
-requirements-build.txt is a lock file: the exact version and checksum of every
-package in the build. pip refuses any file that differs, and build_exe.py stops
-if a different version is installed. To change a version, edit
-requirements-build.in, make the lock file again, and test:
-
-    .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
-
-requirements-build.txt is a lock file: the exact version and checksum of every
+requirements-build.txt is the Windows release build lockfile: the exact version and checksum of every
 package in the build. pip refuses any file that differs, and build_exe.py stops
 if a different version is installed. To change a version, edit
 requirements-build.in, make the lock file again, and test:

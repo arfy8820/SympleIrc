@@ -27,6 +27,14 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.19
+
+- A first try on Linux, with the Orca screen reader. Run from the source code,
+  it speaks through Orca, or Speech Dispatcher's voices, keeps its settings in
+  the .config folder in your home folder, and plays its sounds. Windows works
+  exactly as before. The user guide's "On Linux, with Orca" says how to start
+  it, and what does not work on Linux yet.
+
 ## NEW IN 9.18
 
 - On the Away tab of settings, "Announce it only in the channel I am in and

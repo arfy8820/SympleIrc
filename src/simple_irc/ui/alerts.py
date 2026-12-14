@@ -87,6 +87,12 @@ def describe(text: str, place: str | None, server_name: str, several: bool) -> t
     return title, words
 
 
+def tray_works() -> bool:
+    """Whether there is a tray to keep running in. Windows always has one; a Linux
+    desktop may not (GNOME has none), and then closing really closes (release 9.19)."""
+    return sys.platform != "linux" or wx.adv.TaskBarIcon.IsAvailable()
+
+
 class Tray(wx.adv.TaskBarIcon):
     """The icon in the system tray, while the window may be closed into it."""
 
@@ -202,7 +208,7 @@ class Alerts:
 
     def apply_setting(self) -> None:
         """Keep running in the tray was switched on or off in settings."""
-        if self.frame.settings.tray and self.tray is None:
+        if self.frame.settings.tray and self.tray is None and tray_works():
             self.tray = Tray(self)
         elif not self.frame.settings.tray and self.tray is not None:
             self.remove_tray()

@@ -13,6 +13,7 @@ import logging
 import os
 import re
 import ssl
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -254,7 +255,8 @@ class DependencyTests(unittest.TestCase):
         locked = build_exe.locked_versions(lock)
         for name in ("pyinstaller", "wxpython", "prismatoid", "cffi", "pycparser"):
             self.assertIn(name, locked)
-        build_exe.check_locked()  # what is installed now matches
+        if sys.platform == "win32":
+            build_exe.check_locked()  # the Windows release build uses this lock
 
     def test_build_stops_on_a_different_version(self):
         import build_exe

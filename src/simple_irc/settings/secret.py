@@ -88,6 +88,9 @@ def lock(password: str) -> str | None:
     """Lock a password for saving. None if Windows could not lock it."""
     raw = password.encode("utf-8")
     locked = mac_crypt(raw, encrypt=True) if sys.platform == "darwin" else _crypt("CryptProtectData", raw)
+    if locked is None and sys.platform == "linux":
+        logger.info("Nothing locks passwords on Linux yet (release 9.19).")
+        return None
     if locked is None:
         logger.warning("A password could not be locked.")
         return None

@@ -46,7 +46,12 @@ class ServerDialog(wx.Dialog):
         )
         self.account_box = wx.TextCtrl(self, value=profile.account, name="Login name")
         password_label = wx.StaticText(
-            self, label="&Password for signing in (saved securely on this computer)"
+            self,
+            label=(
+                "&Password for signing in (not saved on Linux: type it again after a restart)"
+                if sys.platform == "linux"
+                else "&Password for signing in (saved securely on this computer)"
+            ),
         )
         self.password_box = wx.TextCtrl(self, value=profile.password, style=wx.TE_PASSWORD, name="Password")
         certificate_label = wx.StaticText(

@@ -2,6 +2,7 @@
 the Speech tab's Speak with, voice and speed, and braille. A pretend speech
 library stands in for the real one, so nothing here really speaks."""
 
+import sys
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
@@ -17,9 +18,9 @@ from simple_irc.ui.settings_dialog import SettingsDialog
 from test_window import WindowTestCase, press, settle
 
 ENGINE = speech.ENGINES[-1]
-ENGINE_NAME = "AVSpeech" if support.MAC else "SAPI"
-UNAVAILABLE = "voiceover" if support.MAC else "jaws"
-UNAVAILABLE_NAME = "VoiceOver" if support.MAC else "JAWS"
+ENGINE_NAME = {"darwin": "AVSpeech", "linux": "Speech Dispatcher"}.get(sys.platform, "SAPI")
+UNAVAILABLE = {"darwin": "voiceover", "linux": "orca"}.get(sys.platform, "jaws")
+UNAVAILABLE_NAME = speech.label_of(UNAVAILABLE)
 
 
 class PretendBackend:
@@ -55,9 +56,9 @@ class PretendContext:
         return name
 
     def create(self, name):
-        if name in ("JAWS", "VoiceOver"):
+        if name in ("JAWS", "VoiceOver", "Orca"):
             raise RuntimeError(f"{name} is not running")
-        return PretendBackend(name, engine=name in ("SAPI", "OneCore", "AVSpeech"))
+        return PretendBackend(name, engine=name in ("SAPI", "OneCore", "AVSpeech", "Speech Dispatcher"))
 
 
 class ChoiceTests(unittest.TestCase):
@@ -66,7 +67,17 @@ class ChoiceTests(unittest.TestCase):
         self.enterContext(mock.patch.object(speech, "SPEAKER", PretendBackend("NVDA")))
 
     def test_the_same_choices_everywhere(self):
-        self.assertTrue(set(speech.CHOICE_KEYS) <= set(SPEAK_WITH))
+        choices = (*speech.WINDOWS_CHOICES, *speech.MAC_CHOICES, *speech.LINUX_CHOICES)
+        self.assertEqual(set(SPEAK_WITH), {key for key, _, _ in choices})
+
+    @unittest.skipUnless(sys.platform == "linux", "requires Prism's Linux backends")
+    def test_linux_names_are_ones_prism_knows(self):
+        import prism
+
+        context = prism.Context()
+        for _key, _label, name in speech.LINUX_CHOICES:
+            if name is not None:
+                self.assertTrue(context.id_of(name), name)
 
     def test_checked_when_read(self):
         self.assertEqual(

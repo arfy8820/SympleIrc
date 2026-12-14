@@ -867,7 +867,13 @@ class SettingsDialog(wx.Dialog):
         # ---- Away: going away by yourself (auto_away.py) ----
         page = pages["Away"]
         minutes_label = wx.StaticText(
-            page, label="Mark me &away after this many minutes without using the computer (0 for never)"
+            page,
+            label=(
+                "Mark me &away after this many minutes without using the computer (0 for never; "
+                "not on Linux yet)"
+                if sys.platform == "linux"  # release 9.19: idle and lock are not known there yet
+                else "Mark me &away after this many minutes without using the computer (0 for never)"
+            ),
         )
         self.away_minutes_box = wx.SpinCtrl(
             page,
@@ -879,7 +885,10 @@ class SettingsDialog(wx.Dialog):
         message_label = wx.StaticText(page, label="Away &message (blank for: Away from the computer)")
         self.away_message_box = wx.TextCtrl(page, value=settings.away_message, name="Away message")
         self.away_on_lock_box = self.check(  # release 8.4
-            page, "Mark me away when I &lock the computer, and back when I unlock it", settings.away_on_lock
+            page,
+            "Mark me away when I &lock the computer, and back when I unlock it"
+            + (" (not on Linux yet)" if sys.platform == "linux" else ""),
+            settings.away_on_lock,
         )
         self.missed_box = self.check(
             page,

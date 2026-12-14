@@ -1131,6 +1131,8 @@ SPEAK_WITH = (
     "sapi",
     "voiceover",
     "avspeech",
+    "orca",
+    "speechd",
 )
 MAX_VOICE_NAME = 200
 
@@ -1240,12 +1242,12 @@ def save_settings(settings: Settings) -> bool:
         password = server.pop("password")
         if password:
             locked = secret.lock(password)
-            if locked is None:
-                if sys.platform == "darwin":
-                    return False
-                server["password"] = password  # Windows could not lock it; keep signing in working
-            else:
+            if locked is not None:
                 server["password_locked"] = locked
+            elif sys.platform == "darwin":
+                return False
+            elif sys.platform != "linux":
+                server["password"] = password  # Windows fallback if DPAPI fails
         if settings.lock_more and not lock_more(server):
             return False
     try:
