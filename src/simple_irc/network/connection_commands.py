@@ -386,7 +386,10 @@ class ConnectionCommands:
         said = " ".join(said.split())
         if not said:
             return
+        skip = {irc_lower(name) for name in settings.away_skip}  # release 9.16, such as #idlerpg
         for channel in list(self.conn.joined):
+            if irc_lower(channel) in skip:
+                continue
             self.conn.send_chat(channel, said, action=True)
             own = "* " + self.conn.nick + " " + said
             self.conn.show_own(self.conn.channel_label(channel, own), channel, own)

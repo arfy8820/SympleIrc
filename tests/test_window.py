@@ -659,6 +659,7 @@ class DialogTests(unittest.TestCase):
             ignored=("bob", "eve"),
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa", "pear"),
+            away_skip=("#idlerpg", "#quiet"),  # release 9.16
             say_as=(("ty", "thank you"), ("xX_dragon_Xx", "dragon"), ("brb", "")),
             place_mentions=(("m1", "#a", "tea, cake"),),
             place_voices=(("m1", "#a", "70|Microsoft Zira"),),

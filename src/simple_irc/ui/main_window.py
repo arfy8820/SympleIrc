@@ -25,6 +25,7 @@ import re
 import sys
 import threading
 import time
+import weakref
 from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -135,6 +136,29 @@ def calm_capitals(text: str) -> str:
         return words.lower() if sum(c.isalpha() for c in words) >= 4 else words
 
     return CAPITAL_RUN.sub(calm, text)
+
+
+# Release 9.15: the main windows told when the program comes back in front. Weak, so a
+# closed window is let go; the program listens once, however many windows there are.
+COMING_BACK: weakref.WeakSet[MainFrame] = weakref.WeakSet()
+
+
+def came_back(event: wx.ActivateEvent) -> None:
+    """The program came back in front, with Alt+Tab or the taskbar."""
+    event.Skip()
+    if event.GetActive():
+        for frame in list(COMING_BACK):
+            wx.CallAfter(frame.cursor_to_typing)  # after Windows puts the old focus back
+
+
+def watch_coming_back(frame: MainFrame) -> None:
+    app = wx.GetApp()
+    if app is None:
+        return
+    if not COMING_BACK:
+        app.Unbind(wx.EVT_ACTIVATE_APP, handler=came_back)  # never twice
+        app.Bind(wx.EVT_ACTIVATE_APP, came_back)
+    COMING_BACK.add(frame)
 
 
 class EmptyPage(wx.Panel):
@@ -298,6 +322,7 @@ class MainFrame(wx.Frame):
         else:
             self.start_speech(settings_problem)
         self.input_box.SetFocus()
+        watch_coming_back(self)  # release 9.15: the cursor can come back to the typing box
 
         self.scripting.start()
         self.servers.setup()
@@ -654,6 +679,21 @@ class MainFrame(wx.Frame):
                 tabs.ChangeSelection(chosen)
         finally:
             self.window_tabs_syncing = False
+
+    # ---- release 9.15: the cursor goes to the typing box, if you chose that ----
+
+    def cursor_to_typing(self) -> None:
+        """With cursor_to_typing on, put the cursor in the typing box. Not while you
+        move through the Windows list or tabs, and not while another window of ours,
+        such as a dialog, is in front."""
+        if not self or not self.settings.cursor_to_typing or not self.IsActive():
+            return
+        focus = wx.Window.FindFocus()
+        if focus in (self.windows_list, self.window_tabs, self.input_box):
+            return
+        if focus is not None and wx.GetTopLevelParent(focus) is not self:
+            return
+        self.input_box.SetFocus()
 
     def on_window_tab(self, event: wx.BookCtrlEvent) -> None:
         """A tab was chosen, with the arrow keys or a click: show its window."""

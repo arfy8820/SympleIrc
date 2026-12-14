@@ -43,6 +43,7 @@ from simple_irc.settings.settings_store import (
     ServerProfile,
     Settings,
     clean_away_message,
+    clean_channel_list,
     clean_mention_words,
     new_profile_id,
 )
@@ -794,16 +795,27 @@ class SettingsDialog(wx.Dialog):
             "Say the &time every hour, on the hour (not in quiet hours or quiet mode)",
             settings.hourly_time,
         )
+        self.notes_stay_back_box = self.check(  # release 9.15
+            page,
+            "Choosing a notification goes to its conversation but does &not bring the program in front",
+            settings.notes_stay_back,
+        )
+        self.cursor_to_typing_box = self.check(  # release 9.15
+            page,
+            "Put the cursor in the t&yping box when I come back to the program or switch windows by key",
+            settings.cursor_to_typing,
+        )
         self.toasts_box.Bind(wx.EVT_CHECKBOX, self.on_toasts_toggle)
-        alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box]
-        media = [self.song_changes_box]
+        alerts = [self.toasts_box, self.toast_message_box, self.flash_box, self.tray_box, self.notes_stay_back_box]
+        later = [self.song_changes_box, self.hourly_time_box, self.cursor_to_typing_box]
         self.fastplay_window_box = None
         if sys.platform == "win32":
             self.fastplay_window_box = self.check(
                 page, "Read the FastPlay &window for playback reporting", settings.fastplay_window
             )
             media.append(self.fastplay_window_box)
-        self.lay_out(page, [*alerts, *media, self.hourly_time_box])
+        self.lay_out(page, [*alerts, *media, self.hourly_time_box, *later])
+
 
         # ---- Friends: who you hear come and go (/notify, notify.py) ----
         page = pages["Friends"]
@@ -880,6 +892,12 @@ class SettingsDialog(wx.Dialog):
             "Tell my channels when I go away or come back with /away (a&nnounce)",
             settings.away_announce,
         )
+        away_skip_label = wx.StaticText(  # release 9.16
+            page, label="Never announce it in these &channels, separated by spaces, such as #idlerpg"
+        )
+        self.away_skip_box = wx.TextCtrl(
+            page, value=" ".join(settings.away_skip), name="Never announce it in these channels"
+        )
         away_said_label = wx.StaticText(
             page, label="What they see when I go a&way, after my name ({reason} is my reason)"
         )
@@ -911,6 +929,8 @@ class SettingsDialog(wx.Dialog):
                 self.away_reply_box,
                 self.back_on_talk_box,
                 self.away_announce_box,
+                away_skip_label,
+                self.away_skip_box,
                 away_said_label,
                 self.away_said_box,
                 self.back_stats_box,
@@ -1062,6 +1082,7 @@ class SettingsDialog(wx.Dialog):
     def on_toasts_toggle(self, event: wx.CommandEvent | None) -> None:
         # Showing the message only matters with notifications on.
         self.toast_message_box.Enable(self.toasts_box.GetValue())
+        self.notes_stay_back_box.Enable(self.toasts_box.GetValue())
 
     def on_dcc_toggle(self, event: wx.CommandEvent | None) -> None:
         # The folder, ports and address only matter with DCC on.
@@ -1455,6 +1476,7 @@ class SettingsDialog(wx.Dialog):
             enter_reads=self.enter_reads_box.GetValue(),
             skip_hidden=self.skip_hidden_box.GetValue(),
             away_announce=self.away_announce_box.GetValue(),
+            away_skip=clean_channel_list(self.away_skip_box.GetValue()),
             away_said=own_wording(self.away_said_box.GetValue(), AWAY_SAID),
             back_said=own_wording(self.back_said_box.GetValue(), BACK_SAID, BACK_STATS_SAID),
             back_stats=self.back_stats_box.GetValue(),
@@ -1493,6 +1515,8 @@ class SettingsDialog(wx.Dialog):
             notify_first=self.notify_first_box.GetValue(),
             toasts=self.toasts_box.GetValue(),
             toast_message=self.toast_message_box.GetValue(),
+            notes_stay_back=self.notes_stay_back_box.GetValue(),
+            cursor_to_typing=self.cursor_to_typing_box.GetValue(),
             flash_taskbar=self.flash_box.GetValue(),
             tray=self.tray_box.GetValue(),
             song_changes=self.song_changes_box.GetValue(),

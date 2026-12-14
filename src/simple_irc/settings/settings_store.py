@@ -142,6 +142,8 @@ class Settings:
     channel_wakes: bool = False  # "#python wakes up" after 10 minutes of quiet there (release 5.6)
     typing_everywhere: bool = False  # ...in every channel you are in, not only the one in front (5.2)
     away_said: str = ""
+    # Release 9.16: channels /away never announces in, such as #idlerpg, where talking costs you.
+    away_skip: tuple[str, ...] = ()
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
@@ -155,6 +157,12 @@ class Settings:
     short_links: bool = False  # say a web address as just its site: "link to example.com" (links.py)
     quiet_own: bool = False  # quiet mode also silences the messages you send
     spell_check: bool = False  # Control+D says the misspelt words in the typing box (spelling.py)
+    # Release 9.15: the cursor goes to the typing box when you come back to the program
+    # or switch windows by key (main_window.py).
+    cursor_to_typing: bool = False
+    # Release 9.15: choosing a notification goes to its conversation without bringing the
+    # program in front, so what you type keeps going where it was (alerts.py).
+    notes_stay_back: bool = False
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
@@ -649,6 +657,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "servers",
             "ignored",
             "mention_words",
+            "away_skip",
             "place_speech",
             "channel_noise",
             "scripts_raw_allowed",
@@ -693,6 +702,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             switches[item.name] = data[item.name]
     switches["ignored"] = clean_ignored(data.get("ignored"))
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
+    switches["away_skip"] = clean_channel_list(data.get("away_skip"))  # release 9.16
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
@@ -837,6 +847,14 @@ def clean_recent_emoji(raw: object) -> tuple[str, ...]:
         if isinstance(item, str) and 0 < len(item) <= 8 and not item.isascii() and item not in kept:
             kept.append(item)
     return tuple(kept[:MAX_RECENT_EMOJI])
+
+
+def clean_channel_list(raw: object) -> tuple[str, ...]:
+    """Channel names: from the settings file (a list), or as typed in the settings
+    window (separated by spaces or commas). No blanks, no repeats (release 9.16)."""
+    if isinstance(raw, str):
+        raw = raw.replace(",", " ").split()
+    return tuple(name for name in clean_mention_words(raw) if " " not in name)
 
 
 def clean_mention_words(raw: object) -> tuple[str, ...]:

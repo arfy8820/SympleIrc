@@ -243,15 +243,48 @@ You asked for jextern's two issues to be fixed, and said yes to each part.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 13 December 2026, and every item passed.
 
+### Version 9.15: the cursor and notifications
+
+Once, typing meant for Discord went into Simple IRC. The program has no keys that work while another program is in front. The only way it comes forward by itself is when a notification is chosen (or the tray icon), and then the cursor goes to the typing box. So the likely cause is a notification chosen while you typed.
+
+- **Choosing a notification does not bring the program in front** (Notifications tab, Alt+N, off at first): it still goes to that conversation, and says so, but leaves you in the program you were using.
+- **Put the cursor in the typing box** (Notifications tab, Alt+Y, off at first): when you come back to the program with Alt+Tab or the taskbar, and when you switch windows by key, such as Control+Tab or Alt+1. Not while you arrow through the Windows list or tabs, so you can still move through them; Enter there already takes you to the typing box. Not while a dialog of the program is open.
+- No new hotkey: both are things you set once, so they are only in settings.
+
+**Your checklist**
+
+- [x] In settings, Notifications tab, Alt+N and Alt+Y reach the two new choices, and both are off at first.
+- [x] With Alt+Y on: put the cursor in the message list, Alt+Tab away and back. The cursor is in the typing box.
+- [x] With Alt+Y on and separate windows on: from the message list, Control+Tab to another window. The cursor is in the typing box.
+- [x] With Alt+Y on: arrow through the Windows list. The cursor stays in the list.
+- [x] With Alt+N on: get a mention while another program is in front, and choose the notification. You stay in the other program; Simple IRC says "Now talking in" that channel.
+- [x] With Alt+N off: choosing a notification brings Simple IRC forward, as before.
+- [x] /whatsnew says what is new in 9.15.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 14 December 2026, and every item passed.
+
+### Version 9.16: channels that never hear you go away
+
+- **Never announce it in these channels** (Away tab, Alt+C, empty at first): with "Tell my channels when I go away" on, the channels you name here, separated by spaces, such as #idlerpg, never get the away or back message. Every other channel still does. Capitals do not matter.
+
+**Your checklist**
+
+- [x] On the Away tab, Alt+C reaches the new box, and it is empty at first.
+- [x] With announcing on and #idlerpg in the box: /away test, then /away. Nothing is posted in #idlerpg, and your other channels get both messages.
+- [x] Close and open settings again: the box still has #idlerpg.
+- [x] /whatsnew says what is new in 9.16.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 14 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.14, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.16, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.14 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.16 you have, braille included.
 
-## Quick reference for version 9.14
+## Quick reference for version 9.16
 
 ### Keys
 
@@ -268,8 +301,8 @@ You asked for jextern's two issues to be fixed, and said yes to each part.
   Alt+T: say when someone is typing to you. Alt+1: just a click and their name. Alt+3: in every channel. Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+2: your note when they join. Alt+L: say links as just their site. Alt+N: other words that count as mentions. Alt+R: replies and reactions to you count as mentions. Alt+G: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+Y: words and names said another way. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters.
   Window tab, Alt+B: separate windows. Alt+1: notes in the people list. Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+I: the people list. Alt+F: fetch history when joining. Alt+H: echo. Alt+M: long and pasted messages as one. Alt+R: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles. Alt+V: keep reminders and /tell messages when closing. Alt+X: keep half-typed text for each channel.
   Keys tab, Alt+R: the review keys. Alt+L: Alt+Shift+Left and Right for chat only. Alt+H: the reading keys stay in the channel you are in. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+K: a reading place for each channel. Alt+B: the reading keys skip bots. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+N: Tab finishes channel names. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+5: Enter in an empty box reads on. Alt+6: skip /hidewords messages. Alt+7: Tab finishes words people used. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+T: typing history for each channel. Alt+0: remember what you typed after closing. Alt+P: the repeat keys.
-  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
-  Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it,
+  Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
+  Notifications tab, Alt+W a Windows notification for mentions and private messages, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
   Alt+F flash the taskbar button, Alt+K keep running in the system tray when the window is closed.
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.

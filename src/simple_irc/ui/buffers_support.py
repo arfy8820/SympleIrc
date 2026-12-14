@@ -206,6 +206,8 @@ class Buffers:
         self.synced = self.typing_key()
         self.refresh_list()
         frame.people.moved()
+        if take_typing:
+            frame.cursor_to_typing()  # release 9.15, if you chose it
 
     def typing_key(self) -> Key | None:
         """The window for where your typing goes now."""
