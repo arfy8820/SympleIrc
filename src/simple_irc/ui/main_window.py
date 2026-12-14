@@ -346,15 +346,6 @@ class MainFrame(wx.Frame):
         if settings_problem:
             self.add_message(settings_problem, speak=True)
         self.input_box.SetFocus()
-        watch_coming_back(self)  # release 9.15: the cursor can come back to the typing box
-
-        self.scripting.start()
-        self.servers.setup()
-        self.buffers.apply_setting()
-        self.people.apply_setting()
-        self.alerts.apply_setting()
-        self.tidy_parts()
-        self.reminders.load_kept()  # if you chose to keep them (release 3.25)
 
     def tidy_parts(self) -> None:
         """Delete files that stopped arriving more than a week ago (DCC resuming, dcc.py)."""
