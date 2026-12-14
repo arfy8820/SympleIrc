@@ -121,6 +121,8 @@ class Settings:
     away_on_lock: bool = False  # locking the computer marks you away (release 8.4)
     start_where_left: bool = False  # open on the place you were in when you closed (release 8.5)
     last_place: tuple[str, ...] = ()  # (server id, channel) you were in when you closed (release 8.5)
+    rejoin_all: bool = False  # on start, join every channel you were in when you closed (release 9.17)
+    last_channels: tuple[tuple[str, str], ...] = ()  # (server id, channel) for rejoin_all (release 9.17)
     send_wait: int = 3  # seconds a message waits before it is sent, 1 to 10, /sendwait (release 8.6)
     typing_name: str = "always"  # with the typing click: "always", "minute" or "never" (release 9.5)
     keep_typed: bool = False  # what you typed is there for Up and Down after a restart (release 8.7)
@@ -685,6 +687,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "todos",
             "recent_emoji",
             "last_place",
+            "last_channels",
             "send_wait",
             "typed_lines",
             "typing_name",
@@ -729,6 +732,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["todos"] = clean_todos(data.get("todos"))
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
     switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
+    switches["last_channels"] = clean_last_channels(data.get("last_channels"))  # release 9.17
     switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
     switches["typing_name"] = clean_typing_name(data.get("typing_name"))  # release 9.5
     switches["typed_lines"] = clean_typed_lines(data.get("typed_lines"))  # release 8.7
@@ -828,6 +832,28 @@ def clean_last_place(raw: object) -> tuple[str, ...]:
     ):
         return (raw[0], raw[1])
     return ()
+
+
+MAX_CHANNELS_KEPT = 200
+
+
+def clean_last_channels(raw: object) -> tuple[tuple[str, str], ...]:
+    """Every (server id, channel) you were in when you closed (release 9.17), or nothing.
+    Only channels: a private or direct chat is not joined."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    kept: list[tuple[str, str]] = []
+    for pair in raw:
+        if (
+            isinstance(pair, list | tuple)
+            and len(pair) == 2
+            and all(isinstance(part, str) and 0 < len(part) <= 200 for part in pair)
+            and pair[1][:1] in ("#", "&")
+            and not any(c in pair[1] for c in " ,\x07\r\n")
+            and (pair[0], pair[1]) not in kept
+        ):
+            kept.append((pair[0], pair[1]))
+    return tuple(kept[:MAX_CHANNELS_KEPT])
 
 
 def clean_recent_emoji(raw: object) -> tuple[str, ...]:

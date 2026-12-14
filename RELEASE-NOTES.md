@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.17
+
+- On the Window tab of settings, "When the program starts, join again every
+  channel I was in when I closed it" (Alt+8), off at first. Closing the
+  program, such as to install an update, keeps every channel you are in, and
+  the next start joins them all again.
+
 ## NEW IN 9.16
 
 - On the Away tab of settings, "Never announce it in these channels" (Alt+C):

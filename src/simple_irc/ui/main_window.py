@@ -1020,6 +1020,7 @@ class MainFrame(wx.Frame):
         if not close_check.may_close(self, event):
             return  # something is not sent yet, and you chose not to close (release 8.3)
         start_place.remember(self)  # where you left off, if you chose that (release 8.5)
+        start_place.remember_channels(self)  # every channel, if you chose that (release 9.17)
         typed_kept.save(self)  # what you typed, if you chose that (release 8.7)
         self.alerts.stop()
         self.auto_away.stop()

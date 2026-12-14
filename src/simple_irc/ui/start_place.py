@@ -2,7 +2,12 @@
 channel or private chat I was in when I closed it" ticked on the Window tab, closing the
 program keeps the server and channel, or private conversation (release 8.9), you were in,
 and the next start makes that server the one in front and, once it connects, joins that
-channel if it needs to and goes to it."""
+channel if it needs to and goes to it.
+
+Rejoining every channel (release 9.17): with "When the program starts, join again every
+channel I was in when I closed it" ticked, closing keeps every channel you are in on every
+server, and the next start joins them again along with each server's saved channels. A
+server that was not connected when you closed keeps the channels it had before."""
 
 from __future__ import annotations
 
@@ -37,3 +42,35 @@ def choose(frame: MainFrame) -> None:
             if channel[:1] not in ("#", "&"):
                 conn.open_query(channel)  # gone to once the server welcomes you (release 8.9)
             return
+
+
+def remember_channels(frame: MainFrame) -> None:
+    """Closing: keep every channel you are in, on every server, if you chose that (release 9.17)."""
+    if not frame.settings.rejoin_all:
+        return
+    old = frame.settings.last_channels
+    kept: list[tuple[str, str]] = []
+    for conn in frame.servers.connections:
+        server = conn.profile.id
+        if not server:
+            continue
+        if conn.registered:
+            channels = list(conn.joined)
+        elif conn.last_joined:
+            channels = list(conn.last_joined)  # closed while reconnecting after a drop
+        else:
+            channels = [channel for place, channel in old if place == server]  # not connected this time
+        for channel in channels:
+            if channel[:1] in ("#", "&") and (server, channel) not in kept:
+                kept.append((server, channel))
+    if tuple(kept) != old:
+        frame.change_settings(last_channels=tuple(kept))
+
+
+def choose_channels(frame: MainFrame) -> None:
+    """Starting: give each server the channels it had when you closed, to join once it connects."""
+    if not frame.settings.rejoin_all:
+        return
+    kept = frame.settings.last_channels
+    for conn in frame.servers.connections:
+        conn.start_channels = [channel for place, channel in kept if place == conn.profile.id]

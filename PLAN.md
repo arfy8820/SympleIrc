@@ -195,6 +195,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.17: rejoin every channel after a restart
+
+**Built**, 14 December 2026, as one release (9.17), not yet confirmed with NVDA. You asked to be able to choose to join every channel again after closing the program, such as to install an update. Before this, a new start joined only each server's saved channels, plus the one you were in if Alt+3 was on, so channels joined by hand were lost.
+
+**What you get:** "When the program starts, join again every channel I was in when I closed it" on the Window tab of settings, Alt+8, off at first.
+
+**Your checklist:** in the CHANGELOG, version 9.17.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

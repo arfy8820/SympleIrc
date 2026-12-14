@@ -34,6 +34,7 @@ class ServerList:
         self.connections = [ServerConnection(self.frame, p) for p in self.frame.settings.servers]
         self.active = self.connections[0] if self.connections else None
         start_place.choose(self.frame)  # where you left off, if you chose that (release 8.5)
+        start_place.choose_channels(self.frame)  # every channel, if you chose that (release 9.17)
         if not self.connections:
             self.say("No servers are set up. Press Control+comma to add one.")
             return

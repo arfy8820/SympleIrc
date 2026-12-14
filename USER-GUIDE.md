@@ -1108,6 +1108,14 @@ start puts that server in front and goes there once it connects, joining
 the channel if it is not one of the server's channels. A direct chat (DCC)
 is not kept.
 
+"When the program starts, join again every channel I was in when I closed
+it" (Window tab, Alt+8), off at first: closing the program, such as to
+install an update, keeps every channel you are in on every server, and the
+next start joins them all again, along with each server's saved channels. A
+server that was not connected when you closed keeps the channels it had last
+time. Private conversations are not joined again, and a channel with a
+password comes back only if the password is in the server's saved channels.
+
 If you are an operator, the menu can also make someone an operator, give
 them voice, kick them, kick them with a reason (it asks the reason), or ban
 them (it asks first; /ban name does the same). To have these choices only

@@ -373,6 +373,11 @@ class SettingsDialog(wx.Dialog):
             "When the program starts, go back to the channel or private chat I was in when I closed it (&3)",
             settings.start_where_left,
         )
+        self.rejoin_all_box = self.check(  # release 9.17
+            page,
+            "When the program starts, join again every channel I was in when I closed it (&8)",
+            settings.rejoin_all,
+        )
         self.help_window_box = self.check(  # release 9.6
             page,
             "F1 and /help open the help in a window, to read line by line and search (&4)",
@@ -487,6 +492,7 @@ class SettingsDialog(wx.Dialog):
                 self.people_notes_box,
                 self.ask_close_box,
                 self.start_where_left_box,
+                self.rejoin_all_box,
                 self.help_window_box,
                 self.window_tabs_box,
                 self.title_place_box,
@@ -1393,6 +1399,7 @@ class SettingsDialog(wx.Dialog):
             people_notes=self.people_notes_box.GetValue(),
             ask_close=self.ask_close_box.GetValue(),
             start_where_left=self.start_where_left_box.GetValue(),
+            rejoin_all=self.rejoin_all_box.GetValue(),
             help_window=self.help_window_box.GetValue(),
             window_tabs=self.window_tabs_box.GetValue(),
             title_place=self.title_place_box.GetValue(),

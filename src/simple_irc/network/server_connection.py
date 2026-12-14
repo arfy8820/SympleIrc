@@ -318,6 +318,7 @@ class ServerConnection:
         self.pending_switch: str | None = None  # a channel to type to once it is joined
         self.titles_proxy_said = False  # said once that link titles are off here (release 9.1)
         self.start_place: str | None = None  # where you left off, joined first time (release 8.5)
+        self.start_channels: list[str] = []  # every channel you were in, joined first time (release 9.17)
         # Connection state, used by the reconnect logic.
         self.connected = False  # True once the server has welcomed you
         self.registered = False
@@ -1272,18 +1273,28 @@ class ServerConnection:
             elif not got_in:
                 delay = min(delay * 2, 60)
 
+    def first_channels(self) -> list[str]:
+        """The channels to join on a fresh start: the saved ones, then where you left off
+        (release 8.5), then every channel you were in when you closed (release 9.17). Each
+        is used once."""
+        channels = parse_channels(self.profile.channels)
+        wanted, self.start_place = self.start_place, None
+        extra = [wanted] if wanted and wanted[:1] in ("#", "&") else []
+        for channel in extra + self.start_channels:
+            if irc_lower(channel) not in [irc_lower(c) for c in channels]:
+                channels.append(channel)
+        self.start_channels = []
+        return channels
+
     async def run_connection(self) -> bool:
         """One connection from start to finish.
         Returns True if the server welcomed us before the connection ended."""
         if self.fresh_start:
             # First connection, or new settings: use the saved nickname and channels.
             self.nick = self.profile.nick
-            channels = parse_channels(self.profile.channels)
+            wanted = self.start_place  # where you left off (release 8.5)
+            channels = self.first_channels()
             self.channel_keys = {}
-            wanted, self.start_place = self.start_place, None  # where you left off (release 8.5)
-            is_channel = bool(wanted) and wanted[:1] in ("#", "&")
-            if wanted and is_channel and irc_lower(wanted) not in [irc_lower(c) for c in channels]:
-                channels.append(wanted)
             self.last_joined = []
             self.last_channel = None
         else:

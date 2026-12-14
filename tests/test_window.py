@@ -668,6 +668,7 @@ class DialogTests(unittest.TestCase):
             typing_name="minute",
             typed_lines=("hello", "/whois bob"),
             last_place=("abc", "#python"),
+            last_channels=(("abc", "#python"),),
             slap_words="hugs {nick}",
             place_speech=(("m1", "#a", "off"),),
             channel_noise=(("m1", "#a", "recent"),),

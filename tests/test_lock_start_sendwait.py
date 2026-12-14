@@ -1,12 +1,14 @@
 """Releases 8.4 to 8.6: marked away while the computer is locked (away_on_lock), starting in
 the channel you were in when you closed (start_where_left, last_place), and choosing how
-long a message waits before it is sent (/sendwait)."""
+long a message waits before it is sent (/sendwait). Release 9.17: joining again every channel
+you were in when you closed (rejoin_all, last_channels)."""
 
 from dataclasses import replace
 from unittest import mock
 
 import support  # noqa: F401  (a throwaway settings folder)
 
+from simple_irc.protocol.irc_protocol import parse_channels
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, settings_from_data
 from simple_irc.ui import auto_away, start_place
 from test_window import WindowTestCase, settle
@@ -162,3 +164,55 @@ class KeptTypingTests(WindowTestCase):
         self.assertIs(self.frame.servers.active, other)
         self.assertIn("bob", other.queries)
         self.assertEqual(other.start_place, "bob")
+
+
+class RejoinAllTests(WindowTestCase):
+    """Release 9.17: joining again every channel you were in when you closed (rejoin_all)."""
+
+    settings_changes = {"rejoin_all": True}
+
+    def test_remembered_on_close(self):
+        conn = self.sign_in()
+        conn.handle_line(":Apple!u@h JOIN #python")
+        start_place.remember_channels(self.frame)
+        self.assertEqual(self.frame.settings.last_channels, (("loc1", "#test"), ("loc1", "#python")))
+
+    def test_server_not_connected_keeps_its_channels(self):
+        self.frame.settings = replace(self.frame.settings, last_channels=(("oth1", "#x"), ("loc1", "#old")))
+        self.sign_in()
+        start_place.remember_channels(self.frame)
+        self.assertEqual(self.frame.settings.last_channels, (("loc1", "#test"), ("oth1", "#x")))
+
+    def test_closed_while_reconnecting(self):
+        conn = self.frame.servers.connections[1]
+        conn.last_joined = ["#dropped", "bob"]
+        start_place.remember_channels(self.frame)
+        self.assertEqual(self.frame.settings.last_channels, (("oth1", "#dropped"),))
+
+    def test_joined_at_start(self):
+        self.frame.settings = replace(
+            self.frame.settings, last_channels=(("oth1", "#x"), ("loc1", "#a"), ("loc1", "#b"))
+        )
+        start_place.choose_channels(self.frame)
+        here, other = self.frame.servers.connections[:2]
+        self.assertEqual(other.start_channels, ["#x"])
+        self.assertEqual(here.start_channels, ["#a", "#b"])
+        saved = parse_channels(here.profile.channels)
+        here.start_channels = ["#a", "#B", "#A"] + [c.upper() for c in saved]
+        self.assertEqual(here.first_channels(), saved + ["#a", "#B"])  # no repeats, any case
+        self.assertEqual(here.first_channels(), saved)  # only the first time
+
+    def test_off_keeps_and_joins_nothing(self):
+        self.frame.settings = replace(self.frame.settings, rejoin_all=False, last_channels=(("loc1", "#a"),))
+        start_place.choose_channels(self.frame)
+        self.assertEqual(self.frame.servers.connections[0].start_channels, [])
+        self.sign_in()
+        start_place.remember_channels(self.frame)
+        self.assertEqual(self.frame.settings.last_channels, (("loc1", "#a"),))
+        self.assertFalse(DEFAULT_SETTINGS.rejoin_all)
+
+    def test_kept_in_settings(self):
+        kept = [["a", "#b"], ["a", "#b"], ["a", "bob"], ["a", "#c d"], "x", ["", "#e"], ["a", "&f"]]
+        data = {"last_channels": kept}
+        self.assertEqual(settings_from_data(data, []).last_channels, (("a", "#b"), ("a", "&f")))
+        self.assertEqual(settings_from_data({"last_channels": 5}, []).last_channels, ())
