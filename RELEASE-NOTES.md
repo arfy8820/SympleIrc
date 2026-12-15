@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.38
+
+- On macOS, /update can download the archive for your Mac and verify its SHA-256
+  checksum. In an installed, writable copy, confirm again to replace the app
+  and reopen it. Your settings stay in Application Support.
+
 ## NEW IN 9.37
 
 - /update can ask whether to download and install the new version. Tick

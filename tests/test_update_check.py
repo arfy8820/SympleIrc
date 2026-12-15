@@ -267,6 +267,7 @@ class OfferDownloadTests(PretendAddressCase):
         self.frame.updates.fetch_bytes = self.fetch_file
         for patcher in (
             mock.patch.object(update_check, "CAN_INSTALL", True),
+            mock.patch.object(update_check.sys, "platform", "win32"),
             mock.patch.object(update_check, "installer_folder", return_value=self.folder),
         ):
             patcher.start()
@@ -345,6 +346,26 @@ class OfferDownloadTests(PretendAddressCase):
         settle()
         self.assertFalse((self.folder / "SimpleIRC-99.1-setup.exe").exists())
         self.assertIn("does not match its checksum", self.said())
+
+    def test_mac_download_uses_its_architecture_and_does_not_run_windows_installer(self):
+        with (
+            mock.patch.object(update_check.sys, "platform", "darwin"),
+            mock.patch.object(update_check.mac_update.platform, "machine", return_value="arm64"),
+            mock.patch.object(
+                update_check.mac_update, "installed_bundle", return_value=Path("SimpleIRC.app")
+            ),
+            mock.patch.object(update_check.mac_update, "start_update") as install,
+        ):
+            name = "SimpleIRC-99.1-macOS-arm64.zip"
+            checksum = hashlib.sha256(self.INSTALLER).hexdigest().upper()
+            self.files["SimpleIRC-99.1-checksums.txt"] = f"{checksum}  {name}\n".encode()
+            self.files[name] = self.INSTALLER
+            self.frame.commands.handle("/update")
+            settle()
+            self.assertEqual((self.folder / name).read_bytes(), self.INSTALLER)
+            install.assert_called_once_with(self.folder / name, checksum, "99.1")
+            self.assertEqual(self.started, [])
+            self.quit.assert_called_once()
 
     def test_no_says_not_downloaded(self):
         with mock.patch("wx.MessageBox", return_value=wx.NO):

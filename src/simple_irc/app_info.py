@@ -1,6 +1,8 @@
 """The version number and window title. Change the version in one place only."""
 
-VERSION = "9.37"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
+import sys
+
+VERSION = "9.38"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
 TITLE = f"Simple IRC Client version {VERSION}"
 
 # The update check (ui/update_check.py). UPDATE_ADDRESS is an https address whose
@@ -9,5 +11,6 @@ TITLE = f"Simple IRC Client version {VERSION}"
 # update check is not offered. Since release 3.1 it asks GitHub: every release
 # there carries latest-version.txt (build_exe.py makes it), and GitHub hands out
 # the one from the newest release.
-UPDATE_ADDRESS = "https://github.com/liseo21/SympleIrc/releases/latest/download/latest-version.txt"
-UPDATE_PAGE = "https://github.com/liseo21/SympleIrc/releases/latest"
+UPDATE_REPO = "arfy8820/SympleIrc" if sys.platform == "darwin" else "liseo21/SympleIrc"
+UPDATE_PAGE = f"https://github.com/{UPDATE_REPO}/releases/latest"
+UPDATE_ADDRESS = f"{UPDATE_PAGE}/download/latest-version.txt"

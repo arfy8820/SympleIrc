@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import support  # noqa: F401  (a throwaway settings folder)
 
-from simple_irc.app_info import VERSION
+from simple_irc.app_info import UPDATE_PAGE, VERSION
 from simple_irc.settings.key_bindings import DEFAULT_KEYS
 from simple_irc.settings.settings_store import Settings, settings_from_data
 from test_window import WindowTestCase, settle
@@ -88,7 +88,7 @@ class ShareClientTests(WindowTestCase):
         self.frame.commands.handle("/shareclient")
         text = box.GetValue()
         self.assertIn(f"latest version of Simple IRC, version {VERSION} by Apple.", text)
-        self.assertIn("https://github.com/liseo21/SympleIrc/releases/latest", text)
+        self.assertIn(UPDATE_PAGE, text)
         self.assertIn("Enter sends it", self.speaker.spoken[-1])
         keys = {key: command for key, command, _ in DEFAULT_KEYS}
         self.assertEqual(keys["Ctrl+Shift+5"], "/shareclient")
