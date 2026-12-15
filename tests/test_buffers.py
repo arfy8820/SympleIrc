@@ -351,6 +351,29 @@ class WindowTabsTests(BuffersTestCase):
         for index in range(tabs.GetPageCount()):
             self.assertFalse(tabs.GetPage(index).AcceptsFocusFromKeyboard())
 
+    def test_changing_tabs_leaves_the_cursor_where_it_was(self):
+        """Release 9.28: on Windows a tab change moves the cursor onto the tabs; it goes back."""
+        self.sign_in()
+        frame = self.frame
+        focus = [frame.input_box, frame.window_tabs]
+        with (
+            mock.patch.object(wx.Window, "FindFocus", side_effect=focus),
+            mock.patch.object(frame.input_box, "SetFocus") as set_focus,
+        ):
+            frame.set_window_tabs(self.tabs() + ["Local, #new"], 1)
+        set_focus.assert_called_once()
+
+    def test_on_the_tabs_the_cursor_stays(self):
+        self.sign_in()
+        frame = self.frame
+        focus = [frame.window_tabs, frame.window_tabs]
+        with (
+            mock.patch.object(wx.Window, "FindFocus", side_effect=focus),
+            mock.patch.object(frame.input_box, "SetFocus") as set_focus,
+        ):
+            frame.set_window_tabs(self.tabs(), 2)
+        set_focus.assert_not_called()
+
     def test_on_without_separate_windows_ticked(self):
         """Release 9.11: the tabs choice on its own turns separate windows on."""
         self.sign_in()

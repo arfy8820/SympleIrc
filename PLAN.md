@@ -318,6 +318,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.28: the cursor stays in the typing box with tabs
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You found that with separate windows as tabs, the cursor kept landing on the tabs instead of the typing box. On Windows, changing the tab moves the cursor onto the tabs by itself; now it goes back where you were.
+
+**Your checklist:** in the CHANGELOG, version 9.28.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

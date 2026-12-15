@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.28
+
+- With separate windows shown as tabs, the cursor no longer jumps onto the
+  tabs when you switch windows or a new chat opens. It stays in the typing
+  box, or wherever you were.
+
 ## NEW IN 9.27
 
 - "With separate windows, leave out All messages" on the Window tab (Alt+A),

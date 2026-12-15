@@ -671,8 +671,10 @@ class MainFrame(wx.Frame):
 
     def set_window_tabs(self, labels: list[str], chosen: int) -> None:
         """Bring the tabs up to date, changing only what changed, without it counting as
-        choosing a window."""
+        choosing a window. On Windows, changing the tab moves the cursor onto the tabs by
+        itself; the cursor goes back where you were, such as the typing box (9.28)."""
         tabs = self.window_tabs
+        before = wx.Window.FindFocus()
         self.window_tabs_syncing = True
         try:
             if tabs.GetPageCount() != len(labels):
@@ -687,6 +689,8 @@ class MainFrame(wx.Frame):
                 tabs.ChangeSelection(chosen)
         finally:
             self.window_tabs_syncing = False
+        if before is not None and before is not tabs and wx.Window.FindFocus() is tabs:
+            before.SetFocus()
 
     # ---- release 9.15: the cursor goes to the typing box, if you chose that ----
 
