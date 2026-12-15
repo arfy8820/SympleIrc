@@ -362,6 +362,30 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.35: what the audit found
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You asked for an audit of all the code. No security problems or broken code. Scripts are really off at first now, as the documents said; the release check runs again; the guide lists the commands and keys it missed; the tests never beep.
+
+**Your checklist:** in the CHANGELOG, version 9.35.
+
+---
+
+## Version 9.36: make your own certificate
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. /makecertificate makes a certificate in plain Python (no new package) and sets the server you are on to use it, so NickServ signs you in with no password saved.
+
+**Your checklist:** in the CHANGELOG, version 9.36.
+
+---
+
+## Version 9.37: /update can offer to download and install
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. A Privacy tab choice, off at first: when /update finds a new version, it asks whether to download the installer, checks it against the release's checksums, saves it in your downloads folder, then asks whether to update now: yes runs the installer with no screens, replacing what changed, and the program starts again after.
+
+**Your checklist:** in the CHANGELOG, version 9.37.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

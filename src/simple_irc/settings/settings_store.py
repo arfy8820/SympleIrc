@@ -76,7 +76,7 @@ class Settings:
     always_label: bool = False  # label every message with its channel
     sounds: bool = True  # play a short sound for messages, joins and so on
     quiet_mode: bool = False  # speak only mentions, private messages and important notices
-    scripts: bool = True  # run mIRC-style extension scripts from the scripts folder
+    scripts: bool = False  # run mIRC-style scripts from the scripts folder; off at first since 9.35
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
     chat_arrows: bool = True  # Alt+Shift+Left and Right step through chat only (Ctrl+ before 3.75)
     review_here: bool = False  # the Alt+Shift reading keys stay in the channel you are in (release 4.34)
@@ -213,6 +213,7 @@ class Settings:
     share_typing: bool = False  # let whoever you are typing to know
     read_markers: bool = False  # share where you have read up to with your other devices
     check_updates: bool = False  # once a day, ask whether a new version is out (update_check.py)
+    offer_download: bool = False  # /update offers to download a new version's installer (release 9.37)
     whois_window: bool = False  # /whois and Control+Shift+W answer in the who-is window (release 2.4)
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()

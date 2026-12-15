@@ -769,3 +769,13 @@ class ScriptHostTests(unittest.TestCase):
         run()
         self.assertEqual(old.chats, [])
         self.assertEqual(new.chats, [("#test", "hi")])
+
+
+class OffAtFirstTests(unittest.TestCase):
+    """Release 9.35: scripts are off until you switch them on, as the guide says."""
+
+    def test_off_at_first(self):
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS, settings_from_data
+
+        self.assertFalse(DEFAULT_SETTINGS.scripts)
+        self.assertTrue(settings_from_data({"scripts": True}).scripts, "a saved choice is kept")

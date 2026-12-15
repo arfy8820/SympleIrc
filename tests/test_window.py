@@ -132,9 +132,9 @@ class WindowTestCase(unittest.TestCase):
             make_profile(name="Local", server="127.0.0.1", autoconnect=False, channels="#test", id="loc1"),
             make_profile(name="Other", server="irc.other.net", autoconnect=False, id="oth1"),
         )
-        settings = replace(
-            DEFAULT_SETTINGS, servers=servers, sounds=False, show_times=True, **self.settings_changes
-        )
+        # Scripts are off at first since 9.35; the window tests run the test script (hi.mrc).
+        changes = {"scripts": True, **self.settings_changes}
+        settings = replace(DEFAULT_SETTINGS, servers=servers, sounds=False, show_times=True, **changes)
 
         def copy(text):
             self.copied.append(text)

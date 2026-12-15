@@ -7,12 +7,13 @@ from __future__ import annotations
 import re
 import sys
 import time
+from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.network import client_certificate, dcc
+from simple_irc.network import certificate_maker, client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower, split_text
@@ -146,6 +147,8 @@ HELP = (
     "To sign in to a server, put your login name and password in its settings, "
     "or a certificate file to sign in without a password. "
     "Slash fingerprint says your certificate's fingerprints, and copies one. "
+    "Slash makecertificate makes a certificate for the server you are on and sets the server to use it, "
+    "so you can sign in without a password. "
     "Slash forgetcertificate forgets a server's own certificate, "
     "remembered when you accept it in its settings. "
     "Slash servercertificate says the fingerprint of the server's certificate, to check with its owner. "
@@ -510,6 +513,7 @@ COMMANDS = (
     "bind",
     "unbind",
     "fingerprint",
+    "makecertificate",
     "repeat",
     "nextserver",
     "previousserver",
@@ -1224,6 +1228,42 @@ class TypedCommands:
             "with your password, then type /msg NickServ CERT ADD."
         )
 
+    def make_certificate(self, argument: str) -> None:
+        """/makecertificate: make a certificate for the server you are on, and set the
+        server to use it, for signing in without a password (release 9.36)."""
+        conn = self.frame.servers.active
+        if conn is None:
+            self.say(NO_SERVER)
+            return
+        profile = conn.profile
+        if argument.strip().lower() not in ("", "new"):
+            self.say(
+                "Usage: /makecertificate, or /makecertificate new to make one in place of the one you have."
+            )
+            return
+        if profile.certificate and argument.strip().lower() != "new":
+            self.say(
+                f"{conn.name} already has the certificate file {profile.certificate}. "
+                "/makecertificate new makes a new one in its place."
+            )
+            return
+        try:
+            path = certificate_maker.save_new(profile.name or profile.server, conn.nick or profile.nick)
+        except OSError as error:
+            self.say(f"The certificate could not be saved: {error.strerror or error}.")
+            return
+        saved = self.frame.set_server_profile(replace(profile, certificate=str(path)))
+        if not saved:
+            self.say(f"The certificate was made, as {path}, but the setting could not be saved.")
+            return
+        self.frame.add_message(f"Your certificate for {conn.name}: {path}")
+        self.say(
+            f"Made your certificate, and {conn.name} uses it from the next time it connects. "
+            "Now: /reconnect, signed in with your password, then type /msg NickServ CERT ADD. "
+            "After that the certificate signs you in, and you can take the password out of "
+            "the server's settings. Keep the file to yourself, as you would a password."
+        )
+
     def start_typing(self, command: str) -> None:
         """Put a command in the typing box for you to finish, in front of anything
         already typed, with the cursor just after it. Enter then runs it."""
@@ -1517,6 +1557,8 @@ class TypedCommands:
             self.unbind(argument)
         elif command == "fingerprint":
             self.fingerprint()
+        elif command == "makecertificate":
+            self.make_certificate(argument)
         elif command == "repeat":
             self.repeat(argument)
         elif command in ("nextserver", "previousserver"):

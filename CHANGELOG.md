@@ -580,16 +580,73 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.35: what the audit found
+
+You asked for an audit of all the code for broken code, security problems, bugs and broken wiring. No security problems or broken code were found. Fixed:
+
+- **Scripts are really off at first now**, as the guide and release notes always said. If you already had them on, your choice is kept.
+- **The release check runs again.** It had stopped at its first step since 9.21, because /fonts, /textsize, /textcolours and /soundwords were not in it. It now runs those and the new operator commands, and passes all 32 of its checks.
+- **The user guide** now lists /notice, /topic, /names, /invite, /kick, /channels, /servers, /history and /caps, and the keys for /faster and /slower.
+- **The tests never play a real sound**, so running the checks no longer beeps.
+
+**Your checklist**
+
+- [x] Your scripts still work if you had them on: Settings, Scripts tab, the box is still ticked.
+- [x] The user guide's TALKING part lists /topic, /names, /kick, /channels and /servers.
+- [x] /whatsnew says what is new in 9.35.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.36: make your own certificate
+
+You asked for a way to sign in without remembering passwords. Signing in with a certificate was already there, but you had to make the certificate yourself with a tool such as OpenSSL. Now the program makes it.
+
+- **/makecertificate** makes a certificate for the server you are on, saves it in the certificates folder of your settings folder, and sets the server to use it. Then /reconnect and /msg NickServ CERT ADD, and the certificate signs you in from then on. Also in Control+K, in the Servers section.
+- It never replaces a certificate you have; /makecertificate new does, making a new file beside the old one.
+- Nothing is installed: it is made in plain Python, and checked with a real secure connection in the tests.
+- IdleRPG's bot still needs its own login: it does not know about certificates.
+
+**Your checklist**
+
+- [x] On Libera, /makecertificate says it made your certificate, and what to do next.
+- [x] /reconnect, then /msg NickServ CERT ADD: NickServ says the fingerprint was added.
+- [x] /reconnect again: you hear "Signed in with your certificate."
+- [x] /makecertificate a second time says the server already has one.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.37: /update can offer to download and install
+
+You asked for /update to ask whether to download the new version.
+
+- **A new choice on the Privacy tab**, off at first: "When /update finds a new version, offer to download and install it" (Alt+D).
+- With it on, when /update finds a new version, it asks "Download the new version?" Yes downloads the installer to your downloads folder (Downloads\SimpleIRC, or the folder on the DCC tab). No says "Not downloaded."
+- The installer is kept only if it matches the release's checksums file.
+- Then it asks "Update now?" Yes checks the file once more and closes the program. The update runs with no installer screens, replaces only the files that changed, keeps your choices, and starts the program again when it is done. Windows asks you to allow it. No leaves the installer in the folder and says where.
+- A portable copy is only downloaded, as the update is for the installed program.
+- Only /update asks. The once-a-day check never pops up a question. On Mac and Linux nothing changes, as the installer is for Windows.
+
+**Your checklist**
+
+- [x] Settings, Privacy tab: the new box is there, unticked, and Alt+D reaches it.
+- [x] Tick it. When a newer version is out, /update asks "Download the new version?"
+- [x] Yes: you hear it downloaded and matches its checksum, and the file is in Downloads\SimpleIRC.
+- [x] No to downloading: you hear "Not downloaded."
+- [x] Yes to updating: Windows asks to allow it, the program closes, and a little later it starts again; /update then says you have the newest version.
+- [x] No to updating: you hear "Not updated" and where the installer is.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.34, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.37, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.34 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.37 you have, braille included.
 
-## Quick reference for version 9.34
+## Quick reference for version 9.37
 
 ### Keys
 

@@ -9,6 +9,17 @@ only said, for you to open.
 
 /update asks straight away, and always says what it found.
 
+Release 9.37: with "When /update finds a new version, offer to download its
+and install it" on the Privacy tab (off at first), /update on Windows then asks
+whether to download it. Only if you say yes, it downloads the installer and
+the release's checksums file from beside UPDATE_ADDRESS, checks the installer
+matches its SHA-256 checksum, and saves it in your downloads folder. Then it
+asks whether to update now: only if you say yes again, it checks the saved file
+once more, runs the installer quietly (no screens; it replaces only what
+changed, keeping your choices), and closes the program; the installer starts it
+again when it is done. Windows asks you to allow it. A portable copy is only
+downloaded. The daily check never offers; only /update, which you typed.
+
 Until UPDATE_ADDRESS is filled in, there is nothing to ask: the checkbox is not
 shown, and /update says so. Only an https address is ever asked, the answer may
 be at most MAX_ANSWER bytes, and nothing about you is sent beyond the program's
@@ -16,8 +27,11 @@ name and version, as any web request sends."""
 
 from __future__ import annotations
 
+import hashlib
 import logging
+import os
 import re
+import sys
 import threading
 import urllib.request
 from collections.abc import Callable
@@ -42,6 +56,12 @@ FIRST_LOOK = 60  # seconds after the program starts
 LOOK_EVERY = 60 * 60  # seconds between looks at whether a day has passed
 TIMEOUT = 15  # seconds to wait for the answer
 MAX_ANSWER = 200  # bytes
+MAX_SUMS = 4096  # bytes: the checksums file
+MAX_INSTALLER = 300 * 1024 * 1024  # bytes
+CAN_INSTALL = sys.platform == "win32"  # the installer is for Windows
+# Inno Setup: no screens or questions, close the program if it is still open, and
+# start it again after (installer.iss, StartAgain).
+UPDATE_SWITCHES = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /startagain=1"
 
 NO_ADDRESS = "This copy of the program has no address to check for a new version at."
 CHECKING = "Checking for a new version."
@@ -62,18 +82,71 @@ def is_newer(latest: tuple[int, ...], current: tuple[int, ...]) -> bool:
     return latest + (0,) * (size - len(latest)) > current + (0,) * (size - len(current))
 
 
-def fetch(address: str) -> str:
-    """The text at address. Raises ValueError or OSError if it cannot be had safely."""
+def fetch_bytes(address: str, limit: int) -> bytes:
+    """What is at address, at most limit bytes. Raises ValueError or OSError if it
+    cannot be had safely."""
     if not address.lower().startswith("https://"):
         raise ValueError("the address is not https")
     request = urllib.request.Request(address, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}"})
     with urllib.request.urlopen(request, timeout=TIMEOUT, context=client_context()) as answer:
         if not answer.geturl().lower().startswith("https://"):
             raise ValueError("the address sent it on to one that is not https")
-        data = answer.read(MAX_ANSWER + 1)
-    if len(data) > MAX_ANSWER:
-        raise ValueError("the answer is too long to be a version number")
+        parts: list[bytes] = []
+        size = 0
+        while size <= limit:
+            part = answer.read(1024 * 1024)
+            if not part:
+                break
+            parts.append(part)
+            size += len(part)
+    if size > limit:
+        raise ValueError("the answer is too long")
+    return b"".join(parts)
+
+
+def fetch(address: str) -> str:
+    """The text at address. Raises ValueError or OSError if it cannot be had safely."""
+    try:
+        data = fetch_bytes(address, MAX_ANSWER)
+    except ValueError as error:
+        if str(error) == "the answer is too long":
+            raise ValueError("the answer is too long to be a version number") from None
+        raise
     return data.decode("utf-8", errors="replace")
+
+
+def installer_name(version: str) -> str:
+    return f"SimpleIRC-{version}-setup.exe"
+
+
+def checksum_for(sums: str, name: str) -> str:
+    """The SHA-256 checksum the checksums file gives for name, in capitals, or ""."""
+    for line in sums.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == name and re.fullmatch(r"[0-9A-Fa-f]{64}", parts[0]):
+            return parts[0].upper()
+    return ""
+
+
+def start_installer(path: Path) -> None:
+    """Run the installer quietly, as Windows starts a file you open, so it can ask to
+    be allowed to change the computer. Raises OSError."""
+    startfile = getattr(os, "startfile", None)
+    if startfile is None:
+        raise OSError("this computer cannot run the installer")
+    startfile(str(path), "open", UPDATE_SWITCHES)
+
+
+def is_portable() -> bool:
+    from simple_irc.settings.paths import portable_folder
+
+    return portable_folder() is not None
+
+
+def installer_folder(chosen: str = "") -> Path:
+    from simple_irc.network.dcc import downloads_folder
+
+    return downloads_folder(chosen)
 
 
 def state_file() -> Path:
@@ -112,6 +185,8 @@ class UpdateCheck:
         self.busy = False
         self.lock = threading.Lock()
         self.fetch: Callable[[str], str] = fetch  # tests put in a pretend one
+        self.fetch_bytes: Callable[[str, int], bytes] = fetch_bytes  # and here
+        self.start_installer: Callable[[Path], None] = start_installer  # and here
         self.run: Callable[[Callable[[], None]], None] = self.in_background  # tests run it straight away
         self.now: Callable[[], datetime] = datetime.now
         self.timer = wx.Timer(frame)
@@ -174,11 +249,85 @@ class UpdateCheck:
                 if by_hand or number != told:
                     self.frame.add_message(describe_new(number), speak=True)
                     save_state(self.now(), number)
+                if by_hand and CAN_INSTALL and self.frame.settings.offer_download:
+                    wx.CallAfter(self.offer, address, number)
             elif by_hand:
                 self.frame.add_message(f"You have the newest version, {app_info.VERSION}.", speak=True)
         finally:
             with self.lock:
                 self.busy = False
+
+    def offer(self, address: str, number: str) -> None:
+        """After /update found a new version: ask whether to download it (release 9.37)."""
+        answer = wx.MessageBox(
+            f"Version {number} is out. Download its installer to your downloads folder now? "
+            "You are asked again before it is installed.",
+            "Download the new version",
+            wx.YES_NO | wx.ICON_QUESTION,
+            self.frame,
+        )
+        if answer != wx.YES:
+            self.frame.add_message("Not downloaded.", speak=True)
+            return
+        self.frame.add_message(f"Downloading version {number}.", speak=True)
+        folder = installer_folder(self.frame.settings.dcc_folder)
+        self.run(lambda: self.download(address, number, folder))
+
+    def download(self, address: str, number: str, folder: Path) -> None:
+        """Runs in the background: the installer, checked against its checksum, saved
+        in folder. Never run."""
+        base = address.rsplit("/", 1)[0] + "/"
+        name = installer_name(number)
+        try:
+            sums = self.fetch_bytes(f"{base}SimpleIRC-{number}-checksums.txt", MAX_SUMS)
+            wanted = checksum_for(sums.decode("ascii", errors="replace"), name)
+            if not wanted:
+                raise ValueError("the checksums file does not list the installer")
+            data = self.fetch_bytes(base + name, MAX_INSTALLER)
+            if hashlib.sha256(data).hexdigest().upper() != wanted:
+                raise ValueError("it does not match its checksum, so it was not kept")
+            folder.mkdir(parents=True, exist_ok=True)
+            target = folder / name
+            if not (target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest().upper() == wanted):
+                partial = folder / (name + ".part")
+                partial.write_bytes(data)
+                partial.replace(target)
+        except (OSError, ValueError) as error:
+            log.warning("Could not download the new version: %s", error)
+            self.frame.add_message(f"Could not download version {number}: {error}.", speak=True)
+            return
+        self.frame.add_message(
+            f"Downloaded {name} to {folder}, and it matches its checksum. "
+            "You can update now, or run it later.",
+            speak=True,
+        )
+        if not is_portable():
+            wx.CallAfter(self.offer_install, folder / name, wanted, number)
+
+    def offer_install(self, path: Path, wanted: str, number: str) -> None:
+        """After the download: ask whether to install it now (release 9.37)."""
+        answer = wx.MessageBox(
+            f"Version {number} is downloaded and matches its checksum. Update now? "
+            "Simple IRC Client closes, updates the files that changed, and starts again. "
+            "Windows asks you to allow it.",
+            "Update now",
+            wx.YES_NO | wx.ICON_QUESTION,
+            self.frame,
+        )
+        if answer != wx.YES:
+            self.frame.add_message(f"Not updated. The installer is {path}.", speak=True)
+            return
+        try:
+            if hashlib.sha256(path.read_bytes()).hexdigest().upper() != wanted:
+                raise ValueError("it changed since it was downloaded, so it was not run")
+            self.start_installer(path)
+        except (OSError, ValueError) as error:
+            self.frame.add_message(f"Could not update: {error}.", speak=True)
+            return
+        self.frame.add_message(
+            f"Updating to version {number}. Simple IRC Client starts again when it is done."
+        )
+        self.frame.alerts.quit()
 
     def stop(self) -> None:
         self.timer.Stop()
