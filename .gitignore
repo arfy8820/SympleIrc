@@ -9,3 +9,7 @@ venv/
 # Built by build_exe.py
 build/
 dist/
+
+# uv's uv.lock.
+uv.lock
+
