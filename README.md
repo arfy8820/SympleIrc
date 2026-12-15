@@ -192,6 +192,9 @@ Start here
     check.py (in this folder) Runs every check on the code (for changing the code).
     release_check.py          Runs the real program against a pretend server and
                               checks everything works together (before a release).
+    update_prs.py (in this folder) Brings open pull requests up to date with main, and
+                              the version in your "latest release" comments (after
+                              every push to main and every release).
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
     ui\first_run.py      The first time: asks for your nickname, a network and a channel.
@@ -393,6 +396,11 @@ staged snapshot. Enable it with `git config core.hooksPath hooks`.
                                                       and SimpleIRC-9.13-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
+
+After every push to main and every published release, bring open pull requests up
+to date (`--check` only says what it would do):
+
+    .venv\Scripts\python update_prs.py
 On macOS:
 
     python build_macos.py
