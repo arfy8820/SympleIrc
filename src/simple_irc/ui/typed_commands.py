@@ -193,6 +193,8 @@ HELP = (
     "With spell checking on in settings, Control D, or slash spell, says the misspelt words you have "
     "typed, and Control D again offers spellings for one. Slash spell and some text checks that text. "
     "Slash update asks whether a new version is out, where this copy has an address to ask at. "
+    "Slash update stable asks about stable versions only, and slash update development asks about "
+    "development versions too, which are newer but less tested. "
     "Slash join, a channel and its password, joins a channel that needs one, and offers to remember it. "
     "Control Enter, or slash addline, keeps the line you typed and lets you type the next; "
     "Enter sends them all, and Escape throws them away. "

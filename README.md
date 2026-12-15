@@ -398,6 +398,13 @@ staged snapshot. Enable it with `git config core.hooksPath hooks`.
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 
+Stable versions are ordinary GitHub releases. A development version is numbered
+between them, such as 9.40.1, and goes in one GitHub pre-release with the tag
+`development`, holding the same files as a stable release. Replace that whole
+pre-release each time. Always mark it as a pre-release, or everyone would be told
+about it as the newest stable version. The next stable version must have a higher
+number, such as 9.41.
+
 After every push to main and every published release, bring open pull requests up
 to date (`--check` only says what it would do):
 

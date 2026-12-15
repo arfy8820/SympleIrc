@@ -1126,6 +1126,7 @@ class SettingsDialog(wx.Dialog):
         # Only offered where there is somewhere to ask (app_info.UPDATE_ADDRESS).
         self.updates_box: wx.CheckBox | None = None
         self.offer_download_box: wx.CheckBox | None = None
+        self.development_box: wx.CheckBox | None = None
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
         privacy.append(self.lock_more_box)
         privacy.append(self.link_titles_box)
@@ -1140,6 +1141,12 @@ class SettingsDialog(wx.Dialog):
                 settings.offer_download,
             )
             privacy.append(self.offer_download_box)
+            self.development_box = self.check(  # release 9.40
+                page,
+                "Look for de&velopment versions too (newer, but less tested)",
+                settings.development_updates,
+            )
+            privacy.append(self.development_box)
         self.lay_out(page, privacy)
 
         # ---- DCC: file transfers and direct chats (dcc.py, dcc_choices.py) ----
@@ -1697,6 +1704,9 @@ class SettingsDialog(wx.Dialog):
                 self.offer_download_box.GetValue()
                 if self.offer_download_box
                 else self.original.offer_download
+            ),
+            development_updates=(
+                self.development_box.GetValue() if self.development_box else self.original.development_updates
             ),
             sound_pack=self.pack_values[max(self.pack_choice.GetSelection(), 0)],
             event_sounds=self.chosen_sounds,

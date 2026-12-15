@@ -402,6 +402,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.40: stable and development versions
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. A Privacy tab choice, off at first, looks for development versions as well as stable ones. /update stable and /update development choose for one check. Development versions go in one GitHub pre-release with the tag "development".
+
+**Your checklist:** in the CHANGELOG, version 9.40.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

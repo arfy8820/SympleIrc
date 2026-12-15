@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.40
+
+- You can choose to hear about development versions, which are newer but less
+  tested. Tick "Look for development versions too" on the Privacy tab of
+  settings. It is off at first, so you hear about stable versions only.
+- /update stable and /update development choose for one check only.
+
 ## NEW IN 9.39
 
 - On macOS, /update can now download the new version for your Mac, check it

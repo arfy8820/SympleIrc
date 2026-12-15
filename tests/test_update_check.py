@@ -7,6 +7,7 @@ import runpy
 import sys
 import tempfile
 import unittest
+import urllib.error
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -71,7 +72,7 @@ class PretendAddressCase(WindowTestCase):
         patcher = mock.patch.object(app_info, "UPDATE_ADDRESS", ADDRESS)
         patcher.start()
         self.addCleanup(patcher.stop)
-        self.answer = "2.0"
+        self.answer = app_info.VERSION
         self.asked = []
         self.time = NOON
         updates = self.frame.updates
@@ -124,6 +125,106 @@ class UpdateCommandTests(PretendAddressCase):
     def test_off_never_asks_by_itself(self):
         self.frame.updates.look()
         self.assertEqual(self.asked, [], "the checkbox is off at first")
+
+
+class StableAndDevelopmentTests(PretendAddressCase):
+    """Release 9.40: development versions, only if you choose them."""
+
+    def setUp(self):
+        super().setUp()
+        self.development: str | Exception = "99.2.1"
+        self.frame.updates.fetch = self.fetch_either
+
+    def fetch_either(self, address):
+        if address != app_info.DEVELOPMENT_ADDRESS:
+            return self.fetch(address)
+        self.asked.append(address)
+        if isinstance(self.development, Exception):
+            raise self.development
+        return self.development
+
+    def choose(self, **changes):
+        self.frame.settings = replace(self.frame.settings, **changes)
+
+    def test_only_stable_at_first(self):
+        self.assertFalse(DEFAULT_SETTINGS.development_updates)
+        self.frame.commands.handle("/update")
+        self.assertIn("You have the newest version", self.said())
+        self.assertEqual(self.asked, [ADDRESS])
+
+    def test_the_setting_looks_for_both(self):
+        self.choose(development_updates=True)
+        self.frame.commands.handle("/update")
+        self.assertIn("Development version 99.2.1 of Simple IRC Client is out", self.said())
+        self.assertIn(app_info.DEVELOPMENT_PAGE, self.said())
+        self.assertEqual(self.asked, [ADDRESS, app_info.DEVELOPMENT_ADDRESS])
+
+    def test_the_command_chooses_for_one_check(self):
+        for word in ("development", "dev", " Development "):
+            self.frame.commands.handle(f"/update {word}")
+            self.assertIn("Development version 99.2.1", self.said())
+        self.assertFalse(self.frame.settings.development_updates, "not changed")
+        self.choose(development_updates=True)
+        self.asked.clear()
+        self.frame.commands.handle("/update stable")
+        self.assertIn("You have the newest version", self.said())
+        self.assertEqual(self.asked, [ADDRESS])
+
+    def test_another_word_asks_nothing(self):
+        self.frame.commands.handle("/update banana")
+        self.assertIn(update_check.USAGE, self.said())
+        self.assertEqual(self.asked, [])
+
+    def test_a_newer_stable_version_wins(self):
+        for stable in ("99.3", "99.2.1"):
+            self.answer = stable
+            self.frame.commands.handle("/update development")
+            self.assertTrue(self.said().startswith(f"Version {stable} of Simple IRC Client is out"))
+
+    def test_no_development_version_still_checks_stable(self):
+        self.answer = "99.1"
+        missing = urllib.error.HTTPError(ADDRESS, 404, "Not Found", None, None)  # pyright: ignore[reportArgumentType]
+        for problem, words in (
+            (missing, update_check.NO_DEVELOPMENT),
+            (OSError("no internet"), "Could not check for a development version: no internet."),
+            ("<html>", "Could not check for a development version: no version number."),
+        ):
+            self.development = problem
+            self.frame.commands.handle("/update development")
+            self.assertIn("Version 99.1 of Simple IRC Client is out", self.said())
+            self.assertIn(words, self.speaker.spoken[-2])
+
+    def test_the_daily_check_follows_the_setting(self):
+        self.choose(check_updates=True, development_updates=True)
+        self.development = OSError("no internet")
+        before = len(self.speaker.spoken)
+        self.frame.updates.look()
+        settle()
+        self.assertEqual(self.speaker.spoken[before:], [], "quiet when there is nothing to say")
+        self.development = "99.2.1"
+        self.time = NOON + timedelta(days=1)
+        self.frame.updates.look()
+        self.assertIn("Development version 99.2.1", self.said())
+        self.choose(development_updates=False)
+        self.asked.clear()
+        self.time = NOON + timedelta(days=2)
+        self.frame.updates.look()
+        self.assertEqual(self.asked, [ADDRESS])
+
+    def test_going_back_to_stable_says_yours_is_newer(self):
+        self.answer = "1.0"
+        self.frame.commands.handle("/update stable")
+        self.assertIn("which is newer than the newest one out, 1.0.", self.said())
+
+    def test_it_is_downloaded_from_the_development_release(self):
+        self.choose(offer_download=True)
+        with (
+            mock.patch.object(update_check, "CAN_INSTALL", True),
+            mock.patch.object(self.frame.updates, "offer") as offer,
+        ):
+            self.frame.commands.handle("/update development")
+            settle()
+        offer.assert_called_once_with(app_info.DEVELOPMENT_ADDRESS, "99.2.1")
 
 
 class DailyCheckTests(WindowTestCase):
@@ -201,6 +302,11 @@ class PrivacyTabTests(unittest.TestCase):
         check_labels(self, dialog)
         box.SetValue(True)
         self.assertTrue(dialog.get_settings().check_updates)
+        development = dialog.development_box
+        assert development is not None
+        self.assertFalse(development.GetValue(), "off at first")
+        development.SetValue(True)
+        self.assertTrue(dialog.get_settings().development_updates)
 
 
 class GitHubAddressTests(unittest.TestCase):
@@ -431,6 +537,11 @@ class OfferDownloadTests(PretendAddressCase):
             page = f"https://github.com/{owner}/SympleIrc/releases/latest"
             self.assertEqual(info["UPDATE_PAGE"], page)
             self.assertEqual(info["UPDATE_ADDRESS"], f"{page}/download/latest-version.txt")
+            releases = f"https://github.com/{owner}/SympleIrc/releases"
+            self.assertEqual(info["DEVELOPMENT_PAGE"], f"{releases}/tag/development")
+            self.assertEqual(
+                info["DEVELOPMENT_ADDRESS"], f"{releases}/download/development/latest-version.txt"
+            )
 
     def test_no_says_not_downloaded(self):
         with mock.patch("wx.MessageBox", return_value=wx.NO):

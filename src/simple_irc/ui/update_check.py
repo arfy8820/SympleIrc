@@ -24,6 +24,12 @@ downloaded. The daily check never offers; only /update, which you typed.
 Release 9.39, from arfy8820: the same on macOS, with the zip for this Mac's kind
 of processor. mac_update.py puts the new app in place once this copy has closed.
 
+Release 9.40: stable or development. Stable versions are the finished releases, and
+the only ones looked for at first. With "Look for development versions too" on the
+Privacy tab, DEVELOPMENT_ADDRESS is asked as well, and the newer of the two is the one
+you hear about, so a finished release is never missed. /update stable and /update
+development choose for one check only.
+
 Until UPDATE_ADDRESS is filled in, there is nothing to ask: the checkbox is not
 shown, and /update says so. Only an https address is ever asked, the answer may
 be at most MAX_ANSWER bytes, and nothing about you is sent beyond the program's
@@ -40,6 +46,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -77,6 +84,8 @@ LOOK_FOR_BEGUN = 250  # milliseconds between looks
 
 NO_ADDRESS = "This copy of the program has no address to check for a new version at."
 CHECKING = "Checking for a new version."
+USAGE = "Type /update, /update stable, or /update development."
+NO_DEVELOPMENT = "There is no development version out at the moment."
 WAITING = "The update is waiting for Windows to let it begin."
 VERSION_PATTERN = re.compile(r"\d{1,4}(?:\.\d{1,4}){0,3}")
 
@@ -209,7 +218,12 @@ def save_state(asked: datetime | None, told: str, path: Path | None = None) -> N
         log.warning("Could not save when the update check last asked: %s", error)
 
 
-def describe_new(latest: str) -> str:
+def describe_new(latest: str, development: bool = False) -> str:
+    if development:
+        return (
+            f"Development version {latest} of Simple IRC Client is out; you have {app_info.VERSION}. "
+            f"It is less tested than a stable version. It is at {app_info.DEVELOPMENT_PAGE}."
+        )
     page = f" It is at {app_info.UPDATE_PAGE}." if app_info.UPDATE_PAGE else ""
     return f"Version {latest} of Simple IRC Client is out; you have {app_info.VERSION}.{page}"
 
@@ -244,10 +258,15 @@ class UpdateCheck:
         asked, _ = load_state()
         now = self.now()
         if asked is None or asked > now or now - asked >= CHECK_EVERY:
-            self.ask(by_hand=False)
+            self.ask(by_hand=False, development=self.frame.settings.development_updates)
 
     def command(self, argument: str = "") -> None:
-        """/update: ask now, even with the checkbox off, as you asked."""
+        """/update: ask now, even with the checkbox off, as you asked. With stable or
+        development (or dev), that kind this once, whatever the Privacy tab says."""
+        kind = argument.strip().lower()
+        if kind not in ("", "stable", "development", "dev"):
+            self.frame.add_message(USAGE, speak=True)
+            return
         if not app_info.UPDATE_ADDRESS:
             self.frame.add_message(NO_ADDRESS, speak=True)
             return
@@ -255,18 +274,38 @@ class UpdateCheck:
             self.frame.add_message(WAITING, speak=True)
             return
         self.frame.add_message(CHECKING, speak=True)
-        self.ask(by_hand=True)
+        development = self.frame.settings.development_updates if not kind else kind != "stable"
+        self.ask(by_hand=True, development=development)
 
-    def ask(self, by_hand: bool) -> None:
+    def ask(self, by_hand: bool, development: bool) -> None:
         with self.lock:
             if self.busy:
                 return
             self.busy = True
         address = app_info.UPDATE_ADDRESS
-        self.run(lambda: self.answer(address, by_hand))
+        newer = app_info.DEVELOPMENT_ADDRESS if development else ""
+        self.run(lambda: self.answer(address, by_hand, newer))
 
-    def answer(self, address: str, by_hand: bool) -> None:
-        """Runs in the background: asks, and says what it found."""
+    def find_development(self, address: str, by_hand: bool) -> tuple[int, ...] | None:
+        """The development version out now, if any. Not finding one never stops the
+        stable check."""
+        problem = NO_DEVELOPMENT
+        try:
+            found = parse_version(self.fetch(address))
+            if found is not None:
+                return found
+            problem = "Could not check for a development version: no version number."
+        except (OSError, ValueError) as error:
+            if not (isinstance(error, urllib.error.HTTPError) and error.code == 404):
+                problem = f"Could not check for a development version: {error}."
+        log.info("%s", problem)
+        if by_hand:
+            self.frame.add_message(problem, speak=True)
+        return None
+
+    def answer(self, address: str, by_hand: bool, development_address: str = "") -> None:
+        """Runs in the background: asks, and says what it found. With development_address,
+        the newer of the stable and the development version counts."""
         try:
             try:
                 text = self.fetch(address)
@@ -285,14 +324,24 @@ class UpdateCheck:
                         "Could not check for a new version: no version number.", speak=True
                     )
                 return
+            development = False
+            if development_address:
+                found = self.find_development(development_address, by_hand)
+                if found is not None and is_newer(found, latest):
+                    latest, address, development = found, development_address, True
             number = ".".join(str(part) for part in latest)
             current = parse_version(app_info.VERSION) or ()
             if is_newer(latest, current):
                 if by_hand or number != told:
-                    self.frame.add_message(describe_new(number), speak=True)
+                    self.frame.add_message(describe_new(number, development), speak=True)
                     save_state(self.now(), number)
                 if by_hand and CAN_INSTALL and self.frame.settings.offer_download:
                     wx.CallAfter(self.offer, address, number)
+            elif by_hand and is_newer(current, latest):
+                self.frame.add_message(
+                    f"You have version {app_info.VERSION}, which is newer than the newest one out, {number}.",
+                    speak=True,
+                )
             elif by_hand:
                 self.frame.add_message(f"You have the newest version, {app_info.VERSION}.", speak=True)
         finally:

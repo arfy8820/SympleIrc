@@ -394,6 +394,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/emoji", "Find an emoji by name and put it in the typing box"),
     ("/emoji ...", "Put the emoji that best matches a word in the typing box, such as /emoji smile"),
     ("/update", "Check whether a new version is out"),
+    ("/update stable", "Check for a new stable version only"),
+    ("/update development", "Check for a new development version too, newer but less tested"),
     ("/register", "Register your nickname with NickServ, or the server itself"),
     ("/verify ...", "Finish registering, with the code the server sent"),
     ("/quit", "Quit the program"),

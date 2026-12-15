@@ -214,6 +214,7 @@ class Settings:
     read_markers: bool = False  # share where you have read up to with your other devices
     check_updates: bool = False  # once a day, ask whether a new version is out (update_check.py)
     offer_download: bool = False  # /update offers to download a new version's installer (release 9.37)
+    development_updates: bool = False  # look for development versions too (release 9.40)
     whois_window: bool = False  # /whois and Control+Shift+W answer in the who-is window (release 2.4)
     sound_pack: str = ""
     event_sounds: tuple[tuple[str, str], ...] = ()

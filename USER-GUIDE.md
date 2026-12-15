@@ -2022,6 +2022,15 @@ tab you are on.
                             On macOS it works the same way, with a zip of the
                             app for your Mac from arfy8820's GitHub page, and
                             the app is replaced once it has closed.
+                            "Look for development versions too" (Alt+V), off at
+                            first: stable versions are finished and tested;
+                            development versions are newer, but less tested.
+                            With it on, the daily check and /update look for
+                            both, and tell you about the newer one. /update
+                            stable and /update development choose for one check
+                            only, whatever the setting says. To go back from a
+                            development version, turn this off: you hear about
+                            the next stable version once it is newer than yours.
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at
                             first: see PRIVACY
