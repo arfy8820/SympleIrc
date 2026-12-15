@@ -27,6 +27,28 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.34
+
+- With separate windows as tabs, the cursor really stays in the typing box
+  now when you switch windows or a new chat opens. 9.28 missed one way
+  Windows moved it.
+
+## NEW IN 9.33
+
+- "Always hide these, in every channel" on the Speech details tab (Alt+3):
+  tick joins, leaves, quits or nickname changes to hide them everywhere.
+
+## NEW IN 9.32
+
+- "Joins, leaves and nickname changes in every channel" on the Speech
+  details tab (Alt+9): all, only people who talked recently, or none.
+  Control+E still chooses for one channel.
+
+## NEW IN 9.31
+
+- Quick operator commands: /op, /deop, /voice, /devoice, /unban, /kickban
+  (ban and kick in one go, with a reason) and /quiet and /unquiet.
+
 ## NEW IN 9.30
 
 - /soundwords, Control+Shift+8, or "Sounds as words on or off" on the File

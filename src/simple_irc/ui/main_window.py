@@ -671,10 +671,12 @@ class MainFrame(wx.Frame):
 
     def set_window_tabs(self, labels: list[str], chosen: int) -> None:
         """Bring the tabs up to date, changing only what changed, without it counting as
-        choosing a window. On Windows, changing the tab moves the cursor onto the tabs by
-        itself; the cursor goes back where you were, such as the typing box (9.28)."""
+        choosing a window. On Windows, changing the tab moves the cursor onto the tabs, or
+        onto the tab's empty page, by itself; the cursor goes back where you were, such as
+        the typing box (9.28, and the page too since 9.34)."""
         tabs = self.window_tabs
         before = wx.Window.FindFocus()
+        was_on_tabs = self.on_window_tabs(before)
         self.window_tabs_syncing = True
         try:
             if tabs.GetPageCount() != len(labels):
@@ -689,8 +691,13 @@ class MainFrame(wx.Frame):
                 tabs.ChangeSelection(chosen)
         finally:
             self.window_tabs_syncing = False
-        if before is not None and before is not tabs and wx.Window.FindFocus() is tabs:
+        if before is not None and not was_on_tabs and self.on_window_tabs(wx.Window.FindFocus()):
             before.SetFocus()
+
+    def on_window_tabs(self, window: wx.Window | None) -> bool:
+        """Whether window is the Windows tabs, or one of their empty pages."""
+        tabs = self.window_tabs
+        return window is not None and (window is tabs or window.GetParent() is tabs)
 
     # ---- release 9.15: the cursor goes to the typing box, if you chose that ----
 
@@ -893,7 +900,8 @@ class MainFrame(wx.Frame):
     def set_channel_noise(self, server: str, place: str, mode: str) -> bool:
         """Choose which joins, leaves and nickname changes one channel shows (release 2.6),
         and save it. Returns True if it was saved."""
-        noise = with_place_speech(self.settings.channel_noise, server, place, mode)
+        default = self.settings.noise_default  # release 9.32: the same as every channel is not kept
+        noise = with_place_speech(self.settings.channel_noise, server, place, mode, default)
         self.settings = replace(self.settings, channel_noise=noise)
         return save_settings(self.settings)
 

@@ -10,7 +10,11 @@ shown in the messages or spoken.
 
 In a channel not on "all", a netsplit (two servers losing touch, and everyone
 on the far side leaving at once, with the two servers' names as the reason)
-becomes one line, "Netsplit: 43 people left", and their coming back another."""
+becomes one line, "Netsplit: 43 people left", and their coming back another.
+
+Release 9.32: "Joins, leaves and nickname changes in every channel" on the Speech details tab
+is what a channel with no choice of its own shows. Release 9.33: each kind, joins, leaves,
+quits and nickname changes, can be hidden in every channel."""
 
 from __future__ import annotations
 
@@ -60,7 +64,7 @@ class ChannelNoise:
         for server, where, mode in self.conn.frame.settings.channel_noise:
             if (server, where) == key:
                 return mode
-        return "all"
+        return self.conn.frame.settings.noise_default  # release 9.32
 
     def talked(self, channel: str, nick: str) -> None:
         self.spoke.setdefault(irc_lower(channel), {})[irc_lower(nick)] = self.clock()
@@ -75,14 +79,22 @@ class ChannelNoise:
         when = self.spoke.get(irc_lower(channel), {}).get(irc_lower(nick))
         return when is not None and self.clock() - when < RECENT_SECONDS
 
-    def hides(self, channel: str, nick: str) -> bool:
+    def kind_hidden(self, kind: str) -> bool:
+        """Release 9.33: whether you hid this kind of line, such as "join", in every channel."""
+        return bool(kind) and kind in self.conn.frame.settings.noise_hidden
+
+    def hides(self, channel: str, nick: str, kind: str = "") -> bool:
         """Whether a join, leave or nickname change by nick in channel is hidden."""
+        if self.kind_hidden(kind):
+            return True
         mode = self.mode(channel)
         return mode == "none" or (mode == "recent" and not self.talked_recently(channel, nick))
 
-    def hides_everywhere(self, channels: Iterable[str], nick: str) -> bool:
+    def hides_everywhere(self, channels: Iterable[str], nick: str, kind: str = "") -> bool:
         """For a quit or nickname change, which has no one channel: hidden only if
         every channel of yours they were in hides it."""
+        if self.kind_hidden(kind):
+            return True
         channels = list(channels)
         return bool(channels) and all(self.hides(channel, nick) for channel in channels)
 

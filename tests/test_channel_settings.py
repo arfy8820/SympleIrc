@@ -128,6 +128,44 @@ class GatheringTests(unittest.TestCase):
         self.conn.commands.handle("ban", "#other *!*@bad.example")
         self.assertEqual(self.conn.sent, ["MODE #test +b bob!*@*", "MODE #other +b *!*@bad.example"])
 
+    def test_quick_operator_commands(self):
+        """Release 9.31: /op, /deop, /voice, /devoice, /unban, /quiet, /unquiet and /kickban."""
+        handle = self.conn.commands.handle
+        handle("op", "bob alice")
+        handle("deop", "#other bob")
+        handle("voice", "bob")
+        handle("devoice", "bob")
+        handle("unban", "bob")
+        handle("quiet", "*!*@bad.example")
+        handle("unquiet", "bob")
+        handle("kickban", "bob go away")
+        handle("kickban", "#other carol")
+        self.assertEqual(
+            self.conn.sent,
+            [
+                "MODE #test +o bob",
+                "MODE #test +o alice",
+                "MODE #other -o bob",
+                "MODE #test +v bob",
+                "MODE #test -v bob",
+                "MODE #test -b bob!*@*",
+                "MODE #test +q *!*@bad.example",
+                "MODE #test -q bob!*@*",
+                "MODE #test +b bob!*@*",
+                "KICK #test bob :go away",
+                "MODE #other +b carol!*@*",
+                "KICK #other carol",
+            ],
+        )
+
+    def test_quick_operator_commands_need_a_name(self):
+        self.conn.commands.handle("op", "")
+        self.conn.commands.handle("kickban", "#test")
+        self.assertEqual(self.conn.sent, [])
+        texts = [m.text for m in self.conn.frame.messages]
+        self.assertTrue(any(t.startswith("Usage: /op name") for t in texts))
+        self.assertTrue(any(t.startswith("Usage: /kickban name") for t in texts))
+
 
 class WindowTests(unittest.TestCase):
     def test_labels_and_not_operator(self):

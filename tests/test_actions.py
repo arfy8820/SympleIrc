@@ -137,7 +137,7 @@ class SectionTests(unittest.TestCase):
         check_labels(self, self.dialog)
         sections = self.sections()
         self.assertEqual(len(sections), len(SECTIONS))
-        self.assertEqual(self.tree.GetItemText(sections[0]), "Channels, 35")
+        self.assertEqual(self.tree.GetItemText(sections[0]), "Channels, 43")
         self.assertFalse(any(self.tree.IsExpanded(item) for item in sections))
         self.assertEqual(self.tree.GetSelection(), sections[0])
         self.assertIn(f"in {len(SECTIONS)} sections", self.dialog.list_label.GetLabel())

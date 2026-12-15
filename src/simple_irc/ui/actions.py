@@ -290,6 +290,14 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/bouncer", "The networks on a soju bouncer; /bouncer add name adds one"),
     ("/channelsettings", "The channel's settings: topic, modes and bans"),
     ("/ban ...", "Ban someone from the channel, if you are an operator"),
+    ("/op ...", "Make someone an operator in this channel"),
+    ("/deop ...", "Take someone's operator rank away"),
+    ("/voice ...", "Give someone voice in this channel"),
+    ("/devoice ...", "Take someone's voice away"),
+    ("/unban ...", "Take a ban away"),
+    ("/kickban ...", "Ban someone and kick them, with a reason if you like"),
+    ("/quiet ...", "Stop someone talking in this channel, without kicking them"),
+    ("/unquiet ...", "Let someone you quieted talk again"),
     ("/addline", "Keep this line, to send with the next ones"),
     ("/channelnoise next", "Show all, some or none of the joins and leaves in this channel"),
     ("/channelnoise", "Say which joins and leaves this channel shows"),
@@ -397,6 +405,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Channels",
         "join part close channel channels list rejoin topic topicwho oldtopic topics invite kick ban mode "
+        "op deop voice devoice unban kickban quiet unquiet "
         "ops channelsettings channelnoise channelsound channelwords channelvoice channelnote history "
         "follow joined busiest quietest active created closeall",
     ),

@@ -185,3 +185,61 @@ class CommandTests(WindowTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveryChannelTests(unittest.TestCase):
+    """Release 9.32: one choice for every channel; a channel's own choice wins."""
+
+    def test_off_at_first(self):
+        from simple_irc.settings.settings_store import DEFAULT_SETTINGS
+
+        self.assertEqual(DEFAULT_SETTINGS.noise_default, "all")
+        self.assertEqual(DEFAULT_SETTINGS.noise_hidden, ())
+
+    def test_every_channel_hides(self):
+        conn = registered(make_connection(FakeFrame(noise_default="none")), ("#test",))
+        conn.handle_line(":bob!u@h JOIN #test")
+        conn.handle_line(":bob!u@h PART #test")
+        self.assertEqual(shown(conn), [])
+        self.assertEqual(conn.noise.mode("#test"), "none")
+
+    def test_a_channel_of_its_own_shows_all(self):
+        frame = FakeFrame(noise_default="none", channel_noise=(("test0001", "#test", "all"),))
+        conn = registered(make_connection(frame), ("#test",))
+        conn.handle_line(":bob!u@h JOIN #test")
+        self.assertEqual(shown(conn), ["bob joined #test."])
+
+    def test_saving_keeps_all_when_the_rest_hide(self):
+        from simple_irc.settings.settings_store import settings_from_data, with_place_speech
+
+        self.assertEqual(with_place_speech((), "s1", "#a", "all", "none"), (("s1", "#a", "all"),))
+        self.assertEqual(with_place_speech((("s1", "#a", "all"),), "s1", "#a", "none", "none"), ())
+        loaded = settings_from_data(
+            {"noise_default": "none", "channel_noise": [["s1", "#a", "all"]], "noise_hidden": ["quit", "x"]}
+        )
+        self.assertEqual(loaded.noise_default, "none")
+        self.assertEqual(loaded.channel_noise, (("s1", "#a", "all"),))
+        self.assertEqual(loaded.noise_hidden, ("quit",))
+        self.assertEqual(settings_from_data({"noise_default": "loud"}).noise_default, "all")
+
+
+class HiddenKindsTests(unittest.TestCase):
+    """Release 9.33: joins, leaves, quits or nickname changes hidden in every channel."""
+
+    def test_each_kind(self):
+        frame = FakeFrame(noise_hidden=("join", "quit"))
+        conn = registered(make_connection(frame), ("#test",))
+        conn.handle_line(":bob!u@h JOIN #test")
+        conn.handle_line(":bob!u@h NICK robert")
+        conn.handle_line(":robert!u@h PART #test")
+        conn.handle_line(":carol!u@h JOIN #test")
+        conn.handle_line(":carol!u@h QUIT :bye")
+        self.assertEqual(shown(conn), ["bob is now known as robert.", "robert left #test."])
+        self.assertEqual(hidden(conn), ["bob joined #test.", "carol joined #test.", "carol quit."])
+
+    def test_nickname_changes_and_leaves(self):
+        conn = registered(make_connection(FakeFrame(noise_hidden=("leave", "nick"))), ("#test",))
+        conn.handle_line(":bob!u@h JOIN #test")
+        conn.handle_line(":bob!u@h NICK robert")
+        conn.handle_line(":robert!u@h PART #test")
+        self.assertEqual(shown(conn), ["bob joined #test."])

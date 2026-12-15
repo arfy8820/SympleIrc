@@ -39,6 +39,8 @@ from simple_irc.settings.settings_store import (
     DEFAULT_PROFILE,
     MAX_AWAY_MINUTES,
     MAX_NOTIFY,
+    NOISE_KINDS,
+    NOISE_MODES,
     TEXT_COLOURS,
     TYPING_NAMES,
     ServerProfile,
@@ -267,6 +269,25 @@ class SettingsDialog(wx.Dialog):
             "Say which channel a private message is abo&ut, when the sender's program says (IRCv3)",
             settings.channel_context,
         )
+        # Release 9.32: joins and leaves in every channel; Control+E still chooses for one.
+        self.noise_label = wx.StaticText(
+            page, label="Joins, leaves and nickname changes in every channel (Control+E for one) (&9)"
+        )
+        self.noise_choice = wx.Choice(
+            page,
+            choices=["All of them", "Only people who talked in the last 10 minutes", "None"],
+            name="Joins, leaves and nickname changes in every channel",
+        )
+        self.noise_choice.SetSelection(NOISE_MODES.index(settings.noise_default))
+        # Release 9.33: each kind hidden everywhere, whatever the channel shows.
+        self.hidden_label = wx.StaticText(page, label="Always hide these, in every channel (&3)")
+        self.hidden_list = wx.CheckListBox(
+            page,
+            choices=["Joins", "Leaves", "Quits", "Nickname changes"],
+            name="Always hide these, in every channel",
+        )
+        for index, kind in enumerate(NOISE_KINDS):
+            self.hidden_list.Check(index, kind in settings.noise_hidden)
         self.join_count_box = self.check(
             page, "Say how many people are in a channel when I &join it", settings.join_count
         )
@@ -737,6 +758,10 @@ class SettingsDialog(wx.Dialog):
                     self.move_counts_box,
                     self.place_once_box,
                     self.join_count_box,
+                    self.noise_label,
+                    self.noise_choice,
+                    self.hidden_label,
+                    self.hidden_list,
                     self.topic_on_move_box,
                     self.note_on_join_box,
                     self.name_once_box,
@@ -1605,6 +1630,8 @@ class SettingsDialog(wx.Dialog):
             mark_bots=self.bots_box.GetValue(),
             channel_context=self.context_box.GetValue(),
             join_count=self.join_count_box.GetValue(),
+            noise_default=NOISE_MODES[max(0, self.noise_choice.GetSelection())],
+            noise_hidden=tuple(k for i, k in enumerate(NOISE_KINDS) if self.hidden_list.IsChecked(i)),
             topic_on_move=self.topic_on_move_box.GetValue(),
             history_per_place=self.typed_history_box.GetValue(),
             keep_typed=self.keep_typed_box.GetValue(),
