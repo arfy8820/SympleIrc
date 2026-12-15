@@ -97,7 +97,7 @@ from simple_irc.ui.scripts_support import Scripting
 from simple_irc.ui.servers_support import ServerList
 from simple_irc.ui.settings_dialog import SettingsDialog
 from simple_irc.ui.shortcuts import Shortcuts
-from simple_irc.ui.sound_support import SoundChoices
+from simple_irc.ui.sound_support import SoundChoices, own_sounds_note
 from simple_irc.ui.spelling import Spelling
 from simple_irc.ui.time_tools import HourChime, Pomodoro
 from simple_irc.ui.topic_count_stopwatch import Stopwatch
@@ -1040,6 +1040,10 @@ class MainFrame(wx.Frame):
                 self.add_message("Settings saved.", speak=True)
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
+            if self.settings.sound_pack != old.sound_pack:  # release 9.29, if you chose that
+                note = own_sounds_note(self.settings).strip()
+                if note:
+                    self.add_message(note, speak=True)
             self.use_settings(old, friends_before)
         else:
             restore = dialog.restore_requested  # the Restore button (release 2.10)

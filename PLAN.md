@@ -326,6 +326,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.29: which sounds keep their own choice
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. People leaving still beeped after you imported a pack, because that sound had its own choice, Standard. "Tell me which sounds keep their own choice when I change the sound pack" (Sounds tab, Alt+T), off at first, names them whenever you change pack.
+
+**Your checklist:** in the CHANGELOG, version 9.29.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

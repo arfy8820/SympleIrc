@@ -27,6 +27,14 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.29
+
+- "Tell me which sounds keep their own choice when I change the sound pack"
+  on the Sounds tab (Alt+T), off at first. A sound you chose on its own, such
+  as Standard for people leaving, keeps playing whatever the pack is; this
+  names those sounds when you change pack, and says how to make one follow
+  the pack.
+
 ## NEW IN 9.28
 
 - With separate windows shown as tabs, the cursor no longer jumps onto the

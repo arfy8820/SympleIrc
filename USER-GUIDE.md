@@ -1778,6 +1778,12 @@ until then an action plays the message sound, as before. Since version 5.0
 there is typing.wav, the click for someone starting to type. A pack
 can also be a zip file put in the sounds folder; it is unpacked for you.
 
+A sound you chose on its own, such as Standard for people leaving (one press
+of F8 does that), keeps playing whatever pack you change to. /sound leave pack
+makes it follow the pack again. "Tell me which sounds keep their own choice
+when I change the sound pack" (Sounds tab, Alt+T), off at first, names them
+each time you change pack, with F6, /soundpack or settings.
+
     Alt+Shift+O             sounds off for 30 minutes, or back on (/soundsoff;
                             /soundsoff 10m for 10 minutes); they come back
                             by themselves

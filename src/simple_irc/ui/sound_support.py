@@ -34,11 +34,29 @@ from simple_irc.ui import sounds
 from simple_irc.ui.desktop import open_folder
 
 if TYPE_CHECKING:
+    from simple_irc.settings.settings_store import Settings
     from simple_irc.ui.main_window import MainFrame
 
 NOT_SAVED = " This could not be saved."
 FILE_NAMES = ", ".join(event + ".wav" for event in EVENTS)
 EVENT_LIST = ", ".join(EVENTS[:-1]) + " or " + EVENTS[-1]
+
+
+def own_sounds_note(settings: Settings) -> str:
+    """Release 9.29: the sounds that keep their own choice, not the pack's, said after
+    changing the pack if you chose that. Empty if none do, or it is off."""
+    if not settings.pack_own_sounds:
+        return ""
+    chosen = dict(settings.event_sounds)
+    own = [event for event in EVENTS if chosen.get(event)]
+    if not own:
+        return ""
+    listed = "; ".join(f"{SPOKEN[event]}, {shown(chosen[event])}" for event in own)
+    if len(own) == 1:
+        how = f"/sound {own[0]} pack makes it follow the pack."
+    else:
+        how = "/sound and its name, then pack, makes one follow the pack."
+    return f" These keep their own choice, not the pack's: {listed}. {how}"
 
 
 class SoundChoices:
@@ -108,7 +126,8 @@ class SoundChoices:
                 return
             new = found
         saved = self.frame.set_sound_choices(sound_pack=new)
-        self.say(f"Sound pack: {shown(new)}.{self.off_note()}" + ("" if saved else NOT_SAVED))
+        note = own_sounds_note(self.frame.settings)
+        self.say(f"Sound pack: {shown(new)}.{self.off_note()}{note}" + ("" if saved else NOT_SAVED))
         sample = next((e for e in EVENTS if sounds.pack_file(new, e)), "join")
         self.frame.play_sound(sample)
 

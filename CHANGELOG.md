@@ -491,16 +491,32 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.29: which sounds keep their own choice
+
+- You found that people leaving still beeped after you imported the arfy pack. A sound you chose on its own, such as Standard for leaving (one press of F8 does that), keeps playing whatever the pack is.
+- **"Tell me which sounds keep their own choice when I change the sound pack"** (Sounds tab, Alt+T), off at first. With it ticked, changing pack with F6, /soundpack or settings also says, for example, "These keep their own choice, not the pack's: Leave sound, Standard. /sound leave pack makes it follow the pack."
+- For the project: update_prs.py brings open pull requests up to date after every push to main and every release.
+
+**Your checklist**
+
+- [x] Sounds tab: Alt+T reaches "Tell me which sounds keep their own choice", unticked.
+- [x] Unticked, F6 says only the new pack, as before.
+- [x] Tick it and OK. Press F8 once, so leaving has its own sound, then F6: it also says the leave sound keeps its own choice, and how to make it follow the pack.
+- [x] Type /sound leave pack, then F6 again: it says only the new pack.
+- [x] /whatsnew says what is new in 9.29.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.28, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.29, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.28 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.29 you have, braille included.
 
-## Quick reference for version 9.28
+## Quick reference for version 9.29
 
 ### Keys
 

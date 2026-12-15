@@ -167,6 +167,30 @@ class SoundCommandTests(WindowTestCase):
         self.assertIn("no sound pack called Gone", self.typed("/soundpack Gone"))
         self.assertEqual(self.typed("/soundpack standard"), "Sound pack: Standard.")
 
+    def test_own_choices_not_said_at_first(self):
+        """Release 9.29: off at first, the pack change is said as before."""
+        make_pack("Retro", "leave")
+        self.frame.settings = replace(self.frame.settings, event_sounds=(("leave", "standard"),))
+        self.assertEqual(self.typed("/soundpack retro"), "Sound pack: Retro.")
+
+    def test_own_choices_said_when_chosen(self):
+        make_pack("Retro", "leave")
+        self.frame.settings = replace(
+            self.frame.settings, pack_own_sounds=True, event_sounds=(("leave", "standard"),)
+        )
+        self.assertEqual(
+            self.typed("/soundpack retro"),
+            "Sound pack: Retro. These keep their own choice, not the pack's: Leave sound, Standard. "
+            "/sound leave pack makes it follow the pack.",
+        )
+        self.frame.settings = replace(
+            self.frame.settings, event_sounds=(("join", "off"), ("leave", "standard"))
+        )
+        said = self.typed("/soundpack standard")
+        self.assertIn("Join sound, Off; Leave sound, Standard. /sound and its name, then pack,", said)
+        self.frame.settings = replace(self.frame.settings, event_sounds=())
+        self.assertEqual(self.typed("/soundpack retro"), "Sound pack: Retro.")
+
     def test_f6_goes_through_the_packs(self):
         make_pack("Birds", "join")
         make_pack("Retro", "leave")

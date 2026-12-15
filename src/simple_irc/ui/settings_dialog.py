@@ -804,6 +804,11 @@ class SettingsDialog(wx.Dialog):
         pack_label = wx.StaticText(page, label="Sound pa&ck")
         self.pack_choice = wx.Choice(page, choices=[shown(v) for v in self.pack_values], name="Sound pack")
         self.pack_choice.SetSelection(index_of(self.pack_values, settings.sound_pack))
+        self.pack_own_box = self.check(  # release 9.29
+            page,
+            "&Tell me which sounds keep their own choice when I change the sound pack",
+            settings.pack_own_sounds,
+        )
         # Release 1.11: the pack's volume, and every event in a list that plays each
         # sound as you move to it, so a pack can be heard before you choose it.
         self.volumes = settings.pack_volumes
@@ -837,6 +842,7 @@ class SettingsDialog(wx.Dialog):
                 self.sound_words_box,
                 pack_label,
                 self.pack_choice,
+                self.pack_own_box,
                 volume_label,
                 self.volume_box,
                 events_label,
@@ -1540,6 +1546,7 @@ class SettingsDialog(wx.Dialog):
             always_label=self.label_box.GetValue(),
             sounds=self.sounds_box.GetValue(),
             sound_words=self.sound_words_box.GetValue(),
+            pack_own_sounds=self.pack_own_box.GetValue(),
             scripts=self.scripts_box.GetValue(),
             review_buffer=self.review_box.GetValue(),
             chat_arrows=self.chat_box.GetValue(),
