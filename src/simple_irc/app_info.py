@@ -2,7 +2,7 @@
 
 import sys
 
-VERSION = "9.41.3"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
+VERSION = "9.42"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
 TITLE = f"Simple IRC Client version {VERSION}"
 
 # The update check (ui/update_check.py). UPDATE_ADDRESS is an https address whose

@@ -403,7 +403,7 @@ Stable versions are ordinary GitHub releases. A development version is numbered
 between them, such as 9.41.3, and is a GitHub pre-release with its own tag, such as
 `v9.41.3`, holding the same files as a stable release. Always mark it as a
 pre-release, or everyone would be told about it as the newest stable version. The
-next stable version must have a higher number, such as 9.42.
+next stable version must have a higher number, such as 9.42 after 9.41.3.
 
 Never delete a published release to replace it: GitHub does not let a tag be used
 again (the repository's releases are immutable). Give the new one a new number. The

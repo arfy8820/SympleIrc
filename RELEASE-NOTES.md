@@ -27,18 +27,7 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
-## NEW IN 9.41.3
-
-- Development versions are found in a new place. Copies from 9.40 to 9.41.2 look
-  in the old place, where there are no more, so get this one from the GitHub page
-  yourself if you want development versions. Stable versions are found as before.
-
-## NEW IN 9.41.2
-
-- /pcuptime says only how long the computer has been on. /pc still says that
-  with its memory and free space.
-
-## NEW IN 9.41.1
+## NEW IN 9.42
 
 - If a server's commands to send after connecting join a channel, you can now
   stay in your usual channel. Tick "Stay in my usual channel when these
@@ -47,6 +36,10 @@ CHANGELOG-ARCHIVE.md, with the source code.
   server too. It is also in the list's Applications key menu, and /copyline.
 - The server's window asks before saving if two of its commands to send after
   connecting are on one line, as the second would not be sent.
+- /pcuptime says only how long the computer has been on. /pc still says that
+  with its memory and free space.
+- If you chose to hear about development versions, they are now looked for in a
+  new place, as the old one could not work. They are still off at first.
 
 ## NEW IN 9.41
 

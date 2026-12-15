@@ -711,7 +711,7 @@ You found that Enter on a name in the people list did nothing, though you had ch
 
 ### Version 9.42: stay in your usual channel, and copy any line
 
-Out first as development version 9.41.1. The stable version will be 9.42.
+The stable version, released on 16 December 2026. It has everything below, which came out first as development versions 9.41.1 to 9.41.3.
 
 IdleRPG's bot seems to take your login only once you are in its channel, so /join goes above the login in the server's commands. But that /join also put you in the IdleRPG channel when the program opened.
 
