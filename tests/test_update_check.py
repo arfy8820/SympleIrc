@@ -3,11 +3,11 @@ with a pretend web address, so nothing is ever asked of the internet. Also the
 installer script, installer.iss."""
 
 import hashlib
+import json
 import runpy
 import sys
 import tempfile
 import unittest
-import urllib.error
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -46,6 +46,34 @@ class VersionTests(unittest.TestCase):
     def test_only_https(self):
         with self.assertRaises(ValueError):
             update_check.fetch("http://example.org/version.txt")
+
+
+def releases(*tags, **changes):
+    """GitHub's list of releases, as it answers: each a pre-release with one of these tags."""
+    return json.dumps(
+        [{"tag_name": tag, "prerelease": True, "draft": False, "body": "Notes", **changes} for tag in tags]
+    ).encode()
+
+
+class NewestDevelopmentTests(unittest.TestCase):
+    """Release 9.41.3: each development version is its own pre-release."""
+
+    def test_the_newest_counts(self):
+        newest = update_check.newest_development
+        self.assertEqual(newest(releases("v9.41.9", "v9.41.10", "v9.40.1")), (9, 41, 10))
+        self.assertEqual(newest(releases("development", "9.50", "v9.41.3", "vnext")), (9, 41, 3))
+
+    def test_others_do_not(self):
+        newest = update_check.newest_development
+        self.assertIsNone(newest(releases("v9.41", prerelease=False)), "a stable version")
+        self.assertIsNone(newest(releases("v9.41.3", draft=True)), "not out yet")
+        self.assertIsNone(newest(b"[]"))
+        self.assertIsNone(newest(b'["v9.41.3", {}]'))
+
+    def test_not_a_list(self):
+        for wrong in (b"<html>", b'{"message": "Not Found"}', b""):
+            with self.assertRaises(ValueError):
+                update_check.newest_development(wrong)
 
 
 class StateFileTests(unittest.TestCase):
@@ -132,12 +160,11 @@ class StableAndDevelopmentTests(PretendAddressCase):
 
     def setUp(self):
         super().setUp()
-        self.development: str | Exception = "99.2.1"
-        self.frame.updates.fetch = self.fetch_either
+        self.development: bytes | Exception = releases("v99.2.1")
+        self.frame.updates.fetch_bytes = self.fetch_releases
 
-    def fetch_either(self, address):
-        if address != app_info.DEVELOPMENT_ADDRESS:
-            return self.fetch(address)
+    def fetch_releases(self, address, limit):
+        self.assertEqual(address, app_info.DEVELOPMENT_ADDRESS)
         self.asked.append(address)
         if isinstance(self.development, Exception):
             raise self.development
@@ -156,7 +183,7 @@ class StableAndDevelopmentTests(PretendAddressCase):
         self.choose(development_updates=True)
         self.frame.commands.handle("/update")
         self.assertIn("Development version 99.2.1 of Simple IRC Client is out", self.said())
-        self.assertIn(app_info.DEVELOPMENT_PAGE, self.said())
+        self.assertIn("/releases/tag/v99.2.1.", self.said())
         self.assertEqual(self.asked, [ADDRESS, app_info.DEVELOPMENT_ADDRESS])
 
     def test_the_command_chooses_for_one_check(self):
@@ -183,11 +210,10 @@ class StableAndDevelopmentTests(PretendAddressCase):
 
     def test_no_development_version_still_checks_stable(self):
         self.answer = "99.1"
-        missing = urllib.error.HTTPError(ADDRESS, 404, "Not Found", None, None)  # pyright: ignore[reportArgumentType]
         for problem, words in (
-            (missing, update_check.NO_DEVELOPMENT),
+            (releases(), update_check.NO_DEVELOPMENT),
             (OSError("no internet"), "Could not check for a development version: no internet."),
-            ("<html>", "Could not check for a development version: no version number."),
+            (b"<html>", "Could not check for a development version: the answer made no sense."),
         ):
             self.development = problem
             self.frame.commands.handle("/update development")
@@ -201,7 +227,7 @@ class StableAndDevelopmentTests(PretendAddressCase):
         self.frame.updates.look()
         settle()
         self.assertEqual(self.speaker.spoken[before:], [], "quiet when there is nothing to say")
-        self.development = "99.2.1"
+        self.development = releases("v99.2.1")
         self.time = NOON + timedelta(days=1)
         self.frame.updates.look()
         self.assertIn("Development version 99.2.1", self.said())
@@ -224,7 +250,7 @@ class StableAndDevelopmentTests(PretendAddressCase):
         ):
             self.frame.commands.handle("/update development")
             settle()
-        offer.assert_called_once_with(app_info.DEVELOPMENT_ADDRESS, "99.2.1")
+        offer.assert_called_once_with(f"{app_info.DEVELOPMENT_FILES}99.2.1/latest-version.txt", "99.2.1")
 
 
 class DailyCheckTests(WindowTestCase):
@@ -537,10 +563,12 @@ class OfferDownloadTests(PretendAddressCase):
             page = f"https://github.com/{owner}/SympleIrc/releases/latest"
             self.assertEqual(info["UPDATE_PAGE"], page)
             self.assertEqual(info["UPDATE_ADDRESS"], f"{page}/download/latest-version.txt")
-            releases = f"https://github.com/{owner}/SympleIrc/releases"
-            self.assertEqual(info["DEVELOPMENT_PAGE"], f"{releases}/tag/development")
+            site = f"https://github.com/{owner}/SympleIrc/releases"
+            self.assertEqual(info["DEVELOPMENT_PAGE"], f"{site}/tag/v")
+            self.assertEqual(info["DEVELOPMENT_FILES"], f"{site}/download/v")
             self.assertEqual(
-                info["DEVELOPMENT_ADDRESS"], f"{releases}/download/development/latest-version.txt"
+                info["DEVELOPMENT_ADDRESS"],
+                f"https://api.github.com/repos/{owner}/SympleIrc/releases?per_page=10",
             )
 
     def test_no_says_not_downloaded(self):

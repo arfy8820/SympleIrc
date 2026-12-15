@@ -152,6 +152,7 @@ def media_at_once(script, then, *, mac_action="query", delta=0) -> None:
 
 now_playing.in_background = media_at_once
 update_check.fetch = lambda address: VERSION
+update_check.fetch_bytes = lambda address, limit: b"[]"  # no development versions
 countdown_moon_morse.Morse.play = staticmethod(lambda played, stopping: None)
 server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
 asked: list[tuple[str, str]] = []

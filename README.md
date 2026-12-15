@@ -400,11 +400,14 @@ It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 
 Stable versions are ordinary GitHub releases. A development version is numbered
-between them, such as 9.40.1, and goes in one GitHub pre-release with the tag
-`development`, holding the same files as a stable release. Replace that whole
-pre-release each time. Always mark it as a pre-release, or everyone would be told
-about it as the newest stable version. The next stable version must have a higher
-number, such as 9.41.
+between them, such as 9.41.3, and is a GitHub pre-release with its own tag, such as
+`v9.41.3`, holding the same files as a stable release. Always mark it as a
+pre-release, or everyone would be told about it as the newest stable version. The
+next stable version must have a higher number, such as 9.42.
+
+Never delete a published release to replace it: GitHub does not let a tag be used
+again (the repository's releases are immutable). Give the new one a new number. The
+program looks through GitHub's list of releases for the newest development version.
 
 After every push to main and every published release, bring open pull requests up
 to date (`--check` only says what it would do):

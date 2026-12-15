@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.41.3
+
+- Development versions are found in a new place. Copies from 9.40 to 9.41.2 look
+  in the old place, where there are no more, so get this one from the GitHub page
+  yourself if you want development versions. Stable versions are found as before.
+
 ## NEW IN 9.41.2
 
 - /pcuptime says only how long the computer has been on. /pc still says that

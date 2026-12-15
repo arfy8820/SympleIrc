@@ -748,10 +748,28 @@ A development version, to go into the stable version 9.42 with the changes above
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
+### Version 9.41.3: development versions in a new place
+
+A development version, to go into the stable version 9.42 with the changes above.
+
+GitHub does not let a published release be replaced, or its tag used again. The plan from 9.40, one release called "development" replaced each time, could not work: 9.41.1 was deleted to make room for 9.41.2, and GitHub refused 9.41.2. 9.41.2 was never published.
+
+- **Each development version is now its own release on GitHub**, with its own tag, such as v9.41.3. Older ones stay.
+- **The program looks through GitHub's list of releases** for the newest development version. Stable versions are looked for as before.
+- Copies from 9.40 to 9.41.2 look in the old place, so anyone who wants development versions has to get this one by hand, once.
+
+**Your checklist**
+
+- [ ] After 9.41.3 is published: in 9.41.3, /update development says you have the newest version, 9.41.3.
+- [ ] /update stable says yours is newer than the newest one out, 9.41.
+
+- Status: tested by me, not yet confirmed by you.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
+- **Waiting for your check:** version 9.41.3.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
