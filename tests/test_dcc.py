@@ -133,6 +133,11 @@ class ChoiceTests(unittest.TestCase):
         self.assertIn("four numbers", dcc_choices.address_problem("my house"))
         self.assertIn("not one", dcc_choices.address_problem("::1"))
 
+    def test_linux_accepts_absolute_posix_download_paths(self):
+        with mock.patch.object(dcc_choices.sys, "platform", "linux"):
+            self.assertEqual(dcc_choices.folder_problem("/home/test/Downloads"), "")
+            self.assertIn("full path", dcc_choices.folder_problem(r"C:\Files"))
+
     def test_the_settings_file_is_checked(self):
         good = settings_from_data(
             {"dcc_folder": support.DCC_FOLDER, "dcc_ports": "5000 - 5010", "dcc_address": "8.8.8.8"}
@@ -151,8 +156,9 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(conn.dcc.listen_address(), ("192.168.1.5", "198.51.100.4"))
 
     def test_your_chosen_folder(self):
-        self.assertEqual(dcc.downloads_folder("D:\\Mine"), Path("D:\\Mine"))
-        self.assertEqual(dcc.downloads_folder().parts[-2:], ("Downloads", "SimpleIRC"))
+        chosen = Path(support.TEST_APPDATA) / "custom-downloads"
+        self.assertEqual(dcc.downloads_folder(str(chosen)), chosen)
+        self.assertEqual(dcc.downloads_folder(), Path(support.DCC_FOLDER))
 
 
 class OfferTests(unittest.TestCase):
@@ -388,6 +394,9 @@ class ReceivingTests(TransferTestCase):
         if support.MAC:
             mark = subprocess.check_output(["/usr/bin/xattr", "-p", "com.apple.quarantine", str(saved)])
             self.assertIn(b"SimpleIRC", mark)
+        elif support.LINUX:
+            self.assertFalse(saved.with_name(saved.name + ":Zone.Identifier").exists())
+            self.assertIn("could not be marked", self.conn.frame.last().text)
         else:
             with open(str(saved) + ":Zone.Identifier", encoding="ascii") as mark:
                 self.assertIn("ZoneId=3", mark.read())

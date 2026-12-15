@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 MAC = sys.platform == "darwin"
-DCC_FOLDER = "/Users/test/Downloads" if MAC else r"C:\Files"
+LINUX = sys.platform == "linux"
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = str(ROOT / "src")
@@ -26,6 +26,7 @@ if SRC not in sys.path:
     sys.path.insert(0, SRC)
 
 TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
+DCC_FOLDER = str(Path(TEST_APPDATA) / "Downloads" / "SimpleIRC")
 os.environ["APPDATA"] = TEST_APPDATA
 os.environ["USERPROFILE"] = TEST_APPDATA  # so received files (DCC) never go in your real Downloads
 

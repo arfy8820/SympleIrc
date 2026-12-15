@@ -24,9 +24,10 @@ def folder_problem(text: str) -> str:
     if text.startswith(("\\\\", "//")):
         # Even looking at another computer's folder makes Windows offer it your sign-in.
         return "The folder for received files must be on this computer, not another one on the network."
-    if sys.platform == "darwin":
+    if sys.platform in ("darwin", "linux"):
         if not PurePosixPath(text).is_absolute():
-            return "The folder for received files needs its full path, such as /Users/you/Downloads."
+            example = "/Users/you/Downloads" if sys.platform == "darwin" else "/home/you/Downloads"
+            return f"The folder for received files needs its full path, such as {example}."
         return ""
     if not PureWindowsPath(text).is_absolute():
         return "The folder for received files needs its full path, such as C:\\Users\\you\\Documents."
