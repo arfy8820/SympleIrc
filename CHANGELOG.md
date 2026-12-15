@@ -649,10 +649,10 @@ Checking pull request 24 turned up a mistake in 9.37's "Update now": it started 
 
 - [x] Nothing else changed: the program starts, connects and closes as before.
 - [x] With "Ask before closing when something is not sent yet" on and words in the typing box, /quit still asks, and No keeps the program open.
-- [ ] When the version after 9.38 is out: /update, Yes, Yes, then No to Windows. The program stays open and says "Not updated".
-- [ ] Then /update again, saying yes to Windows: the program closes, updates and starts again.
+- [x] When the version after 9.38 is out: /update, Yes, Yes, then No to Windows. The program stays open and says "Not updated".
+- [x] Then /update again, saying yes to Windows: the program closes, updates and starts again.
 
-- Status: you confirmed it worked with NVDA on 15 December 2026. The last two items can only be tried when the version after 9.38 is out.
+- Status: you confirmed it worked with NVDA on 15 December 2026. You tried the last two items the same day, updating from 9.38 to 9.40, and both passed.
 
 ### Version 9.39: updating on macOS, from arfy8820
 

@@ -388,7 +388,7 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ## Version 9.38: updating never closes the program too soon
 
-**Done**, 15 December 2026, and confirmed by you with NVDA, except the two update checks that need the version after 9.38. Found while checking pull request 24. "Update now" asks about anything not sent yet before it starts the installer, and the program closes only once Windows has allowed the update. If it is not allowed, the program stays open and says so.
+**Done**, 15 December 2026, and confirmed by you with NVDA, including updating from 9.38 to 9.40. Found while checking pull request 24. "Update now" asks about anything not sent yet before it starts the installer, and the program closes only once Windows has allowed the update. If it is not allowed, the program stays open and says so.
 
 **Your checklist:** in the CHANGELOG, version 9.38.
 
