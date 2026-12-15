@@ -467,8 +467,8 @@ but never wake it.
 Alt+5), off at first: after "Now talking in #python" you hear "12 new
 messages", and how many mention you. Control+J already says this itself.
 
-/faster makes a system voice a step faster, and /slower makes it a step
-slower. The setting is saved on the Speech tab. A screen reader keeps
+/faster (Alt+Shift+F) makes a system voice a step faster, and /slower
+(Alt+Shift+S) makes it a step slower. The setting is saved on the Speech tab. A screen reader keeps
 its own speed.
 
 /catchup says what was said in the channel you are in while you were last
@@ -1195,6 +1195,16 @@ Windows' own contrast themes work too, without this.
     /query name             talk privately with someone
     /me waves               an action: "* yourname waves"
     /nick newname           change your nickname
+    /notice name text       a notice, to someone or a channel
+    /topic                  say the channel's topic; /topic and words changes it
+    /names                  say who is in the channel
+    /invite name            invite someone to the channel you are in
+    /kick name reason       remove someone, if you are an operator
+    /channels               the channels you are in (Control+Shift+L)
+    /servers                your servers (Control+Shift+S)
+    /history                ask the server for the latest messages where you
+                            are talking, if it keeps them (F9)
+    /caps                   which IRCv3 abilities the server switched on
     /away reason            say you are away; /away on its own says you are back
                             (settings, Away tab: be marked away by yourself after
                             some minutes without using the computer, and back as
@@ -1892,6 +1902,17 @@ connects. Windows Data Protection or the macOS Keychain protects the saved
 password. It is never shown, spoken or written to a log. Signing in with a certificate instead is
 also possible: see /fingerprint.
 
+Signing in with no password saved at all: connect to the server, signed in
+with your password as usual, and type /makecertificate. It makes a certificate
+for you, saves it in the certificates folder of your settings folder, and sets
+the server to use it from the next time it connects. Then type /reconnect, and
+once you are signed in, /msg NickServ CERT ADD. From then on the certificate
+signs you in, and you can take the password out of the server's settings.
+Nothing needs installing. If the server already has a certificate,
+/makecertificate says so; /makecertificate new makes a new one in its place.
+Keep the certificate file to yourself, as you would a password. Bots such as
+IdleRPG's do not know about certificates, so they still need their own login.
+
 "Sign in without sending my password" (Alt+H in the server's window), off at
 first, uses SCRAM where the server offers it: the program proves it knows your
 password, and the server proves it knows it too, but the password itself is
@@ -1981,6 +2002,19 @@ tab you are on.
                             program's GitHub page once a day, and never
                             downloads anything; it says where the new version
                             is, for you to open. /update asks now.
+                            "When /update finds a new version, offer to
+                            download and install it" (Alt+D), off at first, on
+                            Windows: /update then asks "Download the new
+                            version?" Yes downloads the installer to your
+                            downloads folder (Downloads\SimpleIRC, or the DCC
+                            tab's folder), and keeps it only if it matches the
+                            release's checksum. Then it asks "Update now?"
+                            Yes checks the file again and closes the program,
+                            which updates the files that changed, with no
+                            installer screens, keeping your choices, and starts
+                            again by itself. Windows asks you to allow it. No
+                            leaves the installer where it is, and says where.
+                            A portable copy is only downloaded.
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at
                             first: see PRIVACY
@@ -2008,7 +2042,7 @@ Changing a hotkey: /bind key /command, such as  /bind Ctrl+F2 /join #python
 
 Simple IRC Client can run small mIRC-style scripts (.mrc files) from the
 scripts folder (/scriptsfolder opens it). They are off until you switch them on
-in settings. A script must ask you before sending anything straight to the
+in settings (since 9.35; if you used them before, your choice is kept). A script must ask you before sending anything straight to the
 server. See example.txt in the scripts folder. /load only loads scripts from
 the scripts folder, never from another folder or a network path. A script's
 error is cleaned and cut short, and each script's errors are spoken at most

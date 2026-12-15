@@ -44,6 +44,7 @@ port = listener.getsockname()[1]
 settings = {
     "servers": [{"name": "Local", "server": "127.0.0.1", "port": port, "nick": "Apple", "channels": "#test"}],
     "sounds": False,
+    "scripts": True,  # off at first since 9.35; the check runs a script
     "show_times": True,
     "chat_logs": True,
     "chat_history": True,  # IRCv3: the pretend server keeps history...
@@ -228,6 +229,7 @@ WAITS = {
     "/missed",
     "/saved",  # Shift+F11, once something is saved (release 3.14)
     "/emoji",  # release 7.1: the list
+    "/fonts",  # release 9.21: the fonts window
 }
 TYPED = [
     "/help",
@@ -240,6 +242,21 @@ TYPED = [
     "/channelnoise all",
     "/addline",
     "/ban bob",
+    "/op bob",  # release 9.31: quick operator commands
+    "/deop bob",
+    "/voice bob",
+    "/devoice bob",
+    "/kickban bob bye",
+    "/unban bob",
+    "/quiet bob",
+    "/unquiet bob",
+    "/textsize bigger",  # release 9.22
+    "/textsize normal",
+    "/textcolours next",  # release 9.24
+    "/textcolours usual",
+    "/makecertificate",  # release 9.36: made in the check's own settings folder
+    "/soundwords",  # release 9.30: on, then off again
+    "/soundwords",
     "/bouncer",
     "/bold",
     "/colour red",

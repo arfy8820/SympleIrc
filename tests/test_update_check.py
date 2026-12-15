@@ -2,12 +2,15 @@
 with a pretend web address, so nothing is ever asked of the internet. Also the
 installer script, installer.iss."""
 
+import hashlib
 import tempfile
 import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
+
+import wx
 
 import support
 
@@ -56,7 +59,9 @@ class StateFileTests(unittest.TestCase):
         self.assertEqual(load_state(self.path), (None, ""))
 
 
-class UpdateCommandTests(WindowTestCase):
+class PretendAddressCase(WindowTestCase):
+    """A window whose update check asks a pretend address."""
+
     def setUp(self):
         super().setUp()
         state_file().unlink(missing_ok=True)
@@ -82,6 +87,8 @@ class UpdateCommandTests(WindowTestCase):
         settle()
         return self.speaker.spoken[-1]
 
+
+class UpdateCommandTests(PretendAddressCase):
     def test_no_address(self):
         with mock.patch.object(app_info, "UPDATE_ADDRESS", ""):
             self.frame.commands.handle("/update")
@@ -239,3 +246,115 @@ class InstallerScriptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OfferDownloadTests(PretendAddressCase):
+    """Release 9.37: /update offers to download the installer, if you chose it."""
+
+    INSTALLER = b"pretend installer"
+
+    def setUp(self):
+        super().setUp()
+        self.answer = "99.1"
+        self.folder = Path(tempfile.mkdtemp())
+        self.files = {
+            "SimpleIRC-99.1-checksums.txt": (
+                f"{'0' * 64}  SimpleIRC-99.1.zip\n"
+                f"{hashlib.sha256(self.INSTALLER).hexdigest().upper()}  SimpleIRC-99.1-setup.exe\n"
+            ).encode(),
+            "SimpleIRC-99.1-setup.exe": self.INSTALLER,
+        }
+        self.frame.updates.fetch_bytes = self.fetch_file
+        for patcher in (
+            mock.patch.object(update_check, "CAN_INSTALL", True),
+            mock.patch.object(update_check, "installer_folder", return_value=self.folder),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.frame.settings = replace(self.frame.settings, offer_download=True)
+        self.started = []
+        self.frame.updates.start_installer = self.started.append
+        patcher = mock.patch.object(self.frame.alerts, "quit")
+        self.quit = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def fetch_file(self, address, limit):
+        self.asked.append(address)
+        return self.files[address.rsplit("/", 1)[1]]
+
+    def test_off_at_first(self):
+        self.assertFalse(DEFAULT_SETTINGS.offer_download)
+        self.frame.settings = replace(self.frame.settings, offer_download=False)
+        self.frame.commands.handle("/update")
+        settle()
+        self.assertNotIn("MessageBox: Download the new version", self.shown)
+
+    def test_yes_downloads_and_checks_it(self):
+        self.frame.commands.handle("/update")
+        settle()
+        self.assertIn("MessageBox: Download the new version", self.shown)
+        base = ADDRESS.rsplit("/", 1)[0]
+        self.assertEqual(
+            self.asked[1:], [f"{base}/SimpleIRC-99.1-checksums.txt", f"{base}/SimpleIRC-99.1-setup.exe"]
+        )
+        self.assertEqual((self.folder / "SimpleIRC-99.1-setup.exe").read_bytes(), self.INSTALLER)
+        self.assertIn("MessageBox: Update now", self.shown)
+        self.assertEqual(self.started, [self.folder / "SimpleIRC-99.1-setup.exe"])
+        self.quit.assert_called_once()
+
+    def test_not_installed_keeps_the_file(self):
+        answers = iter([wx.YES, wx.NO])
+        with mock.patch("wx.MessageBox", side_effect=lambda *a, **k: next(answers)):
+            self.frame.commands.handle("/update")
+            settle()
+        self.assertEqual(self.started, [])
+        self.quit.assert_not_called()
+        self.assertTrue(self.said().startswith("Not updated. The installer is"))
+        self.assertTrue((self.folder / "SimpleIRC-99.1-setup.exe").is_file())
+
+    def test_a_changed_file_is_never_started(self):
+        self.frame.updates.download(ADDRESS, "99.1", self.folder)
+        (self.folder / "SimpleIRC-99.1-setup.exe").write_bytes(b"swapped")
+        settle()
+        self.assertEqual(self.started, [])
+        self.quit.assert_not_called()
+        self.assertIn("changed since it was downloaded, so it was not run", self.said())
+
+    def test_a_portable_copy_is_only_downloaded(self):
+        with mock.patch.object(update_check, "is_portable", return_value=True):
+            self.frame.commands.handle("/update")
+            settle()
+        self.assertTrue((self.folder / "SimpleIRC-99.1-setup.exe").is_file())
+        self.assertNotIn("MessageBox: Update now", self.shown)
+        self.assertEqual(self.started, [])
+
+    def test_runs_quietly_and_starts_again(self):
+        startfile = mock.Mock()
+        with mock.patch.object(update_check.os, "startfile", startfile, create=True):
+            update_check.start_installer(Path("setup.exe"))
+        startfile.assert_called_once_with("setup.exe", "open", update_check.UPDATE_SWITCHES)
+        self.assertIn("/VERYSILENT", update_check.UPDATE_SWITCHES)
+        self.assertIn("/startagain=1", update_check.UPDATE_SWITCHES)
+        script = (Path(__file__).resolve().parent.parent / "installer.iss").read_text(encoding="utf-8")
+        self.assertIn("Check: StartAgain", script)
+        self.assertIn("{param:startagain|0}", script)
+
+    def test_a_wrong_checksum_is_not_kept(self):
+        self.files["SimpleIRC-99.1-setup.exe"] = b"something else"
+        self.frame.commands.handle("/update")
+        settle()
+        self.assertFalse((self.folder / "SimpleIRC-99.1-setup.exe").exists())
+        self.assertIn("does not match its checksum", self.said())
+
+    def test_no_says_not_downloaded(self):
+        with mock.patch("wx.MessageBox", return_value=wx.NO):
+            self.frame.commands.handle("/update")
+            settle()
+        self.assertEqual(len(self.asked), 1, "only the version number was asked")
+        self.assertIn("Not downloaded.", self.said())
+
+    def test_the_daily_check_never_offers(self):
+        self.frame.settings = replace(self.frame.settings, check_updates=True)
+        self.frame.updates.look()
+        settle()
+        self.assertNotIn("MessageBox: Download the new version", self.shown)

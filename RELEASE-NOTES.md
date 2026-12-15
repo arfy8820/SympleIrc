@@ -27,6 +27,28 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.37
+
+- /update can ask whether to download and install the new version. Tick
+  "When /update finds a new version, offer to download and install it" on
+  the Privacy tab of settings. The installer is checked against its checksum
+  and saved in your downloads folder. Then it asks "Update now?", and yes
+  updates the files that changed, with no installer screens, and starts the
+  program again.
+
+## NEW IN 9.36
+
+- /makecertificate makes a certificate for the server you are on and sets
+  the server to use it. Then /reconnect and /msg NickServ CERT ADD, and you
+  are signed in without a password from then on. Nothing needs installing.
+
+## NEW IN 9.35
+
+- Scripts are off until you switch them on, as these notes always said. If
+  you already had them on, your choice is kept.
+- The user guide lists /notice, /topic, /names, /invite, /kick, /channels,
+  /servers, /history and /caps.
+
 ## NEW IN 9.34
 
 - With separate windows as tabs, the cursor really stays in the typing box

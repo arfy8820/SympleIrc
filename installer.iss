@@ -70,8 +70,16 @@ Type: files; Name: "{app}\THIRD-PARTY-NOTICES.txt"
 
 [Run]
 Filename: "{app}\SimpleIRC.exe"; Description: "Start Simple IRC Client now"; Flags: nowait postinstall skipifsilent
+; Release 9.37: /update runs this installer quietly with /startagain=1, and the program starts again after.
+Filename: "{app}\SimpleIRC.exe"; Flags: nowait runasoriginaluser; Check: StartAgain
 
 [Code]
+// Release 9.37: only a quiet update from /update starts the program again by itself.
+function StartAgain: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:startagain|0}') = '1');
+end;
+
 // Your settings, sounds, scripts and chat logs are in AppData\SimpleIRC (settings\paths.py),
 // not in the program's folder. They are removed only if you say so, and never when
 // uninstalling without questions (/SILENT or /VERYSILENT).

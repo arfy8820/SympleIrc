@@ -350,6 +350,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/reconnect ...", "Connect to this server again"),
     ("/caps", "Say which IRCv3 abilities the server has switched on"),
     ("/fingerprint", "Say your certificate's fingerprints, and copy one"),
+    ("/makecertificate", "Make a certificate, to sign in without a password"),
     ("/forgetcertificate", "Forget the server's own certificate remembered for it"),
     ("/servercertificate", "Say the fingerprint of the server's certificate"),
     ("/raw ...", "Send a line to the server as it is"),
@@ -446,7 +447,8 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Servers",
         "servers server nextserver previousserver connect disconnect reconnect caps fingerprint "
-        "forgetcertificate servercertificate raw motd quote lag ping version time ctcp bouncer uptime",
+        "makecertificate forgetcertificate servercertificate raw motd quote lag ping version"
+        " time ctcp bouncer uptime",
     ),
     ("Windows", "window windows closewindow focus clear"),
     ("Scripts", "scripts reload load unload timers scriptraw scriptsfolder"),
