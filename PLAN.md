@@ -436,7 +436,7 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ## Version 9.41.3: development versions in a new place
 
-**Built**, 16 December 2026, waiting for your check with NVDA. GitHub never lets a published release be replaced, so each development version is now its own pre-release with its own tag, and the program finds the newest in GitHub's list of releases.
+**Done**, 16 December 2026, and confirmed by you with NVDA. GitHub never lets a published release be replaced, so each development version is now its own pre-release with its own tag, and the program finds the newest in GitHub's list of releases.
 
 **Your checklist:** in the CHANGELOG, version 9.41.3.
 
