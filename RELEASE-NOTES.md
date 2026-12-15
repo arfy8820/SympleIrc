@@ -27,7 +27,7 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
-## NEW IN 9.43.1
+## NEW IN 9.44
 
 - Security fixes for link titles, restoring backups, script sounds, the folder
   for received files, /wifi and now playing. After restoring a backup, type a
