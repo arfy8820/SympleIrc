@@ -664,6 +664,8 @@ class DialogTests(unittest.TestCase):
             part_fonts=(("people", "Arial 14"),),  # release 9.21
             text_zoom=4,  # release 9.22
             text_colours="yellow on black",  # release 9.24
+            noise_default="recent",  # release 9.32
+            noise_hidden=("join", "nick"),  # release 9.33
             say_as=(("ty", "thank you"), ("xX_dragon_Xx", "dragon"), ("brb", "")),
             place_mentions=(("m1", "#a", "tea, cake"),),
             place_voices=(("m1", "#a", "70|Microsoft Zira"),),

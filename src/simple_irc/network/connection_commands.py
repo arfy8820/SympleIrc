@@ -54,6 +54,15 @@ CONNECTION_COMMANDS = (
     "myprofile",  # release 3.18
     "amsg",  # release 4.52
     "motd",  # release 9.7
+    # Release 9.31: quick operator commands, each also done by /mode.
+    "op",
+    "deop",
+    "voice",
+    "devoice",
+    "unban",
+    "kickban",
+    "quiet",
+    "unquiet",
 )
 # Commands a server's lines for after connecting may run (release 2.3): all but /reconnect,
 # which would connect again for ever, /dcc, which can open a window, and /forgetcertificate,
@@ -61,6 +70,11 @@ CONNECTION_COMMANDS = (
 CONNECT_ALLOWED = tuple(
     name for name in CONNECTION_COMMANDS if name not in ("reconnect", "dcc", "forgetcertificate")
 )
+
+
+def mask_of(who: str) -> str:
+    """A ban mask: a nickname becomes name!*@*; a full mask, such as *!*@example.com, stays."""
+    return who if "!" in who or "@" in who else f"{who}!*@*"
 
 
 def away_time(seconds: float) -> str:
@@ -135,9 +149,60 @@ class ConnectionCommands:
         if not rest:
             self.usage("Usage: /ban name, or /ban #channel name")
             return
-        who = rest.split()[0]
-        mask = who if "!" in who or "@" in who else f"{who}!*@*"
-        self.conn.send_raw(f"MODE {channel} +b {mask}")
+        self.conn.send_raw(f"MODE {channel} +b {mask_of(rest.split()[0])}")
+
+    # ---- quick operator commands (release 9.31) -------------------------------------
+
+    def give(self, argument: str, change: str, command: str, masks: bool = False) -> None:
+        """MODE channel change name, for each name typed: /op bob alice. With masks, a
+        nickname becomes name!*@*, as /ban does, and a full mask is used as it is."""
+        found = self.in_a_channel(argument)
+        if found is None:
+            return
+        channel, rest = found
+        names = rest.split()
+        if not names:
+            self.usage(f"Usage: /{command} name, or /{command} #channel name; several names are fine.")
+            return
+        for name in names[:20]:
+            target = mask_of(name) if masks else name
+            self.conn.send_raw(f"MODE {channel} {change} {target}")
+
+    def op(self, argument: str) -> None:
+        self.give(argument, "+o", "op")
+
+    def deop(self, argument: str) -> None:
+        self.give(argument, "-o", "deop")
+
+    def voice(self, argument: str) -> None:
+        self.give(argument, "+v", "voice")
+
+    def devoice(self, argument: str) -> None:
+        self.give(argument, "-v", "devoice")
+
+    def unban(self, argument: str) -> None:
+        self.give(argument, "-b", "unban", masks=True)
+
+    def quiet(self, argument: str) -> None:
+        """+q: they stay in the channel but cannot talk, on servers such as Libera.Chat."""
+        self.give(argument, "+q", "quiet", masks=True)
+
+    def unquiet(self, argument: str) -> None:
+        self.give(argument, "-q", "unquiet", masks=True)
+
+    def kickban(self, argument: str) -> None:
+        """/kickban name reason: bans them, then kicks them, so they cannot come straight back."""
+        found = self.in_a_channel(argument)
+        if found is None:
+            return
+        channel, rest = found
+        name, _, reason = rest.partition(" ")
+        if not name:
+            self.usage("Usage: /kickban name reason, or /kickban #channel name reason")
+            return
+        reason = reason.strip()
+        self.conn.send_raw(f"MODE {channel} +b {mask_of(name)}")
+        self.conn.send_raw(f"KICK {channel} {name}" + (f" :{reason}" if reason else ""))
 
     def channel(self, argument: str) -> None:
         conn = self.conn

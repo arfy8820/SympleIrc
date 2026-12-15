@@ -1155,7 +1155,12 @@ Windows' own contrast themes work too, without this.
                             (/channelnoise; on its own it says which). Not on
                             "all", a netsplit is one line, "Netsplit: 43 people
                             left". Hidden lines are still there with
-                            Control+Up and Down.
+                            Control+Up and Down. "Joins, leaves and nickname
+                            changes in every channel" (Speech details tab,
+                            Alt+9) is what a channel shows until you press
+                            Control+E there, and "Always hide these, in every
+                            channel" (Alt+3) hides joins, leaves, quits or
+                            nickname changes everywhere.
     Control+Enter           keep the line you typed and type the next; Enter
                             sends them all, one message each, and Escape throws
                             the kept lines away (/addline)
@@ -1266,6 +1271,17 @@ them (it asks first; /ban name does the same). To have these choices only
 in channels where you are an operator, tick "In the people list's menu,
 show operator choices only where you are an operator" on the Window tab
 of settings (Alt+O there).
+
+Quick operator commands, for the channel you are in (or type the channel
+first, such as /op #python bob):
+
+    /op bob alice           make them operators; /deop takes it away
+    /voice bob              give voice; /devoice takes it away
+    /unban bob              take a ban away (a full mask works too)
+    /kickban bob reason     ban them, then kick them, so they cannot come
+                            straight back
+    /quiet bob              they stay but cannot talk, on servers such as
+                            Libera.Chat; /unquiet lets them talk again
 
 Control+I on a name in the people list, or anywhere else and then a
 nickname, opens a small window once the server answers: their nickname,

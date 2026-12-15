@@ -523,16 +523,60 @@ On Windows, with NVDA:
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.31: quick operator commands
+
+- **/op**, **/deop**, **/voice** and **/devoice** give or take away a rank, for one name or several: /op bob alice.
+- **/unban** takes a ban away. **/kickban bob reason** bans and then kicks, so they cannot come straight back.
+- **/quiet** stops someone talking without kicking them, on servers such as Libera.Chat; **/unquiet** lets them talk again.
+- Each works in the channel you are in, or type the channel first: /op #python bob. They are in Control+K under Channels.
+
+**Your checklist**
+
+- [x] In a channel where you are an operator, /voice and a name gives them voice; /devoice takes it away.
+- [x] /op and /deop do the same for operator.
+- [x] /kickban with a name and a reason bans and kicks them; /unban with the name lets them back.
+- [x] /op on its own says how to use it.
+- [x] Control+K, Channels, has the new commands.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.32: joins and leaves for every channel
+
+- **"Joins, leaves and nickname changes in every channel"** (Speech details tab, Alt+9): all of them (as before), only people who talked in the last 10 minutes, or none.
+- A channel where you pressed Control+E keeps its own choice. Control+E can now also choose "all" for one channel when the rest hide them.
+
+**Your checklist**
+
+- [x] Speech details tab: Alt+9 reaches the new choice, on "All of them".
+- [x] Set it to None and press OK: joins and leaves no longer show in your channels.
+- [x] In one channel, Control+E until it says it shows everyone: that channel shows them again, the others still do not.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
+### Version 9.33: hide joins, leaves, quits or nickname changes
+
+- **"Always hide these, in every channel"** (Speech details tab, Alt+3), a list with a checkbox for each: joins, leaves, quits and nickname changes. None are ticked at first.
+- A ticked kind is hidden in every channel, whatever Control+E says. Hidden lines are still there with Control+Up and Down.
+
+**Your checklist**
+
+- [x] Speech details tab: Alt+3 reaches the list; Space ticks Quits.
+- [x] After OK, someone quitting is not shown or spoken, but joins still are.
+- [x] Control+Up still finds the hidden quit.
+- [x] /whatsnew says what is new in 9.31, 9.32 and 9.33.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.30, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.33, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.30 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.33 you have, braille included.
 
-## Quick reference for version 9.30
+## Quick reference for version 9.33
 
 ### Keys
 

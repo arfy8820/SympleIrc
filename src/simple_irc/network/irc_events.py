@@ -400,7 +400,7 @@ class EventHandler:
             conn.came_or_went(where, who, "joined")  # /joined (release 3.68)
             if not conn.replaying:
                 conn.tells.seen(who)  # /tell (release 3.28)
-            hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who)
+            hidden = conn.noise.split_join(who, where) or conn.noise.hides(where, who, "join")
             conn.add_message(
                 who + " joined " + where + ".",
                 speak=True,
@@ -432,7 +432,7 @@ class EventHandler:
                 sound="leave",
                 skippable=True,
                 place=where,
-                hidden=conn.noise.hides(where, nick),
+                hidden=conn.noise.hides(where, nick, "leave"),
             )
         conn.fire_script_event("PART", nick=nick, chan=where, target=where, text="")
 
@@ -775,7 +775,7 @@ class EventHandler:
             conn.nick = new_nick
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
-            hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick)
+            hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick, "nick")
             conn.add_message(
                 nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
             )
@@ -824,7 +824,7 @@ class EventHandler:
         for channel in were_in:
             conn.came_or_went(channel, nick, "quit")  # /joined (release 3.68)
         hidden = conn.noise.split_quit(nick, message.param(0), were_in) or conn.noise.hides_everywhere(
-            were_in, nick
+            were_in, nick, "quit"
         )
         conn.add_message(nick + " quit.", speak=True, sound="leave", skippable=True, hidden=hidden)
         self.conn.fire_script_event("QUIT", nick=nick, text=message.param(0))

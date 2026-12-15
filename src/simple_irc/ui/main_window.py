@@ -893,7 +893,8 @@ class MainFrame(wx.Frame):
     def set_channel_noise(self, server: str, place: str, mode: str) -> bool:
         """Choose which joins, leaves and nickname changes one channel shows (release 2.6),
         and save it. Returns True if it was saved."""
-        noise = with_place_speech(self.settings.channel_noise, server, place, mode)
+        default = self.settings.noise_default  # release 9.32: the same as every channel is not kept
+        noise = with_place_speech(self.settings.channel_noise, server, place, mode, default)
         self.settings = replace(self.settings, channel_noise=noise)
         return save_settings(self.settings)
 

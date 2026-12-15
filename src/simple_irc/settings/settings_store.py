@@ -236,6 +236,10 @@ class Settings:
     # Release 2.6, /channelnoise: (the server's id, the channel in small letters, "recent" or
     # "none") for each channel not showing all joins, leaves and nickname changes.
     channel_noise: tuple[tuple[str, str, str], ...] = ()
+    # Release 9.32: what a channel with no Control+E choice of its own shows, one of NOISE_MODES.
+    noise_default: str = "all"
+    # Release 9.33: kinds of line hidden in every channel, from NOISE_KINDS.
+    noise_hidden: tuple[str, ...] = ()
     # Release 2.7, sending safely:
     say_parts: bool = False  # say "Sent in 3 parts" when a long message is split
     ask_paste: bool = False  # pasting several lines asks whether to send them (paste_lines.py)
@@ -354,6 +358,7 @@ BACK_STATS_SAID = "is back, has been {reason} for {time}"  # with back_stats (re
 # Control+Shift+B, /speak next, goes through the first three, as before.
 SPEECH_MODES = ("all", "mentions", "off", "friends")
 NOISE_MODES = ("all", "recent", "none")  # for /channelnoise: "all" is the default, and is not saved
+NOISE_KINDS = ("join", "leave", "quit", "nick")  # release 9.33: kinds of line you can hide everywhere
 BROKEN_FILE = "settings.broken.json"  # where a damaged settings file is kept
 LEGACY_KEYS = ("server", "port", "nick", "channels")  # from when there was only one server
 MAX_ALT_NICKS = 5  # most second-choice nicknames
@@ -677,6 +682,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "text_colours",
             "place_speech",
             "channel_noise",
+            "noise_default",
+            "noise_hidden",
             "scripts_raw_allowed",
             "key_bindings",
             "event_sounds",
@@ -726,7 +733,13 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["text_zoom"] = clean_text_zoom(data.get("text_zoom"))  # release 9.22
     switches["text_colours"] = clean_text_colours(data.get("text_colours"))  # release 9.24
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
-    switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), NOISE_MODES)
+    # Release 9.32: "all" is kept too, for a channel that shows everything when the rest do not.
+    switches["channel_noise"] = clean_place_speech(data.get("channel_noise"), ("", *NOISE_MODES))
+    noise_default = data.get("noise_default")
+    switches["noise_default"] = noise_default if noise_default in NOISE_MODES else "all"
+    hidden = data.get("noise_hidden")
+    kinds = [kind for kind in NOISE_KINDS if isinstance(hidden, list) and kind in hidden]
+    switches["noise_hidden"] = tuple(kinds)  # release 9.33
     switches["scripts_raw_allowed"] = clean_raw_allowed(data.get("scripts_raw_allowed"))
     switches["key_bindings"] = clean_bindings(data.get("key_bindings"))
     switches["sound_pack"] = clean_pack(data.get("sound_pack"))
@@ -1257,12 +1270,12 @@ def with_notify(
 
 
 def with_place_speech(
-    current: tuple[tuple[str, str, str], ...], server: str, place: str, mode: str
+    current: tuple[tuple[str, str, str], ...], server: str, place: str, mode: str, default: str = "all"
 ) -> tuple[tuple[str, str, str], ...]:
-    """current with one place's speech changed. "all", the default, is not kept."""
+    """current with one place's speech changed. The default, "all" unless you say, is not kept."""
     key = irc_lower(place)
     kept = tuple(item for item in current if (item[0], item[1]) != (server, key))
-    return kept if mode == "all" else (*kept, (server, key, mode))[-MAX_PLACE_SPEECH:]
+    return kept if mode == default else (*kept, (server, key, mode))[-MAX_PLACE_SPEECH:]
 
 
 def with_channel_renamed(settings: Settings, server: str, old: str, new: str) -> Settings:

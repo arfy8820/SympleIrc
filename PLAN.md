@@ -342,6 +342,18 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Versions 9.31 to 9.33: tools for operators, and joins and leaves
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You asked to add everything missing for operators and for joins, parts and quits.
+
+- 9.31: /op, /deop, /voice, /devoice, /unban, /kickban, /quiet and /unquiet.
+- 9.32: "Joins, leaves and nickname changes in every channel" (Speech details tab, Alt+9); Control+E still chooses for one channel.
+- 9.33: "Always hide these, in every channel" (Alt+3): joins, leaves, quits and nickname changes, each on its own.
+
+**Your checklists:** in the CHANGELOG, versions 9.31, 9.32 and 9.33.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
