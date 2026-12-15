@@ -74,6 +74,7 @@ if TYPE_CHECKING:
     from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.whois_info import WhoisInfo
     from simple_irc.settings.settings_store import ServerProfile, Settings
+    from simple_irc.ui.poll import Poll
 
 logger = logging.getLogger(__name__)
 
@@ -234,6 +235,11 @@ class Window(Protocol):
 
     @property
     def connections(self) -> Sequence[ServerConnection]: ...
+
+    @property
+    def poll(self) -> Poll | None:
+        """The votes being counted with /poll, if any (release 9.42.3)."""
+        ...
 
     def add_message(
         self,

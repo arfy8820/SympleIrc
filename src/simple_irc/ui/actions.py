@@ -259,6 +259,15 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/channelnote ...", "Save a note for this channel, said when you go there, or off"),
     ("/personnote", "Say your notes about people on this server"),
     ("/personnote ...", "Save a note about someone, such as bob, said when they first talk, or off"),
+    ("/theirtime", "Say what time it is for everyone you saved a city for"),
+    ("/theirtime this", "Say what time it is for whoever sent the message you are on"),
+    ("/theirtime ...", "Save someone's city, such as bob London, to hear their time, or off"),
+    ("/birthday", "Say the birthdays you saved, the next one first"),
+    ("/birthday ...", "Save a birthday, such as bob 3 march, or off"),
+    ("/poll", "Say the score of the poll you are counting"),
+    ("/poll ...", "Count votes in this channel, such as tea, coffee"),
+    ("/poll send", "Send the poll's score to its channel"),
+    ("/poll stop", "End the poll, and say its score"),
     ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
     ("/notethis ...", "Save a note about whoever sent the message you are on"),
     ("/personvoice", "Say who has a system voice of their own"),
@@ -418,13 +427,13 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "Talking",
         "msg query me amsg notice reply react unreact deletemessage thread answer phrase remind later "
         "reminders tell sayas autofix fix length letters cite slap flip emoji takeback sendwait addline "
-        "bold colour shareclient typing waitfor",
+        "bold colour shareclient typing waitfor poll",
     ),
     (
         "People and nicknames",
         "nick away awayfor back profile myprofile setname whois info seen last lastgo from whoami nicks "
         "namelast awaylist names people mentioned whosaid talkers stats notify ignore unignore hush "
-        "unhush personnote personsound personvoice lastprivate register verify",
+        "unhush personnote theirtime birthday personsound personvoice lastprivate register verify",
     ),
     (
         "Reading messages",

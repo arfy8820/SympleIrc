@@ -141,6 +141,7 @@ class FakeFrame:
         self.active: ServerConnection | None = None  # the server you are typing to
         self.messages: list[Message] = []
         self.links = []
+        self.poll = None  # /poll (release 9.42.3)
         self.script_events = []
 
     def add_message(

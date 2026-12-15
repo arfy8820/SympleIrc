@@ -442,6 +442,18 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.43: their time, birthdays and votes
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Made as 9.42.1 to 9.42.3, and together the stable version 9.43. You chose them from a list of ideas. The fourth idea, someone's earlier nicknames, was left out: /nicks already says them.
+
+- 9.42.1: /theirtime (Alt+Shift+0 for the message you are on) says what time it is for someone.
+- 9.42.2: /birthday (Control+Shift+Enter) keeps birthdays, and says them on the day.
+- 9.42.3: /poll (Control+S for the score) counts votes in a channel.
+
+**Your checklist:** in the CHANGELOG, versions 9.42.1 to 9.42.3.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

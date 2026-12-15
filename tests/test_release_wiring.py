@@ -86,6 +86,8 @@ class EverySettingReachableTests(unittest.TestCase):
         "slap_words": "/slap",
         "place_notes": "/channelnote",
         "person_notes": "/personnote",  # release 4.93
+        "person_times": "/theirtime",  # release 9.42.1
+        "birthdays": "/birthday",  # release 9.42.2
         "person_voices": "/personvoice",  # release 4.94
         "pinned": "/pin",
     }

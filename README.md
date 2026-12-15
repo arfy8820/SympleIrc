@@ -309,6 +309,9 @@ ui: the window, and what you hear
     pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
     time_tools.py        the time every hour, /days, and /pomodoro.
     breathe.py           /breathe: a calm breathing guide.
+    their_time.py        Alt+Shift+0 and /theirtime: what time it is for someone.
+    birthdays.py         Control+Shift+Enter and /birthday: birthdays, said on the day.
+    poll.py              Control+S and /poll: counting votes in a channel.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
     desktop.py           opening the program's folders: File Explorer, Finder, or xdg-open on Linux.

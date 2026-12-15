@@ -74,6 +74,7 @@ from simple_irc.ui import (
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
+from simple_irc.ui.birthdays import Birthdays
 from simple_irc.ui.breathe import Breathe
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
@@ -91,6 +92,7 @@ from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
+from simple_irc.ui.poll import Poll
 from simple_irc.ui.reminders import Reminders
 from simple_irc.ui.review_buffer import ReviewBuffer
 from simple_irc.ui.saved_window import SavedMessages
@@ -212,6 +214,8 @@ class MainFrame(wx.Frame):
         self.message_choice = MessageChoice(self)  # replying, reacting, deleting (releases 3.5 to 3.7)
         self.saved = SavedMessages(self)  # Control+F11 and Shift+F11 (release 3.14)
         self.reminders = Reminders(self)  # /remind, /later and /reminders (release 3.23)
+        self.birthdays = Birthdays(self)  # /birthday (release 9.42.2)
+        self.poll: Poll | None = None  # /poll, while one is counted (release 9.42.3)
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
@@ -341,6 +345,7 @@ class MainFrame(wx.Frame):
         self.alerts.apply_setting()
         self.tidy_parts()
         self.reminders.load_kept()  # if you chose to keep them (release 3.25)
+        self.birthdays.check()  # release 9.42.2
 
     def start_speech(self, settings_problem: str) -> None:
         if sys.platform == "darwin":
@@ -982,6 +987,8 @@ class MainFrame(wx.Frame):
 
     def follow_rename(self, conn: ServerConnection, old: str, new: str) -> None:
         """Give the channel's window, and your saved choices for it, the new name."""
+        if self.poll is not None and self.poll.is_in(conn, old):
+            self.poll.channel = new  # release 9.42.3
         self.buffers.rename(conn.profile.id, old, new)
         changed = with_channel_renamed(self.settings, conn.profile.id, old, new)
         if changed == self.settings:
@@ -1089,6 +1096,7 @@ class MainFrame(wx.Frame):
         self.alerts.apply_setting()
         self.servers.apply_changes(old)
         self.reminders.setting_changed(old)
+        self.birthdays.check()
         self.song_watch.apply_setting()
         self.hour_chime.apply_setting()
         fonts.apply(self)  # a restored backup may have other fonts (release 9.21)
@@ -1133,6 +1141,7 @@ class MainFrame(wx.Frame):
         self.updates.stop()
         self.song_watch.stop()
         self.reminders.stop_all()
+        self.birthdays.stop()
         for conn in self.servers.connections:
             conn.dcc.close_all()
         self.people.stop()

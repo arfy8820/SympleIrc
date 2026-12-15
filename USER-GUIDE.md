@@ -726,6 +726,45 @@ is left and how many rounds are done, and /pomodoro stop ends it.
 the end. /breathe 3 goes on for three minutes (up to 10), and /breathe stop
 ends it early.
 
+### WHAT TIME IT IS FOR SOMEONE
+
+/theirtime bob London saves where bob is. After that, /theirtime bob says
+"For bob in London it is 9:40 PM, Tuesday, 11 hours behind you." Alt+Shift+0,
+or /theirtime this, says it for whoever sent the message you are on.
+
+If a place is not known, use the nearest big city, or hours from UTC, such as
+/theirtime bob +5:30. Cities follow summer time by themselves; hours from UTC
+do not. /theirtime on its own says everyone's on the server you are on, and
+/theirtime bob off forgets bob's. /theirtime Paris says the time in a city.
+
+It is worked out on your computer: bob is not asked, and need not be online.
+/time is different: it asks the person's own program.
+
+### BIRTHDAYS
+
+/birthday bob 3 march saves bob's birthday; march 3 and 3/3 (day first) work
+too. A name can be several words, such as Aunt Mary, and need not be anyone
+on IRC. Control+Shift+Enter, or /birthday on its own, says them all, the next
+one first. /birthday bob says one, and /birthday bob off forgets it.
+
+On the day, you hear "Today is bob's birthday." each time the program starts,
+or just after midnight if it is running. In your quiet hours it waits until
+they are over. Nothing is sent to anyone.
+
+### COUNTING VOTES
+
+/poll tea, coffee counts votes in the channel you are in: from 2 to 9
+choices, with commas between. Nothing is sent, so ask your question yourself.
+
+A message is a vote when it names just one of the choices, or is only its
+number, such as 2 for coffee. "Not tea" names tea, so it counts as a vote for
+it. Each person has one vote: if they change their mind, the newest counts.
+Your own messages are not counted.
+
+Control+S, or /poll, says the score: "Votes in #test: tea 3, coffee 1. 4
+votes." /poll send sends the score to the channel, and /poll stop says it and
+ends the poll. There is one poll at a time, and closing the program ends it.
+
 ### COUNTDOWN, MOON AND MORSE
 
 /countdown 10 counts down out loud, a number a second, then plays the notify
@@ -1116,6 +1155,7 @@ Windows' own contrast themes work too, without this.
     Control+F5              the questions to you not answered yet (/unanswered)
     Shift+F1                who spoke since the message you are on (/talkers)
     Shift+F12               your note for whoever sent it (/notethis)
+    Alt+Shift+0             what time it is for them (/theirtime this)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
     Alt+Shift+H             where you are reading (/position)

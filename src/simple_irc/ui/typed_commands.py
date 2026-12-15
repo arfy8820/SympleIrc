@@ -59,6 +59,7 @@ from simple_irc.ui import (
     person_sounds,
     person_voice,
     phrases,
+    poll,
     quiet_hours,
     quietest,
     random_soundsoff,
@@ -71,6 +72,7 @@ from simple_irc.ui import (
     snooze_from_copy,
     sound_words,
     tell_support,
+    their_time,
     time_tools,
     todo_list,
     topic_count_stopwatch,
@@ -401,6 +403,12 @@ HELP = (
     "Slash personnote bob and words keeps a note about bob, said the first time bob talks; "
     "Shift F12, or slash notethis, says the note for whoever sent the message you are on; "
     "slash notethis and words saves one. "
+    "Slash theirtime bob London saves where bob is; slash theirtime bob then says the time there, "
+    "and Alt Shift 0, or slash theirtime this, says it for whoever sent the message you are on. "
+    "Slash birthday bob 3 march saves a birthday, said on the day; "
+    "Control Shift Enter, or slash birthday, says them all. "
+    "Slash poll tea, coffee counts votes in the channel; Control S, or slash poll, says the score, "
+    "slash poll send sends it, and slash poll stop ends it. "
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
@@ -600,6 +608,9 @@ COMMANDS = (
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
+    "theirtime",  # release 9.42.1
+    "birthday",  # release 9.42.2
+    "poll",  # release 9.42.3
     "notethis",
     "personvoice",  # release 4.94
     "answeredby",  # release 4.95
@@ -1680,6 +1691,12 @@ class TypedCommands:
             channel_notes.command(frame, argument)
         elif command == "personnote":
             person_notes.command(frame, argument)
+        elif command == "theirtime":
+            their_time.command(frame, argument)
+        elif command == "birthday":
+            frame.birthdays.command(argument)
+        elif command == "poll":
+            poll.command(frame, argument)
         elif command == "notethis":
             frame.review.note_this(argument)
         elif command == "personvoice":

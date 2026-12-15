@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
@@ -14,7 +15,7 @@ from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
 from simple_irc.settings.settings_store import MAX_PLACE_NOTE, place_note, place_voice, with_place_note
-from simple_irc.ui import links_support, speech, typed_kept
+from simple_irc.ui import links_support, speech, their_time, typed_kept
 from simple_irc.ui.finding_support import how_long_ago
 
 if TYPE_CHECKING:
@@ -1089,6 +1090,22 @@ class ReviewBuffer:
             self.speak_now(f"Your note for {who}: {note}", as_written=True)
         else:
             self.speak_now(f"No note for {who}. /personnote {who} and words saves one.")
+
+    def their_time(self) -> None:
+        """Alt+Shift+0, or /theirtime this: what time it is for whoever sent the message
+        you are on (release 9.42.1)."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now("Nothing here yet.")
+            return
+        who = self.history_who[place]
+        if not who:
+            self.speak_now("That message is not from one person.")
+            return
+        where = self.history_where[place]
+        conn = where[0] if where else self.frame.servers.active
+        zone = place_note(self.frame.settings.person_times, conn.profile.id, who) if conn else ""
+        self.speak_now(their_time.told(who, zone, time.time()) if zone else their_time.not_saved(who))
 
     def body_of(self, place: int) -> str:
         """What the sender of a chat message said, without the server, channel and name."""

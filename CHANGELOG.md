@@ -766,17 +766,69 @@ GitHub does not let a published release be replaced, or its tag used again. The 
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
+### Version 9.42.1: what time it is for someone
+
+Part of the stable version 9.43.
+
+- **/theirtime bob London** saves where bob is, then **/theirtime bob** says "For bob in London it is 9:40 PM, Tuesday, 11 hours behind you." Hours from UTC, such as +5:30, work too. **/theirtime** alone says everyone's on this server, and /theirtime bob off forgets one.
+- **Alt+Shift+0**, or /theirtime this, says it for whoever sent the message you are on.
+- /theirtime Paris says the time in a city.
+- It is worked out on your computer, summer time included. Nobody is asked, and nothing was installed for it.
+
+**Your checklist**
+
+- [x] /theirtime and a friend's name and city: you hear the right time there.
+- [x] On one of their messages, Alt+Shift+0 says it again.
+- [x] /theirtime Tokyo says the time in Tokyo.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.42.2: birthdays
+
+Part of the stable version 9.43.
+
+- **/birthday bob 3 march** saves a birthday. **Control+Shift+Enter**, or /birthday, says them all, the next one first. /birthday bob says one, and /birthday bob off forgets it.
+- On the day, you hear "Today is bob's birthday." each time the program starts, or just after midnight if it is running. It waits for your quiet hours to end. Nothing is ever sent.
+
+**Your checklist**
+
+- [x] /birthday, a name and a date, then Control+Shift+Enter: you hear it, and how many days until then.
+- [x] /birthday, a name and today's date, then close and open the program: you hear that it is their birthday.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.42.3: counting votes
+
+Part of the stable version 9.43.
+
+- **/poll tea, coffee** counts votes in the channel you are in. You ask the question yourself. A message that names just one choice, or is only its number, is a vote. Each person has one vote, their newest; your own messages are not counted.
+- **Control+S**, or /poll, says the score. /poll send sends it to the channel, and /poll stop ends it. Nothing else is sent.
+
+**Your checklist**
+
+- [x] In a channel, /poll tea, coffee. After someone says "tea", Control+S says tea 1.
+- [x] /poll send puts the score in the channel, and /poll stop ends it.
+- [x] Control+K: searching for "poll", "birthday" and "what time" finds the new actions.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.43: their time, birthdays and votes
+
+The stable version, made on 16 December 2026. It has versions 9.42.1 to 9.42.3 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as versions 9.42.1 to 9.42.3, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.43, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.42 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.43 you have, braille included.
 
-## Quick reference for version 9.42
+## Quick reference for version 9.43
 
 ### Keys
 
@@ -785,9 +837,10 @@ GitHub does not let a published release be replaced, or its tag used again. The 
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
-- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
+- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+0: what time it is for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
+- Control+Shift+Enter: the birthdays you saved. Control+S: the score of your poll.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages (all, quiet mode, or none). Alt+W: speak your own messages. Alt+A: quiet mode also silences your own messages. Alt+P: say how many parts. Alt+1: when someone starts typing (nothing, a click and their name here, or in every channel). Alt+9: how often the name is said. Alt+N: other words that count as mentions. Alt+Y: words and names said another way. Alt+H: speak with. Alt+V: voice. Alt+D: speed. Alt+B: braille.
   Speech details tab, Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+2: your note when they join. Alt+Z: a name only once. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters. Alt+K: /me without the star. Alt+X: long runs of a letter shorter. Alt+L: say links as just their site. Alt+F: say formatting.
@@ -901,6 +954,9 @@ Every key above has a command that does the same; these are the ones for keys:
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
 - /pcuptime: how long the computer has been on.
+- /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on
+- /birthday [name] [date or off]: birthdays, said on the day
+- /poll [choices with commas, send or stop]: count votes in the channel
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)

@@ -27,6 +27,16 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.43
+
+- Count votes in a channel: /poll tea, coffee starts counting, and Control+S or
+  /poll says the score. /poll send sends it, and /poll stop ends the poll.
+- Birthdays: /birthday bob 3 march saves one, and you hear it on the day.
+  Control+Shift+Enter or /birthday says them all, the next one first.
+- What time it is for someone: /theirtime bob London saves where bob is, and
+  /theirtime bob says the time there. Alt+Shift+0 says it for whoever sent the
+  message you are on.
+
 ## NEW IN 9.42
 
 - If a server's commands to send after connecting join a channel, you can now

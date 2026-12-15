@@ -780,6 +780,8 @@ class EventHandler:
                 nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
             )
         conn.noise.renamed(nick, new_nick)
+        if (poll := conn.frame.poll) is not None:  # release 9.42.3
+            poll.renamed(conn, nick, new_nick)
         if not self.is_me(nick):
             conn.saw(nick, f"changed nickname to {new_nick}")  # /seen (release 3.46)
             conn.saw(new_nick, f"changed nickname from {nick}")
@@ -951,6 +953,9 @@ class EventHandler:
         )
         if place and not hidden and not conn.replaying and not self.is_me(nick):
             self.say_person_note(nick)
+        poll = conn.frame.poll
+        if channel and poll is not None and not conn.replaying and not self.is_me(nick):
+            poll.heard(conn, target, nick, text)  # /poll (release 9.42.3)
         if waited:  # release 3.92
             conn.waiting_for.discard(irc_lower(nick))
             where = f"in {place}" if channel else "privately"
