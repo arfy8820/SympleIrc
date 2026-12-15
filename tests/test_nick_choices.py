@@ -154,6 +154,39 @@ class OnConnectingTests(unittest.TestCase):
         said = " ".join(m.text for m in conn.frame.messages)
         self.assertIn("Not sent after connecting: /reconnect.", said)
 
+    def front_after_connecting(self, wanted=None, rejoin=("#one", "#two"), **profile):
+        """The channel in front once everything is joined, with a /join among the commands."""
+        conn = make_connection(connect_commands="/join #idlerpg\n/msg bot login me", **profile)
+        conn.rejoin = list(rejoin)
+        conn.channel = None
+        conn.pending_switch = wanted
+        conn.handle_line(":srv 001 Apple :Welcome")
+        self.assertLess(conn.sent.index("JOIN #idlerpg"), conn.sent.index("PRIVMSG bot :login me"))
+        for channel in ("#idlerpg", *rejoin):
+            conn.handle_line(f":Apple!u@h JOIN {channel}")
+        return conn.channel
+
+    def test_a_joined_channel_comes_to_the_front(self):
+        self.assertFalse(ServerProfile().stay_in_front, "off at first")
+        self.assertEqual(self.front_after_connecting(), "#idlerpg")
+        self.assertEqual(self.front_after_connecting(wanted="#two"), "#idlerpg")
+
+    def test_staying_in_your_usual_channel(self):
+        """Release 9.42."""
+        self.assertEqual(self.front_after_connecting(stay_in_front=True), "#one")
+        self.assertEqual(self.front_after_connecting(wanted="#two", stay_in_front=True), "#two")
+        both = ("#IdleRPG", "#one")
+        self.assertEqual(self.front_after_connecting(rejoin=both, stay_in_front=True), "#one")
+        self.assertEqual(self.front_after_connecting(rejoin=(), stay_in_front=True), "#idlerpg")
+
+    def test_staying_is_saved(self):
+        profile, _problem, _box = check(stay_in_front=True)
+        assert profile is not None
+        self.assertTrue(profile.stay_in_front)
+        kept = clean_profile({**GOOD, "stay_in_front": True}, set(), set())
+        assert kept is not None
+        self.assertTrue(kept.stay_in_front)
+
     def test_joining_with_a_password_offers_to_save_it(self):
         conn = registered(make_connection())
         conn.handle_command("join", "#secret pw")

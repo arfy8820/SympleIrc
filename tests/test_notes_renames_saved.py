@@ -258,7 +258,7 @@ class SavedWindowTests(WindowTestCase):
 
         with mock.patch.object(self.frame.messages, "PopupMenu", popup):
             self.frame.message_choice.on_menu(mock.Mock())
-        self.assertEqual(labels, ["&Save this message\tCtrl+F11"])
+        self.assertEqual(labels, ["&Save this message\tCtrl+F11", "Cop&y this line\tCtrl+C"])
 
 
 if __name__ == "__main__":

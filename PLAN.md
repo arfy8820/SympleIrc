@@ -418,6 +418,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.42: stay in your usual channel, and copy any line
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Out first as development version 9.41.1; the stable version will be 9.42. A choice in each server's window, off at first, so a /join among the commands sent after connecting no longer puts its channel in front. Also, Control+C in the message list, its menu, and /copyline copy the line you are on, whatever it is. The server's window also asks before saving two commands on one line.
+
+**Your checklist:** in the CHANGELOG, version 9.42.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

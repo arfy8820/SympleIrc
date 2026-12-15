@@ -339,6 +339,9 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+Y, or /answerthis, puts "bob: " in the typing box for whoever
   sent it, so you can answer. It is sent where you are typing.
 - Alt+Shift+E, or /copythis, copies it.
+  To copy any line at all, such as a message from the server, go to it in the
+  message list (Alt+M) and press Control+C, or use Copy this line in the
+  list's Applications key menu. /copyline does the same.
 - Control+F9, or /usethis, puts its words in the typing box, without who
   said them, to send on or change. What you had typed is kept: Up brings
   it back.
@@ -1117,6 +1120,7 @@ Windows' own contrast themes work too, without this.
                             (/mark, /gomark)
     Alt+Shift+Y             answer whoever sent it (/answerthis)
     Alt+Shift+E             copy it (/copythis)
+    Control+C               in the message list, copy the line you are on (/copyline)
     Control+F9              put its words in the typing box (/usethis)
     Alt+F9                  join the channel it names (/jointhis)
     Shift+F9                their name where you are typing (/namethis)
@@ -1854,7 +1858,14 @@ sign in. It can also have:
   /msg ChanServ invite #private. They are sent in order once you are signed
   in, before your channels are joined. Only commands for the server, such as
   /msg, /mode and /join, are sent; nothing a server or another person sends
-  is ever run.
+  is ever run. Some bots, such as IdleRPG's, only take messages from people
+  in their channel: put /join and the channel on the line above the login.
+  If two commands are on one line, the program asks before saving; No takes
+  you to the second one, where Enter puts it on its own line.
+- Stay in my usual channel when these commands join another (Alt+J), off at
+  first. A /join among those commands puts its channel in front. Ticked, you
+  start in the channel you were in before, or the first one in your channels
+  box, and the other is joined behind it.
 - If someone has your nickname, ask NickServ to give it back (Alt+R), off at
   first: with a password saved, it asks NickServ (REGAIN) for your nickname,
   and says so. It only asks once the server has signed you in, so your

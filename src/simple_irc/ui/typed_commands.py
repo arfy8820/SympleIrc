@@ -440,6 +440,8 @@ HELP = (
     "Alt Shift J, or slash gomark, goes back to it. "
     "Alt Shift Y, or slash answerthis, answers whoever sent the message you are on. "
     "Alt Shift E, or slash copythis, copies it. "
+    "Control C in the message list, or slash copyline, copies the line you are on there, "
+    "messages from the server too. "
     "Alt Shift U, or slash openthis, opens its link. "
     "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
     "Alt Shift F9, or slash privatethis, talks privately with them. "
@@ -727,6 +729,7 @@ COMMANDS = (
     "gomark",
     "answerthis",  # release 4.32
     "copythis",  # release 4.33
+    "copyline",  # release 9.42
     "openthis",  # release 4.35
     "aboutthis",  # release 4.36
     "privatethis",  # release 4.55
@@ -1903,6 +1906,8 @@ class TypedCommands:
             frame.review.answer_this()
         elif command == "copythis":
             frame.review.copy_this()
+        elif command == "copyline":
+            frame.message_choice.copy_line()
         elif command == "openthis":
             word = argument.strip()
             if word and not word.isdigit():

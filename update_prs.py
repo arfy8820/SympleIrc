@@ -10,7 +10,8 @@ each open pull request it:
   That works only if the person ticked "Allow edits by maintainers", and not
   when main and the branch change the same lines; then it says so and goes on.
 - changes the version in your own comments that say "the latest release is now
-  X", so they name the newest version.
+  X", so they name the newest version. Not for a development version, such as
+  9.41.1: the latest release is still the stable one.
 
 It uses the gh program with your GitHub sign-in, and changes nothing else.
 """
@@ -38,6 +39,8 @@ def current_version() -> str:
 def new_body(body: str, version: str) -> str | None:
     """The comment with the newest version, or None if it needs no change. Only the old
     "latest" version changes, not other versions it names, such as where a feature came."""
+    if version.count(".") > 1:
+        return None  # a development version, such as 9.41.1, is not the latest release
     found = LATEST.search(body)
     if not found or found.group(1) == version:
         return None

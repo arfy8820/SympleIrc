@@ -27,6 +27,16 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.41.1
+
+- If a server's commands to send after connecting join a channel, you can now
+  stay in your usual channel. Tick "Stay in my usual channel when these
+  commands join another" in the server's window (Alt+J). It is off at first.
+- Control+C in the message list copies the line you are on, messages from the
+  server too. It is also in the list's Applications key menu, and /copyline.
+- The server's window asks before saving if two of its commands to send after
+  connecting are on one line, as the second would not be sent.
+
 ## NEW IN 9.41
 
 - Enter works in the people list on Windows: it puts the name in the typing

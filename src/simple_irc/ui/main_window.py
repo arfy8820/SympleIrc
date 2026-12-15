@@ -257,6 +257,7 @@ class MainFrame(wx.Frame):
         messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
         self.messages.Bind(wx.EVT_CONTEXT_MENU, self.message_choice.on_menu)
+        self.messages.Bind(wx.EVT_KEY_DOWN, self.message_choice.on_key)  # release 9.42
 
         # Alt+P jumps to the people list, shown only if you switched it on.
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")

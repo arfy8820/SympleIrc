@@ -305,6 +305,7 @@ class WindowTests(WindowTestCase):
                 "Re&act to this message...\tShift+F2",
                 "&Delete my message...\tCtrl+Shift+Delete",
                 "&Save this message\tCtrl+F11",
+                "Cop&y this line\tCtrl+C",
             ],
         )
         self.assertIn("Replying to bob's message", self.speaker.spoken[-1])

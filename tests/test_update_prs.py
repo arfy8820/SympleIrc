@@ -35,7 +35,10 @@ class NewBodyTests(unittest.TestCase):
         )
 
     def test_the_version_is_read(self):
-        self.assertRegex(update_prs.current_version(), r"^\d+\.\d+$")
+        self.assertRegex(update_prs.current_version(), r"^\d+\.\d+(\.\d+)?$")
+
+    def test_a_development_version_is_not_the_latest_release(self):
+        self.assertIsNone(update_prs.new_body("The latest release is now 9.41.", "9.41.1"))
 
 
 if __name__ == "__main__":

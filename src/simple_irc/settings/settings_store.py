@@ -66,6 +66,8 @@ class ServerProfile:
     # and accept a server's own certificate, remembered the first time (known_certificates.py).
     scram: bool = False
     trust_own_certificate: bool = False
+    # Release 9.42, off at first: a channel joined by connect_commands does not become the one in front.
+    stay_in_front: bool = False
 
 
 @dataclass(frozen=True)
@@ -481,6 +483,7 @@ def validate_profile(
         bouncer_network=bouncer_network,
         scram=bool(boxes.get("scram", False)),
         trust_own_certificate=bool(boxes.get("trust_own_certificate", False)),
+        stay_in_front=bool(boxes.get("stay_in_front", False)),
     )
     return profile, None, None
 
@@ -546,6 +549,7 @@ def clean_profile(
         bouncer_network="".join(pick("bouncer_network").split()),
         scram=pick("scram"),
         trust_own_certificate=pick("trust_own_certificate"),
+        stay_in_front=pick("stay_in_front"),
     )
 
 

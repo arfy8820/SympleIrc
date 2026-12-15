@@ -709,17 +709,41 @@ You found that Enter on a name in the people list did nothing, though you had ch
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.42: stay in your usual channel, and copy any line
+
+Out first as development version 9.41.1. The stable version will be 9.42.
+
+IdleRPG's bot seems to take your login only once you are in its channel, so /join goes above the login in the server's commands. But that /join also put you in the IdleRPG channel when the program opened.
+
+- **Stay in my usual channel when these commands join another** (the server's window, Alt+J, off at first): the channel is still joined, but behind the others. You start in the channel you were in before, or the first one in your channels box.
+- With it off, nothing changes.
+- **Control+C in the message list** copies the line you are on, messages from the server too. Before, only chat messages had a copy key. It is also "Copy this line" in the list's Applications key menu, and /copyline.
+- **A warning about two commands on one line.** Your /join and login were on one line, so the login was never sent. The server's window now asks before saving that. No, the first choice, takes you to the second command, where Enter puts it on its own line.
+
+**Your checklist**
+
+- [x] In the IdleRPG server's window, Alt+O: /join and the IdleRPG channel is on the line above your login.
+- [x] Alt+J goes to the new box, and NVDA reads it. Tick it and save.
+- [x] Close and open the program: you start in your usual channel, not IdleRPG's.
+- [x] The IdleRPG bot takes your login, and the +C message is gone.
+- [x] Alt+M, go to a server message, Control+C: you hear "Copied" and the line, and Control+V pastes it.
+- [x] On a line in the message list, the Applications key: "Copy this line" is there and copies it.
+- [x] Alt+T, then /copyline: it copies the line you were on in the list.
+- [x] In the server's window, put two commands on one line and press OK: it warns you. No, then Enter, then OK: it saves.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.41, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.41 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.42 you have, braille included.
 
-## Quick reference for version 9.41
+## Quick reference for version 9.42
 
 ### Keys
 
@@ -750,7 +774,7 @@ You found that Enter on a name in the people list did nothing, though you had ch
   Alt+R: share read markers. Alt+K: keep chat logs. Alt+O: lock commands and channel passwords.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
-  In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
+  In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port). Alt+J: stay in your usual channel when its commands join another.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Shift+Up and Control+Shift+Down: text bigger or smaller.
 - Control+Page Down and Control+Page Up: next and previous server.
@@ -843,6 +867,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
+- /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
 - /setname words: change your real name while connected

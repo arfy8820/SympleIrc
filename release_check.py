@@ -530,6 +530,7 @@ TYPED = [
     "/gomark",
     "/answerthis",
     "/copythis",
+    "/copyline",
     "/openthis",
     "/linkthis",
     "/myquestion",

@@ -611,6 +611,7 @@ class DialogTests(unittest.TestCase):
             bouncer_network="7",
             scram=True,
             trust_own_certificate=True,
+            stay_in_front=True,
         )
 
     def test_labels_in_every_dialog(self):

@@ -239,6 +239,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/gomark", "Go back to the message you marked, Alt+Shift+J"),
     ("/answerthis", "Answer whoever sent the message you are on, Alt+Shift+Y"),
     ("/copythis", "Copy the message you are on, Alt+Shift+E"),
+    ("/copyline", "Copy the line you are on in the message list, Control+C there"),
     ("/openthis", "Open the link in the message you are on, Alt+Shift+U"),
     ("/linkthis", "Put the link in the message you are on in the typing box, Control+Shift+3"),
     ("/myquestion", "Say whether anyone answered the last question you asked here, and go to it"),
@@ -439,8 +440,8 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "The message you are on",
-        "jointhis usethis namethis answerthis copythis openthis linkthis aboutthis privatethis "
-        "forwardthis notethis answered answeredby unanswered myquestion",
+        "jointhis usethis namethis answerthis copythis copyline openthis linkthis aboutthis "
+        "privatethis forwardthis notethis answered answeredby unanswered myquestion",
     ),
     ("Speech", "speech speak speakown speakwords faster slower quiethours spell"),
     ("Sounds", "sound soundpack soundvolume soundsoff soundwords soundsfolder"),
