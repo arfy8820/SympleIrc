@@ -9,7 +9,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-from build_exe import DOCUMENTS, HERE, NAME, VERSION, check, copy_licences, write_latest_version
+from build_exe import (
+    DOCUMENTS,
+    HERE,
+    NAME,
+    VERSION,
+    check,
+    copy_licences,
+    write_checksums,
+    write_latest_version,
+)
 
 
 def main() -> None:
@@ -48,6 +57,8 @@ def main() -> None:
         ["/usr/bin/ditto", "-c", "-k", "--keepParent", str(release), str(archive)],
         check=True,
     )
+    archives = sorted(dist.glob(f"{NAME}-{VERSION}-macOS-*.zip"))
+    write_checksums(archives)
     write_latest_version(dist)
     print("Built", release, "and", archive)
 

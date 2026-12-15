@@ -318,6 +318,7 @@ ui: the window, and what you hear
     spelling.py          Control+D: the misspelt words in the typing box, and suggestions.
     update_check.py      Once a day, whether a new version is out, where there is an
                          address to ask at (UPDATE_ADDRESS in app_info.py).
+    mac_update.py        On macOS, putting a downloaded new version in place.
     windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
@@ -406,7 +407,14 @@ On macOS:
     python build_macos.py
 
 This builds and checks `SimpleIRC.app` and writes an architecture-specific
-zip to `dist/`. The app uses the architecture of the selected Python.
+zip to `dist/`. The app uses the architecture of the selected Python. The build also writes
+`latest-version.txt` and `SimpleIRC-<version>-checksums.txt`. For a macOS release,
+upload the version file, the checksums, and the architecture-specific archives
+together to a release on arfy8820's GitHub page (arfy8820/SympleIrc). Copies on macOS look
+there for new versions. Windows and Linux copies look at liseo21/SympleIrc.
+
+Update installation requires a writable app location. Copies run from source
+or with `portable.txt` can download a verified archive for manual installation.
 Local builds are ad hoc signed. Sign and notarize a build for public
 distribution.
 

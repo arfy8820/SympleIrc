@@ -394,6 +394,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.39: updating on macOS, from arfy8820
+
+**Done**, 15 December 2026, and confirmed by you with NVDA on Windows. Updating on a Mac has not been tried yet. arfy8820's pull request 24 lets /update download and install the Mac version. Mac copies look for new versions on arfy8820's GitHub page, which you chose; Windows and Linux copies still use yours.
+
+**Your checklist:** in the CHANGELOG, version 9.39.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

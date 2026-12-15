@@ -21,6 +21,9 @@ closes only once it is allowed (release 9.38); the installer starts it again
 when it is done. A portable copy is only
 downloaded. The daily check never offers; only /update, which you typed.
 
+Release 9.39, from arfy8820: the same on macOS, with the zip for this Mac's kind
+of processor. mac_update.py puts the new app in place once this copy has closed.
+
 Until UPDATE_ADDRESS is filled in, there is nothing to ask: the checkbox is not
 shown, and /update says so. Only an https address is ever asked, the answer may
 be at most MAX_ANSWER bytes, and nothing about you is sent beyond the program's
@@ -35,6 +38,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import urllib.request
 from collections.abc import Callable
@@ -47,7 +51,7 @@ import wx
 from simple_irc import app_info
 from simple_irc.network.tls import client_context
 from simple_irc.settings.paths import data_folder, write_safely
-from simple_irc.ui import close_check
+from simple_irc.ui import close_check, mac_update
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -62,7 +66,7 @@ TIMEOUT = 15  # seconds to wait for the answer
 MAX_ANSWER = 200  # bytes
 MAX_SUMS = 4096  # bytes: the checksums file
 MAX_INSTALLER = 300 * 1024 * 1024  # bytes
-CAN_INSTALL = sys.platform == "win32"  # the installer is for Windows
+CAN_INSTALL = sys.platform in ("win32", "darwin")
 # Inno Setup: no screens or questions, close the program if it is still open, and
 # start it again after (installer.iss, StartAgain).
 UPDATE_SWITCHES = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/startagain=1")
@@ -125,7 +129,14 @@ def fetch(address: str) -> str:
 
 
 def installer_name(version: str) -> str:
+    if sys.platform == "darwin":
+        return mac_update.archive_name(version)
     return f"SimpleIRC-{version}-setup.exe"
+
+
+def package_name() -> str:
+    """What is downloaded, in words."""
+    return "app archive" if sys.platform == "darwin" else "installer"
 
 
 def checksum_for(sums: str, name: str) -> str:
@@ -291,7 +302,7 @@ class UpdateCheck:
     def offer(self, address: str, number: str) -> None:
         """After /update found a new version: ask whether to download it (release 9.37)."""
         answer = wx.MessageBox(
-            f"Version {number} is out. Download its installer to your downloads folder now? "
+            f"Version {number} is out. Download its {package_name()} to your downloads folder now? "
             "You are asked again before it is installed.",
             "Download the new version",
             wx.YES_NO | wx.ICON_QUESTION,
@@ -313,16 +324,22 @@ class UpdateCheck:
             sums = self.fetch_bytes(f"{base}SimpleIRC-{number}-checksums.txt", MAX_SUMS)
             wanted = checksum_for(sums.decode("ascii", errors="replace"), name)
             if not wanted:
-                raise ValueError("the checksums file does not list the installer")
+                raise ValueError("the checksums file does not list the update for this platform")
             data = self.fetch_bytes(base + name, MAX_INSTALLER)
             if hashlib.sha256(data).hexdigest().upper() != wanted:
                 raise ValueError("it does not match its checksum, so it was not kept")
             folder.mkdir(parents=True, exist_ok=True)
             target = folder / name
             if not (target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest().upper() == wanted):
-                partial = folder / (name + ".part")
-                partial.write_bytes(data)
-                partial.replace(target)
+                partial = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=folder, delete=False) as handle:
+                        partial = Path(handle.name)
+                        handle.write(data)
+                    partial.replace(target)
+                finally:
+                    if partial is not None:
+                        partial.unlink(missing_ok=True)
         except (OSError, ValueError) as error:
             log.warning("Could not download the new version: %s", error)
             self.frame.add_message(f"Could not download version {number}: {error}.", speak=True)
@@ -332,31 +349,43 @@ class UpdateCheck:
             "You can update now, or run it later.",
             speak=True,
         )
-        if not is_portable():
+        if not is_portable() and (sys.platform != "darwin" or mac_update.installed_bundle() is not None):
             wx.CallAfter(self.offer_install, folder / name, wanted, number)
 
     def offer_install(self, path: Path, wanted: str, number: str) -> None:
         """After the download: ask whether to install it now (release 9.37)."""
+        permission = " Windows asks you to allow it." if sys.platform == "win32" else ""
         answer = wx.MessageBox(
             f"Version {number} is downloaded and matches its checksum. Update now? "
-            "Simple IRC Client closes, updates the files that changed, and starts again. "
-            "Windows asks you to allow it.",
+            "Simple IRC Client closes, updates the files that changed, and starts again." + permission,
             "Update now",
             wx.YES_NO | wx.ICON_QUESTION,
             self.frame,
         )
         # Anything not sent yet is asked about first, before the installer starts (release 9.38).
         if answer != wx.YES or not close_check.ask(self.frame):
-            self.frame.add_message(f"Not updated. The installer is {path}.", speak=True)
+            self.frame.add_message(f"Not updated. The {package_name()} is {path}.", speak=True)
             return
         try:
             if hashlib.sha256(path.read_bytes()).hexdigest().upper() != wanted:
                 raise ValueError("it changed since it was downloaded, so it was not run")
-            self.installing = (self.start_installer(path), path, number)
+            if sys.platform == "darwin":
+                mac_update.start_update(path, wanted, number)
+            else:
+                self.installing = (self.start_installer(path), path, number)
         except (OSError, ValueError) as error:
             self.frame.add_message(f"Could not update: {error}.", speak=True)
             return
+        if self.installing is None:  # macOS: the replacement waits for this copy to close
+            self.say_updating(number)
+            return
         self.install_timer.Start(LOOK_FOR_BEGUN)
+
+    def say_updating(self, number: str) -> None:
+        self.frame.add_message(
+            f"Updating to version {number}. Simple IRC Client starts again when it is done."
+        )
+        self.frame.alerts.quit(asked=True)
 
     def watch_installer(self) -> None:
         """Close only once the installer has begun. If it ends first, such as when you
@@ -367,10 +396,7 @@ class UpdateCheck:
         process, path, number = self.installing
         if self.begun():
             self.install_timer.Stop()
-            self.frame.add_message(
-                f"Updating to version {number}. Simple IRC Client starts again when it is done."
-            )
-            self.frame.alerts.quit(asked=True)
+            self.say_updating(number)
         elif process.poll() is not None:
             self.install_timer.Stop()
             self.installing = None

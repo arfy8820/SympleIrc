@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.39
+
+- On macOS, /update can now download the new version for your Mac, check it
+  against its checksum, and, if you say yes again, replace the app and open
+  it again. Your settings are kept. Mac versions come from arfy8820's GitHub
+  page. Thanks to arfy8820 for this.
+
 ## NEW IN 9.38
 
 - "Update now" keeps the program open until Windows has allowed the update.

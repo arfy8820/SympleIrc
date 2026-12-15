@@ -654,16 +654,33 @@ Checking pull request 24 turned up a mistake in 9.37's "Update now": it started 
 
 - Status: you confirmed it worked with NVDA on 15 December 2026. The last two items can only be tried when the version after 9.38 is out.
 
+### Version 9.39: updating on macOS, from arfy8820
+
+- **/update can update the Mac version**, from arfy8820's pull request 24. With "When /update finds a new version, offer to download and install it" on, it downloads the zip for that Mac, checks it against its checksum, then asks again before it replaces the app and opens it again. If the new app cannot be opened, the old one is put back.
+- **Mac copies look for new versions on arfy8820's GitHub page.** You chose this on 15 December 2026. Windows and Linux copies still use your page.
+- On a Mac too, words not sent yet are asked about before updating, as in 9.38.
+- The Mac build now writes a checksums file.
+
+**Your checklist**
+
+- [x] The program starts, connects and closes as before.
+- [x] /update says you have the newest version, or which version is out, and names your liseo21 page.
+- [x] Settings, Privacy tab: "When /update finds a new version, offer to download and install it" is still there, and kept as you left it.
+- [ ] For arfy8820, on a Mac: /update, Yes, Yes closes the program, replaces the app and opens the new version.
+
+- Status: you confirmed it worked with NVDA on Windows on 15 December 2026. The updating itself has not been tried on a Mac since it was joined with 9.38.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.38, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.39, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
+- **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.38 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.39 you have, braille included.
 
-## Quick reference for version 9.38
+## Quick reference for version 9.39
 
 ### Keys
 

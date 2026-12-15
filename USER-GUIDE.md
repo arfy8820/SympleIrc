@@ -2019,6 +2019,9 @@ tab you are on.
                             about that first. No to "Update now?" leaves the
                             installer where it is, and says where.
                             A portable copy is only downloaded.
+                            On macOS it works the same way, with a zip of the
+                            app for your Mac from arfy8820's GitHub page, and
+                            the app is replaced once it has closed.
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at
                             first: see PRIVACY
