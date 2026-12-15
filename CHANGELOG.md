@@ -690,17 +690,36 @@ You asked for stable and development update checkers.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.41: Enter in the people list
+
+You found that Enter on a name in the people list did nothing, though you had chosen for it to talk privately. Windows kept the Enter key for itself, so the list never got it. The tests missed it because they handed Enter straight to the list.
+
+- **Enter in the people list works**: it talks privately with the person if you chose that (Window tab, Alt+E), or puts the name in the typing box if not.
+- **Enter in the Windows list, and in the tabs, works too**: it goes to the typing box. It had the same fault.
+- Tab, Shift+Tab and the Alt keys move between the lists as before.
+- The new tests send Enter and Tab the way Windows does.
+
+**Your checklist**
+
+- [x] Alt+P, choose someone, Enter: a private conversation with them opens.
+- [x] Alt+P, then Tab goes to the typing box, and Shift+Tab goes to the messages.
+- [x] Settings, Window tab, Alt+E off: Enter on a name puts it in the typing box. Turn it back on after.
+- [x] With separate windows or tabs on: Alt+N, then Enter goes to the typing box.
+- [x] Alt+T, Alt+M and Alt+P work from the people list.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.40, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.41, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.40 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.41 you have, braille included.
 
-## Quick reference for version 9.40
+## Quick reference for version 9.41
 
 ### Keys
 

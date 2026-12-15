@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.settings.settings_store import place_note
+from simple_irc.ui import list_keys
 from simple_irc.ui.buffers_support import ALL
 from simple_irc.ui.names_dialog import spoken_name
 
@@ -244,6 +245,8 @@ class PeopleList:
         """Enter puts the name in the typing box, or talks privately with them if you
         chose that in settings. Control+Q talks privately with them, and Control+P
         starts a private message to them."""
+        if list_keys.moved_on(event):
+            return
         code = event.GetKeyCode()
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             if self.frame.settings.people_enter_query:

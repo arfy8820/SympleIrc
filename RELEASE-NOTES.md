@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.41
+
+- Enter works in the people list on Windows: it puts the name in the typing
+  box, or talks privately with them if you chose that in settings (Window tab).
+- Enter in the Windows list or tabs goes to the typing box, as it should.
+
 ## NEW IN 9.40
 
 - You can choose to hear about development versions, which are newer but less

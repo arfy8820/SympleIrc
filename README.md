@@ -253,6 +253,7 @@ ui: the window, and what you hear
     notify_support.py    /notify and F4: changing the friends list, and who is on.
     review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys, Alt+Shift+Home and End, /position, /mark, /openthis, /readon.
     buffers_support.py   Separate windows for each server, channel and conversation.
+    list_keys.py         Enter and Tab in the main window's lists.
     people_support.py    The people list beside the messages, and its menu.
     alerts.py            Desktop notifications, the Windows tray and the Mac Dock.
     auto_away.py         Marking you away when you have not used the computer for a while.

@@ -410,6 +410,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.41: Enter in the people list
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. Windows kept Enter for itself, so it did nothing in the people list, the Windows list and the tabs. They now ask Windows for it (list_keys.py), and Tab moves on as before.
+
+**Your checklist:** in the CHANGELOG, version 9.41.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

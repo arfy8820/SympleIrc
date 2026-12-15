@@ -62,6 +62,7 @@ from simple_irc.ui import (
     close_check,
     emoji_support,
     fonts,
+    list_keys,
     quiet_hours,
     sound_words,
     sounds,
@@ -249,6 +250,9 @@ class MainFrame(wx.Frame):
         self.window_tabs.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
         self.window_tabs_syncing = False
 
+        for control in (self.windows_list, self.window_tabs):
+            list_keys.ask_for_enter(control)  # release 9.41
+
         # Alt+M jumps to the message list.
         messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
@@ -257,6 +261,7 @@ class MainFrame(wx.Frame):
         # Alt+P jumps to the people list, shown only if you switched it on.
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")
         self.people_list = wx.ListBox(panel, name="People", size=(200, -1))
+        list_keys.ask_for_enter(self.people_list)  # release 9.41
         self.people_list.Bind(wx.EVT_KEY_DOWN, self.people.on_key)
         self.people_list.Bind(wx.EVT_LISTBOX_DCLICK, self.people.on_double_click)
         self.people_list.Bind(wx.EVT_CONTEXT_MENU, self.people.on_menu)
@@ -726,6 +731,8 @@ class MainFrame(wx.Frame):
 
     def on_windows_key(self, event: wx.KeyEvent) -> None:
         """Enter in the Windows list goes to the typing box, to talk there."""
+        if list_keys.moved_on(event):
+            return
         if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self.input_box.SetFocus()
         else:
