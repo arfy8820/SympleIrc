@@ -178,6 +178,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/slap ...", "Slap someone with a large trout"),
     ("/slap words ...", "Your own words for /slap, or off"),
     ("/pc", "Say how long the computer has been on, its memory and free space"),
+    ("/pcuptime", "Say only how long the computer has been on"),
     ("/focus ...", "Focus the input, messages, people or windows"),
     ("/flip", "Toss a coin"),
     ("/flip send", "Toss a coin, and send it to the channel"),
@@ -458,7 +459,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Tools and fun",
         "calc convert roll pick random clock stopwatch until days pomodoro breathe countdown moon morse "
-        "nowplaying np media songs todo battery volume pc wifi",
+        "nowplaying np media songs todo battery volume pc pcuptime wifi",
     ),
     (
         "The program",

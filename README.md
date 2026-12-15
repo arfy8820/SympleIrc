@@ -306,7 +306,7 @@ ui: the window, and what you hear
     unit_convert.py      /convert: units, with no internet.
     battery_volume.py    /battery, and /volume: the computer's own volume.
     slap.py              /slap: the large trout, or your own words.
-    pc_flip_wifi.py      /pc, /flip and /wifi.
+    pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
     time_tools.py        the time every hour, /days, and /pomodoro.
     breathe.py           /breathe: a calm breathing guide.
     countdown_moon_morse.py  /countdown, /moon and /morse.

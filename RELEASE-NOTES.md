@@ -27,6 +27,11 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.41.2
+
+- /pcuptime says only how long the computer has been on. /pc still says that
+  with its memory and free space.
+
 ## NEW IN 9.41.1
 
 - If a server's commands to send after connecting join a channel, you can now

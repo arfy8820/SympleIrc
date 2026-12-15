@@ -470,6 +470,7 @@ TYPED = [
     "/volume",
     "/slap bob",
     "/pc",
+    "/pcuptime",
     "/flip",
     "/flip send",
     "/wifi",

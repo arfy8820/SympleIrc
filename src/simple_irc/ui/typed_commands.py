@@ -361,7 +361,8 @@ HELP = (
     "Slash battery says the battery level. Slash volume says the computer's volume; "
     "slash volume 40, up, down or mute changes it. "
     "Slash slap and a name slaps them with a large trout; slash slap words changes what it says. "
-    "Slash pc says how long the computer has been on, its memory and free space. "
+    "Slash pc says how long the computer has been on, its memory and free space; "
+    "slash pcuptime says only how long it has been on. "
     "Slash flip tosses a coin; slash flip send sends it. Slash wifi says your Wi-Fi network and signal. "
     "Slash days 25 dec says how many days until then. "
     "Slash pomodoro start times 25 minutes of work, then 5 of break; slash pomodoro stop ends it. "
@@ -677,6 +678,7 @@ COMMANDS = (
     "volume",  # release 4.13
     "slap",  # release 4.14
     "pc",  # release 4.15
+    "pcuptime",  # release 9.41.2
     "flip",  # release 4.16
     "wifi",  # release 4.17
     "days",  # release 4.19
@@ -1826,6 +1828,8 @@ class TypedCommands:
             slap.slap(frame, argument)
         elif command == "pc":
             pc_flip_wifi.pc(frame)
+        elif command == "pcuptime":
+            pc_flip_wifi.pc_uptime(frame)
         elif command == "flip":
             pc_flip_wifi.flip(frame, argument)
         elif command == "wifi":

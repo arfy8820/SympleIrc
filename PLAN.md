@@ -426,6 +426,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.41.2: how long the computer has been on
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. A development version, to go into stable 9.42: /pcuptime says only how long the computer has been on.
+
+**Your checklist:** in the CHANGELOG, version 9.41.2.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

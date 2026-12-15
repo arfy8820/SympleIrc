@@ -693,6 +693,9 @@ says the words, and /slap words off goes back to the trout.
 of its memory is used, and how much space is free on the system drive: "On for 3 days and 4 hours, since it last started. Memory 62 percent
 used, of 16 GB. Drive C has 120 GB free, of 476 GB."
 
+/pcuptime says only how long it has been on: "The computer has been on for
+3 days and 4 hours."
+
 /flip tosses a coin and says heads or tails, just to you. /flip send sends
 it to the channel, as /roll send does: "flipped a coin: heads".
 

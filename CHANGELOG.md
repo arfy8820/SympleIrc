@@ -733,6 +733,21 @@ IdleRPG's bot seems to take your login only once you are in its channel, so /joi
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
+### Version 9.41.2: how long the computer has been on
+
+A development version, to go into the stable version 9.42 with the changes above.
+
+- **/pcuptime** says only how long the computer has been on, such as "The computer has been on for 3 days and 4 hours." /pc still says that with the memory and free space.
+- Two tests of Enter and Tab no longer fail when you hold Control, such as to quieten NVDA, while they run.
+
+**Your checklist**
+
+- [x] /pcuptime says how long the computer has been on, and nothing else.
+- [x] /pc still says the time, the memory and the free space.
+- [x] Control+K: searching for "computer" finds /pcuptime.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.42, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -867,6 +882,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
+- /pcuptime: how long the computer has been on.
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
