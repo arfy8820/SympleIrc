@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.30
+
+- /soundwords, Control+Shift+8, or "Sounds as words on or off" on the File
+  menu turns sounds as words on or off, without opening settings. Each sound
+  is then written in the status bar, which NVDA+End reads.
+
 ## NEW IN 9.29
 
 - "Tell me which sounds keep their own choice when I change the sound pack"

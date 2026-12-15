@@ -334,6 +334,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.30: a command for sounds as words
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You asked for a command for sounds as words, to find out where a beep comes from. /soundwords, Control+Shift+8, or the File menu turns it on or off.
+
+**Your checklist:** in the CHANGELOG, version 9.30.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

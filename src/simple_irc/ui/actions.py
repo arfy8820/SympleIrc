@@ -137,6 +137,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/random", "Pick someone in this channel by chance"),
     ("/soundsoff", "Sounds off for 30 minutes, or back on"),
     ("/soundsoff 10m", "Sounds off for 10 minutes"),
+    ("/soundwords", "Sounds as words in the status bar, on or off"),
     ("/closeall", "Close every private conversation"),
     ("/closewindow", "Close the window or tab you are in"),
     ("/topwords", "Say the words used most in this channel"),
@@ -430,7 +431,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "forwardthis notethis answered answeredby unanswered myquestion",
     ),
     ("Speech", "speech speak speakown speakwords faster slower quiethours spell"),
-    ("Sounds", "sound soundpack soundvolume soundsoff soundsfolder"),
+    ("Sounds", "sound soundpack soundvolume soundsoff soundwords soundsfolder"),
     ("Links", "links copylink openlink open copy"),
     ("Files and direct chats", "dcc downloads"),
     (

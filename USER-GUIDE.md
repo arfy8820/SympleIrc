@@ -1721,6 +1721,9 @@ settings, on the Sounds tab.
 one is also written in a status bar, such as "Sound: a mention of you,
 #python, 14:02". It is written even when sounds are off. Nothing is spoken;
 a screen reader reads the status bar on request, NVDA with NVDA+End.
+Control+Shift+8, /soundwords, or "Sounds as words on or off" on the File menu,
+turns it on or off without opening settings; /soundwords on and /soundwords
+off choose.
 
 A sound for one person: /personsound bob join plays the join sound when bob
 says something in a channel, so you know who it is before the name. The
@@ -1787,6 +1790,8 @@ each time you change pack, with F6, /soundpack or settings.
     Alt+Shift+O             sounds off for 30 minutes, or back on (/soundsoff;
                             /soundsoff 10m for 10 minutes); they come back
                             by themselves
+    Control+Shift+8         sounds as words in the status bar, on or off
+                            (/soundwords)
     F6                      the next sound pack
     F7                      the next sound for people joining (including off)
     F8                      the next sound for people leaving (including off)

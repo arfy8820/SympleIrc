@@ -7,7 +7,7 @@ import support  # noqa: F401  (a throwaway settings folder)
 
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS
 from simple_irc.ui import sound_words, sounds
-from test_window import WindowTestCase
+from test_window import WindowTestCase, settle
 
 
 class SoundWordsTests(WindowTestCase):
@@ -55,3 +55,36 @@ class SoundWordsTests(WindowTestCase):
         for event in sounds.SOUND_NOTES:
             with self.subTest(event):
                 self.assertNotEqual(sound_words.words_for(event), event)
+
+
+class SoundWordsCommandTests(WindowTestCase):
+    """Release 9.30: /soundwords, Control+Shift+8 and the File menu turn it on or off."""
+
+    def said(self, text):
+        self.frame.commands.handle(text)
+        settle()
+        return self.speaker.spoken[-1]
+
+    def test_on_and_off(self):
+        said = self.said("/soundwords")
+        self.assertTrue(said.startswith("Sounds as words on"))
+        self.assertTrue(self.frame.settings.sound_words)
+        self.assertTrue(self.saved[-1].sound_words)
+        self.assertTrue(self.frame.GetStatusBar().IsShown())
+        self.assertEqual(self.said("/soundwords"), "Sounds as words off.")
+        self.assertFalse(self.frame.settings.sound_words)
+        self.assertFalse(self.frame.GetStatusBar().IsShown())
+
+    def test_on_or_off_chosen(self):
+        self.said("/soundwords on")
+        self.said("/soundwords on")
+        self.assertTrue(self.frame.settings.sound_words)
+        self.said("/soundwords off")
+        self.assertFalse(self.frame.settings.sound_words)
+        self.assertTrue(self.said("/soundwords loud").startswith("Usage: /soundwords"))
+
+    def test_the_key_and_menu(self):
+        from simple_irc.settings.key_bindings import DEFAULT_KEYS
+
+        self.assertIn(("Ctrl+Shift+8", "/soundwords", ""), DEFAULT_KEYS)
+        self.assertIn("/soundwords", self.frame.menu_commands.values())

@@ -2,7 +2,10 @@
 the Sounds tab, every sound the program would play is also written in a status bar at the
 bottom of the window, such as "Sound: a mention of you, #python, 14:02", for people who
 cannot hear it. It is written even when sounds are switched off, so nothing is only heard.
-Screen readers can read the status bar (NVDA+End); nothing is spoken."""
+Screen readers can read the status bar (NVDA+End); nothing is spoken.
+
+Release 9.30: /soundwords, Control+Shift+8, or the File menu, turns it on or off; /soundwords on
+and /soundwords off choose."""
 
 from __future__ import annotations
 
@@ -64,3 +67,22 @@ def show(frame: MainFrame, event: str, place: str | None = None) -> None:
         parts.append(place)
     parts.append(time.strftime("%H:%M"))
     bar.SetStatusText(", ".join(parts))
+
+
+USAGE = "Usage: /soundwords turns sounds as words on or off; /soundwords on or /soundwords off chooses."
+
+
+def command(frame: MainFrame, argument: str) -> None:
+    """/soundwords: sounds as words on or off (release 9.30)."""
+    word = argument.strip().lower()
+    if word not in ("", "on", "off"):
+        frame.add_message(USAGE, speak=True)
+        return
+    on = not frame.settings.sound_words if word == "" else word == "on"
+    saved = frame.change_settings(sound_words=on)
+    apply_setting(frame)
+    if on:
+        said = "Sounds as words on: each sound is written in the status bar, which NVDA+End reads."
+    else:
+        said = "Sounds as words off."
+    frame.add_message(said + ("" if saved else " This could not be saved."), speak=True)

@@ -770,6 +770,8 @@ class MainFrame(wx.Frame):
         normal_item = menu.Append(wx.ID_ANY, "Text &normal size (/textsize normal)")
         # Release 9.24: the colours of the text.
         colours_item = menu.Append(wx.ID_ANY, "Next &colours for the text (/textcolours next)")
+        # Release 9.30: sounds as words in the status bar.
+        words_item = menu.Append(wx.ID_ANY, f"Sounds as &words on or off ({spoken_key('Ctrl+Shift+8')})")
         folder_item = menu.Append(wx.ID_ANY, "Open scri&pts folder")
         logs_item = menu.Append(wx.ID_ANY, "Open chat &logs folder")
         menu.AppendSeparator()
@@ -786,6 +788,7 @@ class MainFrame(wx.Frame):
             smaller_item.GetId(): "/textsize smaller",
             normal_item.GetId(): "/textsize normal",
             colours_item.GetId(): "/textcolours next",
+            words_item.GetId(): "/soundwords",
             folder_item.GetId(): "/scriptsfolder",
             logs_item.GetId(): "/logs",
             exit_item.GetId(): "/quit",

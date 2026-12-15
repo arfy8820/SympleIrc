@@ -68,6 +68,7 @@ from simple_irc.ui import (
     slap,
     snooze,
     snooze_from_copy,
+    sound_words,
     tell_support,
     time_tools,
     todo_list,
@@ -451,6 +452,7 @@ HELP = (
     "and ask before sending a message that goes in several parts. "
     "The reading keys can skip bots, and say how long ago each message came. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
+    "Control Shift 8, or slash soundwords, writes each sound as words in the status bar, or stops. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
     "slash hidewords off stops. "
     "Slash channelnote and words saves a note for the channel you are in, said when you go there. "
@@ -642,6 +644,7 @@ COMMANDS = (
     "ops",  # release 3.86
     "random",  # release 3.87
     "soundsoff",  # release 3.88
+    "soundwords",  # release 9.30
     "closeall",  # release 3.89
     "topwords",  # release 3.90
     "clear",  # release 3.91
@@ -1731,6 +1734,8 @@ class TypedCommands:
             random_soundsoff.pick(frame)
         elif command == "soundsoff":
             random_soundsoff.sounds_off(frame, argument)
+        elif command == "soundwords":
+            sound_words.command(frame, argument)
         elif command == "closeall":
             closeall_topwords_clear.close_all(frame)
         elif command == "topwords":
