@@ -297,3 +297,15 @@ class SettingsWindowTests(WindowTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuietTestsTests(unittest.TestCase):
+    """Release 9.35: running the tests never plays a real sound."""
+
+    def test_the_player_is_quiet(self):
+        import support
+
+        before = len(support.PLAYED)
+        sounds.play_file(Path("standard/join.wav"))
+        if sounds.winsound is not None:
+            self.assertEqual(support.PLAYED[before:], ["standard\\join.wav"])

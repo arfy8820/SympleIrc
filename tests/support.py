@@ -278,6 +278,34 @@ BEEPS: list[tuple[int, int]] = []
 REAL_BEEP = _morse.beep
 _morse.beep = lambda hertz, milliseconds: BEEPS.append((hertz, milliseconds))
 
+# Release 9.35: no test plays a real sound either. Windows' sound player is swapped for one
+# that keeps what it would have played, so running the checks never beeps.
+from simple_irc.ui import sounds as _sounds  # noqa: E402
+
+PLAYED: list[str] = []
+
+
+class QuietWinsound:
+    """Stands in for winsound: the same names, and nothing heard."""
+
+    def __init__(self, real: Any) -> None:
+        for name in dir(real):
+            if name.startswith("SND_") or name.startswith("MB_"):
+                setattr(self, name, getattr(real, name))
+
+    def PlaySound(self, sound: object, flags: int) -> None:  # noqa: N802 (winsound's own name)
+        PLAYED.append(str(sound))
+
+    def MessageBeep(self, kind: int = 0) -> None:  # noqa: N802
+        PLAYED.append(f"MessageBeep {kind}")
+
+    def Beep(self, frequency: int, duration: int) -> None:  # noqa: N802
+        PLAYED.append(f"Beep {frequency} {duration}")
+
+
+if _sounds.winsound is not None:
+    _sounds.winsound = QuietWinsound(_sounds.winsound)  # pyright: ignore[reportAttributeAccessIssue]
+
 
 # GUI tests use throwaway settings. Keep their credentials out of the user's Keychain too.
 if sys.platform == "darwin":
