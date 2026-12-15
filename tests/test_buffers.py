@@ -363,6 +363,18 @@ class WindowTabsTests(BuffersTestCase):
             frame.set_window_tabs(self.tabs() + ["Local, #new"], 1)
         set_focus.assert_called_once()
 
+    def test_cursor_on_the_tab_page_goes_back(self):
+        """Release 9.34: Windows can put the cursor on the tab's empty page instead."""
+        self.sign_in()
+        frame = self.frame
+        focus = [frame.input_box, frame.window_tabs.GetPage(0)]
+        with (
+            mock.patch.object(wx.Window, "FindFocus", side_effect=focus),
+            mock.patch.object(frame.input_box, "SetFocus") as set_focus,
+        ):
+            frame.set_window_tabs(self.tabs(), 2)
+        set_focus.assert_called_once()
+
     def test_on_the_tabs_the_cursor_stays(self):
         self.sign_in()
         frame = self.frame

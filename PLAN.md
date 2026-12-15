@@ -354,6 +354,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.34: the cursor stays in the typing box with tabs, again
+
+**Done**, 15 December 2026, and confirmed by you with NVDA. You found the cursor still landed in the tab list. Windows puts it on the tab's empty page, not always on the tabs, and 9.28 only checked the tabs. Now both are checked.
+
+**Your checklist:** in the CHANGELOG, version 9.34.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

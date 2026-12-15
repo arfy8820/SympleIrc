@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.34
+
+- With separate windows as tabs, the cursor really stays in the typing box
+  now when you switch windows or a new chat opens. 9.28 missed one way
+  Windows moved it.
+
 ## NEW IN 9.33
 
 - "Always hide these, in every channel" on the Speech details tab (Alt+3):
