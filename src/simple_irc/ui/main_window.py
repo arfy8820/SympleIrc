@@ -796,10 +796,10 @@ class MainFrame(wx.Frame):
         if sys.platform == "darwin":
             focus = wx.Menu()
             for pane, name, key in (
-                ("input", "&Type a message", "I"),
+                ("input", "T&ype a message", "I"),
                 ("messages", "Messa&ges", "M"),
                 ("people", "Pe&ople", "P"),
-                ("windows", "&Windows", "N"),
+                ("windows", "W&indows", "N"),
             ):
                 item = focus.Append(wx.ID_ANY, f"{name}\tCtrl+Alt+{key}")
                 self.menu_commands[item.GetId()] = f"/focus {pane}"
