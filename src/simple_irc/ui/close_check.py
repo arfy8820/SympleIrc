@@ -28,11 +28,9 @@ def unsent(frame: MainFrame) -> list[str]:
     return found
 
 
-def may_close(frame: MainFrame, event: wx.CloseEvent) -> bool:
-    """Whether to go on closing. False means the close was stopped, which it says."""
-    if not frame.settings.ask_close or not event.CanVeto():
-        return True
-    found = unsent(frame)
+def ask(frame: MainFrame) -> bool:
+    """Whether closing is all right: asks, if you chose that and something is not sent yet."""
+    found = unsent(frame) if frame.settings.ask_close else []
     if not found:
         return True
     listed = found[0] if len(found) == 1 else ", ".join(found[:-1]) + " and " + found[-1]
@@ -42,7 +40,12 @@ def may_close(frame: MainFrame, event: wx.CloseEvent) -> bool:
         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
         frame,
     )
-    if answer == wx.YES:
+    return answer == wx.YES
+
+
+def may_close(frame: MainFrame, event: wx.CloseEvent) -> bool:
+    """Whether to go on closing. False means the close was stopped, which it says."""
+    if not event.CanVeto() or ask(frame):
         return True
     event.Veto()
     frame.alerts.quitting = False

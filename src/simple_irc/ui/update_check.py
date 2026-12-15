@@ -15,9 +15,10 @@ whether to download it. Only if you say yes, it downloads the installer and
 the release's checksums file from beside UPDATE_ADDRESS, checks the installer
 matches its SHA-256 checksum, and saves it in your downloads folder. Then it
 asks whether to update now: only if you say yes again, it checks the saved file
-once more, runs the installer quietly (no screens; it replaces only what
-changed, keeping your choices), and closes the program; the installer starts it
-again when it is done. Windows asks you to allow it. A portable copy is only
+once more and runs the installer quietly (no screens; it replaces only what
+changed, keeping your choices). Windows asks you to allow it, and the program
+closes only once it is allowed (release 9.38); the installer starts it again
+when it is done. A portable copy is only
 downloaded. The daily check never offers; only /update, which you typed.
 
 Until UPDATE_ADDRESS is filled in, there is nothing to ask: the checkbox is not
@@ -27,10 +28,12 @@ name and version, as any web request sends."""
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import logging
 import os
 import re
+import subprocess
 import sys
 import threading
 import urllib.request
@@ -44,6 +47,7 @@ import wx
 from simple_irc import app_info
 from simple_irc.network.tls import client_context
 from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.ui import close_check
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -61,10 +65,15 @@ MAX_INSTALLER = 300 * 1024 * 1024  # bytes
 CAN_INSTALL = sys.platform == "win32"  # the installer is for Windows
 # Inno Setup: no screens or questions, close the program if it is still open, and
 # start it again after (installer.iss, StartAgain).
-UPDATE_SWITCHES = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /startagain=1"
+UPDATE_SWITCHES = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/startagain=1")
+# The installer makes a mutex of this name once Windows has let it go on (installer.iss,
+# InitializeSetup). Until then the program stays open (release 9.38).
+BEGUN_MUTEX = "SimpleIRC-update-begun"
+LOOK_FOR_BEGUN = 250  # milliseconds between looks
 
 NO_ADDRESS = "This copy of the program has no address to check for a new version at."
 CHECKING = "Checking for a new version."
+WAITING = "The update is waiting for Windows to let it begin."
 VERSION_PATTERN = re.compile(r"\d{1,4}(?:\.\d{1,4}){0,3}")
 
 
@@ -128,13 +137,28 @@ def checksum_for(sums: str, name: str) -> str:
     return ""
 
 
-def start_installer(path: Path) -> None:
-    """Run the installer quietly, as Windows starts a file you open, so it can ask to
-    be allowed to change the computer. Raises OSError."""
-    startfile = getattr(os, "startfile", None)
-    if startfile is None:
-        raise OSError("this computer cannot run the installer")
-    startfile(str(path), "open", UPDATE_SWITCHES)
+def start_installer(path: Path) -> subprocess.Popen[bytes]:
+    """Run the installer quietly. It asks Windows itself to be allowed to change the
+    computer, and ends if you say no. Raises OSError."""
+    # The installer starts the new copy with what it was given here. This tells the new
+    # copy to unpack its own files, not look for this one's, which are gone by then.
+    environment = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+    return subprocess.Popen([str(path), *UPDATE_SWITCHES], env=environment)
+
+
+def update_begun() -> bool:
+    """Whether the installer has been allowed, and has begun (release 9.38)."""
+    if sys.platform != "win32":
+        return False
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenMutexW.argtypes = (ctypes.c_uint32, ctypes.c_int, ctypes.c_wchar_p)
+    kernel32.OpenMutexW.restype = ctypes.c_void_p
+    kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+    handle = kernel32.OpenMutexW(0x00100000, False, BEGUN_MUTEX)  # SYNCHRONIZE
+    if handle:
+        kernel32.CloseHandle(handle)
+        return True
+    return ctypes.get_last_error() == 5  # it is there, but belongs to an administrator
 
 
 def is_portable() -> bool:
@@ -186,7 +210,11 @@ class UpdateCheck:
         self.lock = threading.Lock()
         self.fetch: Callable[[str], str] = fetch  # tests put in a pretend one
         self.fetch_bytes: Callable[[str, int], bytes] = fetch_bytes  # and here
-        self.start_installer: Callable[[Path], None] = start_installer  # and here
+        self.start_installer: Callable[[Path], subprocess.Popen[bytes]] = start_installer  # and here
+        self.begun: Callable[[], bool] = update_begun  # and here
+        self.installing: tuple[subprocess.Popen[bytes], Path, str] | None = None
+        self.install_timer = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, lambda event: self.watch_installer(), self.install_timer)
         self.run: Callable[[Callable[[], None]], None] = self.in_background  # tests run it straight away
         self.now: Callable[[], datetime] = datetime.now
         self.timer = wx.Timer(frame)
@@ -211,6 +239,9 @@ class UpdateCheck:
         """/update: ask now, even with the checkbox off, as you asked."""
         if not app_info.UPDATE_ADDRESS:
             self.frame.add_message(NO_ADDRESS, speak=True)
+            return
+        if self.installing is not None:
+            self.frame.add_message(WAITING, speak=True)
             return
         self.frame.add_message(CHECKING, speak=True)
         self.ask(by_hand=True)
@@ -314,20 +345,40 @@ class UpdateCheck:
             wx.YES_NO | wx.ICON_QUESTION,
             self.frame,
         )
-        if answer != wx.YES:
+        # Anything not sent yet is asked about first, before the installer starts (release 9.38).
+        if answer != wx.YES or not close_check.ask(self.frame):
             self.frame.add_message(f"Not updated. The installer is {path}.", speak=True)
             return
         try:
             if hashlib.sha256(path.read_bytes()).hexdigest().upper() != wanted:
                 raise ValueError("it changed since it was downloaded, so it was not run")
-            self.start_installer(path)
+            self.installing = (self.start_installer(path), path, number)
         except (OSError, ValueError) as error:
             self.frame.add_message(f"Could not update: {error}.", speak=True)
             return
-        self.frame.add_message(
-            f"Updating to version {number}. Simple IRC Client starts again when it is done."
-        )
-        self.frame.alerts.quit()
+        self.install_timer.Start(LOOK_FOR_BEGUN)
+
+    def watch_installer(self) -> None:
+        """Close only once the installer has begun. If it ends first, such as when you
+        say no to Windows, stay open and say so (release 9.38)."""
+        if self.installing is None:
+            self.install_timer.Stop()
+            return
+        process, path, number = self.installing
+        if self.begun():
+            self.install_timer.Stop()
+            self.frame.add_message(
+                f"Updating to version {number}. Simple IRC Client starts again when it is done."
+            )
+            self.frame.alerts.quit(asked=True)
+        elif process.poll() is not None:
+            self.install_timer.Stop()
+            self.installing = None
+            self.frame.add_message(
+                f"Not updated: the update was not allowed, or could not begin. The installer is {path}.",
+                speak=True,
+            )
 
     def stop(self) -> None:
         self.timer.Stop()
+        self.install_timer.Stop()

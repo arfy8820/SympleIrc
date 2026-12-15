@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.38
+
+- "Update now" keeps the program open until Windows has allowed the update.
+  If you say no to Windows, the program stays open and says "Not updated".
+- With "Ask before closing when something is not sent yet" on, updating asks
+  about that before it starts.
+
 ## NEW IN 9.37
 
 - /update can ask whether to download and install the new version. Tick

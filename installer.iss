@@ -74,6 +74,15 @@ Filename: "{app}\SimpleIRC.exe"; Description: "Start Simple IRC Client now"; Fla
 Filename: "{app}\SimpleIRC.exe"; Flags: nowait runasoriginaluser; Check: StartAgain
 
 [Code]
+// Release 9.38: this runs once Windows has allowed the installer. The program, still open,
+// looks for this name (update_check.py, BEGUN_MUTEX) and closes only then.
+function InitializeSetup: Boolean;
+begin
+  if ExpandConstant('{param:startagain|0}') = '1' then
+    CreateMutex('SimpleIRC-update-begun');
+  Result := True;
+end;
+
 // Release 9.37: only a quiet update from /update starts the program again by itself.
 function StartAgain: Boolean;
 begin

@@ -234,10 +234,11 @@ class Alerts:
             return True
         return False
 
-    def quit(self) -> None:
-        """/quit, Exit, or Quit on the tray menu: really close."""
+    def quit(self, asked: bool = False) -> None:
+        """/quit, Exit, or Quit on the tray menu: really close. With asked, you were
+        already asked about anything not sent yet, so it is not asked again."""
         self.quitting = True
-        self.frame.Close()
+        self.frame.Close(asked)
 
     def stop(self) -> None:
         if self.timer is not None:

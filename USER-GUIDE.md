@@ -2009,11 +2009,15 @@ tab you are on.
                             downloads folder (Downloads\SimpleIRC, or the DCC
                             tab's folder), and keeps it only if it matches the
                             release's checksum. Then it asks "Update now?"
-                            Yes checks the file again and closes the program,
-                            which updates the files that changed, with no
-                            installer screens, keeping your choices, and starts
-                            again by itself. Windows asks you to allow it. No
-                            leaves the installer where it is, and says where.
+                            Yes checks the file again, and Windows asks you to
+                            allow it. Once you have, the program closes,
+                            updates the files that changed, with no installer
+                            screens, keeping your choices, and starts again by
+                            itself. If you do not allow it, the program stays
+                            open and says "Not updated". With "Ask before
+                            closing when something is not sent yet" on, it asks
+                            about that first. No to "Update now?" leaves the
+                            installer where it is, and says where.
                             A portable copy is only downloaded.
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at

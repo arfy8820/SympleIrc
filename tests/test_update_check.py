@@ -273,7 +273,16 @@ class OfferDownloadTests(PretendAddressCase):
             self.addCleanup(patcher.stop)
         self.frame.settings = replace(self.frame.settings, offer_download=True)
         self.started = []
-        self.frame.updates.start_installer = self.started.append
+        self.process = mock.Mock()
+        self.process.poll.return_value = None  # still running
+        self.begun = True
+
+        def start(path):
+            self.started.append(path)
+            return self.process
+
+        self.frame.updates.start_installer = start
+        self.frame.updates.begun = lambda: self.begun
         patcher = mock.patch.object(self.frame.alerts, "quit")
         self.quit = patcher.start()
         self.addCleanup(patcher.stop)
@@ -300,7 +309,51 @@ class OfferDownloadTests(PretendAddressCase):
         self.assertEqual((self.folder / "SimpleIRC-99.1-setup.exe").read_bytes(), self.INSTALLER)
         self.assertIn("MessageBox: Update now", self.shown)
         self.assertEqual(self.started, [self.folder / "SimpleIRC-99.1-setup.exe"])
-        self.quit.assert_called_once()
+        self.frame.updates.watch_installer()
+        self.quit.assert_called_once_with(asked=True)
+
+    def test_stays_open_until_windows_allows_it(self):
+        self.begun = False
+        self.frame.commands.handle("/update")
+        settle()
+        self.frame.updates.watch_installer()
+        self.quit.assert_not_called()
+        self.frame.commands.handle("/update")
+        self.assertIn(update_check.WAITING, self.said())
+        self.assertEqual(len(self.started), 1, "never two at once")
+        self.begun = True
+        self.frame.updates.watch_installer()
+        self.quit.assert_called_once_with(asked=True)
+
+    def test_not_allowed_stays_open_and_can_be_tried_again(self):
+        self.begun = False
+        self.frame.commands.handle("/update")
+        settle()
+        self.process.poll.return_value = 1
+        self.frame.updates.watch_installer()
+        self.quit.assert_not_called()
+        self.assertIn("Not updated: the update was not allowed", self.said())
+        self.assertFalse(self.frame.updates.install_timer.IsRunning())
+        self.frame.commands.handle("/update")
+        settle()
+        self.assertEqual(len(self.started), 2)
+
+    def test_asks_about_words_not_sent_before_starting(self):
+        self.frame.settings = replace(self.frame.settings, ask_close=True)
+        self.frame.input_box.SetValue("half a message")
+        for last, started in ((wx.NO, 0), (wx.YES, 1)):
+            captions = []
+
+            def box(message, caption="", *rest, _last=last, _captions=captions, **named):
+                _captions.append(caption)
+                return _last if caption == "Close Simple IRC" else wx.YES
+
+            with mock.patch("wx.MessageBox", side_effect=box):
+                self.frame.updates.download(ADDRESS, "99.1", self.folder)
+                settle()
+            self.assertEqual(captions, ["Update now", "Close Simple IRC"])
+            self.assertEqual(len(self.started), started)
+        self.assertEqual(self.frame.input_box.GetValue(), "half a message")
 
     def test_not_installed_keeps_the_file(self):
         answers = iter([wx.YES, wx.NO])
@@ -329,15 +382,16 @@ class OfferDownloadTests(PretendAddressCase):
         self.assertEqual(self.started, [])
 
     def test_runs_quietly_and_starts_again(self):
-        startfile = mock.Mock()
-        with mock.patch.object(update_check.os, "startfile", startfile, create=True):
+        with mock.patch.object(update_check.subprocess, "Popen") as popen:
             update_check.start_installer(Path("setup.exe"))
-        startfile.assert_called_once_with("setup.exe", "open", update_check.UPDATE_SWITCHES)
+        self.assertEqual(popen.call_args.args, (["setup.exe", *update_check.UPDATE_SWITCHES],))
+        self.assertEqual(popen.call_args.kwargs["env"]["PYINSTALLER_RESET_ENVIRONMENT"], "1")
         self.assertIn("/VERYSILENT", update_check.UPDATE_SWITCHES)
         self.assertIn("/startagain=1", update_check.UPDATE_SWITCHES)
         script = (Path(__file__).resolve().parent.parent / "installer.iss").read_text(encoding="utf-8")
         self.assertIn("Check: StartAgain", script)
         self.assertIn("{param:startagain|0}", script)
+        self.assertIn(f"CreateMutex('{update_check.BEGUN_MUTEX}')", script)
 
     def test_a_wrong_checksum_is_not_kept(self):
         self.files["SimpleIRC-99.1-setup.exe"] = b"something else"
