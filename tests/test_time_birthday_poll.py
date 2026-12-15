@@ -221,6 +221,30 @@ class WindowTests(WindowTestCase):
         self.assertIn("Poll ended in #test: tea 1", self.do("/poll stop"))
         self.assertIsNone(self.frame.poll)
 
+    def test_poll_counts_on_after_connecting_again(self):
+        self.do("/poll tea, coffee")
+        self.hear("bob", "tea")
+        self.conn.running = False
+        with mock.patch("simple_irc.network.server_connection.ServerConnection.start"):
+            self.frame.servers.connect(self.conn)
+        fresh, poll = self.frame.servers.active, self.frame.poll
+        assert fresh is not None and poll is not None
+        self.assertIsNot(fresh, self.conn)
+        poll.heard(fresh, "#test", "carol", "coffee")
+        poll.renamed(fresh, "bob", "rob")
+        poll.heard(fresh, "#test", "rob", "coffee")
+        self.assertEqual(self.do("/poll"), "Votes in #test: coffee 2, tea 0. 2 votes.")
+        self.assertTrue(poll.is_in(fresh, "#test"))
+
+    def test_places_of_two_words_are_not_people(self):
+        self.do("/theirtime south London")  # someone really called South
+        saved = self.frame.settings.person_times
+        for place in sorted(their_time.places()):
+            if " " in place:
+                with self.subTest(place):
+                    self.assertTrue(self.do(f"/theirtime {place}").startswith("In "))
+        self.assertEqual(self.frame.settings.person_times, saved)
+
     def test_poll_score_only_goes_to_its_channel(self):
         self.do("/poll tea, coffee")
         sent = len(self.conn_lines())

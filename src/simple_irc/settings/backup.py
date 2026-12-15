@@ -8,7 +8,8 @@ after connecting, and channel passwords, when they are locked too (release 3.3).
 
 Restoring puts every file of a backup back in your SimpleIRC folder, over
 the ones there. Files the backup does not have are left alone. A server that
-is in both, with the same address and account, keeps the password saved now.
+is in both, with the same address, port, proxy, certificate choice and account,
+keeps the password saved now.
 Which scripts may send raw lines is never restored: each asks again. Only
 the files a backup can hold are taken from it, and never outside the folder,
 so a zip made to harm cannot write anywhere else."""
@@ -36,6 +37,7 @@ ABOUT_TEXT = (
 )
 # Taken out of each server (release 9.1: the commands and channel keys even when not locked).
 LOCKED = ("password", "password_locked", "connect_commands", "connect_commands_locked", "channels_locked")
+USUAL_PORT = "6697"  # for a server saved without one
 MAX_FILES = 20000
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
 
@@ -121,7 +123,9 @@ def check_backup(source: Path) -> tuple[list[zipfile.ZipInfo], str | None]:
 
 def same_server(one: dict[str, object], other: dict[str, object]) -> bool:
     """Whether two saved servers are the same one: the same id, and still the same
-    address and account, so a password is never handed to a different server."""
+    address and account, so a password is never handed to a different server. Reached the
+    same way too (release 9.43.1): a changed backup could name someone else's proxy and
+    accept any certificate, and they would be sent the password."""
 
     def text(server: dict[str, object], key: str) -> str:
         return str(server.get(key) or "").strip().lower()
@@ -134,6 +138,9 @@ def same_server(one: dict[str, object], other: dict[str, object]) -> bool:
         and text(one, "id") == text(other, "id")
         and text(one, "server") == text(other, "server")
         and account(one) == account(other)
+        and (text(one, "port") or USUAL_PORT) == (text(other, "port") or USUAL_PORT)
+        and text(one, "proxy") == text(other, "proxy")
+        and bool(one.get("trust_own_certificate")) == bool(other.get("trust_own_certificate"))
     )
 
 

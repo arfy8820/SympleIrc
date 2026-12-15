@@ -273,10 +273,10 @@ def command(frame: MainFrame, argument: str) -> None:
         kept = frame.change_settings(person_times=with_place_note(saved, server, who, ""))
         words = f"Forgot where {who} is."
     else:
-        # "/theirtime New York" is a city of two words, not a person called New.
-        whole = None if current else find_zone(f"{who} {place}")
-        zone = find_zone(place)
-        if whole and not zone:
+        # "/theirtime New York" is a city of two words, not a person called New. Nor is
+        # "South Korea" someone called South, though Korea is a place too (release 9.43.1).
+        whole, zone = find_zone(f"{who} {place}"), find_zone(place)
+        if whole:
             say(f"In {city(whole)} it is {time_words(whole, now)}.")
             return
         if zone is None:

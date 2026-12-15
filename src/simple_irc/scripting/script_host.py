@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.protocol.irc_protocol import strip_codes
-from simple_irc.settings.paths import data_folder
+from simple_irc.settings.paths import data_folder, on_another_computer
 from simple_irc.ui import sounds, speech
 
 if TYPE_CHECKING:
@@ -229,7 +229,7 @@ class ScriptHost:
             return
         if not name.lower().endswith(".wav"):
             return
-        if name.startswith(("\\\\", "//")):
+        if on_another_computer(name):
             # A network path, like \\computer\share\x.wav. Even looking at one makes
             # Windows connect to that computer and offer your sign-in details.
             self.report(

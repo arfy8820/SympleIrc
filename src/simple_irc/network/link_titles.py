@@ -20,6 +20,7 @@ seconds; and at most MAX_AT_ONCE are fetched at a time, the rest left out."""
 
 from __future__ import annotations
 
+import codecs
 import contextlib
 import html
 import http.client
@@ -50,15 +51,36 @@ BUSY = threading.BoundedSemaphore(MAX_AT_ONCE)
 _sockets = threading.local()  # the connections of this thread's fetch, cut at DEADLINE (9.3)
 MAX_BYTES = 256 * 1024
 MAX_TITLE = 150  # characters said
-TITLE = re.compile(r"<title[^>]*>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
+MAX_RAW_TITLE = 4000  # characters of a title looked at before it is tidied
+# Release 9.43.1: the start and the end are looked for one after the other, and the start
+# never runs past the next <. As one pattern, a page made of nothing but <title> took half
+# a minute to search, and the whole program waited for it.
+TITLE_START = re.compile(r"<title[^<>]{0,1000}>", re.IGNORECASE)
+TITLE_END = re.compile(r"</title[\s>]", re.IGNORECASE)
+
+
+# Encodings no web page uses, and which take long to read when a page is made for it (9.43.1).
+SLOW_ENCODINGS = {"idna", "punycode"}
+
+
+def page_text(data: bytes, charset: str) -> str:
+    """A page's text, in the encoding the site named if it is a usable one, else UTF-8."""
+    try:
+        if codecs.lookup(charset).name not in SLOW_ENCODINGS:
+            return data.decode(charset, errors="replace")
+    except (LookupError, ValueError):
+        pass
+    return data.decode("utf-8", errors="replace")
 
 
 def title_in(page: str) -> str:
     """The page's title, tidied, or "" if it has none."""
-    found = TITLE.search(page)
-    if found is None:
+    start = TITLE_START.search(page)
+    end = TITLE_END.search(page, start.end()) if start is not None else None
+    if start is None or end is None:
         return ""
-    title = " ".join(html.unescape(found.group(1)).split())
+    raw = page[start.end() : min(end.start(), start.end() + MAX_RAW_TITLE)]
+    title = " ".join(html.unescape(raw).split())
     return title if len(title) <= MAX_TITLE else title[: MAX_TITLE - 3].rstrip() + "..."
 
 
@@ -184,11 +206,7 @@ def read_title(request: urllib.request.Request) -> str:
                 break
             data += part
         charset = answer.headers.get_content_charset() or "utf-8"
-    try:
-        page = data.decode(charset, errors="replace")
-    except LookupError:
-        page = data.decode("utf-8", errors="replace")
-    return title_in(page)
+    return title_in(page_text(data, charset))
 
 
 def through_proxy(conn: ServerConnection) -> bool:

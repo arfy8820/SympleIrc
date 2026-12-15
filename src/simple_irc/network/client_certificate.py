@@ -14,6 +14,8 @@ import re
 import ssl
 from pathlib import Path
 
+from simple_irc.settings.paths import on_another_computer
+
 _PEM_CERTIFICATE = re.compile(r"-----BEGIN CERTIFICATE-----\s+.*?-----END CERTIFICATE-----", re.DOTALL)
 
 
@@ -23,6 +25,12 @@ class CertificateFileError(Exception):
 
 def load_into(context: ssl.SSLContext, path: str) -> None:
     """Give the secure connection your certificate. Raises CertificateFileError."""
+    if on_another_computer(path):
+        # Release 9.43.1: even looking there makes Windows offer that computer your sign-in,
+        # and a changed backup could name such a file.
+        raise CertificateFileError(
+            f"the certificate file {path} is on another computer. Copy it to this one, and choose it there"
+        )
     try:
         context.load_cert_chain(path, password=_no_password)
     except FileNotFoundError:
@@ -58,6 +66,8 @@ def check(path: str) -> str | None:
 def fingerprints(path: str) -> dict[str, str]:
     """The certificate's fingerprints, which some networks ask you to register:
     {"SHA-512": "ab12...", "SHA-256": ..., "SHA-1": ...}. Empty if it cannot be read."""
+    if on_another_computer(path):
+        return {}
     try:
         text = Path(path).read_text(encoding="ascii", errors="replace")
     except OSError:

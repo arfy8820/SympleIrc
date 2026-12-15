@@ -34,7 +34,7 @@ class Poll:
     """One poll: its channel, its choices and who voted for what."""
 
     def __init__(self, conn: ServerConnection, channel: str, choices: list[str]) -> None:
-        self.conn = conn
+        self.server = conn.profile.id  # not conn: /connect makes a new one (release 9.43.1)
         self.channel = channel
         self.choices = choices
         self.votes: dict[str, int] = {}  # nickname in lower case, and the choice's place
@@ -54,8 +54,11 @@ class Poll:
             return int(number) - 1
         return None
 
+    def same_server(self, conn: ServerConnection | None) -> bool:
+        return conn is not None and conn.profile.id == self.server
+
     def is_in(self, conn: ServerConnection | None, channel: str | None) -> bool:
-        return conn is self.conn and irc_lower(channel or "") == irc_lower(self.channel)
+        return self.same_server(conn) and irc_lower(channel or "") == irc_lower(self.channel)
 
     def heard(self, conn: ServerConnection, channel: str, nick: str, text: str) -> None:
         """Someone else said something: count it, if it is a vote here."""
@@ -64,7 +67,7 @@ class Poll:
 
     def renamed(self, conn: ServerConnection, old: str, new: str) -> None:
         """A vote follows a changed nickname, so nobody votes twice that way."""
-        if conn is self.conn and irc_lower(old) in self.votes:
+        if self.same_server(conn) and irc_lower(old) in self.votes:
             self.votes[irc_lower(new)] = self.votes.pop(irc_lower(old))
 
     def score(self) -> str:

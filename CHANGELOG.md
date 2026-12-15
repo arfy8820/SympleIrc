@@ -818,15 +818,40 @@ The stable version, made on 16 December 2026. It has versions 9.42.1 to 9.42.3 a
 
 - Status: you confirmed everything in it, as versions 9.42.1 to 9.42.3, with NVDA on 16 December 2026.
 
+### Version 9.43.1: security fixes from a review
+
+A development version, to go into the stable version 9.44. You asked for a security review, and then for these fixes.
+
+- **Link titles**: a web page made to be slow to search could freeze the program for half a minute, when link titles are on. It no longer can.
+- **Restoring a backup**: a server keeps its saved password only if its port, proxy and certificate choice are the same too, not just its address and account. A changed backup could have sent the password through someone else's computer. For a server that differs, you type the password again.
+- **Folders on other computers**: they are refused for scripts' sounds and for received files whichever way the slashes lean.
+- **Certificate files on other computers** are refused too, as a changed backup could name one. If yours is on another computer, copy it to this one.
+- **/poll** goes on counting after /disconnect and /connect. It used to ignore every vote after that.
+- **/theirtime South Korea**, New Delhi, Great Britain and Porto Acre say the time there. They used to save a person called South, New, Great or Porto.
+- **Link titles** are no longer said for a message /hidewords hides, and an odd page encoding can no longer keep one busy.
+- Very long lines full of brackets no longer slow down finding links.
+- **/wifi and now playing** start Windows' own programs from Windows' own folder, never one of the same name left beside this program.
+
+**Your checklist**
+
+- [x] With link titles on (Privacy tab), someone posts a normal web link: its title is still said.
+- [x] /wifi still says your Wi-Fi network, or that you are not on Wi-Fi.
+- [x] With music playing, /nowplaying still says the song.
+- [x] Make a backup with /backup, then /restore it: your servers still sign in without asking for a password.
+- [x] /theirtime South Korea says the time in Seoul, and /theirtime on its own does not say anyone called South.
+- [x] In a channel, /poll tea, coffee, then /disconnect and /connect. Once you are back, someone says tea, and /poll counts it. /poll stop ends it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.43, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.43.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.43 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.43.1 you have, braille included.
 
 ## Quick reference for version 9.43
 

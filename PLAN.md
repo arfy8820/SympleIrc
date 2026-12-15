@@ -454,6 +454,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.43.1: security fixes from a review
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. A development version, to go into stable 9.44: link titles can no longer freeze the program, a restored backup cannot send a password another way, folders on other computers are refused however they are written, and Windows' own programs are started by their whole path. An audit then added: certificate files on other computers are refused, /poll counts on after /connect, /theirtime knows South Korea and New Delhi as places, and hidden messages' link titles are not said.
+
+**Your checklist:** in the CHANGELOG, version 9.43.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

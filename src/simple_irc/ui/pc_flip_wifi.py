@@ -19,6 +19,7 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from simple_irc.settings.paths import windows_tool
 from simple_irc.ui import mac_system
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
@@ -153,7 +154,7 @@ def ask_netsh() -> str:
     """What netsh says about the Wi-Fi; raises OSError if it cannot run."""
     try:
         done = subprocess.run(
-            ["netsh", "wlan", "show", "interfaces"],
+            [windows_tool("netsh.exe"), "wlan", "show", "interfaces"],
             capture_output=True,
             timeout=10,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

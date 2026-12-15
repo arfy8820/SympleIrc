@@ -1704,7 +1704,9 @@ restoring.
 "Restore settings from a backup..." (Alt+R there), or /restore, asks which
 backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
-the password saved now. /backup and /restore can be given a file; one
+the password saved now, if its address, port, proxy, certificate choice and
+account are the same in the backup. For any other, type the password again.
+/backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
 To run the program from a USB stick, unpack the zip there and put an empty
@@ -1964,6 +1966,7 @@ once you are signed in, /msg NickServ CERT ADD. From then on the certificate
 signs you in, and you can take the password out of the server's settings.
 Nothing needs installing. If the server already has a certificate,
 /makecertificate says so; /makecertificate new makes a new one in its place.
+The certificate file must be on this computer, not another one on the network.
 Keep the certificate file to yourself, as you would a password. Bots such as
 IdleRPG's do not know about certificates, so they still need their own login.
 

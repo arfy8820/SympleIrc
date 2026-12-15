@@ -50,6 +50,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.settings.paths import windows_tool
 from simple_irc.settings.settings_store import save_settings
 from simple_irc.ui import fastplay_media, mac_system, speech
 from simple_irc.ui.reminders import MAX_SECONDS, TIME_HELP, how_long, parse_time
@@ -394,11 +395,14 @@ def choose(found: list[Playing]) -> Playing | None:
     return found[0] if found else None
 
 
+POWERSHELL = windows_tool("WindowsPowerShell", "v1.0", "powershell.exe")
+
+
 def ask_windows(script: str = SCRIPT) -> str:
     """Run a script and return what it printed. Raises OSError or subprocess errors."""
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
     done = subprocess.run(
-        ["powershell.exe", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+        [POWERSHELL, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
         capture_output=True,
         timeout=WAIT_SECONDS,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

@@ -28,13 +28,17 @@ def _trim(url: str) -> str:
     """Take off punctuation that belongs to the sentence, not the address.
     A closing bracket is kept only if there is an opening one inside the address,
     so a link in (brackets) is trimmed but an address ending in (word) is not."""
-    while url:
-        last = url[-1]
-        if last in _TRAILING or (last in _PAIRS and url.count(last) > url.count(_PAIRS[last])):
-            url = url[:-1]
-        else:
+    # Counted once, not again for each one taken off, which was slow for thousands (9.43.1).
+    extra = {close: url.count(close) - url.count(start) for close, start in _PAIRS.items()}
+    end = len(url)
+    while end:
+        last = url[end - 1]
+        if last in _PAIRS and extra[last] > 0:
+            extra[last] -= 1
+        elif last not in _TRAILING:
             break
-    return url
+        end -= 1
+    return url[:end]
 
 
 def find_links(text: str) -> list[str]:
