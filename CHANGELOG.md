@@ -730,6 +730,7 @@ IdleRPG's bot seems to take your login only once you are in its channel, so /joi
 - [x] On a line in the message list, the Applications key: "Copy this line" is there and copies it.
 - [x] Alt+T, then /copyline: it copies the line you were on in the list.
 - [x] In the server's window, put two commands on one line and press OK: it warns you. No, then Enter, then OK: it saves.
+- [x] After 9.42 is published: in 9.41.3, /update finds 9.42 and updates to it.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
