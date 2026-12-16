@@ -194,7 +194,8 @@ Start here
                               checks everything works together (before a release).
     update_prs.py (in this folder) Brings open pull requests up to date with main, and
                               the version in your "latest release" comments (after
-                              every push to main and every release).
+                              every push to main and every release). Also your
+                              comments on merged ones it is told to follow: 24.
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
     ui\first_run.py      The first time: asks for your nickname, a network and a channel.
