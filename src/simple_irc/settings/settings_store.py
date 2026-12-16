@@ -186,6 +186,7 @@ class Settings:
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
     claude_usage: bool = False  # answer !usage with your Claude usage (release 9.44.1)
+    plain_usage_link: bool = False  # answer !plainusage with where to get that mod (release 9.45.1)
     # File transfers and direct chats with people (dcc.py). Off, as they show people your address.
     dcc: bool = False
     # The DCC tab (dcc_choices.py), each blank for the program to work it out:

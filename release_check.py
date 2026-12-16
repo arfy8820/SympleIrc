@@ -572,6 +572,8 @@ TYPED = [
     "/poll stop",
     "/claudeusage",
     "/claudeusage bob",
+    "/claudeusage link on",
+    "/claudeusage link off",
     "/notethis",
     "/personvoice list",
     "/personvoice bob 1",

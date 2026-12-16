@@ -175,6 +175,35 @@ class AnswerTests(FileCase):
         self.assertEqual(conn.sent, ["NOTICE bob :" + claude_usage.NONE_TO_SEND])
 
 
+class LinkTests(FileCase):
+    """!plainusage: where to get the mod (release 9.45.1)."""
+
+    def test_off_at_first_and_apart_from_usage(self):
+        self.assertFalse(DEFAULT_SETTINGS.plain_usage_link)
+        conn = registered(make_connection(FakeFrame(claude_usage=True)))
+        conn.sent.clear()
+        conn.handle_line(":bob!u@h PRIVMSG #test :!plainusage")
+        self.assertEqual(conn.sent, [])
+
+    def test_answered_once_each(self):
+        conn = registered(make_connection(FakeFrame(claude_usage=True, plain_usage_link=True)))
+        self.save()
+        conn.sent.clear()
+        for text in ("!PlainUsage", "!plainusage", "!usage", "get !plainusage"):
+            conn.handle_line(f":bob!u@h PRIVMSG #test :{text}")
+        conn.handle_line(f":{conn.nick}!u@h PRIVMSG #test :!plainusage")
+        conn.handle_line(f":carol!u@h PRIVMSG {conn.nick} :!plainusage")
+        self.assertEqual(
+            conn.sent,
+            [
+                f"NOTICE bob :{claude_usage.WHERE}",
+                f"NOTICE bob :Claude usage: {SAID}",
+                f"NOTICE carol :{claude_usage.WHERE}",
+            ],
+        )
+        self.assertLess(len(claude_usage.WHERE), 350)  # in one message
+
+
 class CommandTests(FileCase, WindowTestCase):
     def do(self, text):
         self.frame.commands.handle(text)
@@ -203,6 +232,16 @@ class CommandTests(FileCase, WindowTestCase):
         self.assertFalse(self.frame.settings.claude_usage)
         self.assertEqual(self.do("/claudeusage two words"), claude_usage.USAGE)
         self.assertEqual(self.do(f"/claudeusage {conn.nick.upper()}"), SAID + " People cannot ask for it.")
+
+    def test_link(self):
+        self.assertEqual(self.do("/claudeusage link"), "Go to a channel first.")
+        conn = self.sign_in()
+        self.do("/claudeusage link")
+        self.assertEqual(conn.sent[-1], f"PRIVMSG #test :{claude_usage.WHERE}")
+        self.assertIn("are now told where to get plain-usage.", self.do("/claudeusage link on"))
+        self.assertTrue(self.frame.settings.plain_usage_link)
+        self.assertIn("no longer", self.do("/claudeusage link off"))
+        self.assertFalse(self.frame.settings.plain_usage_link)
 
     def test_asking_someone(self):
         conn = self.sign_in()

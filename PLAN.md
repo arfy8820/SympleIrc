@@ -478,6 +478,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.45.1: telling people where to get plain-usage
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.46. /claudeusage link says it in the channel, and !plainusage is answered with a notice, off until you choose it.
+
+**Your checklist:** in the CHANGELOG, version 9.45.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
