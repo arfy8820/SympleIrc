@@ -488,9 +488,17 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ## Version 9.46.1: /claude usage with a space, and shuffle on, off or status
 
-**Done**, 16 December 2026, and confirmed by you with NVDA. /claude usage send, typed with a space, now does the same as /claudeusage send. /media shuffle on, off and status set shuffle or say how it is set, read back from the player and put in the message list.
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.47. /claude usage send, typed with a space, now does the same as /claudeusage send. /media shuffle on, off and status set shuffle or say how it is set, read back from the player and put in the message list.
 
 **Your checklist:** in the CHANGELOG, version 9.46.1.
+
+---
+
+## Version 9.46.2: sharing a server with a friend
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.47. From Fudge's suggestion. /sharelink copies an IRC link to the server and channel you are in, without your nickname or passwords. /addserver opens the Add server window filled in from a link you copied; nothing is added until you press OK. Both are in the File menu.
+
+**Your checklist:** in the CHANGELOG, version 9.46.2.
 
 ---
 

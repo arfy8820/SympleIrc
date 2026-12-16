@@ -140,6 +140,8 @@ folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
 ## SEVERAL SERVERS
     Control+comma opens settings. The Servers list there has Add, Edit and Remove.
     /servers               lists your servers and whether each is connected
+    /sharelink             copies a link to this server and channel, for a friend
+    /addserver             adds a server from a link you copied, after you check it
     /server name           switch to a server (the start of the name is enough)
     Control+Page Down      next server
     Control+Page Up        previous server
@@ -242,6 +244,7 @@ ui: the window, and what you hear
     main_window.py       The window itself.
     typed_commands.py    Pressing Enter, and the commands for the whole program.
     servers_support.py   The list of servers, switching, /server /servers /connect /disconnect.
+    share_server.py      /sharelink and /addserver: sharing a server with a friend.
     links_support.py     Remembering links, copying and opening them, /links /copylink /openlink.
     links_dialog.py      The Links window.
     channel_list_dialog.py  The channel list window, F11 and /list.
@@ -342,6 +345,7 @@ settings
     saved_messages.py    The messages you saved, kept in saved_messages.json.
     say_as.py            Words and names said another way (/sayas, the Speech tab).
     networks.py          The list of well-known networks: the one place to update them.
+    server_links.py      Writing and reading IRC links, such as ircs://irc.libera.chat:6697/#python.
     sound_choices.py     Which sound each event plays, as kept in your settings.
     dcc_choices.py       The DCC tab's folder, ports and address, checked.
     log.py               The connection log.

@@ -783,6 +783,9 @@ class MainFrame(wx.Frame):
             wx.ID_PREFERENCES if sys.platform == "darwin" else wx.ID_ANY, "&Settings...\tCtrl+,"
         )
         register_item = menu.Append(wx.ID_ANY, "&Register your nickname...")
+        # Release 9.46.2: a server's link, for a friend, and adding a server from one.
+        share_item = menu.Append(wx.ID_ANY, "Copy a link to s&hare this server (/sharelink)")
+        add_item = menu.Append(wx.ID_ANY, "A&dd a server from a copied link... (/addserver)")
         fonts_item = menu.Append(wx.ID_ANY, "&Fonts... (/fonts)")  # release 9.21
         # Release 9.22: the text size, also on Control+Shift+Up and Down.
         bigger_item = menu.Append(wx.ID_ANY, f"Text &bigger ({spoken_key('Ctrl+Shift+Up')})")
@@ -803,6 +806,8 @@ class MainFrame(wx.Frame):
             missed_item.GetId(): "/missed",
             settings_item.GetId(): "/settings",
             register_item.GetId(): "/register",
+            share_item.GetId(): "/sharelink",
+            add_item.GetId(): "/addserver",
             fonts_item.GetId(): "/fonts",
             bigger_item.GetId(): "/textsize bigger",
             smaller_item.GetId(): "/textsize smaller",

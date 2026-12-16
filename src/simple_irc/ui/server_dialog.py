@@ -31,14 +31,25 @@ def joined_up(text: str) -> tuple[int, int, str, str] | None:
 
 class ServerDialog(wx.Dialog):
     def __init__(
-        self, parent: wx.Window, profile: ServerProfile | None, other_names: list[str], title: str
+        self,
+        parent: wx.Window,
+        profile: ServerProfile | None,
+        other_names: list[str],
+        title: str,
+        note: str = "",
     ) -> None:
         """profile is the server being changed, or None for a new one.
-        other_names are the names already taken by the other servers."""
+        other_names are the names already taken by the other servers.
+        note, if given, is read as the window opens: what a link gives (release 9.46.2)."""
         super().__init__(parent, title=title)
         profile = profile or ServerProfile(name="", server="", channels="")
         self.other_names = other_names
         self.result: ServerProfile | None = None
+
+        self.note_box: wx.TextCtrl | None = None
+        if note:  # a box of one line, so a screen reader reads all of it
+            note_label = wx.StaticText(self, label="What this link &gives")
+            self.note_box = wx.TextCtrl(self, value=note, style=wx.TE_READONLY, name="What this link gives")
 
         # Each label is created just before its box, so screen readers
         # use the label as the box's name. The & sets the Alt key.
@@ -157,6 +168,9 @@ class ServerDialog(wx.Dialog):
         self.Bind(wx.EVT_BUTTON, self.on_ok, id=wx.ID_OK)
 
         sizer = wx.BoxSizer(wx.VERTICAL)
+        if self.note_box is not None:
+            sizer.Add(note_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 10)
+            sizer.Add(self.note_box, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
         sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 10)
         sizer.Add(self.browse_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.auto_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
@@ -169,7 +183,7 @@ class ServerDialog(wx.Dialog):
             from simple_irc.ui.mac_accessibility import label_named_fields
 
             label_named_fields(self)
-        self.name_box.SetFocus()
+        (self.note_box or self.name_box).SetFocus()
 
     def on_browse(self, event: wx.CommandEvent) -> None:
         dialog = wx.FileDialog(

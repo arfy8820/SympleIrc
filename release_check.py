@@ -256,6 +256,8 @@ TYPED = [
     "/textcolours next",  # release 9.24
     "/textcolours usual",
     "/makecertificate",  # release 9.36: made in the check's own settings folder
+    "/sharelink",  # release 9.46.2: then its own link, which is already in the list
+    "/addserver",
     "/soundwords",  # release 9.30: on, then off again
     "/soundwords",
     "/bouncer",
