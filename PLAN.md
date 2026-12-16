@@ -464,9 +464,17 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ## Version 9.44.1: your Claude usage, for people who ask
 
-**Done**, 16 December 2026, and confirmed by you with NVDA. A development version. You asked for a way people can request your Claude usage: !usage is answered with a notice, off until you choose it, as the away reply is. /claudeusage (Alt+Shift+F12) says it to you. The figures come from a file the plain-usage mod saves.
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.45. You asked for a way people can request your Claude usage: !usage is answered with a notice, off until you choose it, as the away reply is. /claudeusage (Alt+Shift+F12) says it to you. The figures come from a file the plain-usage mod saves.
 
 **Your checklist:** in the CHANGELOG, version 9.44.1.
+
+---
+
+## Version 9.44.2: asking other people for their Claude usage
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.45. /claudeusage bob asks one person privately, and /claudeusage ask asks the channel. /claudeusage send has your name, and when each allowance resets.
+
+**Your checklist:** in the CHANGELOG, version 9.44.2.
 
 ---
 

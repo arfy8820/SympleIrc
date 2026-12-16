@@ -27,11 +27,17 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
-## NEW IN 9.44.1
+## NEW IN 9.45
 
-- People can ask for your Claude usage by typing !usage, if you turn it on with
-  /claudeusage on. Alt+Shift+F12 or /claudeusage says it to you. It needs the
-  plain-usage mod for Claude Code, with its figures saved for other programs.
+- Your Claude usage, if you use Claude Code with the plain-usage mod, and its
+  setting "Save the figures for other programs" on:
+- Alt+Shift+F12 or /claudeusage says how much of your allowance is used.
+- /claudeusage send tells the channel, with your name, and the time and date
+  each allowance resets.
+- /claudeusage on lets people ask by typing !usage. Off until you choose it.
+- /claudeusage bob asks bob for theirs, and /claudeusage ask asks the channel.
+  They need the plain-usage mod too, and this version with /claudeusage on.
+- The mod is at https://github.com/liseo21/plain-usage
 
 ## NEW IN 9.44
 

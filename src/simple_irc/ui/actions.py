@@ -272,6 +272,8 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/claudeusage on", "Tell people who type !usage your Claude usage"),
     ("/claudeusage off", "Stop telling people your Claude usage"),
     ("/claudeusage send", "Say your Claude usage in this channel"),
+    ("/claudeusage ask", "Ask everyone in this channel for their Claude usage"),
+    ("/claudeusage ...", "Ask someone for their Claude usage, such as bob"),
     ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
     ("/notethis ...", "Save a note about whoever sent the message you are on"),
     ("/personvoice", "Say who has a system voice of their own"),

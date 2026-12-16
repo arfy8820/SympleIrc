@@ -4,6 +4,8 @@
   /claudeusage on        answers anyone who types !usage in your channels or privately
   /claudeusage off       stops that; it is off at first (also on the Privacy tab)
   /claudeusage send      says your figures in the channel you are in
+  /claudeusage bob       asks bob for theirs, privately (release 9.44.2)
+  /claudeusage ask       asks everyone in the channel you are in, by typing !usage there
 
 The figures come from plain-usage, a mod for Claude Code. With its setting "Save the
 figures for other programs" on, it keeps them in the file .plain-usage.json in your user
@@ -24,7 +26,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from simple_irc.protocol.irc_protocol import irc_lower, remember, strip_codes
+from simple_irc.protocol.irc_protocol import irc_lower, nick_problem, remember, strip_codes
+from simple_irc.ui.clock_rejoin_ops import DAYS, MONTHS
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -40,12 +43,21 @@ NAMES = (
     ("five_hour", "the five-hour allowance"),
     ("spend_limit", "the spending limit"),
 )
+SHORT = (  # the order and words of /claudeusage send
+    ("the five-hour allowance", "five-hour allowance"),
+    ("this week's allowance", "weekly allowance"),
+    ("the spending limit", "spending limit"),
+)
 NONE_YET = (
     "There are no Claude usage figures yet. In the plain-usage mod's settings, turn on "
     "Save the figures for other programs, then let Claude answer once."
 )
 NONE_TO_SEND = "I have no Claude usage figures right now."
-USAGE = "Usage: /claudeusage says your figures. Add on or off for people typing !usage, or send."
+USAGE = (
+    "Usage: /claudeusage says your figures. Add a name to ask for theirs, ask to ask the channel, "
+    "send to say yours there, or on or off for people typing !usage."
+)
+WHO_ANSWERS = "Only people with the plain-usage mod, and a Simple IRC that lets people ask, can answer."
 
 
 @dataclass(frozen=True)
@@ -117,6 +129,39 @@ def words(figures: Figures, now: float) -> str:
     return " ".join(said)
 
 
+def date_words(when: float) -> str:
+    """ "2 AM on Tuesday 22 December, UTC+11", in your own time."""
+    at = time.localtime(when)
+    clock = f"{at.tm_hour % 12 or 12}" + (f":{at.tm_min:02d}" if at.tm_min else "")
+    half = "AM" if at.tm_hour < 12 else "PM"
+    hours, rest = divmod(abs(at.tm_gmtoff) // 60, 60)
+    zone = f"{'-' if at.tm_gmtoff < 0 else '+'}{hours}" + (f":{rest:02d}" if rest else "")
+    date = f"{DAYS[at.tm_wday]} {at.tm_mday} {MONTHS[at.tm_mon - 1]}"
+    return f"{clock} {half} on {date}, UTC{zone if at.tm_gmtoff else ''}"
+
+
+def announcement(nick: str, figures: Figures, now: float) -> str:
+    """What /claudeusage send says in the channel, worded as you asked: "Claude: apple has
+    used 75 percent of the five-hour allowance, which resets at 3 PM on Wednesday 16 December,
+    UTC+11." You chose to send it, so it has your own time, with the difference from UTC, as
+    the readers may live anywhere. Answers to !usage never have it."""
+    used = {name: (percent, resets) for name, percent, resets in figures.limits}
+    said = []
+    for name, short in SHORT:
+        if name not in used:
+            continue
+        percent, resets = used[name]
+        if resets is not None and resets <= now:
+            said.append(f"the {short} has reset")
+            continue
+        when = f", which resets at {date_words(resets)}" if resets is not None else ""
+        said.append(f"{nick} has used {round(percent)} percent of the {short}{when}")
+    text = f"Claude: {'; '.join(said)}."
+    if now - figures.saved > OLD:
+        text += f" These figures are {span(now - figures.saved)} old."
+    return text
+
+
 def is_question(text: str) -> bool:
     return strip_codes(text).strip().lower() == ASK
 
@@ -135,10 +180,27 @@ def answer(conn: ServerConnection, nick: str) -> None:
     conn.add_message(f"{nick} asked for your Claude usage. Told them: {said}")
 
 
+def ask(frame: MainFrame, nick: str) -> None:
+    """/claudeusage bob: ask one person, privately. Their program answers with a notice,
+    which is spoken, as other people's notices are."""
+    say = frame.review.speak_now
+    conn = frame.servers.active
+    if nick_problem(nick):
+        say(USAGE)
+    elif conn is None or not conn.registered:
+        say("Not connected right now.")
+    else:
+        conn.send_raw(f"PRIVMSG {nick} :{ASK}")
+        say(f"Asked {nick} for their Claude usage. {WHO_ANSWERS}")
+
+
 def command(frame: MainFrame, argument: str) -> None:
     """/claudeusage."""
     say = frame.review.speak_now
     what = argument.strip().lower()
+    active = frame.servers.active
+    if active is not None and irc_lower(argument.strip()) == irc_lower(active.nick):
+        what = ""  # your own name
     figures = read_figures()
     if what in ("on", "off"):
         kept = frame.change_settings(claude_usage=what == "on")
@@ -155,9 +217,14 @@ def command(frame: MainFrame, argument: str) -> None:
         elif conn is None or not conn.channel:
             say("Go to a channel first.")
         else:
-            frame.commands.send_text(f"My Claude usage: {words(figures, time.time())}")
+            frame.commands.send_text(announcement(conn.nick, figures, time.time()))
+    elif what == "ask":
+        if active is None or not active.channel:
+            say("Go to a channel first.")
+        else:
+            frame.commands.send_text(ASK)
     elif what:
-        say(USAGE)
+        ask(frame, argument.strip())
     else:
         asking = "can ask with !usage" if frame.settings.claude_usage else "cannot ask for it"
         say(f"{words(figures, time.time()) if figures else NONE_YET} People {asking}.")

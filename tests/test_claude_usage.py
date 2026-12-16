@@ -93,6 +93,31 @@ class ReadingTests(FileCase):
                 self.assertIsNone(claude_usage.read_figures())
 
 
+class AnnouncementTests(unittest.TestCase):
+    """/claudeusage send, in the words asked for (release 9.44.2)."""
+
+    def test_dates(self):
+        for offset, minute, said in (
+            (11 * HOUR, 0, "2 AM on Tuesday 22 December, UTC+11"),
+            (-int(3.5 * HOUR), 5, "2:05 AM on Tuesday 22 December, UTC-3:30"),
+            (0, 0, "2 AM on Tuesday 22 December, UTC"),
+        ):
+            at = time.struct_time(
+                (2026, 12, 22, 2, minute, 0, 1, 356, 0), {"tm_gmtoff": offset, "tm_zone": "X"}
+            )
+            with self.subTest(said), mock.patch.object(claude_usage.time, "localtime", return_value=at):
+                self.assertEqual(claude_usage.date_words(0), said)
+
+    def test_reset_and_old(self):
+        five, week = "the five-hour allowance", "this week's allowance"
+        figures = claude_usage.Figures(0, ((week, 43, None), (five, 75, 50.0)))
+        self.assertEqual(
+            claude_usage.announcement("apple", figures, 3600),
+            "Claude: the five-hour allowance has reset; apple has used 43 percent of the weekly "
+            "allowance. These figures are 1 hour old.",
+        )
+
+
 class AnswerTests(FileCase):
     def connect(self, **settings):
         conn = registered(make_connection(FakeFrame(**settings)))
@@ -167,10 +192,39 @@ class CommandTests(FileCase, WindowTestCase):
         self.assertTrue(self.frame.settings.claude_usage)
         self.assertEqual(self.do("/claudeusage"), SAID + " People can ask with !usage.")
         self.do("/claudeusage send")
-        self.assertIn(f"PRIVMSG #test :My Claude usage: {SAID}", conn.sent)
+        self.assertRegex(
+            conn.sent[-1],
+            rf"^PRIVMSG #test :Claude: {conn.nick} has used 42 percent of the five-hour allowance, "
+            r"which resets at \S+ [AP]M on \w+day \d+ \w+, UTC\S*; "
+            rf"{conn.nick} has used 38 percent of the weekly allowance, "
+            r"which resets at \S+ [AP]M on \w+day \d+ \w+, UTC\S*\.$",
+        )
         self.assertIn("no longer", self.do("/claudeusage off"))
         self.assertFalse(self.frame.settings.claude_usage)
-        self.assertEqual(self.do("/claudeusage what"), claude_usage.USAGE)
+        self.assertEqual(self.do("/claudeusage two words"), claude_usage.USAGE)
+        self.assertEqual(self.do(f"/claudeusage {conn.nick.upper()}"), SAID + " People cannot ask for it.")
+
+    def test_asking_someone(self):
+        conn = self.sign_in()
+        self.assertIn("Asked Bob for their Claude usage.", self.do("/claudeusage Bob"))
+        self.assertEqual(conn.sent[-1], "PRIVMSG Bob :!usage")
+        self.do("/claudeusage ask")
+        self.assertEqual(conn.sent[-1], "PRIVMSG #test :!usage")
+        conn.handle_line(f":Bob!u@h NOTICE {conn.nick} :Claude usage: {SAID}")
+        settle()
+        self.assertIn("Notice from Bob: Claude usage: 38 percent", self.speaker.spoken[-1])
+
+    def test_the_question_is_one_the_other_program_answers(self):
+        conn = self.sign_in()
+        self.do("/claudeusage Bob")
+        bob = registered(make_connection(FakeFrame(claude_usage=True)))
+        self.save()
+        question = conn.sent[-1].partition(" :")[2]
+        bob.handle_line(f":{conn.nick}x!u@h PRIVMSG {bob.nick} :{question}")
+        self.assertEqual(bob.sent[-1], f"NOTICE {conn.nick}x :Claude usage: {SAID}")
+
+    def test_asking_when_not_connected(self):
+        self.assertEqual(self.do("/claudeusage Bob"), "Not connected right now.")
 
 
 if __name__ == "__main__":

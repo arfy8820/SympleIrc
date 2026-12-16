@@ -851,7 +851,7 @@ The stable version, made on 16 December 2026. It has version 9.43.1 above, with 
 
 ### Version 9.44.1: your Claude usage, for people who ask
 
-A development version, to go into the next stable version. You asked for a way people can request your Claude usage.
+Part of the stable version 9.45. You asked for a way people can request your Claude usage.
 
 - **!usage**: someone who types it in a channel you are in, or to you privately, gets a notice only they see, with how much of your Claude allowance is used and how long until it resets. Off until you turn it on, with /claudeusage on or on the Privacy tab (Alt+U).
 - **/claudeusage** (Alt+Shift+F12) says it to you, and /claudeusage send says it in the channel.
@@ -867,17 +867,41 @@ A development version, to go into the next stable version. You asked for a way p
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
+### Version 9.44.2: asking other people for their Claude usage
+
+Part of the stable version 9.45. You asked to be able to ask for usage too, from people who run Claude with the plain-usage mod.
+
+- **/claudeusage bob** asks bob for theirs, privately. The answer is spoken.
+- **/claudeusage ask**, or typing !usage, asks everyone in the channel you are in. Both are in the actions list too.
+- **/claudeusage send** now has your name, and the time and date each allowance resets: "Claude: apple has used 75 percent of the five-hour allowance, which resets at 3 PM on Wednesday 16 December, UTC+11", and the same for the week.
+- Only people with the plain-usage mod and Simple IRC 9.44.1 or newer, with /claudeusage on, can answer.
+
+**Your checklist**
+
+- [x] /claudeusage and the name of someone who has it set up: you hear that they were asked, and then their usage.
+- [x] /claudeusage ask in a channel: !usage is sent there, and you hear the usage of whoever answers.
+- [x] /claudeusage send in a channel: it has your name, both percentages, and when each resets.
+- [x] Alt+Shift+F12 still says your own.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.45: your Claude usage, and other people's
+
+The stable version, made on 16 December 2026. It has versions 9.44.1 and 9.44.2 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as versions 9.44.1 and 9.44.2, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.44.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.45, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.44.1 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.45 you have, braille included.
 
-## Quick reference for version 9.44
+## Quick reference for version 9.45
 
 ### Keys
 
@@ -1006,7 +1030,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on
 - /birthday [name] [date or off]: birthdays, said on the day
 - /poll [choices with commas, send or stop]: count votes in the channel
-- /claudeusage [on, off or send]: your Claude usage, and whether people can ask with !usage
+- /claudeusage [on, off, send, ask or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
