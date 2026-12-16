@@ -34,7 +34,7 @@ USAGE = (
 
 
 def speed(word: str) -> int | None:
-    return int(word) if word.isdigit() and int(word) <= 100 else None
+    return int(word) if word.isdecimal() and int(word) <= 100 else None
 
 
 def command(frame: MainFrame, argument: str) -> None:
@@ -85,7 +85,7 @@ def command(frame: MainFrame, argument: str) -> None:
         else:
             keep(current[0], rate, f"{place} is now spoken by {current[0]}, at speed {rate}.")
         return
-    if len(words) in (1, 2) and words[0].isdigit():
+    if len(words) in (1, 2) and words[0].isdecimal():
         number = int(words[0])
         rate = speed(words[1]) if len(words) == 2 else (current[1] if current else DEFAULT_RATE)
         if not 1 <= number <= len(voices):

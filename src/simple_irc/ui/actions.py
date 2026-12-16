@@ -150,34 +150,12 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/awayfor 30m lunch", "Away for a while, then back by yourself"),
     ("/lastprivate", "Say your last private message"),
     ("/quietest", "Say which of your channels have been quiet longest"),
-    ("/nowplaying", "Say in this channel what is playing in Spotify, YouTube and others"),
-    ("/nowplaying me", "Hear what is playing, without sending it"),
-    ("/np", "Say in this channel what is playing, the short way"),
-    ("/nowplaying words ...", "Your own words for /nowplaying, or off"),
-    ("/media pause", "Play or pause your music or video"),
-    ("/media next", "Skip to the next song"),
-    ("/media back", "Go back to the previous song"),
-    ("/media shuffle", "Switch shuffle the other way in your player"),
-    ("/media shuffle on", "Turn shuffle on in your player"),
-    ("/media shuffle off", "Turn shuffle off in your player"),
-    ("/media shuffle status", "Say whether shuffle is on, without changing it"),
-    ("/media repeat", "Repeat off, all, or this song, in turn"),
-    ("/songs", "Say the last songs heard"),
     ("/until 17:00", "Say how long until a time"),
-    ("/media where", "Say how far through the song or video"),
-    ("/media forward 30s", "Jump ahead in the song or video"),
-    ("/media rewind 30s", "Jump back in the song or video"),
     ("/todo", "Read your to-do list"),
     ("/todo ...", "Add to your to-do list"),
     ("/todo done 1", "Cross an item off your to-do list"),
-    ("/media sleep 30m", "Pause your player after a while"),
-    ("/media sleep off", "Stop the sleep timer"),
     ("/convert 5 km to miles", "Convert units"),
     ("/battery", "Say the battery level"),
-    ("/volume", "Say the computer's volume"),
-    ("/volume up", "Make the computer louder"),
-    ("/volume down", "Make the computer quieter"),
-    ("/volume mute", "Turn the computer's sound off or on"),
     ("/slap ...", "Slap someone with a large trout"),
     ("/slap words ...", "Your own words for /slap, or off"),
     ("/pc", "Say how long the computer has been on, its memory and free space"),
@@ -204,6 +182,34 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/newest", "Jump to the newest message, Alt+Shift+End"),
     ("/mentionback", "The earlier message that names you, Control+Shift+Page Up"),
     ("/mentionnext", "The later message that names you, Control+Shift+Page Down"),
+    ("/buffer next", "Go to the next reading buffer"),
+    ("/buffer back", "Go to the reading buffer before this one"),
+    ("/buffer earlier", "The earlier message in the reading buffer you are in, Alt+Shift+Left"),
+    ("/buffer later", "The later message in the reading buffer you are in, Alt+Shift+Right"),
+    ("/buffer chat", "Reading buffer: chat, the channel or conversation you are in"),
+    ("/buffer mentions", "Reading buffer: mentions, messages in any channel that name you"),
+    ("/buffer private", "Reading buffer: private messages"),
+    ("/buffer services", "Reading buffer: services, such as NickServ"),
+    ("/buffer bots", "Reading buffer: bots and notices"),
+    ("/buffer members", "Reading buffer: members joining, leaving and changing their name"),
+    ("/buffer", "Say which reading buffer you are in, and what is in each"),
+    ("/buffer keys", "Say which keys read the reading buffer you are in"),
+    ("/buffer keys usual", "Buffer keys: left and right arrows, and the number row, the usual way"),
+    ("/buffer keys updown", "Buffer keys: only up and down arrows read the buffer"),
+    ("/buffer keys leftright", "Buffer keys: only left and right arrows read the buffer"),
+    ("/buffer keys numbers", "Buffer keys: only the number row reads the buffer"),
+    ("/buffer keys all", "Buffer keys: up and down, left and right, and the number row"),
+    ("/buffer keys none", "Buffer keys: none of them read the buffer"),
+    ("/buffer mine on", "Show my own messages in the chat and private reading buffers"),
+    ("/buffer mine off", "Keep my own messages out of the reading buffers"),
+    ("/buffer mine", "Say whether my own messages are in the reading buffers"),
+    ("/bots on", "Keep bots and services out of the message list, only in their own reading buffers"),
+    ("/bots off", "Put new messages from bots and services in the message list too"),
+    ("/bots quiet", "Do not speak messages from bots and services as they arrive"),
+    ("/bots aloud", "Speak messages from bots and services as they arrive"),
+    ("/bots add ...", "Put a person or channel in the bots buffer, such as #idlerpg"),
+    ("/bots remove ...", "Take a person or channel out of the bots buffer"),
+    ("/bots", "Say what is done with bots and services"),
     ("/friendback", "The earlier message from someone on your friends list, Control+Shift+F1"),
     ("/friendnext", "The later message from someone on your friends list, Control+Shift+F2"),
     ("/sincemine", "The first message here since you last spoke, Control+Shift+F3"),
@@ -291,6 +297,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),
     ("/repeat mention", "Repeat the last message that mentions you"),
+    ("/repeat copy 1", "Copy the latest message"),
+    ("/repeat copy ...", "Copy one of the latest messages: a number from 1 to 9, or mention"),
+    ("/repeat paste 1", "Put the latest message in the typing box"),
+    ("/repeat paste ...", "Put one of the latest messages in the typing box: 1 to 9, or mention"),
     ("/unread", "Say which channels and conversations have new messages"),
     ("/jump", "Go to the first channel with new messages, and read them"),
     ("/when", "Say when the line you are on arrived"),
@@ -392,6 +402,30 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/reload", "Load your scripts again"),
     ("/load ...", "Load a script"),
     ("/unload ...", "Unload a script"),
+    # Media controls, the most used first (release 9.47.2)
+    ("/media pause", "Play or pause your music or video"),
+    ("/media next", "Skip to the next song"),
+    ("/media back", "Go back to the previous song"),
+    ("/media where", "Say how far through the song or video"),
+    ("/media forward 30s", "Jump ahead in the song or video"),
+    ("/media rewind 30s", "Jump back in the song or video"),
+    ("/media shuffle", "Switch shuffle the other way in your player"),
+    ("/media shuffle on", "Turn shuffle on in your player"),
+    ("/media shuffle off", "Turn shuffle off in your player"),
+    ("/media shuffle status", "Say whether shuffle is on, without changing it"),
+    ("/media repeat", "Repeat off, all, or this song, in turn"),
+    ("/volume up", "Make the computer louder"),
+    ("/volume down", "Make the computer quieter"),
+    ("/volume mute", "Turn the computer's sound off or on"),
+    ("/volume", "Say the computer's volume"),
+    ("/media sleep 30m", "Pause your player after a while"),
+    ("/media sleep off", "Stop the sleep timer"),
+    ("/nowplaying me", "Hear what is playing, without sending it"),
+    ("/nowplaying", "Say in this channel what is playing in Spotify, YouTube and others"),
+    ("/np", "Say in this channel what is playing, the short way"),
+    ("/nowplaying words ...", "Your own words for /nowplaying, or off"),
+    ("/songs", "Say the last songs heard"),
+    # Scripts
     ("/timers", "List script timers"),
     ("/timers off", "Stop every script timer"),
     ("/scriptraw", "List the scripts you allowed to send raw lines"),
@@ -399,6 +433,23 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     # The program
     ("/actions", "Find an action by name (this window)"),
     ("/settings", "Open the settings window"),
+    # Its tabs, in their order: a section of their own (release 9.49.1)
+    ("/settings servers", "Open Settings on the Servers tab"),
+    ("/settings speech", "Open Settings on the Speech tab"),
+    ("/settings speech details", "Open Settings on the Speech details tab"),
+    ("/settings window", "Open Settings on the Window tab"),
+    ("/settings starting and closing", "Open Settings on the Starting and closing tab"),
+    ("/settings reading keys", "Open Settings on the Reading keys tab"),
+    ("/settings buffers", "Open Settings on the Buffers tab"),
+    ("/settings typing", "Open Settings on the Typing tab"),
+    ("/settings ircv3 features", "Open Settings on the IRCv3 features tab"),
+    ("/settings sounds", "Open Settings on the Sounds tab"),
+    ("/settings notifications", "Open Settings on the Notifications tab"),
+    ("/settings friends", "Open Settings on the Friends tab"),
+    ("/settings away", "Open Settings on the Away tab"),
+    ("/settings scripts", "Open Settings on the Scripts tab"),
+    ("/settings privacy", "Open Settings on the Privacy tab"),
+    ("/settings dcc", "Open Settings on the DCC tab"),
     ("/keys", "Say your shortcut keys"),
     ("/bind ...", "Give a key a command, such as /bind F2 /join #python"),
     ("/unbind ...", "Put a key back as it came"),
@@ -430,6 +481,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
 
 # Release 9.25: the sections of the actions window, in order, each with the command
 # words in it. Every action's command word is in exactly one; test_actions.py checks.
+SETTINGS_TABS = "Settings tabs"
 SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Channels",
@@ -457,10 +509,12 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "topwords copylast where pin unpin pinned saved savemessage exportsaved find findnext "
         "findprevious readlog",
     ),
+    ("Reading buffers", "buffer bots"),  # release 9.49
     (
         "Moving through messages",
         "jump when ago return gothere oldest newest mark gomark position mentionback mentionnext "
-        "friendback friendnext sincemine tenback tennext firstback firstnext mineback minenext actionback "
+        "friendback friendnext sincemine tenback tennext firstback firstnext "
+        "mineback minenext actionback "
         "actionnext longback longnext gapback gapnext toback tonext opback opnext linkback linknext "
         "questionback questionnext speakerback speakernext betweenback betweennext askedback askednext",
     ),
@@ -470,6 +524,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "privatethis forwardthis notethis answered answeredby unanswered myquestion",
     ),
     ("Speech", "speech speak speakown speakwords faster slower quiethours spell"),
+    ("Media controls", "media volume nowplaying np songs"),  # release 9.47.2
     ("Sounds", "sound soundpack soundvolume soundsoff soundwords soundsfolder"),
     ("Links", "links copylink openlink open copy"),
     ("Files and direct chats", "dcc downloads"),
@@ -481,11 +536,12 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         " time ctcp bouncer uptime",
     ),
     ("Windows", "window windows closewindow focus clear"),
+    (SETTINGS_TABS, ""),  # release 9.49.1: /settings and a tab's name, see section_of
     ("Scripts", "scripts reload load unload timers scriptraw scriptsfolder"),
     (
         "Tools and fun",
         "calc convert roll pick random clock stopwatch until days pomodoro breathe countdown moon morse "
-        "nowplaying np media songs todo battery volume pc pcuptime wifi",
+        "todo battery pc pcuptime wifi",
     ),
     (
         "The program",
@@ -500,6 +556,8 @@ OTHER = "Your own keys"
 def section_of(command: str) -> str:
     """The section an action is in, by its command word, such as "Channels" for /join."""
     word = command.split()[0].lstrip("/") if command.strip() else ""
+    if word == "settings" and len(command.split()) > 1:
+        return SETTINGS_TABS
     return SECTION_OF.get(word, OTHER)
 
 

@@ -23,7 +23,6 @@ CTCP replies, so nobody can use you to flood a server."""
 from __future__ import annotations
 
 import json
-import math
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -82,11 +81,14 @@ def figures_path() -> Path:
 
 
 def moment(text: object) -> float | None:
-    """An ISO time as time.time(), or None."""
+    """An ISO time as time.time(), or None. Years no real figures have are refused, as
+    Windows cannot say the date of some of them (release 9.47.1)."""
     if not isinstance(text, str):
         return None
     try:
         when = datetime.fromisoformat(text)
+        if not 2000 <= when.year <= 2100:
+            return None
         return (when if when.tzinfo else when.replace(tzinfo=UTC)).timestamp()
     except (ValueError, OverflowError, OSError):
         return None
@@ -111,7 +113,7 @@ def read_figures() -> Figures | None:
         kind, percent = item.get("kind"), item.get("percentUsed")
         if not isinstance(kind, str) or isinstance(percent, bool) or not isinstance(percent, int | float):
             continue
-        if math.isfinite(percent) and 0 <= percent <= 1000:
+        if 0 <= percent <= 1000:  # not so for NaN, infinity or a number too long to use
             found[kind] = (float(percent), moment(item.get("resetsAt")))
     limits = tuple((name, *found[kind]) for kind, name in NAMES if kind in found)
     return Figures(saved, limits) if limits else None

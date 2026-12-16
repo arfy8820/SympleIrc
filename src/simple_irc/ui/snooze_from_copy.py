@@ -70,7 +70,7 @@ def from_person(frame: MainFrame, argument: str) -> None:
     """/from nick [count]."""
     say = frame.review.speak_now
     words = argument.split()
-    if not words or len(words) > 2 or (len(words) == 2 and not words[1].isdigit()):
+    if not words or len(words) > 2 or (len(words) == 2 and not words[1].isdecimal()):
         say("Usage: /from and a nickname, then how many if not 5, such as /from bob or /from bob 10.")
         return
     conn = frame.servers.active
@@ -99,7 +99,7 @@ def copy_last(frame: MainFrame, argument: str) -> None:
     """/copylast [count]."""
     say = frame.review.speak_now
     word = argument.strip()
-    if word and not word.isdigit():
+    if word and not word.isdecimal():
         say(f"Usage: /copylast, or /copylast and how many, up to {KEPT}.")
         return
     count = min(KEPT, max(1, int(word))) if word else 1

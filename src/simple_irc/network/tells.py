@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, read_patiently, write_safely
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -65,7 +65,7 @@ class Tells:
             if which == "all":
                 self.waiting.clear()
                 nick = text = ""
-            elif not which.isdigit() or not 1 <= int(which) <= len(self.waiting):
+            elif not which.isdecimal() or not 1 <= int(which) <= len(self.waiting):
                 return f"There is no number {which}. /tell lists them."
             else:
                 nick, text = self.waiting.pop(int(which) - 1)
@@ -122,7 +122,7 @@ def save_all(frame: object) -> None:
 def load_all(connections: list[ServerConnection]) -> int:
     """Put what was kept back on its servers. How many came back."""
     try:
-        raw = json.loads(path().read_text(encoding="utf-8"))
+        raw = json.loads(read_patiently(path()))
     except (OSError, UnicodeDecodeError, ValueError):
         return 0
     if not isinstance(raw, list):

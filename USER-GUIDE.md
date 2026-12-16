@@ -207,7 +207,7 @@ channel messages with any of those words, matched whole, in any case: they
 are not shown or spoken. A message that mentions you, and a private message,
 still are. /hidewords says the words, and /hidewords off stops.
 "The reading keys skip messages /hidewords hides" (Keys tab, Alt+6), off at
-first: without it, Alt+Shift+Left and Right still read them.
+first: without it, the reading keys still read them.
 
 /last bob says what bob last said, where, and how long ago, looking on the
 server you are on first. /lastgo bob goes there: to that channel, with your
@@ -271,6 +271,79 @@ Control+Shift+Page Up goes to the message before the one you are on that
 names you, or is private, and Control+Shift+Page Down to the one after. Your
 place moves there, so Alt+Shift+Left and Right then read what was said
 around it. /mentionback and /mentionnext do the same.
+
+Reading buffers: every message is kept in one of six hidden buffers, so you
+can read one sort at a time. Alt+End goes to the next buffer and Alt+Home to
+the one before, saying its name and how many are new. Alt+Shift+Left reads
+the message before, and Alt+Shift+Right the one after, in the buffer you are
+in, and every other reading key works there too. Each buffer keeps your place in it. In order, they are:
+- Chat: the channel or conversation you are in now. Each channel keeps its
+  own place.
+- Mentions: messages in any channel that name you. These are in Chat too.
+- Private messages, from everyone.
+- Services: NickServ, ChanServ and the like.
+- Bots: messages from bots, on servers that mark them; notices; and messages
+  from the people and in the channels you name, #idlerpg at first.
+- Members: people joining, leaving, quitting and changing their name.
+
+To go straight to one, type /buffer and chat, mentions, private, services,
+bots or members. /buffer back, next, earlier and later do what the four keys
+do, and /buffer on its own says which you are in and what is in each. Each
+kind keeps its newest 1000 messages.
+
+Your own messages are not in the buffers at first. To have them in Chat and
+Private messages, in order with what people said to you, tick "Show my own
+messages in the Chat and Private messages buffers" on the Buffers tab
+(Alt+M), or type /buffer mine on; /buffer mine off takes them out, and
+/buffer mine says which. It counts from then on, and leaves out what you send
+to services and bots. Control+1 to 9 still read only other people's.
+
+Control+Up and Down are not one of the buffers: they go through everything
+printed, from every channel, your own messages and the server's lines too.
+"Everything printed" on the Reading keys tab (Alt+R) turns them off, and only
+them.
+
+You can choose which keys read the buffer you are in (9.49.1): "Keys that read
+the reading buffer you are in" on the Buffers tab (Alt+K), or /buffer keys and
+one of these words:
+- usual: Alt+Shift+Left and Right, and Control+1 to 0. It starts like this.
+- updown: only Control+Up and Down.
+- leftright: only Alt+Shift+Left and Right.
+- numbers: only Control+1 to 0.
+- all: all three.
+- none: none of them.
+/buffer keys on its own says which. With updown or all, Control+Up and Down
+read the buffer in place of everything printed; the message list (Alt+M) still
+has that. /buffer earlier and later, and /repeat 1, work whatever you choose.
+
+/bots add helperbot puts someone, or a channel, in the Bots buffer, and
+/bots remove helperbot takes them out. Settings has the same list, on the
+Buffers tab (Alt+N).
+
+Messages from bots and services are in the message list too, at first. To
+have them only in their own buffers, type /bots on, or tick it on the Buffers
+tab (Alt+V). Then they are not in the message list, the separate
+windows, Control+Up and Down, your mentions (Control+M and Control+0), the
+unread messages Control+J goes to, or /peek, even if they mention you. Your
+chat logs on disk, if you keep them, still have them, and so do commands that
+look someone up, such as /last. /bots off puts new ones back.
+
+They are spoken as they arrive. /bots quiet stops that, and their sounds,
+except for messages that mention you and notices sent to you alone; /bots
+aloud brings it back. /bots on its own says how everything is set.
+
+The settings for the buffers have their own tab in Settings, Buffers (9.49.1).
+/settings buffers opens Settings there, and it is in Control+K too, under
+Settings tabs.
+
+Copy and paste with Control+1 to 9 and Control+0: on the Buffers tab,
+"Control+1 to 0: twice quickly copies the message, three times puts it in the
+typing box" (Alt+B), off at first. Press Control+1 once to hear the newest
+message in the buffer you are in, twice quickly to copy it, and three times to
+put its words in the typing box. Control+0 does the same for your last
+mention. /repeat copy 1 and /repeat paste 1 always work. For the message your
+reading place is on, Alt+Shift+E copies it and Control+F9 puts its words in
+the typing box, in every buffer.
 
 Alt+Shift+F5 and F6, or /questionback and /questionnext, do the same for
 messages that end with a question mark, so you can find what people asked.
@@ -391,22 +464,19 @@ message you are on came from, so you can type there. On the Keys tab,
 "Alt+Shift+Y answers in the message's own channel" (Alt+Y), off at first,
 makes Alt+Shift+Y go there too before it puts the name in the typing box.
 
-The reading keys step through messages from every channel, mixed together.
-On the Keys tab of Settings, "Alt+Shift+Left, Right and the other reading
-keys stay in the channel I am in" (Alt+H), off at first, makes them skip
-messages from anywhere but the channel or conversation you are in.
+The reading keys work in the reading buffer you are in, explained above. In
+Chat, that is the channel or conversation you are in, and each channel keeps
+your place.
 
-Three more Keys tab choices for the reading keys, all off at first:
+More choices for the reading keys, on the Reading keys tab, all off at first:
 - "The message list follows the reading keys" (Alt+F): the message you hear
   is selected in the message list (Alt+M), so the keys for the line you are
   on there, such as reacting or saving, act on it.
 - "Say how many messages came while I was reading back" (Alt+W): stepping
   past the newest says "End of messages. 3 came while you were reading."
-- "Each channel keeps its own reading place, when the reading keys stay in
-  it" (Alt+K): with "stay in the channel I am in" ticked too, going to
-  another channel and back carries on from where you were in each.
-- "The reading keys skip messages from bots" (Alt+B): Alt+Shift+Left and
-  Right pass over messages from bots, on servers that mark them.
+- "Keep bots, services and notices out of the message list, only in their
+  reading buffers" (Alt+V), and "Do not speak bots, services and notices as
+  they arrive; mentions still are" (Alt+U): as /bots on and /bots quiet, above.
 - "The reading keys say how long ago each message came" (Alt+G): you hear
   "bob: hi. 5 minutes ago."
 - "The reading keys skip very short messages, such as ok and lol" (Alt+O):
@@ -950,7 +1020,7 @@ After each you hear what is playing now.
 
 /media shuffle turns shuffle on or off, and /media repeat goes from repeat
 off, to repeat all, to repeat this song, and back to off. You hear how it is
-set now. Not every player lets other programs change these: YouTube in a
+set now, read back from the player, and it is in the message list too. Not every player lets other programs change these: YouTube in a
 browser does not, and some music players may not. When one does not, you
 hear so.
 
@@ -1116,9 +1186,13 @@ another). One that needs more, such as joining a channel, is put in the
 typing box for you to finish. It is also in the File menu.
 
 Since 9.25 the actions come in sections, such as Channels, Talking, People
-and nicknames, Speech and Sounds, each saying how many actions it has. They
+and nicknames, Speech, Media controls and Sounds, each saying how many actions it has. They
 start closed. Right arrow or Enter opens a section and Left closes it; Enter
-on an action does it. Typing in the search box shows only the matches, with
+on an action does it. Reading buffers (9.49) has everything for the six
+buffers. Settings tabs (9.49.1) opens Settings on the tab you choose.
+Media controls (9.48) has everything for your music
+or video: play or pause, next, back, shuffle, repeat, the computer's volume,
+the sleep timer and what is playing. Typing in the search box shows only the matches, with
 their sections open. To have the old single list instead, tick "Show
 Control+K's actions as one long list, not in sections" on the Window tab of
 settings (Alt+0).
@@ -1132,14 +1206,14 @@ settings in this guide are now on a smaller tab than the one named:
   joining your channels again, keeping reminders, half-typed and typed text,
   and bouncers.
 - Reading keys: what was on the Keys tab about the review and reading keys.
+- Buffers (9.49.1): the reading buffers, bots and services, and Control+1 to 0.
 - Typing: what was on the Keys tab about the typing box, plus spell checking.
 - IRCv3 features: echo, replies, reactions, deleting, profiles, typing to
   you, sign-ins, invites, bots, and the other IRCv3 boxes.
 
 Some pairs of checkboxes are one choice box now: Speak new messages (Speech
 tab, Alt+S: all, quiet mode, or none); when someone starts typing (Speech
-tab, Alt+1); Separate windows (Window tab, Alt+B: no, yes, or as tabs); what
-the reading keys move through (Reading keys tab, Alt+H); Desktop
+tab, Alt+1); Separate windows (Window tab, Alt+B: no, yes, or as tabs); Desktop
 notifications (Notifications tab, Alt+D); and telling your channels you are
 away (Away tab, Alt+N).
 
@@ -1167,7 +1241,11 @@ Windows' own contrast themes work too, without this.
 
 ### HEARING MESSAGES AGAIN
 
-    Control+1 to 9          repeat the latest messages (1 is the newest)
+    Control+1 to 9          repeat the latest messages in the buffer you are in
+                            (1 is the newest); if you choose, twice copies
+                            and three times puts it in the typing box
+    Alt+Home, Alt+End       the reading buffer before, or the next (/buffer back,
+                            /buffer next)
     Alt+Shift+A             say the last thing said again (/sayagain)
     Alt+Shift+N             hear what is playing (/nowplaying me)
     Alt+Shift+K             play or pause your player (/media pause)
@@ -1175,8 +1253,10 @@ Windows' own contrast themes work too, without this.
     Alt+Shift+I             how far through the song (/media where)
     Alt+Shift+D             read your to-do list (/todo)
     Control+0               repeat the last time someone mentioned you
-    Control+Up and Down     step through everything printed, without moving
-    Alt+Shift+Left, Right   step through messages from other people only
+    Control+Up and Down     step through everything printed, without moving, or
+                            the buffer you are in (/buffer keys updown)
+    Alt+Shift+Left, Right   step through messages in the buffer you are in
+                            (/buffer earlier, /buffer later)
     Alt+Shift+Up, Down      step through messages from the same person as
                             the one you are on (/follow, /follow next)
     Alt+Shift+Home, End     the oldest or newest message (/oldest, /newest)
@@ -1480,7 +1560,8 @@ Shift+F11, or /saved, lists your saved messages, newest first, each with
 where it was and when you saved it. Copy (Alt+C, or Enter) puts the one you
 are on on the clipboard; Remove (Alt+R, or Delete) takes it off the list;
 Escape closes it. They are kept between visits, in saved_messages.json, and
-go into a backup with your settings.
+go into a backup with your settings. If that file is ever damaged, a copy is
+kept as saved_messages.broken.json.
 
 Note (Alt+N) gives the message you are on a note of your own, such as "ask
 bob about this". The note is read with it in the list. Leave the note empty
@@ -1753,6 +1834,7 @@ backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
 the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
+A damaged backup is checked first, and puts nothing back.
 /backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
@@ -1970,7 +2052,8 @@ sign in. It can also have:
   first time, remembers it, and says the start of its fingerprint. After
   that it refuses if the server ever shows a different one, as someone may be
   pretending to be the server. If the server's owner says they changed it,
-  /forgetcertificate forgets the old one. /servercertificate says the whole
+  /forgetcertificate forgets the old one. The same command puts it right if
+  the program says its file of remembered certificates is damaged. /servercertificate says the whole
   fingerprint, to check with the server's owner. Certificates that an
   authority vouches for are checked as always.
     Control+Page Down and Up  the next and previous server
@@ -2080,9 +2163,11 @@ you Alt+Tab to the program.
 
 ### SETTINGS
 
-Control+comma opens settings, in eleven tabs, each about one thing.
+Control+comma opens settings, in sixteen tabs, each about one thing.
 Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
-tab you are on.
+tab you are on. /settings and a tab's name, such as /settings buffers, opens it
+on that tab; the start of the name is enough. All are in Control+K, under
+Settings tabs.
 
     Servers                 your servers
     Speech                  what is spoken: new messages, your own, quiet mode,
@@ -2097,7 +2182,12 @@ tab you are on.
                             and deleting messages, the server's warnings and
                             notes, following renamed channels, registering
                             the server's own way, /setname, and profiles
-    Keys                    the review keys and the repeat keys
+    Reading keys            everything printed with Control+Up and Down, and what
+                            the reading keys say, skip and follow
+    Buffers                 the reading buffers: their keys, your own messages,
+                            bots and services, and Control+1 to 0
+    Typing                  the typing box, finishing words with Tab, and what to
+                            ask before sending
     Sounds                  sounds, the sound pack and its volume, and every
                             sound, each played as you move to it
     Notifications           for mentions and private messages while another
@@ -2233,7 +2323,8 @@ know why.
   and chat logs. It is `%APPDATA%\SimpleIRC` on Windows and
   `~/Library/Application Support/SimpleIRC` on macOS.
 - If the settings file is ever damaged, the program says so, starts with the
-  defaults, and keeps a copy as settings.broken.json.
+  defaults, and keeps a copy as settings.broken.json. If another program is
+  holding the file so it cannot be read, it is not written over.
 
 
 ### LICENCE

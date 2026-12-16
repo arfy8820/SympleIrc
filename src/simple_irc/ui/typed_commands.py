@@ -88,6 +88,7 @@ from simple_irc.ui import (
 from simple_irc.ui.desktop import open_folder
 from simple_irc.ui.links_support import copy_to_clipboard
 from simple_irc.ui.reminders import CLOCK_HELP, TIME_HELP, how_long, parse_clock, parse_time
+from simple_irc.ui.settings_dialog import TABS, tab_named
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -123,11 +124,13 @@ HELP = (
     "and does it. "
     "Slash focus input, messages, people or windows moves to that part of the main window. "
     "Every shortcut key does the same as a command you can type, so anything a key does can be typed. "
-    "Control 1 to 9 repeat the latest messages. Control 0 repeats the last mention. "
+    "Control 1 to 9 repeat the latest messages in the reading buffer you are in. "
+    "Control 0 repeats the last mention. "
     "Slash repeat number, or slash repeat mention, does the same. "
-    "Control up and down step through everything printed. "
-    "Alt Shift left and right step through messages from other people. "
+    "Control up and down step through everything printed, or the reading buffer you are in if you choose. "
+    "Alt Shift left and right step through messages in the reading buffer you are in. "
     "Control comma, or slash settings, opens the settings window. "
+    "Slash settings buffers opens it on the Buffers tab, and any other tab's name works too. "
     "Slash channel name switches where you type. Slash channels lists your channels. "
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
@@ -383,6 +386,16 @@ HELP = (
     "Alt Shift Home and End, or slash oldest and slash newest, jump to the oldest or newest message. "
     "Control Shift Page Up and Page Down, or slash mentionback and slash mentionnext, "
     "step through the messages that name you. "
+    "Messages are in six reading buffers: chat, for the channel you are in, mentions, private messages, "
+    "services, bots and members. Alt Home and Alt End, or slash buffer back and slash buffer next, go from "
+    "one to the next, and Alt Shift Left and Right, or slash buffer earlier and slash buffer later, "
+    "read in the one you are in. Slash buffer services goes straight there, and slash buffer says what is "
+    "in each. Slash buffer mine on puts your own messages in chat and private messages too. "
+    "Slash buffer keys, then usual, updown, leftright, numbers, all or none, chooses which keys read "
+    "in the buffer you are in. "
+    "Slash bots add and a name or channel puts more in the bots buffer, slash bots on keeps bots "
+    "and services out of the message list, and slash bots quiet stops them being spoken as they arrive. "
+    "Slash repeat copy 1 copies the latest message, and slash repeat paste 1 puts it in the typing box. "
     "Alt Shift F1 and F2, or slash linkback and slash linknext, step through messages with links. "
     "Control Shift F1 and F2, or slash friendback and slash friendnext, step through friends' messages. "
     "Control Shift F3, or slash sincemine, goes to the first message since you last spoke here. "
@@ -475,14 +488,14 @@ HELP = (
     "Alt Shift Z, or slash return, goes back to where you were before a jump. "
     "Alt Shift Enter, or slash gothere, goes to the channel the message you are on came from. "
     "On the Reading keys tab you can have the message list follow the reading keys, hear how many messages "
-    "came while you read back, and keep a reading place for each channel. "
+    "came while you read back. "
     "It also has choices for the typing box: Tab finishes channel names, Escape empties it, "
     "and a warning when you address someone who is not in the channel. "
     "It can also suggest the closest command when you mistype one, such as join for jion, "
     "and ask before sending a message that looks like a command without its slash. "
     "It can put a message a channel refuses back in the typing box, "
     "and ask before sending a message that goes in several parts. "
-    "The reading keys can skip bots, and say how long ago each message came. "
+    "The reading keys can say how long ago each message came. "
     "Alt Shift O, or slash soundsoff, turns sounds off for 30 minutes, or as long as you say, such as 10m. "
     "Control Shift 8, or slash soundwords, writes each sound as words in the status bar, or stops. "
     "Slash hidewords and words separated by commas hides channel messages with them; "
@@ -720,6 +733,8 @@ COMMANDS = (
     "newest",
     "mentionback",  # release 4.29
     "mentionnext",
+    "bots",  # release 9.48.1
+    "buffer",  # release 9.49
     "tenback",  # release 4.72
     "tennext",
     "firstback",  # release 4.73
@@ -1011,16 +1026,20 @@ class TypedCommands:
         self.frame.set_speak_own(on, announce=True)
 
     def repeat(self, argument: str) -> None:
-        """/repeat [1 to 9] repeats that latest message, as Control+1 to 9 do;
-        /repeat mention repeats the last mention, as Control+0 does."""
-        choice = argument.strip().lower() or "1"
-        review = self.frame.review
-        if choice == "mention":
-            review.repeat_mention()
-        elif choice.isdigit() and 1 <= int(choice) <= 9:
-            review.repeat_message(int(choice))
+        """/repeat [1 to 9] repeats that latest message in the buffer you are in, as Control+1
+        to 9 do; /repeat mention repeats the last mention, as Control+0 does. /repeat copy 1
+        copies it, and /repeat paste 1 puts its words in the typing box (release 9.49)."""
+        how, _, rest = argument.strip().lower().partition(" ")
+        if how not in ("copy", "paste"):
+            how, rest = "read", argument
+        choice = rest.strip().lower() or "1"
+        if choice == "mention" or choice in "123456789" and len(choice) == 1:
+            self.frame.review.repeat(choice, how)
         else:
-            self.say("Usage: /repeat and a number from 1 to 9, or /repeat mention")
+            self.say(
+                "Usage: /repeat and a number from 1 to 9, or /repeat mention. "
+                "/repeat copy 1 copies it, and /repeat paste 1 puts it in the typing box."
+            )
 
     def speech(self, argument: str) -> None:
         """/speech switches speaking new messages on or off, as Alt+S does, and saves
@@ -1078,7 +1097,7 @@ class TypedCommands:
             return
         if word in ("off", "all", "0"):
             value, told = 0, "All of each new message is said again."
-        elif word.isdigit() and MIN_SPEAK_WORDS <= int(word) <= MAX_SPEAK_WORDS:
+        elif word.isdecimal() and MIN_SPEAK_WORDS <= int(word) <= MAX_SPEAK_WORDS:
             value = int(word)
             told = f"At most {value} words of a new message are said. Control+1 reads the latest in full."
         else:
@@ -1543,6 +1562,16 @@ class TypedCommands:
         saved = self.frame.set_channel_noise(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
+    def settings_tab(self, words: str) -> None:
+        """/settings, or /settings and a tab's name, such as /settings buffers (release 9.49.1)."""
+        tab = tab_named(words)
+        if words and tab is None:
+            self.frame.review.speak_now(
+                f"There is no settings tab called {words}. They are: {', '.join(TABS)}."
+            )
+            return
+        self.frame.open_settings(tab=tab or "")
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -1555,7 +1584,7 @@ class TypedCommands:
             command, argument = "claudeusage", rest.strip()  # unless a script has its own /claude
 
         if command == "settings":
-            frame.open_settings()
+            self.settings_tab(argument)
         elif command == "quit":
             frame.alerts.quit()
         elif command == "focus":
@@ -1704,7 +1733,7 @@ class TypedCommands:
             frame.review.my_question()
         elif command == "linkthis":
             word = argument.strip()
-            if word and not word.isdigit():
+            if word and not word.isdecimal():
                 frame.review.speak_now("Usage: /linkthis, or /linkthis and which link, such as 2.")
             else:
                 frame.review.link_this(int(word) if word else 1)
@@ -1902,6 +1931,10 @@ class TypedCommands:
             frame.review.go_to_end(command == "newest")
         elif command in ("mentionback", "mentionnext"):
             frame.review.step_mention(1 if command == "mentionnext" else -1)
+        elif command == "buffer":
+            frame.reading.command(argument)
+        elif command == "bots":
+            frame.bots.command(argument)
         elif command in ("tenback", "tennext"):
             frame.review.step_ten(1 if command == "tennext" else -1)
         elif command in ("firstback", "firstnext"):
@@ -1956,7 +1989,7 @@ class TypedCommands:
             frame.message_choice.copy_line()
         elif command == "openthis":
             word = argument.strip()
-            if word and not word.isdigit():
+            if word and not word.isdecimal():
                 frame.review.speak_now("Usage: /openthis, or /openthis and which link, such as 2.")
             else:
                 frame.review.open_this(int(word) if word else 1)

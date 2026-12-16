@@ -16,7 +16,6 @@ without passwords in "channels". Whichever is locked is read first."""
 
 import json
 import re
-import shutil
 import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
@@ -29,7 +28,7 @@ from simple_irc.protocol.irc_protocol import channels_text, irc_lower, nick_prob
 from simple_irc.settings import say_as, secret
 from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, keep_damaged, read_patiently, write_safely
 from simple_irc.settings.sound_choices import (
     clean_event_sounds,
     clean_pack,
@@ -81,18 +80,18 @@ class Settings:
     quiet_mode: bool = False  # speak only mentions, private messages and important notices
     scripts: bool = False  # run mIRC-style scripts from the scripts folder; off at first since 9.35
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
-    chat_arrows: bool = True  # Alt+Shift+Left and Right step through chat only (Ctrl+ before 3.75)
-    review_here: bool = False  # the Alt+Shift reading keys stay in the channel you are in (release 4.34)
+    chat_arrows: bool = True  # Alt+Shift and the arrows read in the reading buffer you are in
+    buffer_up_down: bool = False  # Ctrl+Up and Ctrl+Down read in that buffer instead (9.49.1)
+    bot_buffer: bool = False  # bots' and services' messages go only in their own buffers (9.48.2)
+    bot_quiet: bool = False  # ...and are not spoken as they arrive
     answer_there: bool = False  # Alt+Shift+Y goes to the message's own channel first (release 4.41)
     list_follows: bool = False  # the message list follows the reading keys (release 4.42)
     say_arrived: bool = False  # "End of messages" says how many came while you read back (4.43)
-    place_per_channel: bool = False  # each channel keeps its own reading place (release 4.44)
     tab_channels: bool = False  # Tab finishes channel names, #py to #python (release 4.45)
     escape_clears: bool = False  # Escape empties the typing box; Up brings it back (release 4.46)
     warn_not_here: bool = False  # "bob is not in #test" after "bob: hi" (release 4.47)
     suggest_commands: bool = False  # "Did you mean /join?" after /jion (release 4.48)
     forgot_slash: bool = False  # ask before sending "join #python" as a message (release 4.49)
-    skip_bots: bool = False  # the reading keys pass over messages from bots (release 4.50)
     say_ago: bool = False  # the reading keys say how long ago each message came (release 4.51)
     skip_short: bool = False  # the reading keys pass over messages like "ok" and "lol" (release 4.56)
     refused_back: bool = False  # a message a channel refused goes back in the typing box (release 4.59)
@@ -153,6 +152,8 @@ class Settings:
     away_said: str = ""
     # Release 9.16: channels /away never announces in, such as #idlerpg, where talking costs you.
     away_skip: tuple[str, ...] = ()
+    # Release 9.48.1: people and channels whose messages count as bot messages, for bot_buffer.
+    bot_names: tuple[str, ...] = ("#idlerpg",)
     # Release 9.18: with away_here_only, these channels hear it too, besides the one you are in.
     away_also: tuple[str, ...] = ()
     # Release 9.21, /fonts: (window part, font as wx describes it) for parts given their own font.
@@ -165,6 +166,8 @@ class Settings:
     text_colours: str = ""  # one of TEXT_COLOURS for the window's text, "" for the usual (release 9.24)
     back_said: str = ""
     repeat_shortcuts: bool = True  # Ctrl+1 to 9 and Ctrl+0
+    own_in_buffers: bool = False  # what you send is in the chat and private buffers too (9.49)
+    repeat_copies: bool = False  # ...twice quickly copies, three times to the typing box (9.49)
     speak_new: bool = True  # speak new messages as they arrive (Alt+S, /speech)
     speak_own: bool = False  # also speak the messages you send
     # Release 2.11: what speaks (ui/speech.py), a Windows voice's voice and speed, and braille.
@@ -623,15 +626,16 @@ def read_settings() -> tuple[Settings, str]:
     still be found in it even after the settings are saved again."""
     path = settings_path()
     try:
-        loaded = json.loads(path.read_text(encoding="utf-8-sig"))
+        loaded = json.loads(read_patiently(path, "utf-8-sig"))
     except FileNotFoundError:
         return settings_from_data({}), ""  # the first time the program runs
     except OSError as error:
         return settings_from_data({}), (
             f"Your settings file could not be read ({error.strerror or error}), "
-            "so the default settings are in use for now."
+            "so the default settings are in use for now. Nothing you change will be saved, so "
+            "that your own settings are not lost. Close the program and start it again."
         )
-    except ValueError:
+    except (ValueError, RecursionError):
         loaded = None  # not JSON at all
     if not isinstance(loaded, dict):
         return settings_from_data({}), keep_broken_file(path)
@@ -658,10 +662,7 @@ def has_plain_password(data: dict[str, Any]) -> bool:
 
 def keep_broken_file(path: Path) -> str:
     """Copy a damaged settings file out of the way. Returns what to tell you."""
-    broken = path.with_name(BROKEN_FILE)
-    try:
-        shutil.copyfile(path, broken)
-    except OSError:
+    if keep_damaged(path) is None:
         return (
             "Your settings file is damaged, so the default settings are in use. "
             "A copy of it could not be kept, so saving your settings will replace it."
@@ -688,6 +689,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "ignored",
             "mention_words",
             "away_skip",
+            "bot_names",
             "away_also",
             "part_fonts",
             "text_zoom",
@@ -742,6 +744,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["ignored"] = clean_ignored(data.get("ignored"))
     switches["mention_words"] = clean_mention_words(data.get("mention_words"))
     switches["away_skip"] = clean_channel_list(data.get("away_skip"))  # release 9.16
+    if "bot_names" in data:  # release 9.48.1; before it, the usual names
+        switches["bot_names"] = clean_channel_list(data["bot_names"])
     switches["away_also"] = clean_channel_list(data.get("away_also"))  # release 9.18
     switches["part_fonts"] = clean_part_fonts(data.get("part_fonts"))  # release 9.21
     switches["text_zoom"] = clean_text_zoom(data.get("text_zoom"))  # release 9.22
@@ -1201,7 +1205,7 @@ def voice_value(voice: str, rate: int) -> str:
 def parse_voice(value: str) -> tuple[str, int] | None:
     """(voice name, speed) from "speed|voice name", or None if it is not one."""
     rate, bar, voice = value.partition("|")
-    if not bar or not voice.strip() or not rate.isdigit() or int(rate) > 100:
+    if not bar or not voice.strip() or not rate.isdecimal() or int(rate) > 100:
         return None
     return voice, int(rate)
 

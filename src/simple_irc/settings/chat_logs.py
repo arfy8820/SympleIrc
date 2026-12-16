@@ -46,7 +46,9 @@ def write(server: str, place: str, text: str, when: datetime | None = None) -> s
     """Add a line to a place's log. Returns None if it worked, or what went wrong."""
     when = when or datetime.now()
     path = log_path(server, place, when)
-    line = f"{when:%H:%M:%S} {text}".replace("\r", " ").replace("\n", " ") + "\n"
+    # One line for each message, whatever kind of line break is in it, so nobody can make
+    # their message read as several, with other people's names on them (release 9.47.1).
+    line = f"{when:%H:%M:%S} {' '.join(text.splitlines())}\n"
     try:
         with _lock:
             path.parent.mkdir(parents=True, exist_ok=True)

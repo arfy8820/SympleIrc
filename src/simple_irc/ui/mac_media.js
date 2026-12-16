@@ -49,10 +49,15 @@ function run(args) {
                 const at = modes.indexOf(player.songRepeat());
                 const mode = (at + 1) % modes.length;
                 player.songRepeat = modes[mode];
-                return row("RP", name, ["None", "List", "Track"][mode]);
+                const after = modes.indexOf(player.songRepeat());
+                return row(after === mode ? "RP" : "RX", name, ["None", "List", "Track"][after] || "");
             }
-            player.repeating = !player.repeating();
-            return row("RP", name, player.repeating() ? "List" : "None");
+            {
+                const to = !player.repeating();
+                player.repeating = to;
+                const after = player.repeating();
+                return row(after === to ? "RP" : "RX", name, after ? "List" : "None");
+            }
         case "where":
         case "forward":
         case "rewind": {

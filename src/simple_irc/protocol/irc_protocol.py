@@ -61,6 +61,21 @@ _TOGGLES = {
 }
 
 
+MAX_DIGITS = 15  # the longest number believed from a server
+LATEST_MOMENT = 4102444800  # the start of 2100: no date from a server is believed after it
+
+
+def server_number(text: str) -> int | None:
+    """A whole number a server sent, or None if it is not one, or is absurdly long."""
+    return int(text) if text.isascii() and text.isdigit() and len(text) <= MAX_DIGITS else None
+
+
+def server_moment(text: str) -> float | None:
+    """A date a server sent, in seconds since 1970, or None if it makes no sense."""
+    number = server_number(text)
+    return float(number) if number is not None and number < LATEST_MOMENT else None
+
+
 def colour_name(number: str | None) -> str | None:
     """A colour's name from its number, or None for the default (99) or none."""
     if number is None or not number.isdigit():

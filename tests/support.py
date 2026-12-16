@@ -158,6 +158,7 @@ class FakeFrame:
         hidden=False,
         ref=None,
         who=None,
+        kind="",
     ):
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text

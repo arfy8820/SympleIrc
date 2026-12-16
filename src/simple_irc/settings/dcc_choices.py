@@ -40,7 +40,9 @@ def parse_ports(text: str) -> tuple[int, int] | None:
     """A port, such as 5000, or a range, such as 5000-5010, as (first, last).
     None if blank or wrong."""
     first, dash, last = text.replace(" ", "").partition("-")
-    if not first.isdigit() or (dash and not last.isdigit()):
+    if not first.isdecimal() or (dash and not last.isdecimal()):
+        return None
+    if len(first) > 5 or len(last) > 5:
         return None
     low, high = int(first), int(last) if dash else int(first)
     if not LOWEST_PORT <= low <= high <= 65535 or high - low >= MOST_PORTS:

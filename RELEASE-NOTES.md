@@ -27,6 +27,60 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.49.1
+
+- Settings has a Buffers tab, with the settings for the reading buffers, bots
+  and services, and Control+1 to 0. They were on the Reading keys tab, and
+  stay how you set them.
+- Choose which keys read the reading buffer you are in: "Keys that read the
+  reading buffer you are in" on the Buffers tab (Alt+K). Up and Down, Left and
+  Right, the number row, all three, or none. It starts as it was. It takes the
+  place of the two boxes for Alt+Shift+Left and Right and the repeat keys.
+  /buffer keys does the same.
+- /settings buffers opens Settings on that tab, and any other tab's name works
+  too. The actions list (Control+K) has a Settings tabs section with them all.
+
+## NEW IN 9.49
+
+- Six reading buffers in place of the old ones: Chat (the channel you are in),
+  Mentions, Private messages, Services, Bots and Members. Alt+End goes to the
+  next and Alt+Home to the one before. Alt+Shift+Left and Right read in
+  it, as do all the reading keys. /buffer says what is in each.
+- Alt+Page Up and Alt+Page Down are gone, as Alt+Shift+Left and Right do it.
+- If you choose it in Settings, your own messages are in Chat and Private
+  messages too.
+- Alt+Shift+Left and Right now stay in the channel you are in. Control+Up and
+  Down still go through everything.
+- If you choose it in Settings, pressing Control+1 to 0 twice quickly copies
+  that message, and three times puts it in the typing box. /repeat copy 1 and
+  /repeat paste 1 do the same.
+
+## NEW IN 9.48.2
+
+- With the bot buffer on, bot messages and notices are only there. They are no
+  longer in the message list, the windows, Control+Up and Down, Control+M or
+  any other place you read messages.
+
+## NEW IN 9.48.1
+
+- Messages from bots, such as IdleRPG, and notices can have a hidden buffer of
+  their own, out of the way of Alt+Shift+Left and Right. Type /bots on, then
+  Alt+Page Up and Alt+Page Down read them. /bots add and a name or channel
+  puts more in it, and /bots quiet stops them being spoken. Off at first.
+
+## NEW IN 9.48
+
+- The actions list (Control+K) has a Media controls section: play or pause,
+  next, back, shuffle, repeat, volume, the sleep timer and what is playing.
+- Safer: a damaged file of remembered server certificates no longer makes a
+  server look new, and odd line breaks cannot forge lines in your chat logs.
+- Your settings, saved messages and other files are not written over when
+  they could not be read, and a damaged backup puts nothing back.
+- /media repeat is read back from your player, and is in the message list.
+- The menu on a message stays on that message when new ones arrive.
+- Settings: a mistake in a DCC box no longer stops OK when DCC is off.
+- Many smaller fixes from a check of all the code.
+
 ## NEW IN 9.47
 
 - Share a server with a friend: /sharelink copies a link to the server and

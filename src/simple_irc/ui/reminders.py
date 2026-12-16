@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.network import tells
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, read_patiently, write_safely
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -69,7 +69,7 @@ EVERY_HELP = "Give how often after every, such as every 30m or every 2h, from a 
 def parse_time(word: str) -> int | None:
     """Seconds from "10m", "1h30m", "90s" or "10" (minutes). None if it is not a time."""
     word = word.lower()
-    if word.isdigit():
+    if word.isdecimal():
         seconds = int(word) * 60
     else:
         found = TIME.match(word)
@@ -187,7 +187,7 @@ def from_data(raw: object) -> list[Waiting]:
 
 def load() -> list[Waiting]:
     try:
-        return from_data(json.loads(path().read_text(encoding="utf-8")))
+        return from_data(json.loads(read_patiently(path())))
     except (OSError, UnicodeDecodeError, ValueError):
         return []
 
@@ -393,7 +393,7 @@ class Reminders:
             self.save()
             self.say("Cancelled them all.")
             return
-        if not words[1].isdigit() or not 1 <= int(words[1]) <= len(self.waiting):
+        if not words[1].isdecimal() or not 1 <= int(words[1]) <= len(self.waiting):
             self.say(f"There is no number {words[1]}. /reminders lists them.")
             return
         item = self.waiting[int(words[1]) - 1]

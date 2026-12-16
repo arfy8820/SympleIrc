@@ -95,13 +95,16 @@ class EverySettingReachableTests(unittest.TestCase):
     def test_every_setting(self):
         import inspect
 
+        from simple_irc.ui.reading_buffers import READING_KEYS
         from simple_irc.ui.settings_dialog import SettingsDialog
 
         source = inspect.getsource(SettingsDialog)
+        self.assertIn("READING_KEYS", source)  # release 9.49.1: the choice box on the Buffers tab
+        by_choice = READING_KEYS["usual"][1]
         for f in fields(DEFAULT_SETTINGS):
             with self.subTest(f.name):
                 self.assertTrue(
-                    f"{f.name}=" in source or f.name in self.BY_COMMAND,
+                    f"{f.name}=" in source or f.name in self.BY_COMMAND or f.name in by_choice,
                     f"nothing changes {f.name}",
                 )
         for where in self.BY_COMMAND.values():

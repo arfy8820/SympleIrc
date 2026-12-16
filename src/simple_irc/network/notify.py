@@ -16,7 +16,7 @@ import time
 from collections import deque
 from typing import TYPE_CHECKING
 
-from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.protocol.irc_protocol import irc_lower, server_number
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -69,7 +69,7 @@ class Notify:
     def server_features(self, token: str) -> None:
         """The MONITOR token in the server's 005 reply: MONITOR or MONITOR=100."""
         _, _, limit = token.partition("=")
-        self.monitor = int(limit) if limit.isdigit() else 0
+        self.monitor = server_number(limit) or 0
 
     def start(self) -> None:
         """The server has welcomed you and said what it offers: start watching."""

@@ -35,7 +35,7 @@ def todo(frame: MainFrame, argument: str) -> None:
                 return
             told = f"Crossed off all {len(items)}. Your to-do list is empty."
             items = []
-        elif rest.isdigit() and 1 <= int(rest) <= len(items):
+        elif rest.isdecimal() and 1 <= int(rest) <= len(items):
             gone = items.pop(int(rest) - 1)
             left = len(items)
             told = f"Crossed off {gone}. {left} left." if left else f"Crossed off {gone}. Nothing left to do."

@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import http.client
 import json
 import logging
 import os
@@ -90,6 +91,7 @@ NO_ADDRESS = "This copy of the program has no address to check for a new version
 CHECKING = "Checking for a new version."
 USAGE = "Type /update, /update stable, or /update development."
 NO_DEVELOPMENT = "There is no development version out at the moment."
+BUSY = "It is already checking or downloading. Try again in a moment."
 WAITING = "The update is waiting for Windows to let it begin."
 VERSION_PATTERN = re.compile(r"\d{1,4}(?:\.\d{1,4}){0,3}")
 
@@ -131,6 +133,13 @@ def fetch_bytes(address: str, limit: int) -> bytes:
     if not address.lower().startswith("https://"):
         raise ValueError("the address is not https")
     request = urllib.request.Request(address, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}"})
+    try:
+        return read_answer(request, limit)
+    except http.client.HTTPException as error:  # cut off partway, or no web answer (release 9.47.1)
+        raise OSError("the answer was cut off or made no sense") from error
+
+
+def read_answer(request: urllib.request.Request, limit: int) -> bytes:
     with urllib.request.urlopen(request, timeout=TIMEOUT, context=client_context()) as answer:
         if not answer.geturl().lower().startswith("https://"):
             raise ValueError("the address sent it on to one that is not https")
@@ -293,6 +302,9 @@ class UpdateCheck:
             return
         if self.installing is not None:
             self.frame.add_message(WAITING, speak=True)
+            return
+        if self.busy:  # release 9.47.1: such as the daily check, which says nothing itself
+            self.frame.add_message(BUSY, speak=True)
             return
         self.frame.add_message(CHECKING, speak=True)
         development = self.frame.settings.development_updates if not kind else kind != "stable"

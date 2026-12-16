@@ -218,6 +218,7 @@ network: one server
     sasl_login.py        Signing in to your account while connecting.
     scram.py             Signing in without sending your password (SCRAM).
     multiline.py         Long and pasted messages as one message (IRCv3 multiline).
+    message_kinds.py     What kind each message is, so it goes in the right reading buffer.
     message_refs.py      Which message is which: each message's ID (IRCv3).
     message_actions.py   Replies, reactions and deleting messages, on the server.
     server_notes.py      The server's warnings and notes (IRCv3 FAIL, WARN and NOTE), in words.
@@ -255,7 +256,9 @@ ui: the window, and what you hear
     whois_window.py      Control+I and /info: who someone is, in a window, with buttons;
                          and Control+F12 and /profile: someone's profile.
     notify_support.py    /notify and F4: changing the friends list, and who is on.
-    review_buffer.py     Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys, Alt+Shift+Home and End, /position, /mark, /openthis, /readon.
+    reading_buffers.py   Alt+Home and End, and /buffer: moving between the six reading buffers.
+    bot_settings.py      /bots: what counts as a bot, and what is done with bots and services.
+    review_buffer.py     Keeping the messages for the reading buffers. Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys, Alt+Shift+Home and End, /position, /mark, /openthis, /readon.
     buffers_support.py   Separate windows for each server, channel and conversation.
     list_keys.py         Enter and Tab in the main window's lists.
     people_support.py    The people list beside the messages, and its menu.

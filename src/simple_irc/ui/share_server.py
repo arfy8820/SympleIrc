@@ -100,7 +100,7 @@ def profile_for(frame: MainFrame, link: ServerLink) -> ServerProfile:
     nick = active.profile.nick if active else servers[0].nick if servers else DEFAULT_PROFILE.nick
     known = [n.name for n in NETWORKS if n.address == link.server.lower()]
     base = known[0] if known else link.server if ":" in link.server else default_name(link.server)
-    if base.isdigit():  # the address is only numbers
+    if base.isdecimal():  # the address is only numbers
         base = link.server
     return ServerProfile(
         name=free_name(base, [p.name for p in servers]),

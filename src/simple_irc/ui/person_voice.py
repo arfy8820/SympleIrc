@@ -89,7 +89,7 @@ def command(frame: MainFrame, argument: str) -> None:
         else:
             keep(current[0], rate, f"{who} is now spoken by {current[0]}, at speed {rate}.")
         return
-    if len(rest) in (1, 2) and rest[0].isdigit():
+    if len(rest) in (1, 2) and rest[0].isdecimal():
         number = int(rest[0])
         rate = speed(rest[1]) if len(rest) == 2 else (current[1] if current else DEFAULT_RATE)
         if not 1 <= number <= len(voices):

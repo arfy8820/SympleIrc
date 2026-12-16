@@ -47,7 +47,7 @@ from typing import TYPE_CHECKING, Any
 
 from simple_irc.network import proxy
 from simple_irc.network.event_loop import network
-from simple_irc.protocol.irc_protocol import decode_line, irc_lower
+from simple_irc.protocol.irc_protocol import decode_line, irc_lower, server_number
 from simple_irc.settings.dcc_choices import parse_ports
 
 if TYPE_CHECKING:
@@ -357,7 +357,7 @@ def split_offer(text: str) -> list[str]:
 def parse_address(text: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
     """The address in an offer: a number for IPv4, as tradition has it, or written out."""
     try:
-        if text.isdigit():
+        if text.isdecimal():
             return ipaddress.IPv4Address(int(text))
         return ipaddress.ip_address(text)
     except ValueError:
@@ -601,7 +601,7 @@ class Dcc:
         """A transfer by number or nickname, or the newest one, in one of these states."""
         self.tidy()
         found = [t for t in self.transfers if t.state in states]
-        if which.isdigit():
+        if which.isdecimal():
             found = [t for t in found if t.number == int(which)]
         elif which:
             found = [t for t in found if irc_lower(t.nick) == irc_lower(which)]
@@ -691,10 +691,9 @@ class Dcc:
         if refusal:
             self.say(f"{nick} offered you {what}. {refusal}", speak=False)
             return
-        try:
-            port = int(words[2])
-            size = int(words[3]) if kind == "SEND" else 0
-        except (ValueError, IndexError):
+        port = server_number(words[2])
+        size = server_number(words[3] if len(words) > 3 else "") if kind == "SEND" else 0
+        if port is None or size is None:  # or a size no file has (release 9.47.1)
             self.say(f"{nick} offered you {what}, but the offer makes no sense.", speak=False)
             return
         # A passive offer adds a token at the end, and port 0: you listen, and they connect.
@@ -750,9 +749,8 @@ class Dcc:
     def on_resume(self, nick: str, kind: str, words: list[str]) -> None:
         """RESUME: they ask to carry on with a file you offered, from a point.
         ACCEPT: they agree to carry on with one you asked to."""
-        try:
-            port, position = int(words[1]), int(words[2])
-        except ValueError:
+        port, position = server_number(words[1]), server_number(words[2])
+        if port is None or position is None:
             self.say(f"{nick} sent a DCC request the program does not understand.", speak=False)
             return
         token = words[3] if len(words) > 3 else ""
@@ -866,7 +864,12 @@ class Dcc:
             self.run(transfer, self.resume_file)
             return
         transfer.path = free_path(folder, transfer.name)
-        part_of(transfer.path).touch()  # so nothing else takes its name
+        try:
+            part_of(transfer.path).touch()  # so nothing else takes its name
+        except OSError as error:  # a folder you may not write in (release 9.47.1)
+            transfer.path = None
+            self.say(f"{transfer.name} could not be saved in {folder}: {error.strerror or error}.")
+            return
         write_note(transfer.path, transfer.nick, transfer.name, transfer.size)
         transfer.state = CONNECTING
         self.say(f"Receiving {transfer.name} from {transfer.nick}. /dcc says how far it has got.")

@@ -51,7 +51,7 @@ class Countdown:
             return
         if word == "":
             start = 10
-        elif word.isdigit() and 1 <= int(word) <= 60:
+        elif word.isdecimal() and 1 <= int(word) <= 60:
             start = int(word)
         else:
             say(COUNTDOWN_USAGE)

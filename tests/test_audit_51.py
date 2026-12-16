@@ -42,7 +42,7 @@ class AuditFixTests(WindowTestCase):
         self.hear("erin", "carol: yes, here")
         review = self.frame.review
         review.chat_pos = None
-        for _ in range(3):
+        for _ in range(2):
             review.step("chat", -1)
         self.assertIn("anyone here?", self.said())
         self.frame.commands.handle("/answeredby")

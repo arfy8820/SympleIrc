@@ -12,6 +12,7 @@ from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, FINISH, spoken_key
 from simple_irc.ui.actions import ACTIONS, SECTIONS, Action, all_actions, in_sections, search, section_of
 from simple_irc.ui.actions_dialog import ActionsDialog
+from simple_irc.ui.settings_dialog import TABS, tab_named
 from simple_irc.ui.typed_commands import COMMANDS
 from test_window import WindowTestCase, check_labels
 
@@ -167,6 +168,22 @@ class SectionTests(unittest.TestCase):
         self.dialog.search_box.SetValue("zzz")
         self.assertEqual(self.sections(), [])
         self.assertFalse(self.dialog.do_button.IsEnabled())
+
+    def test_settings_tabs(self):
+        """Release 9.49.1: each tab of Settings, in order, in a section of their own."""
+        found = [action.command for action in dict(in_sections(self.actions))["Settings tabs"]]
+        self.assertEqual([tab_named(command.removeprefix("/settings ")) for command in found], list(TABS))
+        self.assertIn("/settings", [a.command for a in dict(in_sections(self.actions))["The program"]])
+
+    def test_media_controls(self):
+        """Release 9.47.2: the player and volume actions together, play or pause first."""
+        buffers = [action.command for action in dict(in_sections(self.actions))["Reading buffers"]]
+        self.assertEqual(buffers[:2], ["/buffer next", "/buffer back"])
+        self.assertTrue(all(command.split()[0] in ("/buffer", "/bots") for command in buffers))
+        found = [action.command for action in dict(in_sections(self.actions))["Media controls"]]
+        self.assertEqual(found[:3], ["/media pause", "/media next", "/media back"])
+        self.assertIn("/volume up", found)
+        self.assertIn("/songs", found)
 
     def test_your_own_keys(self):
         mine = all_actions((("F11", "/msg bob hi"),))

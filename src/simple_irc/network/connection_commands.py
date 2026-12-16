@@ -210,10 +210,13 @@ class ConnectionCommands:
             self.usage("Usage: /channel name")
             return
         word = argument.split()[0]
+        named = parse_channels(argument)
         found = conn.find_place(word)  # a conversation's name, as typed
+        if found is None and not named:  # only commas (release 9.47.1)
+            self.usage("Usage: /channel name")
+            return
         if found is None:
-            wanted = parse_channels(argument)[0]
-            found = conn.find_place(wanted)
+            found = conn.find_place(named[0])
         if found is None:  # part of a name, such as py for #python (release 5.8)
             part = irc_lower(word.lstrip("#&"))
             matches = [name for name in [*conn.joined, *conn.queries] if part and part in irc_lower(name)]
@@ -223,7 +226,7 @@ class ConnectionCommands:
                 self.usage(f"{len(matches)} have {word} in their names: {', '.join(matches)}.")
                 return
             else:
-                self.usage("You are not in " + parse_channels(argument)[0] + ".")
+                self.usage("You are not in " + named[0] + ".")
                 return
         conn.switch_to(found)
         conn.add_message("Now talking in " + found + ".", speak=True)
@@ -559,7 +562,13 @@ class ConnectionCommands:
                 f"{profile.name} does not accept its own certificate, so nothing is remembered for it. "
                 'Tick "Accept this server\'s own certificate" in its settings to use that.'
             )
-        elif known_certificates.forget(profile.server, profile.port):
+            return
+        try:
+            forgot = known_certificates.forget(profile.server, profile.port)
+        except OSError as error:  # release 9.47.1
+            self.usage(f"The certificate for {profile.name} could not be forgotten: {error}. Try again.")
+            return
+        if forgot:
             self.usage(
                 f"Forgot the certificate remembered for {profile.name}. The next connection "
                 "remembers the one it shows then."
@@ -608,7 +617,7 @@ class ConnectionCommands:
     def history(self, argument: str) -> None:
         """/history [how many]: ask the server for the latest messages where you are talking."""
         conn = self.conn
-        if argument and not (argument.isdigit() and 0 < int(argument) <= 1000):
+        if argument and not (argument.isdecimal() and len(argument) < 9 and 0 < int(argument) <= 1000):
             self.usage("Usage: /history, or /history and how many messages.")
             return
         if not conn.channel:

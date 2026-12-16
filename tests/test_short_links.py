@@ -46,7 +46,7 @@ class SpeechTests(WindowTestCase):
         conn = self.sign_in()
         conn.handle_line(":bob!u@h PRIVMSG #test :https://example.org/page")
         settle()
-        self.frame.review.repeat_message(1)
+        self.frame.review.repeat("1")
         self.assertEqual(self.speaker.spoken[-1], "Local, bob: link to example.org")
 
     def test_off_says_it_all(self):

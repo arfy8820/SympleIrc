@@ -33,7 +33,7 @@ class EndsMentionsPositionTests(WindowTestCase):
         self.assertTrue(self.said().startswith("Oldest. "))
         self.assertIn("example.com", self.said())
         self.frame.review.step("chat", 1)  # Alt+Shift+Right goes on from there
-        self.assertIn("hello there", self.said())
+        self.assertIn("plain one", self.said())
         self.frame.commands.handle("/newest")
         self.assertEqual(self.said(), "Newest. Local, carol: plain two")
 
@@ -79,10 +79,10 @@ class EndsMentionsPositionTests(WindowTestCase):
         self.talk(conn)
         review = self.frame.review
         self.frame.commands.handle("/position")
-        self.assertEqual(self.said(), f"After the newest message. There are {len(review.history)}.")
+        self.assertEqual(self.said(), f"After the newest message. There are {len(review.in_view_places())}.")
         self.frame.commands.handle("/mentionback")
         now = review.history_times[-2] + timedelta(minutes=3)
-        place = len(review.history) - 1
+        place = len(review.in_view_places()) - 1
         self.assertTrue(review.position_text(now).startswith(f"Message {place} of {place + 1}, from bob, "))
         self.assertTrue(review.position_text(now).endswith(", 3 minutes ago."))
         review.step("all", -1)  # Control+Up counts lines instead

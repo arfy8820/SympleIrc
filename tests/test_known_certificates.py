@@ -6,6 +6,7 @@ import os
 import ssl
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import support
@@ -41,7 +42,35 @@ class RememberingTests(TempAppData):
         self.assertFalse(known_certificates.forget("irc.small.net", 6697))
         self.assertEqual(known_certificates.check("irc.small.net", 6697, OTHER)[0], "new")
 
-    def test_a_damaged_file_is_ignored(self):
+    def test_a_file_that_cannot_be_read_trusts_nobody(self):
+        """Release 9.47.1: before, a different certificate was then taken as a new one."""
+        known_certificates.check("irc.small.net", 6697, ONE)
+        known_certificates.check("irc.other.net", 6697, ONE)
+        kept = known_certificates.path().read_bytes()
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("in use")):
+            self.assertEqual(known_certificates.check("irc.small.net", 6697, OTHER), ("unreadable", ""))
+            with self.assertRaises(OSError):
+                known_certificates.forget("irc.small.net", 6697)
+        self.assertEqual(known_certificates.path().read_bytes(), kept, "nothing was lost")
+        self.assertEqual(known_certificates.check("irc.small.net", 6697, OTHER)[0], "changed")
+
+    def test_a_damaged_line(self):
+        known_certificates.check("irc.small.net", 6697, ONE)
+        known_certificates.check("irc.other.net", 6697, ONE)
+        kept = known_certificates.path().read_bytes()
+        known_certificates.path().write_bytes(b"\xff" + kept)
+        self.assertEqual(known_certificates.check("irc.small.net", 6697, OTHER)[0], "unreadable")
+        self.assertEqual(known_certificates.check("irc.other.net", 6697, ONE)[0], "same")
+        self.assertEqual(known_certificates.check("irc.other.net", 6697, OTHER)[0], "changed")
+        self.assertTrue(known_certificates.forget("irc.small.net", 6697), "puts the file right")
+        self.assertEqual(known_certificates.check("irc.small.net", 6697, OTHER)[0], "new")
+        self.assertEqual(known_certificates.check("irc.other.net", 6697, ONE)[0], "same")
+
+    def test_not_saved(self):
+        with mock.patch.object(known_certificates, "write_safely", side_effect=OSError("full")):
+            self.assertEqual(known_certificates.check("irc.small.net", 6697, ONE)[0], "unsaved")
+
+    def test_damaged_lines_are_left_out(self):
         known_certificates.path().parent.mkdir(parents=True, exist_ok=True)
         known_certificates.path().write_text("nonsense\nirc.x:1 short\n", encoding="utf-8")
         self.assertEqual(known_certificates.load(), {})
@@ -105,6 +134,16 @@ class CheckAfterConnectingTests(TempAppData):
         problem = conn.check_own_certificate(self.writer(OTHER))
         self.assertIn("not the one remembered", problem)
         self.assertIn("/forgetcertificate", problem)
+
+    def test_unreadable_and_unsaved_say_so(self):
+        conn = make_connection(server="irc.small.net", trust_own_certificate=True)
+        with mock.patch.object(known_certificates, "write_safely", side_effect=OSError("full")):
+            self.assertEqual(conn.check_own_certificate(self.writer(ONE)), "")
+        self.assertIn("could not be remembered", conn.frame.last().text)
+        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("in use")):
+            self.assertIn("could not all be read", conn.check_own_certificate(self.writer(ONE)))
+            conn.handle_command("forgetcertificate", "")
+        self.assertIn("could not be forgotten", conn.frame.last().text)
 
     def test_a_checked_connection_is_left_alone(self):
         conn = make_connection(server="irc.small.net", trust_own_certificate=True)

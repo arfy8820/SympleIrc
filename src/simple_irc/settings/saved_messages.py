@@ -13,7 +13,7 @@ import logging
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, keep_damaged, read_patiently, write_safely
 
 log = logging.getLogger(__name__)
 
@@ -36,12 +36,16 @@ def path() -> Path:
 
 
 def load() -> list[SavedMessage]:
-    """Your saved messages, oldest first. Nothing if there are none, or the file is damaged."""
+    """Your saved messages, oldest first. Nothing if there are none, or the file is damaged:
+    then it is first kept as saved_messages.broken.json (release 9.47.1)."""
     try:
-        raw = json.loads(path().read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError):
+        raw = json.loads(read_patiently(path()))
+    except OSError:
         return []
+    except (ValueError, RecursionError):
+        raw = None
     if not isinstance(raw, list):
+        keep_damaged(path())
         return []
     found = []
     for item in raw[-MAX_SAVED:]:

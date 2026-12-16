@@ -282,6 +282,21 @@ class MessageChoice:
         else:
             say("The clipboard could not be used. Try again.")
 
+    def line_at(self, index: int) -> tuple[str, MessageRef | None] | None:
+        """A line of the message list, to know it again by."""
+        listbox, refs = self.frame.messages, self.frame.line_refs
+        if not 0 <= index < min(listbox.GetCount(), len(refs)):
+            return None
+        return listbox.GetString(index), refs[index]
+
+    def moved_line(self, line: int, opened_on: tuple[str, MessageRef | None] | None) -> int | None:
+        """Where the line the menu was opened on is now: the oldest lines may have gone, or
+        another window been shown, while it was open (release 9.47.1). None if it has gone."""
+        if opened_on is None:
+            return line  # it was on no line, which each command says itself
+        places = range(min(line, self.frame.messages.GetCount() - 1), -1, -1)
+        return next((index for index in places if self.line_at(index) == opened_on), None)
+
     def on_menu(self, event: wx.ContextMenuEvent) -> None:
         """The Applications key in the message list: reply, react and delete, where switched
         on, and save (release 3.14)."""
@@ -294,10 +309,16 @@ class MessageChoice:
         for label, command in items:
             item = menu.Append(wx.ID_ANY, label)
             menu.Bind(wx.EVT_MENU, lambda _event, command=command: picked.append(command), item)
-        line = self.frame.messages.GetSelection()
-        self.frame.messages.PopupMenu(menu)
+        listbox = self.frame.messages
+        line = listbox.GetSelection()
+        opened_on = self.line_at(line)
+        listbox.PopupMenu(menu)
         menu.Destroy()
         if picked:  # run once the menu has gone, for the line it was opened on
+            line = self.moved_line(line, opened_on)
+            if line is None:
+                self.say("That message is no longer in the list, so nothing was done.")
+                return
             self.menu_line = line
             try:
                 self.frame.commands.handle(picked[0])

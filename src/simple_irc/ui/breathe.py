@@ -43,7 +43,7 @@ class Breathe:
             return
         if word == "":
             minutes = 1
-        elif word.isdigit() and 1 <= int(word) <= 10:
+        elif word.isdecimal() and 1 <= int(word) <= 10:
             minutes = int(word)
         else:
             say(USAGE)
