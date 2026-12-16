@@ -268,6 +268,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/poll ...", "Count votes in this channel, such as tea, coffee"),
     ("/poll send", "Send the poll's score to its channel"),
     ("/poll stop", "End the poll, and say its score"),
+    ("/claudeusage", "Say your Claude usage, and whether people can ask for it"),
+    ("/claudeusage on", "Tell people who type !usage your Claude usage"),
+    ("/claudeusage off", "Stop telling people your Claude usage"),
+    ("/claudeusage send", "Say your Claude usage in this channel"),
     ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
     ("/notethis ...", "Save a note about whoever sent the message you are on"),
     ("/personvoice", "Say who has a system voice of their own"),
@@ -427,7 +431,8 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "Talking",
         "msg query me amsg notice reply react unreact deletemessage thread answer phrase remind later "
         "reminders tell sayas autofix fix length letters cite slap flip emoji takeback sendwait addline "
-        "bold colour shareclient typing waitfor poll",
+        "bold colour shareclient typing waitfor poll "
+        "claudeusage",
     ),
     (
         "People and nicknames",

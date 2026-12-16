@@ -570,6 +570,7 @@ TYPED = [
     "/poll tea, coffee",
     "/poll",
     "/poll stop",
+    "/claudeusage",
     "/notethis",
     "/personvoice list",
     "/personvoice bob 1",

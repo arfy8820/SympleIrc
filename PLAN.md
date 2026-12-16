@@ -462,6 +462,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.44.1: your Claude usage, for people who ask
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. A development version. You asked for a way people can request your Claude usage: !usage is answered with a notice, off until you choose it, as the away reply is. /claudeusage (Alt+Shift+F12) says it to you. The figures come from a file the plain-usage mod saves.
+
+**Your checklist:** in the CHANGELOG, version 9.44.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

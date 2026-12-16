@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.44.1
+
+- People can ask for your Claude usage by typing !usage, if you turn it on with
+  /claudeusage on. Alt+Shift+F12 or /claudeusage says it to you. It needs the
+  plain-usage mod for Claude Code, with its figures saved for other programs.
+
 ## NEW IN 9.44
 
 - Security fixes for link titles, restoring backups, script sounds, the folder

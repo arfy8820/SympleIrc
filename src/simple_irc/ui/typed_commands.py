@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.network import certificate_maker, client_certificate, dcc
+from simple_irc.network import certificate_maker, claude_usage, client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower, split_text
@@ -409,6 +409,9 @@ HELP = (
     "Control Shift Enter, or slash birthday, says them all. "
     "Slash poll tea, coffee counts votes in the channel; Control S, or slash poll, says the score, "
     "slash poll send sends it, and slash poll stop ends it. "
+    "Alt Shift F12, or slash claudeusage, says your Claude usage; slash claudeusage on lets people "
+    "ask for it by typing !usage, slash claudeusage off stops that, and slash claudeusage send "
+    "says it in the channel. "
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
@@ -611,6 +614,7 @@ COMMANDS = (
     "theirtime",  # release 9.42.1
     "birthday",  # release 9.42.2
     "poll",  # release 9.42.3
+    "claudeusage",  # release 9.44.1
     "notethis",
     "personvoice",  # release 4.94
     "answeredby",  # release 4.95
@@ -1697,6 +1701,8 @@ class TypedCommands:
             frame.birthdays.command(argument)
         elif command == "poll":
             poll.command(frame, argument)
+        elif command == "claudeusage":
+            claude_usage.command(frame, argument)
         elif command == "notethis":
             frame.review.note_this(argument)
         elif command == "personvoice":

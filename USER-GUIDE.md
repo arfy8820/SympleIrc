@@ -765,6 +765,25 @@ Control+S, or /poll, says the score: "Votes in #test: tea 3, coffee 1. 4
 votes." /poll send sends the score to the channel, and /poll stop says it and
 ends the poll. There is one poll at a time, and closing the program ends it.
 
+### YOUR CLAUDE USAGE, FOR PEOPLE WHO ASK
+
+If you use Claude Code with the plain-usage mod, people can ask how much of your
+Claude allowance you have used. Off at first. To turn it on:
+
+1. In the plain-usage mod's settings, turn on "Save the figures for other
+   programs", then let Claude answer once.
+2. In Simple IRC, type /claudeusage on, or tick "Tell people who type !usage
+   how much of my Claude allowance is used" on the Privacy tab (Alt+U there).
+
+Then anyone who types !usage in a channel you are in, or to you privately, is
+told, in a notice only they see: "Claude usage: 38 percent of this week's
+allowance used, resets in 1 day and 3 hours." You see quietly who asked. Each
+person gets one answer a minute at most, and people you ignore get none.
+
+Alt+Shift+F12, or /claudeusage, says it to you. /claudeusage send says it in the
+channel, and /claudeusage off stops answering. Figures more than 10 minutes old
+are said with their age. Only these percentages and times are ever sent.
+
 ### COUNTDOWN, MOON AND MORSE
 
 /countdown 10 counts down out loud, a number a second, then plays the notify
@@ -1156,6 +1175,7 @@ Windows' own contrast themes work too, without this.
     Shift+F1                who spoke since the message you are on (/talkers)
     Shift+F12               your note for whoever sent it (/notethis)
     Alt+Shift+0             what time it is for them (/theirtime this)
+    Alt+Shift+F12           your Claude usage (/claudeusage)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
     Alt+Shift+H             where you are reading (/position)

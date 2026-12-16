@@ -11,7 +11,7 @@ from collections import deque
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from simple_irc.network import account_registration, link_titles
+from simple_irc.network import account_registration, claude_usage, link_titles
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_rename import rename_channel
 from simple_irc.network.channel_settings import LISTS
@@ -968,6 +968,9 @@ class EventHandler:
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
+        asked = claude_usage.is_question(text) and not is_action and not self.is_me(nick)
+        if asked and conn.frame.settings.claude_usage:
+            claude_usage.answer(conn, nick)  # release 9.44.1
         if conn.frame.settings.link_titles and not hushed and not hidden:
             urls = find_links(text)
             if urls:

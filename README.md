@@ -313,6 +313,7 @@ ui: the window, and what you hear
     their_time.py        Alt+Shift+0 and /theirtime: what time it is for someone.
     birthdays.py         Control+Shift+Enter and /birthday: birthdays, said on the day.
     poll.py              Control+S and /poll: counting votes in a channel.
+    network\claude_usage.py  Alt+Shift+F12, /claudeusage and answering !usage.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
     desktop.py           opening the program's folders: File Explorer, Finder, or xdg-open on Linux.

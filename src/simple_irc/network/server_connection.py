@@ -457,6 +457,7 @@ class ServerConnection:
         self.created_asked: set[str] = set()  # its modes came: the 329 after them is said
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
+        self.usage_told: dict[str, float] = {}  # who typed !usage, and when (release 9.44.1)
         self.commands = ConnectionCommands(self)
 
     @property
