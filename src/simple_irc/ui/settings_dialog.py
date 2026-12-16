@@ -1106,6 +1106,11 @@ class SettingsDialog(wx.Dialog):
             "Tell people who type !usage how much of my Claude allowance is &used (plain-usage mod)",
             settings.claude_usage,
         )
+        self.plain_link_box = self.check(  # release 9.45.1
+            page,
+            "Tell people who type !&plainusage where to get the plain-usage mod",
+            settings.plain_usage_link,
+        )
         self.logs_box = self.check(
             page, "&Keep chat logs: a file for each channel and conversation each day", settings.chat_logs
         )
@@ -1134,6 +1139,7 @@ class SettingsDialog(wx.Dialog):
         self.development_box: wx.CheckBox | None = None
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
         privacy.append(self.claude_usage_box)
+        privacy.append(self.plain_link_box)
         privacy.append(self.lock_more_box)
         privacy.append(self.link_titles_box)
         if app_info.UPDATE_ADDRESS:
@@ -1608,6 +1614,7 @@ class SettingsDialog(wx.Dialog):
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
             claude_usage=self.claude_usage_box.GetValue(),
+            plain_usage_link=self.plain_link_box.GetValue(),
             dcc=self.dcc_box.GetValue(),
             dcc_folder=self.folder_box.GetValue().strip(),
             dcc_ports=clean_ports(self.ports_box.GetValue()) or self.ports_box.GetValue().strip(),

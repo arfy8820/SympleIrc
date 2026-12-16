@@ -795,6 +795,13 @@ used." Only people who use Claude Code with the plain-usage mod, and Simple IRC
 9.44.1 or newer with /claudeusage on, can answer. Nobody else's program does, so
 no answer may just mean bob has not set it up.
 
+To help people get the plain-usage mod, /claudeusage link says in the channel
+where it is and how to install it. To let them ask, type /claudeusage link on,
+or tick "Tell people who type !plainusage where to get the plain-usage mod" on
+the Privacy tab (Alt+P there). Then anyone who types !plainusage, in a channel
+or to you privately, is told in a notice only they see, once a minute at most.
+Off at first, and apart from !usage; /claudeusage link off stops it.
+
 ### COUNTDOWN, MOON AND MORSE
 
 /countdown 10 counts down out loud, a number a second, then plays the notify

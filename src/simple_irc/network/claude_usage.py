@@ -6,6 +6,8 @@
   /claudeusage send      says your figures in the channel you are in
   /claudeusage bob       asks bob for theirs, privately (release 9.44.2)
   /claudeusage ask       asks everyone in the channel you are in, by typing !usage there
+  /claudeusage link      says where to get plain-usage, in the channel you are in (release 9.45.1)
+  /claudeusage link on   tells anyone who types !plainusage the same, in a notice; link off stops
 
 The figures come from plain-usage, a mod for Claude Code. With its setting "Save the
 figures for other programs" on, it keeps them in the file .plain-usage.json in your user
@@ -34,6 +36,12 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 ASK = "!usage"
+ASK_LINK = "!plainusage"
+WHERE = (  # what /claudeusage link and !plainusage say; nothing about you
+    "plain-usage says your Claude usage in plain words, for Claude Code: "
+    "https://github.com/liseo21/plain-usage To install it, type this in Claude Code: "
+    "/plugin install plain-usage --marketplace liseo21/plain-usage"
+)
 FILE = ".plain-usage.json"
 MAX_FILE = 10_000  # bytes: the real file is a few hundred
 EACH_PERSON = 60  # seconds between answers to one person
@@ -55,7 +63,8 @@ NONE_YET = (
 NONE_TO_SEND = "I have no Claude usage figures right now."
 USAGE = (
     "Usage: /claudeusage says your figures. Add a name to ask for theirs, ask to ask the channel, "
-    "send to say yours there, or on or off for people typing !usage."
+    "send to say yours there, or on or off for people typing !usage. Link says there where to get "
+    "the plain-usage mod, and link on or link off is for people typing !plainusage."
 )
 WHO_ANSWERS = "Only people with the plain-usage mod, and a Simple IRC that lets people ask, can answer."
 
@@ -162,18 +171,32 @@ def announcement(nick: str, figures: Figures, now: float) -> str:
     return text
 
 
-def is_question(text: str) -> bool:
-    return strip_codes(text).strip().lower() == ASK
+def heard(conn: ServerConnection, nick: str, text: str) -> None:
+    """Someone else said something: answer it if it is a question you chose to answer."""
+    said = strip_codes(text).strip().lower()
+    if said == ASK and conn.frame.settings.claude_usage:
+        answer(conn, nick)
+    elif said == ASK_LINK and conn.frame.settings.plain_usage_link and may_tell(conn, nick, ASK_LINK):
+        conn.send_raw(f"NOTICE {nick} :{WHERE}")
+        conn.add_message(f"{nick} asked where to get plain-usage. Told them.")
+
+
+def may_tell(conn: ServerConnection, nick: str, question: str) -> bool:
+    """Whether to answer this person now; if so, it is remembered."""
+    key, now = f"{irc_lower(nick)} {question}", time.time()
+    if not nick or "." in nick or now - conn.usage_told.get(key, 0.0) < EACH_PERSON:
+        return False
+    if not conn.ctcp.allow_reply():
+        return False
+    remember(conn.usage_told, key, now)
+    return True
 
 
 def answer(conn: ServerConnection, nick: str) -> None:
     """Someone typed !usage, and you chose to let people ask."""
+    if not may_tell(conn, nick, ASK):
+        return
     now = time.time()
-    if not nick or "." in nick or now - conn.usage_told.get(irc_lower(nick), 0.0) < EACH_PERSON:
-        return
-    if not conn.ctcp.allow_reply():
-        return
-    remember(conn.usage_told, irc_lower(nick), now)
     figures = read_figures()
     said = f"Claude usage: {words(figures, now)}" if figures else NONE_TO_SEND
     conn.send_raw(f"NOTICE {nick} :{said}")
@@ -218,6 +241,15 @@ def command(frame: MainFrame, argument: str) -> None:
             say("Go to a channel first.")
         else:
             frame.commands.send_text(announcement(conn.nick, figures, time.time()))
+    elif what in ("link on", "link off"):
+        kept = frame.change_settings(plain_usage_link=what == "link on")
+        told = "now told where to get plain-usage" if what == "link on" else "no longer answered"
+        say(f"People who type !plainusage are {told}." + ("" if kept else " This could not be saved."))
+    elif what == "link":
+        if active is None or not active.channel:
+            say("Go to a channel first.")
+        else:
+            frame.commands.send_text(WHERE)
     elif what == "ask":
         if active is None or not active.channel:
             say("Go to a channel first.")

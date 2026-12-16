@@ -968,9 +968,8 @@ class EventHandler:
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
-        asked = claude_usage.is_question(text) and not is_action and not self.is_me(nick)
-        if asked and conn.frame.settings.claude_usage:
-            claude_usage.answer(conn, nick)  # release 9.44.1
+        if not is_action and not self.is_me(nick):
+            claude_usage.heard(conn, nick, text)  # !usage (release 9.44.1) and !plainusage (9.45.1)
         if conn.frame.settings.link_titles and not hushed and not hidden:
             urls = find_links(text)
             if urls:

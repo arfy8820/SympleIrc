@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.46
+
+- /claudeusage link says in the channel where to get the plain-usage mod, and
+  /claudeusage link on tells people who type !plainusage. Off until you
+  choose it.
+
 ## NEW IN 9.45
 
 - Your Claude usage, if you use Claude Code with the plain-usage mod, and its

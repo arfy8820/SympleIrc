@@ -891,17 +891,39 @@ The stable version, made on 16 December 2026. It has versions 9.44.1 and 9.44.2 
 
 - Status: you confirmed everything in it, as versions 9.44.1 and 9.44.2, with NVDA on 16 December 2026.
 
+### Version 9.45.1: telling people where to get plain-usage
+
+Part of the stable version 9.46. You asked for a way people can get plain-usage from IRC.
+
+- **/claudeusage link** says in the channel you are in where plain-usage is, and the line that installs it.
+- **!plainusage**: someone who types it, in a channel you are in or to you privately, gets the same in a notice only they see, once a minute at most. Off until you turn it on, with /claudeusage link on or on the Privacy tab (Alt+P). It is apart from !usage, so you can have either one.
+- All three are in the actions list (Control+K).
+
+**Your checklist**
+
+- [x] /claudeusage link in a channel: the GitHub address and the install line are sent there.
+- [x] /claudeusage link on, then someone types !plainusage: they get them, and the message list says they asked.
+- [x] /claudeusage link off: !plainusage is not answered any more.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.46: telling people where to get plain-usage
+
+The stable version, made on 16 December 2026. It has version 9.45.1 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as version 9.45.1, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.45, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.46, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.45 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.46 you have, braille included.
 
-## Quick reference for version 9.45
+## Quick reference for version 9.46
 
 ### Keys
 
@@ -929,7 +951,7 @@ The stable version, made on 16 December 2026. It has versions 9.44.1 and 9.44.2 
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
   Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.
-  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+U: tell people who type !usage your Claude usage. Alt+L: let people see you typing. Alt+W: say the title of web pages people link to.
+  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+U: tell people who type !usage your Claude usage. Alt+P: tell people who type !plainusage where to get that mod. Alt+L: let people see you typing. Alt+W: say the title of web pages people link to.
   Alt+R: share read markers. Alt+K: keep chat logs. Alt+O: lock commands and channel passwords.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
@@ -1030,7 +1052,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on
 - /birthday [name] [date or off]: birthdays, said on the day
 - /poll [choices with commas, send or stop]: count votes in the channel
-- /claudeusage [on, off, send, ask or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs
+- /claudeusage [on, off, send, ask, link, link on, link off or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
