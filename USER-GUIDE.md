@@ -1294,6 +1294,8 @@ Windows' own contrast themes work too, without this.
     /kick name reason       remove someone, if you are an operator
     /channels               the channels you are in (Control+Shift+L)
     /servers                your servers (Control+Shift+S)
+    /sharelink              copy a link to this server and channel, for a friend
+    /addserver              add a server from a link you copied
     /history                ask the server for the latest messages where you
                             are talking, if it keeps them (F9)
     /caps                   which IRCv3 abilities the server switched on
@@ -1977,6 +1979,24 @@ sign in. It can also have:
     /motd                     the server's message of the day, again
     /raw line                 send a line to the server as it is (/quote too)
 With more than one server, each message starts with its server's name.
+
+To share a server with a friend, type /sharelink, or choose Copy a link to
+share this server in the File menu. It copies a link to the server and the
+channel you are in, such as  ircs://irc.libera.chat:6697/#python  to paste to
+your friend. It never has your nickname or a password in it. /sharelink server
+leaves the channel out, and /sharelink #channel gives another channel. If your
+friend needs to know something else, such as that the server makes its own
+certificate, you hear so.
+
+To add a server from a link, copy the link, or the whole message it is in, and
+type /addserver, or choose Add a server from a copied link in the File menu.
+You can also type the link or the address after it, as in
+/addserver irc.libera.chat  . The Add server window opens, filled in, and
+reads where the link goes (Alt+G goes back to that). Check your nickname and
+press OK to add the server and connect, or Escape to leave it. Nothing is
+added before you press OK. The program never ticks "Accept this server's own
+certificate" for you: tick it, with Alt+A, only if whoever runs the server
+says it makes its own.
 
 If the connection drops, it reconnects by itself and joins your channels again.
 

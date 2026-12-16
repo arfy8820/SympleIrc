@@ -27,8 +27,15 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
-## NEW IN 9.46.1
+## NEW IN 9.47
 
+- Share a server with a friend: /sharelink copies a link to the server and
+  channel you are in, without your nickname or any password.
+- /addserver adds a server from a link you copied. The Add server window opens
+  filled in, and nothing is added until you press OK. Both are in the File
+  menu.
+- If a server is refused because it makes its own certificate, you hear which
+  box to tick if you trust it.
 - /claude usage send, typed with a space, now works like /claudeusage send,
   and so do the others.
 - /media shuffle on and /media shuffle off set shuffle, and /media shuffle

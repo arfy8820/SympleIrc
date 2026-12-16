@@ -915,7 +915,7 @@ The stable version, made on 16 December 2026. It has version 9.45.1 above, with 
 
 ### Version 9.46.1: /claude usage with a space, and shuffle on, off or status
 
-A test version. You typed /claude usage send, with a space between the words, and it was an unknown command.
+Part of the stable version 9.47. You typed /claude usage send, with a space between the words, and it was an unknown command.
 
 - **/claude usage** now works with a space, and so does everything after it, such as /claude usage send. /claudeusage as one word still works.
 - If a script of yours has its own /claude command, that is run instead, as before.
@@ -933,17 +933,46 @@ A test version. You typed /claude usage send, with a space between the words, an
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
 
+### Version 9.46.2: sharing a server with a friend
+
+Part of the stable version 9.47, from Fudge's suggestion: share an IRC link with a friend, and a friendly way to add it to the server list.
+
+- **/sharelink** copies a link to the server and channel you are in, such as ircs://irc.libera.chat:6697/#python. /sharelink server leaves the channel out, and /sharelink #channel gives another channel. It is also in the File menu, as Copy a link to share this server.
+- The link never has your nickname, login name or any password in it. If the channel needs a password, or the server makes its own certificate, you hear what to tell your friend.
+- **/addserver** adds a server from a link you copied, or a whole message with a link in it. You can also type the link or the server's address after it. It is in the File menu too, as Add a server from a copied link.
+- The Add server window opens with everything filled in, and first reads what the link gives. Nothing is added or connected until you press OK. The box for accepting the server's own certificate is never ticked for you.
+- If that server is already in your list, you hear its name instead.
+- This program always connects securely, so a link to one of the usual ports that are not secure is changed to the secure port, 6697, and you hear so.
+- When a server is refused because it makes its own certificate, the message now says which box to tick if you trust it.
+
+**Your checklist**
+
+- [x] In a channel, type /sharelink. You hear that a link was copied. Paste it in Notepad: it has the server and channel, and not your nickname.
+- [x] Type /addserver. You hear that the server is already in your list, and its name.
+- [x] Type /addserver irc.oftc.net. The Add server window opens and reads where the link goes. Tab through it: the name, address, port and your nickname are filled in.
+- [x] Press Escape. You hear that no server was added.
+- [x] Do it again and press OK. You hear that the server was added, and it connects. You can remove it in settings, on the Servers tab.
+- [x] Press Alt+F: both items are in the File menu, and NVDA reads the command with each.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.47: sharing a server with a friend
+
+The stable version, made on 16 December 2026. It has versions 9.46.1 and 9.46.2 above, with nothing else changed in the program. The source code also has arfy8820's script for building the Mac releases.
+
+- Status: you confirmed everything in it, as versions 9.46.1 and 9.46.2, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.46, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.47, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.46 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.47 you have, braille included.
 
-## Quick reference for version 9.46.1
+## Quick reference for version 9.47
 
 ### Keys
 
@@ -1073,6 +1102,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /birthday [name] [date or off]: birthdays, said on the day
 - /poll [choices with commas, send or stop]: count votes in the channel
 - /claudeusage [on, off, send, ask, link, link on, link off or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs; /claude usage, with a space, is the same
+- /sharelink [server or #channel]: copy a link to this server and channel, for a friend
+- /addserver [link or address]: add a server from a link you copied, after you check it
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)

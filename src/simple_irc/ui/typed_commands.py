@@ -67,6 +67,7 @@ from simple_irc.ui import (
     register_dialog,
     seen_stats,
     send_wait,
+    share_server,
     slap,
     snooze,
     snooze_from_copy,
@@ -147,6 +148,9 @@ HELP = (
     "and Control Page Up and Page Down go to the previous and next server, "
     "as do slash previousserver and slash nextserver. "
     "Slash connect and slash disconnect start and stop a server. "
+    "Slash sharelink copies a link to the server and channel you are in, to send to a friend, "
+    "without your nickname or any password. "
+    "Slash addserver adds a server from a link you copied, and opens a window for you to check it first. "
     "To sign in to a server, put your login name and password in its settings, "
     "or a certificate file to sign in without a password. "
     "Slash fingerprint says your certificate's fingerprints, and copies one. "
@@ -536,6 +540,8 @@ COMMANDS = (
     "unbind",
     "fingerprint",
     "makecertificate",
+    "sharelink",  # release 9.46.2
+    "addserver",
     "repeat",
     "nextserver",
     "previousserver",
@@ -1590,6 +1596,10 @@ class TypedCommands:
             self.fingerprint()
         elif command == "makecertificate":
             self.make_certificate(argument)
+        elif command == "sharelink":
+            share_server.share(frame, argument)
+        elif command == "addserver":
+            share_server.add(frame, argument)
         elif command == "repeat":
             self.repeat(argument)
         elif command in ("nextserver", "previousserver"):

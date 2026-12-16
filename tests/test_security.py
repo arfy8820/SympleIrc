@@ -45,9 +45,7 @@ class ExplainTests(unittest.TestCase):
             assert text is not None
             self.assertTrue(text.startswith("Could not connect to irc.example.net securely: "), code)
             self.assertIn(wanted, text)
-            self.assertTrue(
-                text.endswith("The connection was refused, to keep your password and messages safe.")
-            )
+            self.assertIn("The connection was refused, to keep your password and messages safe.", text)
             self.assertNotIn("SSL", text)
 
     def test_an_unknown_certificate_problem_still_says_what_it_can(self):

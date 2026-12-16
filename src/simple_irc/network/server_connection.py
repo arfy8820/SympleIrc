@@ -215,9 +215,15 @@ def explain_connect_error(error: BaseException, server: str, port: int) -> str |
             why = CERTIFICATE_PROBLEMS.get(code) or (
                 f"its security certificate could not be checked ({error.verify_message or 'no reason given'})"
             )
+        tip = (  # release 9.46.2
+            " If you trust this server and it makes its own certificate, edit it in settings, Control+comma, "
+            "and tick Accept this server's own certificate, Alt+A."
+            if code in OWN_CERTIFICATE
+            else ""
+        )
         return (
             f"Could not connect to {server} securely: {why}. The connection was refused, "
-            "to keep your password and messages safe."
+            f"to keep your password and messages safe.{tip}"
         )
     if isinstance(error, ssl.SSLError) and (error.reason or "") in NOT_SECURE_PORT:
         return (
