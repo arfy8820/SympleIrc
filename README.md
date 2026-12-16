@@ -418,13 +418,21 @@ After every push to main and every published release, bring open pull requests u
 to date (`--check` only says what it would do):
 
     .venv\Scripts\python update_prs.py
-On macOS:
+On an Apple Silicon Mac with Rosetta and Xcode Command Line Tools, prepare a
+release for both Mac architectures from a signed-in desktop session:
 
-    python build_macos.py
+    .venv/bin/python build_macos.py --arm64-python .venv/bin/python --x86-64-python .venv-intel/bin/python
 
-This builds and checks `SimpleIRC.app` and writes an architecture-specific
-zip to `dist/`. The app uses the architecture of the selected Python. The build also writes
-`latest-version.txt` and `SimpleIRC-<version>-checksums.txt`. For a macOS release,
+Use separate Python environments for arm64 and x86_64. Install the project and
+PyInstaller in each, and install the project's `dev` dependency group in the
+arm64 environment. The script verifies both Python architectures, runs
+`check.py`, then builds and runs `--check` on each app. After both pass, it
+creates `dist/SimpleIRC-<version>-macOS-release/` with the two ZIPs,
+`latest-version.txt`, and `SimpleIRC-<version>-checksums.txt`. An existing
+release folder is preserved. Run `python build_macos.py` without options to
+build only for the architecture of the selected Python.
+
+For a macOS release,
 upload the version file, the checksums, and the architecture-specific archives
 together to a release on arfy8820's GitHub page (arfy8820/SympleIrc). Copies on macOS look
 there for new versions. Windows and Linux copies look at liseo21/SympleIrc.
