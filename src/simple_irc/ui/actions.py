@@ -178,6 +178,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/slap ...", "Slap someone with a large trout"),
     ("/slap words ...", "Your own words for /slap, or off"),
     ("/pc", "Say how long the computer has been on, its memory and free space"),
+    ("/pcuptime", "Say only how long the computer has been on"),
     ("/focus ...", "Focus the input, messages, people or windows"),
     ("/flip", "Toss a coin"),
     ("/flip send", "Toss a coin, and send it to the channel"),
@@ -239,6 +240,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/gomark", "Go back to the message you marked, Alt+Shift+J"),
     ("/answerthis", "Answer whoever sent the message you are on, Alt+Shift+Y"),
     ("/copythis", "Copy the message you are on, Alt+Shift+E"),
+    ("/copyline", "Copy the line you are on in the message list, Control+C there"),
     ("/openthis", "Open the link in the message you are on, Alt+Shift+U"),
     ("/linkthis", "Put the link in the message you are on in the typing box, Control+Shift+3"),
     ("/myquestion", "Say whether anyone answered the last question you asked here, and go to it"),
@@ -257,6 +259,21 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/channelnote ...", "Save a note for this channel, said when you go there, or off"),
     ("/personnote", "Say your notes about people on this server"),
     ("/personnote ...", "Save a note about someone, such as bob, said when they first talk, or off"),
+    ("/theirtime", "Say what time it is for everyone you saved a city for"),
+    ("/theirtime this", "Say what time it is for whoever sent the message you are on"),
+    ("/theirtime ...", "Save someone's city, such as bob London, to hear their time, or off"),
+    ("/birthday", "Say the birthdays you saved, the next one first"),
+    ("/birthday ...", "Save a birthday, such as bob 3 march, or off"),
+    ("/poll", "Say the score of the poll you are counting"),
+    ("/poll ...", "Count votes in this channel, such as tea, coffee"),
+    ("/poll send", "Send the poll's score to its channel"),
+    ("/poll stop", "End the poll, and say its score"),
+    ("/claudeusage", "Say your Claude usage, and whether people can ask for it"),
+    ("/claudeusage on", "Tell people who type !usage your Claude usage"),
+    ("/claudeusage off", "Stop telling people your Claude usage"),
+    ("/claudeusage send", "Say your Claude usage in this channel"),
+    ("/claudeusage ask", "Ask everyone in this channel for their Claude usage"),
+    ("/claudeusage ...", "Ask someone for their Claude usage, such as bob"),
     ("/notethis", "Say your note for whoever sent the message you are on, Shift+F12"),
     ("/notethis ...", "Save a note about whoever sent the message you are on"),
     ("/personvoice", "Say who has a system voice of their own"),
@@ -416,13 +433,14 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "Talking",
         "msg query me amsg notice reply react unreact deletemessage thread answer phrase remind later "
         "reminders tell sayas autofix fix length letters cite slap flip emoji takeback sendwait addline "
-        "bold colour shareclient typing waitfor",
+        "bold colour shareclient typing waitfor poll "
+        "claudeusage",
     ),
     (
         "People and nicknames",
         "nick away awayfor back profile myprofile setname whois info seen last lastgo from whoami nicks "
         "namelast awaylist names people mentioned whosaid talkers stats notify ignore unignore hush "
-        "unhush personnote personsound personvoice lastprivate register verify",
+        "unhush personnote theirtime birthday personsound personvoice lastprivate register verify",
     ),
     (
         "Reading messages",
@@ -439,8 +457,8 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     ),
     (
         "The message you are on",
-        "jointhis usethis namethis answerthis copythis openthis linkthis aboutthis privatethis "
-        "forwardthis notethis answered answeredby unanswered myquestion",
+        "jointhis usethis namethis answerthis copythis copyline openthis linkthis aboutthis "
+        "privatethis forwardthis notethis answered answeredby unanswered myquestion",
     ),
     ("Speech", "speech speak speakown speakwords faster slower quiethours spell"),
     ("Sounds", "sound soundpack soundvolume soundsoff soundwords soundsfolder"),
@@ -457,7 +475,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Tools and fun",
         "calc convert roll pick random clock stopwatch until days pomodoro breathe countdown moon morse "
-        "nowplaying np media songs todo battery volume pc wifi",
+        "nowplaying np media songs todo battery volume pc pcuptime wifi",
     ),
     (
         "The program",

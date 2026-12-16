@@ -16,6 +16,7 @@ from test_window import settle
 
 KEY_DOWN, KEY_UP = 0x100, 0x101
 ENTER, TAB = 0x0D, 0x09
+CONTROL = 0x11
 
 
 @unittest.skipUnless(sys.platform == "win32", "only Windows keeps Enter for itself")
@@ -25,8 +26,18 @@ class RealKeyTests(PeopleTestCase):
             handle = ctypes.c_void_p(control.GetHandle())
             ctypes.windll.user32.PostMessageW(handle, message, key, ctypes.c_ssize_t(detail))
 
+    def hold(self, *keys):
+        """Have only these keys seem held down, to this program alone. Without this, a key
+        you really hold, such as Control to quieten NVDA, joined the one the test presses."""
+        if sys.platform == "win32":
+            state = (ctypes.c_ubyte * 256)()
+            for key in keys:
+                state[key] = 0x80
+            ctypes.windll.user32.SetKeyboardState(state)
+
     def press(self, control, key):
         """Press and let go of key in control, the way Windows does."""
+        self.hold()
         self.send(control, KEY_DOWN, key, 1)
         self.send(control, KEY_UP, key, 0xC0000001)
         loop = wx.GUIEventLoop()
@@ -79,6 +90,14 @@ class RealKeyTests(PeopleTestCase):
                 control.SetFocus()
                 self.press(control, TAB)
                 self.assertIs(wx.Window.FindFocus(), self.frame.messages)
+
+    def test_a_key_you_really_hold_does_not_matter(self):
+        """Holding Control while the tests ran used to make them fail (release 9.41.2)."""
+        self.sign_in()
+        self.frame.people_list.SetFocus()
+        self.hold(CONTROL)
+        self.press(self.frame.people_list, TAB)
+        self.assertIs(wx.Window.FindFocus(), self.frame.input_box)
 
     def test_shift_tab_still_moves_back(self):
         self.sign_in()

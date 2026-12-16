@@ -14,7 +14,8 @@ after asking. The Applications key in the message list gives a menu of these.
 /thread (Control+F2, release 3.10) shows the message's conversation: it and
 every reply to it, in a window, to read in order and reply from. Sending a
 reaction you already gave takes it back (release 3.11), as does /unreact.
-The menu also saves the message (saved_window.py, release 3.14).
+The menu also saves the message (saved_window.py, release 3.14), and copies the
+line: Control+C there, or /copyline, copies any line, the server's too (release 9.42).
 
 Each needs its box ticked on the Window tab of settings (message_actions.py
 says what each does on the server)."""
@@ -26,7 +27,7 @@ from typing import TYPE_CHECKING
 import wx
 
 from simple_irc.network.message_refs import MessageRef
-from simple_irc.ui import emoji_support
+from simple_irc.ui import emoji_support, links_support
 from simple_irc.ui.thread_window import ThreadDialog
 
 if TYPE_CHECKING:
@@ -58,6 +59,7 @@ MENU = (
     ("reactions", "Re&act to this message...\tShift+F2", "/react"),
     ("deleting", "&Delete my message...\tCtrl+Shift+Delete", "/deletemessage"),
     ("saving", "&Save this message\tCtrl+F11", "/savemessage"),  # always there (release 3.14)
+    ("copying", "Cop&y this line\tCtrl+C", "/copyline"),  # always there (release 9.42)
 )
 
 
@@ -77,6 +79,7 @@ class MessageChoice:
             "reactions": settings.reactions,
             "deleting": settings.redaction,
             "saving": True,
+            "copying": True,
         }[feature]
 
     # ---- which message ----------------------------------------------------------
@@ -255,6 +258,29 @@ class MessageChoice:
         return answer == wx.YES
 
     # ---- the message list's menu ---------------------------------------------------
+
+    # ---- copying a line (release 9.42) ---------------------------------------------
+
+    def on_key(self, event: wx.KeyEvent) -> None:
+        """Control+C in the message list."""
+        if event.GetKeyCode() == ord("C") and event.GetModifiers() == wx.MOD_CONTROL:
+            self.copy_line()
+        else:
+            event.Skip()
+
+    def copy_line(self) -> None:
+        """/copyline: copy the line you are on in the message list, whatever it is."""
+        listbox = self.frame.messages
+        index = listbox.GetSelection() if self.menu_line is None else self.menu_line
+        say = self.frame.review.speak_now
+        if not 0 <= index < listbox.GetCount():
+            say("You are not on a line. Go to one in the message list, Alt+M.")
+            return
+        text = listbox.GetString(index)
+        if links_support.copy_to_clipboard(text):
+            say("Copied: " + text)
+        else:
+            say("The clipboard could not be used. Try again.")
 
     def on_menu(self, event: wx.ContextMenuEvent) -> None:
         """The Applications key in the message list: reply, react and delete, where switched

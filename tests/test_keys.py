@@ -166,9 +166,9 @@ class KeyWindowTests(WindowTestCase):
         self.assertTrue(self.speaker.spoken[-1].startswith("Commands:"))
 
     def test_bind_a_script_alias(self):
-        self.typed("/bind Alt+Shift+F12 /hi")
-        self.assertEqual(self.speaker.spoken[-1], f"{spoken_key('Alt+Shift+F12')} now does /hi.")
-        self.press("Alt+Shift+F12")
+        self.typed("/bind Alt+Shift+F4 /hi")
+        self.assertEqual(self.speaker.spoken[-1], f"{spoken_key('Alt+Shift+F4')} now does /hi.")
+        self.press("Alt+Shift+F4")
         self.assertIn("script alias works", self.lines()[-1])
 
     def test_bind_refuses(self):

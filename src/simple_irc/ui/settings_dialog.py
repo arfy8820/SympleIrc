@@ -1101,6 +1101,11 @@ class SettingsDialog(wx.Dialog):
             "&Tell people who ask which client you use, and your time (CTCP replies)",
             settings.ctcp_replies,
         )
+        self.claude_usage_box = self.check(  # release 9.44.1
+            page,
+            "Tell people who type !usage how much of my Claude allowance is &used (plain-usage mod)",
+            settings.claude_usage,
+        )
         self.logs_box = self.check(
             page, "&Keep chat logs: a file for each channel and conversation each day", settings.chat_logs
         )
@@ -1128,6 +1133,7 @@ class SettingsDialog(wx.Dialog):
         self.offer_download_box: wx.CheckBox | None = None
         self.development_box: wx.CheckBox | None = None
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
+        privacy.append(self.claude_usage_box)
         privacy.append(self.lock_more_box)
         privacy.append(self.link_titles_box)
         if app_info.UPDATE_ADDRESS:
@@ -1601,6 +1607,7 @@ class SettingsDialog(wx.Dialog):
             short_links=self.short_links_box.GetValue(),
             quiet_own=self.quiet_own_box.GetValue(),
             ctcp_replies=self.ctcp_box.GetValue(),
+            claude_usage=self.claude_usage_box.GetValue(),
             dcc=self.dcc_box.GetValue(),
             dcc_folder=self.folder_box.GetValue().strip(),
             dcc_ports=clean_ports(self.ports_box.GetValue()) or self.ports_box.GetValue().strip(),

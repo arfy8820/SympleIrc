@@ -5,11 +5,28 @@ back (REGAIN), channel passwords (#secret password in the channels box), and
 lines to send after connecting. Release 3.2 added signing in without sending
 the password (SCRAM), and accepting a server's own certificate."""
 
+import re
 import sys
 
 import wx
 
+from simple_irc.network.connection_commands import CONNECT_ALLOWED
 from simple_irc.settings.settings_store import ServerProfile, validate_profile
+
+
+def joined_up(text: str) -> tuple[int, int, str, str] | None:
+    """The first line that seems to hold two commands, such as "/join #a /msg bot hi" (release
+    9.42): its number from 0, where the second one starts, and the two commands."""
+    for row, line in enumerate(text.splitlines()):
+        first = line.split(maxsplit=1)[0] if line.strip() else ""
+        for found in re.finditer(r"(?<=\s)/(\w+)(?!\S)", line):
+            if (
+                first.startswith("/")
+                and line[: found.start()].strip()
+                and found[1].lower() in CONNECT_ALLOWED
+            ):
+                return row, found.start(), first, found[0]
+    return None
 
 
 class ServerDialog(wx.Dialog):
@@ -75,6 +92,8 @@ class ServerDialog(wx.Dialog):
             size=(-1, 70),
             name="Commands to send after connecting",
         )
+        self.front_box = wx.CheckBox(self, label="Stay in my usual channel when these commands &join another")
+        self.front_box.SetValue(profile.stay_in_front)
         bouncer_label = wx.StaticText(
             self, label="Bo&uncer network to use, on a soju bouncer (blank for none)"
         )
@@ -117,6 +136,9 @@ class ServerDialog(wx.Dialog):
         ]:
             grid.Add(label, 0, wx.ALIGN_CENTER_VERTICAL)
             grid.Add(box, 1, wx.EXPAND)
+            if box is self.commands_box:
+                grid.AddSpacer(0)
+                grid.Add(self.front_box)
         self.server_box.SetMinSize((320, -1))
 
         self.boxes = {
@@ -181,6 +203,7 @@ class ServerDialog(wx.Dialog):
                 "bouncer_network": self.bouncer_box.GetValue(),
                 "scram": self.scram_box.GetValue(),
                 "trust_own_certificate": self.trust_box.GetValue(),
+                "stay_in_front": self.front_box.GetValue(),
             },
             self.other_names,
         )
@@ -189,5 +212,29 @@ class ServerDialog(wx.Dialog):
             if field is not None:
                 self.boxes[field].SetFocus()
             return
+        if not self.one_command_a_line():
+            return
         self.result = profile
         event.Skip()  # everything is fine, so let the dialog close
+
+    def one_command_a_line(self) -> bool:
+        """Ask about two commands on one line. False means stay, to put it right. It may be
+        meant, as in a message that mentions a command, so you can save it anyway."""
+        found = joined_up(self.commands_box.GetValue())
+        if found is None:
+            return True
+        row, column, first, second = found
+        answer = wx.MessageBox(
+            f"In the commands to send after connecting, {first} and {second} are on the same line, so "
+            f"{second} will not be sent as a command. Each command needs its own line.\n\n"
+            f"Save it like this anyway? No goes back to just before {second}: press Enter there to "
+            "put it on its own line.",
+            "Two commands on one line",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+            self,
+        )
+        if answer == wx.YES:
+            return True
+        self.commands_box.SetFocus()
+        self.commands_box.SetInsertionPoint(self.commands_box.XYToPosition(column, row))
+        return False

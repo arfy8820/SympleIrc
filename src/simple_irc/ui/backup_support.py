@@ -92,8 +92,9 @@ class Backups:
         )
         question = (
             f"Restore your settings from {Path(path).name}? Your settings, sounds, scripts and "
-            "spelling words are replaced by the backup's. Servers in both, with the same address and "
-            "account, keep the password saved now." + warning
+            "spelling words are replaced by the backup's. Servers in both, with the same address, port, "
+            "proxy, certificate choice and account, keep the password saved now. Type it again for any "
+            "others." + warning
         )
         if not self.ask(frame, question, "Restore"):
             return

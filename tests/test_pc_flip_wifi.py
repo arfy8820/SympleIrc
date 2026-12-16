@@ -79,6 +79,16 @@ class CommandTests(WindowTestCase):
             "Drive C has 40 GB free, of 100 GB.",
         )
 
+    def test_pc_uptime(self):
+        """Release 9.41.2: only the time."""
+        for up, said in (
+            (3 * 86400 + 4 * 3600, "The computer has been on for 3 days and 4 hours."),
+            (None, "Could not find out how long the computer has been on."),
+        ):
+            with mock.patch("simple_irc.ui.pc_flip_wifi.pc_facts", return_value=(up, None, None)):
+                self.frame.commands.handle("/pcuptime")
+            self.assertEqual(self.speaker.spoken[-1], said)
+
     def test_flip(self):
         with mock.patch("simple_irc.ui.pc_flip_wifi.random.choice", return_value="tails"):
             self.frame.commands.handle("/flip")

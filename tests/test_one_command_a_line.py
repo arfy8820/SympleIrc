@@ -1,0 +1,59 @@
+"""The server's window asks about two commands on one line (release 9.42)."""
+
+import unittest
+from unittest import mock
+
+import wx
+
+import support  # noqa: F401  (a throwaway settings folder)
+
+from simple_irc.settings.settings_store import ServerProfile
+from simple_irc.ui.server_dialog import ServerDialog, joined_up
+from test_window import WindowTestCase
+
+ONE_LINE = "/mode Apple +i\n/join #game /msg bot login me secret"
+
+
+class FindingTests(unittest.TestCase):
+    def test_two_on_one_line(self):
+        self.assertEqual(joined_up("/join #game /msg bot hi"), (0, 12, "/join", "/msg"))
+        self.assertEqual(joined_up(ONE_LINE), (1, 12, "/join", "/msg"))
+
+    def test_nothing_wrong(self):
+        for text in ("", "/join #game\n/msg bot login me", "/msg bot see /home/me and 1/2", " /join #a"):
+            with self.subTest(text):
+                self.assertIsNone(joined_up(text))
+
+
+class AskingTests(WindowTestCase):
+    def press_ok(self, commands, answer=wx.NO):
+        """Press OK with these commands. Returns the window, and what it asked."""
+        profile = ServerProfile(name="Mine", server="irc.mine.net", connect_commands=commands)
+        dialog = ServerDialog(None, profile, [], "Edit server")  # pyright: ignore[reportArgumentType]
+        self.addCleanup(dialog.Destroy)
+        with mock.patch("wx.MessageBox", return_value=answer) as box:
+            dialog.on_ok(mock.Mock())
+        return dialog, [call.args[0] for call in box.call_args_list]
+
+    def test_no_goes_to_the_second_command(self):
+        dialog, asked = self.press_ok(ONE_LINE)
+        self.assertEqual(len(asked), 1)
+        self.assertNotIn("secret", asked[0])
+        self.assertIsNone(dialog.result, "still open")
+        dialog.commands_box.WriteText("\n")  # as Enter does
+        lines = [line.strip() for line in dialog.commands_box.GetValue().splitlines()]
+        self.assertEqual(lines, ["/mode Apple +i", "/join #game", "/msg bot login me secret"])
+
+    def test_yes_saves_it_anyway(self):
+        dialog, _asked = self.press_ok(ONE_LINE, answer=wx.YES)
+        assert dialog.result is not None
+        self.assertEqual(dialog.result.connect_commands, ONE_LINE)
+
+    def test_one_a_line_is_not_asked_about(self):
+        dialog, asked = self.press_ok("/join #game\n/msg bot login me")
+        self.assertEqual(asked, [])
+        self.assertIsNotNone(dialog.result)
+
+
+if __name__ == "__main__":
+    unittest.main()

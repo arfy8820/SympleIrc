@@ -1,8 +1,9 @@
-"""The computer (/pc, release 4.15), a coin (/flip, release 4.16), and the
+"""The computer (/pc, release 4.15, and /pcuptime, release 9.41.2), a coin (/flip, release 4.16), and the
 Wi-Fi (/wifi, release 4.17).
 
   /pc            how long since the computer started, how much memory is used,
                  and the free space on the drive Windows is on
+  /pcuptime      only how long since the computer started
   /flip          heads or tails, just for you; /flip send sends it to the
                  channel, as /roll send does
   /wifi          the Wi-Fi network you are on, and its signal"""
@@ -18,6 +19,7 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
+from simple_irc.settings.paths import windows_tool
 from simple_irc.ui import mac_system
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
@@ -105,6 +107,15 @@ def pc(frame: MainFrame) -> None:
     frame.review.speak_now(pc_text(*pc_facts()))
 
 
+def pc_uptime(frame: MainFrame) -> None:
+    """/pcuptime: only how long the computer has been on (release 9.41.2)."""
+    up = pc_facts()[0]
+    if up is None:
+        frame.review.speak_now("Could not find out how long the computer has been on.")
+    else:
+        frame.review.speak_now(f"The computer has been on for {up_words(up)}.")
+
+
 def flip(frame: MainFrame, argument: str) -> None:
     """/flip [send]."""
     send, rest = sending(argument)
@@ -143,7 +154,7 @@ def ask_netsh() -> str:
     """What netsh says about the Wi-Fi; raises OSError if it cannot run."""
     try:
         done = subprocess.run(
-            ["netsh", "wlan", "show", "interfaces"],
+            [windows_tool("netsh.exe"), "wlan", "show", "interfaces"],
             capture_output=True,
             timeout=10,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

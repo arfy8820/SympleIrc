@@ -183,6 +183,10 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+F5", "/unanswered", ""),  # release 4.87
     ("Shift+F1", "/talkers", ""),  # release 4.88
     ("Shift+F12", "/notethis", ""),  # release 4.93
+    ("Alt+Shift+0", "/theirtime this", ""),  # release 9.42.1
+    ("Ctrl+Shift+Enter", "/birthday", ""),  # release 9.42.2
+    ("Ctrl+S", "/poll", ""),  # release 9.42.3, S for score
+    ("Alt+Shift+F12", "/claudeusage", ""),  # release 9.44.1
     ("Ctrl+Shift+F11", "/answeredby", ""),  # release 4.95, beside Shift+F4's /answered
     ("Ctrl+Shift+1", "/betweenback", ""),  # release 5.5
     ("Ctrl+Shift+2", "/betweennext", ""),

@@ -20,6 +20,7 @@ import shutil
 import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +67,8 @@ class ServerProfile:
     # and accept a server's own certificate, remembered the first time (known_certificates.py).
     scram: bool = False
     trust_own_certificate: bool = False
+    # Release 9.42, off at first: a channel joined by connect_commands does not become the one in front.
+    stay_in_front: bool = False
 
 
 @dataclass(frozen=True)
@@ -113,6 +116,9 @@ class Settings:
     skip_hidden: bool = False  # the reading keys pass over messages /hidewords hides (release 4.92)
     # /personnote (release 4.93): (server id, nickname in lower case, your note) each.
     person_notes: tuple[tuple[str, str, str], ...] = ()
+    # /theirtime (release 9.42.1): (server id, nickname in lower case, such as "Europe/London") each.
+    person_times: tuple[tuple[str, str, str], ...] = ()
+    birthdays: tuple[tuple[str, str], ...] = ()  # /birthday (release 9.42.2): (name, "03-14") each
     # /personvoice (release 4.94): (server id, nickname in lower case, "speed|voice") each.
     person_voices: tuple[tuple[str, str, str], ...] = ()
     note_on_join: bool = False  # say your /personnote when they join a channel you are in (release 4.98)
@@ -179,6 +185,7 @@ class Settings:
     ignored: tuple[str, ...] = ()  # nicknames whose messages are hidden (/ignore)
     # Answer CTCP requests, which tell whoever asks which client you use and your time.
     ctcp_replies: bool = True
+    claude_usage: bool = False  # answer !usage with your Claude usage (release 9.44.1)
     # File transfers and direct chats with people (dcc.py). Off, as they show people your address.
     dcc: bool = False
     # The DCC tab (dcc_choices.py), each blank for the program to work it out:
@@ -481,6 +488,7 @@ def validate_profile(
         bouncer_network=bouncer_network,
         scram=bool(boxes.get("scram", False)),
         trust_own_certificate=bool(boxes.get("trust_own_certificate", False)),
+        stay_in_front=bool(boxes.get("stay_in_front", False)),
     )
     return profile, None, None
 
@@ -546,6 +554,7 @@ def clean_profile(
         bouncer_network="".join(pick("bouncer_network").split()),
         scram=pick("scram"),
         trust_own_certificate=pick("trust_own_certificate"),
+        stay_in_front=pick("stay_in_front"),
     )
 
 
@@ -714,6 +723,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "hidden_words",
             "place_notes",
             "person_notes",
+            "person_times",
+            "birthdays",
             "person_voices",
             "pinned",
             "todos",
@@ -769,6 +780,8 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["hidden_words"] = clean_mention_words(data.get("hidden_words"))  # words, as mention words
     switches["place_notes"] = clean_place_notes(data.get("place_notes"))
     switches["person_notes"] = clean_place_notes(data.get("person_notes"))  # release 4.93, kept the same way
+    switches["person_times"] = clean_place_notes(data.get("person_times"))  # release 9.42.1, the same way
+    switches["birthdays"] = clean_birthdays(data.get("birthdays"))  # release 9.42.2
     switches["person_voices"] = clean_place_voices(data.get("person_voices"))  # release 4.94, the same way
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
@@ -1044,6 +1057,34 @@ def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
             if item[0] and item[1] and note:
                 kept[(item[0], irc_lower(item[1]))] = note
     return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
+MAX_BIRTHDAYS = 200
+MAX_BIRTHDAY_NAME = 40
+
+
+def clean_birthdays(raw: object) -> tuple[tuple[str, str], ...]:
+    """/birthday from the settings file: [name, "month-day"] each (release 9.42.2)."""
+    if not isinstance(raw, list | tuple):
+        return ()
+    result: tuple[tuple[str, str], ...] = ()
+    for item in raw:
+        if not (isinstance(item, list | tuple) and len(item) == 2 and all(isinstance(p, str) for p in item)):
+            continue
+        name = " ".join(item[0].split())[:MAX_BIRTHDAY_NAME].strip()
+        try:
+            day = date.fromisoformat(f"2028-{item[1]}").strftime("%m-%d")  # a year with a 29 February
+        except ValueError:
+            continue
+        if name:
+            result = with_birthday(result, name, day)
+    return result
+
+
+def with_birthday(table: tuple[tuple[str, str], ...], name: str, day: str) -> tuple[tuple[str, str], ...]:
+    """table with one person's birthday changed; an empty day takes it out."""
+    kept = tuple(item for item in table if item[0].lower() != name.lower())
+    return (*kept, (name, day))[-MAX_BIRTHDAYS:] if day else kept
 
 
 MAX_TODOS = 50

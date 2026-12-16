@@ -709,17 +709,199 @@ You found that Enter on a name in the people list did nothing, though you had ch
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 15 December 2026, and every item passed.
 
+### Version 9.42: stay in your usual channel, and copy any line
+
+The stable version, released on 16 December 2026. It has everything below, which came out first as development versions 9.41.1 to 9.41.3.
+
+IdleRPG's bot seems to take your login only once you are in its channel, so /join goes above the login in the server's commands. But that /join also put you in the IdleRPG channel when the program opened.
+
+- **Stay in my usual channel when these commands join another** (the server's window, Alt+J, off at first): the channel is still joined, but behind the others. You start in the channel you were in before, or the first one in your channels box.
+- With it off, nothing changes.
+- **Control+C in the message list** copies the line you are on, messages from the server too. Before, only chat messages had a copy key. It is also "Copy this line" in the list's Applications key menu, and /copyline.
+- **A warning about two commands on one line.** Your /join and login were on one line, so the login was never sent. The server's window now asks before saving that. No, the first choice, takes you to the second command, where Enter puts it on its own line.
+
+**Your checklist**
+
+- [x] In the IdleRPG server's window, Alt+O: /join and the IdleRPG channel is on the line above your login.
+- [x] Alt+J goes to the new box, and NVDA reads it. Tick it and save.
+- [x] Close and open the program: you start in your usual channel, not IdleRPG's.
+- [x] The IdleRPG bot takes your login, and the +C message is gone.
+- [x] Alt+M, go to a server message, Control+C: you hear "Copied" and the line, and Control+V pastes it.
+- [x] On a line in the message list, the Applications key: "Copy this line" is there and copies it.
+- [x] Alt+T, then /copyline: it copies the line you were on in the list.
+- [x] In the server's window, put two commands on one line and press OK: it warns you. No, then Enter, then OK: it saves.
+- [x] After 9.42 is published: in 9.41.3, /update finds 9.42 and updates to it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.41.2: how long the computer has been on
+
+A development version, to go into the stable version 9.42 with the changes above.
+
+- **/pcuptime** says only how long the computer has been on, such as "The computer has been on for 3 days and 4 hours." /pc still says that with the memory and free space.
+- Two tests of Enter and Tab no longer fail when you hold Control, such as to quieten NVDA, while they run.
+
+**Your checklist**
+
+- [x] /pcuptime says how long the computer has been on, and nothing else.
+- [x] /pc still says the time, the memory and the free space.
+- [x] Control+K: searching for "computer" finds /pcuptime.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.41.3: development versions in a new place
+
+A development version, to go into the stable version 9.42 with the changes above.
+
+GitHub does not let a published release be replaced, or its tag used again. The plan from 9.40, one release called "development" replaced each time, could not work: 9.41.1 was deleted to make room for 9.41.2, and GitHub refused 9.41.2. 9.41.2 was never published.
+
+- **Each development version is now its own release on GitHub**, with its own tag, such as v9.41.3. Older ones stay.
+- **The program looks through GitHub's list of releases** for the newest development version. Stable versions are looked for as before.
+- Copies from 9.40 to 9.41.2 look in the old place, so anyone who wants development versions has to get this one by hand, once.
+
+**Your checklist**
+
+- [x] After 9.41.3 is published: in 9.41.3, /update development says you have the newest version, 9.41.3.
+- [x] /update stable says yours is newer than the newest one out, 9.41.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.42.1: what time it is for someone
+
+Part of the stable version 9.43.
+
+- **/theirtime bob London** saves where bob is, then **/theirtime bob** says "For bob in London it is 9:40 PM, Tuesday, 11 hours behind you." Hours from UTC, such as +5:30, work too. **/theirtime** alone says everyone's on this server, and /theirtime bob off forgets one.
+- **Alt+Shift+0**, or /theirtime this, says it for whoever sent the message you are on.
+- /theirtime Paris says the time in a city.
+- It is worked out on your computer, summer time included. Nobody is asked, and nothing was installed for it.
+
+**Your checklist**
+
+- [x] /theirtime and a friend's name and city: you hear the right time there.
+- [x] On one of their messages, Alt+Shift+0 says it again.
+- [x] /theirtime Tokyo says the time in Tokyo.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.42.2: birthdays
+
+Part of the stable version 9.43.
+
+- **/birthday bob 3 march** saves a birthday. **Control+Shift+Enter**, or /birthday, says them all, the next one first. /birthday bob says one, and /birthday bob off forgets it.
+- On the day, you hear "Today is bob's birthday." each time the program starts, or just after midnight if it is running. It waits for your quiet hours to end. Nothing is ever sent.
+
+**Your checklist**
+
+- [x] /birthday, a name and a date, then Control+Shift+Enter: you hear it, and how many days until then.
+- [x] /birthday, a name and today's date, then close and open the program: you hear that it is their birthday.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.42.3: counting votes
+
+Part of the stable version 9.43.
+
+- **/poll tea, coffee** counts votes in the channel you are in. You ask the question yourself. A message that names just one choice, or is only its number, is a vote. Each person has one vote, their newest; your own messages are not counted.
+- **Control+S**, or /poll, says the score. /poll send sends it to the channel, and /poll stop ends it. Nothing else is sent.
+
+**Your checklist**
+
+- [x] In a channel, /poll tea, coffee. After someone says "tea", Control+S says tea 1.
+- [x] /poll send puts the score in the channel, and /poll stop ends it.
+- [x] Control+K: searching for "poll", "birthday" and "what time" finds the new actions.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.43: their time, birthdays and votes
+
+The stable version, made on 16 December 2026. It has versions 9.42.1 to 9.42.3 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as versions 9.42.1 to 9.42.3, with NVDA on 16 December 2026.
+
+### Version 9.43.1: security fixes from a review
+
+Part of the stable version 9.44. You asked for a security review, and then for these fixes.
+
+- **Link titles**: a web page made to be slow to search could freeze the program for half a minute, when link titles are on. It no longer can.
+- **Restoring a backup**: a server keeps its saved password only if its port, proxy and certificate choice are the same too, not just its address and account. A changed backup could have sent the password through someone else's computer. For a server that differs, you type the password again.
+- **Folders on other computers**: they are refused for scripts' sounds and for received files whichever way the slashes lean.
+- **Certificate files on other computers** are refused too, as a changed backup could name one. If yours is on another computer, copy it to this one.
+- **/poll** goes on counting after /disconnect and /connect. It used to ignore every vote after that.
+- **/theirtime South Korea**, New Delhi, Great Britain and Porto Acre say the time there. They used to save a person called South, New, Great or Porto.
+- **Link titles** are no longer said for a message /hidewords hides, and an odd page encoding can no longer keep one busy.
+- Very long lines full of brackets no longer slow down finding links.
+- **/wifi and now playing** start Windows' own programs from Windows' own folder, never one of the same name left beside this program.
+
+**Your checklist**
+
+- [x] With link titles on (Privacy tab), someone posts a normal web link: its title is still said.
+- [x] /wifi still says your Wi-Fi network, or that you are not on Wi-Fi.
+- [x] With music playing, /nowplaying still says the song.
+- [x] Make a backup with /backup, then /restore it: your servers still sign in without asking for a password.
+- [x] /theirtime South Korea says the time in Seoul, and /theirtime on its own does not say anyone called South.
+- [x] In a channel, /poll tea, coffee, then /disconnect and /connect. Once you are back, someone says tea, and /poll counts it. /poll stop ends it.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.44: security fixes from a review
+
+The stable version, made on 16 December 2026. It has version 9.43.1 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as version 9.43.1, with NVDA on 16 December 2026.
+
+### Version 9.44.1: your Claude usage, for people who ask
+
+Part of the stable version 9.45. You asked for a way people can request your Claude usage.
+
+- **!usage**: someone who types it in a channel you are in, or to you privately, gets a notice only they see, with how much of your Claude allowance is used and how long until it resets. Off until you turn it on, with /claudeusage on or on the Privacy tab (Alt+U).
+- **/claudeusage** (Alt+Shift+F12) says it to you, and /claudeusage send says it in the channel.
+- The figures come from your plain-usage mod, once its new setting "Save the figures for other programs" is on.
+- Each person gets one answer a minute at most. People you ignore get none. Only percentages and times are sent.
+
+**Your checklist**
+
+- [x] With the mod's setting on, and after Claude has answered once, Alt+Shift+F12 says your usage.
+- [x] /claudeusage on, then someone types !usage in a channel: they get your usage, and the message list says they asked.
+- [x] /claudeusage off: !usage is not answered any more.
+- [x] /claudeusage send says it in the channel.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.44.2: asking other people for their Claude usage
+
+Part of the stable version 9.45. You asked to be able to ask for usage too, from people who run Claude with the plain-usage mod.
+
+- **/claudeusage bob** asks bob for theirs, privately. The answer is spoken.
+- **/claudeusage ask**, or typing !usage, asks everyone in the channel you are in. Both are in the actions list too.
+- **/claudeusage send** now has your name, and the time and date each allowance resets: "Claude: apple has used 75 percent of the five-hour allowance, which resets at 3 PM on Wednesday 16 December, UTC+11", and the same for the week.
+- Only people with the plain-usage mod and Simple IRC 9.44.1 or newer, with /claudeusage on, can answer.
+
+**Your checklist**
+
+- [x] /claudeusage and the name of someone who has it set up: you hear that they were asked, and then their usage.
+- [x] /claudeusage ask in a channel: !usage is sent there, and you hear the usage of whoever answers.
+- [x] /claudeusage send in a channel: it has your name, both percentages, and when each resets.
+- [x] Alt+Shift+F12 still says your own.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.45: your Claude usage, and other people's
+
+The stable version, made on 16 December 2026. It has versions 9.44.1 and 9.44.2 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as versions 9.44.1 and 9.44.2, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.41, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.45, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.41 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.45 you have, braille included.
 
-## Quick reference for version 9.41
+## Quick reference for version 9.45
 
 ### Keys
 
@@ -728,9 +910,10 @@ You found that Enter on a name in the people list did nothing, though you had ch
 - Control+1 to 9: repeat the latest messages. Control+0: repeat the last mention.
 - Control+Up and Control+Down: step through everything printed.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages from other people only (Control+Left and Right jump by word).
-- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
+- Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+0: what time it is for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
 - Alt+Shift+G: read on to the newest. /ago 10m: the first message from 10 minutes ago; /ago at 14:00 from then. Alt+Shift+Z: back to where you were before a jump. Alt+Shift+Enter: go to its channel.
+- Control+Shift+Enter: the birthdays you saved. Control+S: the score of your poll. Alt+Shift+F12: your Claude usage.
 - Control+comma: settings, in tabs: Control+Tab and Control+Shift+Tab for the next and previous tab.
   Speech tab, Alt+S: speak new messages (all, quiet mode, or none). Alt+W: speak your own messages. Alt+A: quiet mode also silences your own messages. Alt+P: say how many parts. Alt+1: when someone starts typing (nothing, a click and their name here, or in every channel). Alt+9: how often the name is said. Alt+N: other words that count as mentions. Alt+Y: words and names said another way. Alt+H: speak with. Alt+V: voice. Alt+D: speed. Alt+B: braille.
   Speech details tab, Alt+4: a channel wakes up. Alt+5: new messages when you move. Alt+6: a channel's name only when it changes. Alt+J: how many people when joining. Alt+M: a channel's topic when moving to it. Alt+2: your note when they join. Alt+Z: a name only once. Alt+7: emoji said by name. Alt+8: capitals said in ordinary letters. Alt+K: /me without the star. Alt+X: long runs of a letter shorter. Alt+L: say links as just their site. Alt+F: say formatting.
@@ -746,11 +929,11 @@ You found that Enter on a name in the people list did nothing, though you had ch
   Friends tab, Alt+S the server, Alt+F its friends list, Alt+N a name to add, Alt+A add, Alt+R remove,
   Alt+T say friends coming and going, Alt+O say who is on when you connect.
   Scripts tab, Alt+X: scripts on or off. Alt+H: scripts must ask before sending raw lines.
-  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+L: let people see you typing. Alt+W: say the title of web pages people link to.
+  Privacy tab, Alt+T: tell people who ask which client you use (CTCP replies). Alt+U: tell people who type !usage your Claude usage. Alt+L: let people see you typing. Alt+W: say the title of web pages people link to.
   Alt+R: share read markers. Alt+K: keep chat logs. Alt+O: lock commands and channel passwords.
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
-  In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port).
+  In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port). Alt+J: stay in your usual channel when its commands join another.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Shift+Up and Control+Shift+Down: text bigger or smaller.
 - Control+Page Down and Control+Page Up: next and previous server.
@@ -843,6 +1026,12 @@ Every key above has a command that does the same; these are the ones for keys:
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
 - /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
+- /pcuptime: how long the computer has been on.
+- /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on
+- /birthday [name] [date or off]: birthdays, said on the day
+- /poll [choices with commas, send or stop]: count votes in the channel
+- /claudeusage [on, off, send, ask or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs
+- /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
 - /setname words: change your real name while connected

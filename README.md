@@ -194,7 +194,8 @@ Start here
                               checks everything works together (before a release).
     update_prs.py (in this folder) Brings open pull requests up to date with main, and
                               the version in your "latest release" comments (after
-                              every push to main and every release).
+                              every push to main and every release). Also your
+                              comments on merged ones it is told to follow: 24.
     __main__.py          What main.py runs: makes the window and starts it.
     ui\main_window.py    The window itself. Joins all the pieces together.
     ui\first_run.py      The first time: asks for your nickname, a network and a channel.
@@ -306,9 +307,13 @@ ui: the window, and what you hear
     unit_convert.py      /convert: units, with no internet.
     battery_volume.py    /battery, and /volume: the computer's own volume.
     slap.py              /slap: the large trout, or your own words.
-    pc_flip_wifi.py      /pc, /flip and /wifi.
+    pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
     time_tools.py        the time every hour, /days, and /pomodoro.
     breathe.py           /breathe: a calm breathing guide.
+    their_time.py        Alt+Shift+0 and /theirtime: what time it is for someone.
+    birthdays.py         Control+Shift+Enter and /birthday: birthdays, said on the day.
+    poll.py              Control+S and /poll: counting votes in a channel.
+    network\claude_usage.py  Alt+Shift+F12, /claudeusage and answering !usage.
     countdown_moon_morse.py  /countdown, /moon and /morse.
     channel_notes.py     /channelnote: a note of your own for a channel.
     desktop.py           opening the program's folders: File Explorer, Finder, or xdg-open on Linux.
@@ -400,11 +405,14 @@ It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 
 Stable versions are ordinary GitHub releases. A development version is numbered
-between them, such as 9.40.1, and goes in one GitHub pre-release with the tag
-`development`, holding the same files as a stable release. Replace that whole
-pre-release each time. Always mark it as a pre-release, or everyone would be told
-about it as the newest stable version. The next stable version must have a higher
-number, such as 9.41.
+between them, such as 9.41.3, and is a GitHub pre-release with its own tag, such as
+`v9.41.3`, holding the same files as a stable release. Always mark it as a
+pre-release, or everyone would be told about it as the newest stable version. The
+next stable version must have a higher number, such as 9.42 after 9.41.3.
+
+Never delete a published release to replace it: GitHub does not let a tag be used
+again (the repository's releases are immutable). Give the new one a new number. The
+program looks through GitHub's list of releases for the newest development version.
 
 After every push to main and every published release, bring open pull requests up
 to date (`--check` only says what it would do):

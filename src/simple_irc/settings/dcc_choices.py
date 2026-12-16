@@ -12,6 +12,8 @@ import ipaddress
 import sys
 from pathlib import PurePosixPath, PureWindowsPath
 
+from simple_irc.settings.paths import on_another_computer
+
 LOWEST_PORT = 1024  # ports below this need the computer's administrator
 MOST_PORTS = 1000  # the widest range of ports
 
@@ -21,7 +23,7 @@ def folder_problem(text: str) -> str:
     text = text.strip()
     if not text:
         return ""
-    if text.startswith(("\\\\", "//")):
+    if on_another_computer(text):
         # Even looking at another computer's folder makes Windows offer it your sign-in.
         return "The folder for received files must be on this computer, not another one on the network."
     if sys.platform in ("darwin", "linux"):

@@ -74,6 +74,7 @@ if TYPE_CHECKING:
     from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.whois_info import WhoisInfo
     from simple_irc.settings.settings_store import ServerProfile, Settings
+    from simple_irc.ui.poll import Poll
 
 logger = logging.getLogger(__name__)
 
@@ -234,6 +235,11 @@ class Window(Protocol):
 
     @property
     def connections(self) -> Sequence[ServerConnection]: ...
+
+    @property
+    def poll(self) -> Poll | None:
+        """The votes being counted with /poll, if any (release 9.42.3)."""
+        ...
 
     def add_message(
         self,
@@ -451,6 +457,7 @@ class ServerConnection:
         self.created_asked: set[str] = set()  # its modes came: the 329 after them is said
         self.just_joined: set[str] = set()  # channels whose people are not counted yet (release 3.38)
         self.away_answered: set[str] = set()
+        self.usage_told: dict[str, float] = {}  # who typed !usage, and when (release 9.44.1)
         self.commands = ConnectionCommands(self)
 
     @property
@@ -934,7 +941,10 @@ class ServerConnection:
         """Send this server's lines for after connecting, in order (release 2.3). Only
         commands for the server, such as /msg, /mode and /join, are run: they come only
         from your settings, never from a server or another person."""
+        usual = self.pending_switch
+        joined: set[str] = set()  # the channels these lines join
         for line in command_lines(self.profile.connect_commands):
+            self.pending_switch = None
             name, _space, argument = line[1:].partition(" ")
             name = name.lower()
             if line.startswith("/") and name in CONNECT_ALLOWED:
@@ -945,6 +955,14 @@ class ServerConnection:
                     "such as /msg, /mode and /join, can be.",
                     speak=True,
                 )
+            if self.pending_switch:  # a /join, which puts its channel in front
+                joined.add(irc_lower(self.pending_switch))
+                if not self.profile.stay_in_front:
+                    usual = self.pending_switch
+        if joined and self.profile.stay_in_front and usual is None and self.channel is None:
+            # Nowhere to go back to, so the first of your own channels (release 9.42).
+            usual = next((name.lower() for name in self.rejoin if irc_lower(name) not in joined), None)
+        self.pending_switch = usual
 
     def regain_nick(self) -> None:
         """With REGAIN switched on and a password, and someone else has your nickname:

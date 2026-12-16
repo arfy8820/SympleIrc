@@ -27,6 +27,51 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.45
+
+- Your Claude usage, if you use Claude Code with the plain-usage mod, and its
+  setting "Save the figures for other programs" on:
+- Alt+Shift+F12 or /claudeusage says how much of your allowance is used.
+- /claudeusage send tells the channel, with your name, and the time and date
+  each allowance resets.
+- /claudeusage on lets people ask by typing !usage. Off until you choose it.
+- /claudeusage bob asks bob for theirs, and /claudeusage ask asks the channel.
+  They need the plain-usage mod too, and this version with /claudeusage on.
+- The mod is at https://github.com/liseo21/plain-usage
+
+## NEW IN 9.44
+
+- Security fixes for link titles, restoring backups, script sounds, the folder
+  for received files, /wifi and now playing. After restoring a backup, type a
+  server's password again if its port, proxy or certificate choice was different.
+- A certificate file must now be on this computer, not another one.
+- Fixed: /poll stopped counting after /connect, /theirtime South Korea saved a
+  person called South, and a hidden message's link title was still said.
+
+## NEW IN 9.43
+
+- Count votes in a channel: /poll tea, coffee starts counting, and Control+S or
+  /poll says the score. /poll send sends it, and /poll stop ends the poll.
+- Birthdays: /birthday bob 3 march saves one, and you hear it on the day.
+  Control+Shift+Enter or /birthday says them all, the next one first.
+- What time it is for someone: /theirtime bob London saves where bob is, and
+  /theirtime bob says the time there. Alt+Shift+0 says it for whoever sent the
+  message you are on.
+
+## NEW IN 9.42
+
+- If a server's commands to send after connecting join a channel, you can now
+  stay in your usual channel. Tick "Stay in my usual channel when these
+  commands join another" in the server's window (Alt+J). It is off at first.
+- Control+C in the message list copies the line you are on, messages from the
+  server too. It is also in the list's Applications key menu, and /copyline.
+- The server's window asks before saving if two of its commands to send after
+  connecting are on one line, as the second would not be sent.
+- /pcuptime says only how long the computer has been on. /pc still says that
+  with its memory and free space.
+- If you chose to hear about development versions, they are now looked for in a
+  new place, as the old one could not work. They are still off at first.
+
 ## NEW IN 9.41
 
 - Enter works in the people list on Windows: it puts the name in the typing

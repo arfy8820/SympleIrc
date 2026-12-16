@@ -11,7 +11,7 @@ from collections import deque
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from simple_irc.network import account_registration, link_titles
+from simple_irc.network import account_registration, claude_usage, link_titles
 from simple_irc.network.bouncer import NETWORKS_BATCH, PLAYBACK_BATCHES, is_znc_marker, is_znc_module
 from simple_irc.network.channel_rename import rename_channel
 from simple_irc.network.channel_settings import LISTS
@@ -780,6 +780,8 @@ class EventHandler:
                 nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
             )
         conn.noise.renamed(nick, new_nick)
+        if (poll := conn.frame.poll) is not None:  # release 9.42.3
+            poll.renamed(conn, nick, new_nick)
         if not self.is_me(nick):
             conn.saw(nick, f"changed nickname to {new_nick}")  # /seen (release 3.46)
             conn.saw(new_nick, f"changed nickname from {nick}")
@@ -951,6 +953,9 @@ class EventHandler:
         )
         if place and not hidden and not conn.replaying and not self.is_me(nick):
             self.say_person_note(nick)
+        poll = conn.frame.poll
+        if channel and poll is not None and not conn.replaying and not self.is_me(nick):
+            poll.heard(conn, target, nick, text)  # /poll (release 9.42.3)
         if waited:  # release 3.92
             conn.waiting_for.discard(irc_lower(nick))
             where = f"in {place}" if channel else "privately"
@@ -963,7 +968,10 @@ class EventHandler:
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
-        if conn.frame.settings.link_titles and not hushed:
+        asked = claude_usage.is_question(text) and not is_action and not self.is_me(nick)
+        if asked and conn.frame.settings.claude_usage:
+            claude_usage.answer(conn, nick)  # release 9.44.1
+        if conn.frame.settings.link_titles and not hushed and not hidden:
             urls = find_links(text)
             if urls:
                 link_titles.say_title(conn, urls[0], place)  # release 3.42

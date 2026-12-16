@@ -76,7 +76,7 @@ class ProtocolTests(unittest.TestCase):
     def test_main_window_is_a_window(self):
         from simple_irc.ui.main_window import MainFrame
 
-        self.assert_matches(Window, MainFrame, set_in_init=("settings",))
+        self.assert_matches(Window, MainFrame, set_in_init=("settings", "poll"))
 
     def test_wx_timer_is_a_timer_handle(self):
         import wx

@@ -9,6 +9,7 @@ SimpleIRC.exe keeps everything in a SimpleIRC-data folder beside it instead,
 for running from a USB stick. Only the built program looks for it, and the
 installer never makes one."""
 
+import ctypes
 import os
 import sys
 from pathlib import Path
@@ -55,6 +56,25 @@ def linux_config_folder() -> Path:
     set to a full path, otherwise the .config folder in your home folder."""
     base = os.environ.get("XDG_CONFIG_HOME", "")
     return Path(base) if base and Path(base).is_absolute() else Path.home() / ".config"
+
+
+def on_another_computer(text: str) -> bool:
+    """Whether a path is a folder or file on another computer, such as \\\\pc\\share. Even
+    looking at one makes Windows offer that computer your sign-in. Windows takes either
+    slash, in any mix, so both count (release 9.43.1)."""
+    return text.strip().replace("/", "\\").startswith("\\\\")
+
+
+def windows_tool(*parts: str) -> str:
+    """The whole path of one of Windows' own programs, such as netsh.exe, in its system
+    folder (release 9.43.1). By its name alone, Windows would first run a program of that
+    name left beside SimpleIRC.exe."""
+    folder = "C:\\Windows\\System32"
+    if sys.platform == "win32":
+        buffer = ctypes.create_unicode_buffer(260)
+        if 0 < ctypes.windll.kernel32.GetSystemDirectoryW(buffer, len(buffer)) < len(buffer):
+            folder = buffer.value
+    return "\\".join((folder, *parts))
 
 
 def write_safely(path: Path, text: str) -> None:

@@ -339,6 +339,9 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+Y, or /answerthis, puts "bob: " in the typing box for whoever
   sent it, so you can answer. It is sent where you are typing.
 - Alt+Shift+E, or /copythis, copies it.
+  To copy any line at all, such as a message from the server, go to it in the
+  message list (Alt+M) and press Control+C, or use Copy this line in the
+  list's Applications key menu. /copyline does the same.
 - Control+F9, or /usethis, puts its words in the typing box, without who
   said them, to send on or change. What you had typed is kept: Up brings
   it back.
@@ -690,6 +693,9 @@ says the words, and /slap words off goes back to the trout.
 of its memory is used, and how much space is free on the system drive: "On for 3 days and 4 hours, since it last started. Memory 62 percent
 used, of 16 GB. Drive C has 120 GB free, of 476 GB."
 
+/pcuptime says only how long it has been on: "The computer has been on for
+3 days and 4 hours."
+
 /flip tosses a coin and says heads or tails, just to you. /flip send sends
 it to the channel, as /roll send does: "flipped a coin: heads".
 
@@ -719,6 +725,75 @@ is left and how many rounds are done, and /pomodoro stop ends it.
 "Hold" and "Breathe out", 4 seconds each, and "Done. Well breathed." at
 the end. /breathe 3 goes on for three minutes (up to 10), and /breathe stop
 ends it early.
+
+### WHAT TIME IT IS FOR SOMEONE
+
+/theirtime bob London saves where bob is. After that, /theirtime bob says
+"For bob in London it is 9:40 PM, Tuesday, 11 hours behind you." Alt+Shift+0,
+or /theirtime this, says it for whoever sent the message you are on.
+
+If a place is not known, use the nearest big city, or hours from UTC, such as
+/theirtime bob +5:30. Cities follow summer time by themselves; hours from UTC
+do not. /theirtime on its own says everyone's on the server you are on, and
+/theirtime bob off forgets bob's. /theirtime Paris says the time in a city.
+
+It is worked out on your computer: bob is not asked, and need not be online.
+/time is different: it asks the person's own program.
+
+### BIRTHDAYS
+
+/birthday bob 3 march saves bob's birthday; march 3 and 3/3 (day first) work
+too. A name can be several words, such as Aunt Mary, and need not be anyone
+on IRC. Control+Shift+Enter, or /birthday on its own, says them all, the next
+one first. /birthday bob says one, and /birthday bob off forgets it.
+
+On the day, you hear "Today is bob's birthday." each time the program starts,
+or just after midnight if it is running. In your quiet hours it waits until
+they are over. Nothing is sent to anyone.
+
+### COUNTING VOTES
+
+/poll tea, coffee counts votes in the channel you are in: from 2 to 9
+choices, with commas between. Nothing is sent, so ask your question yourself.
+
+A message is a vote when it names just one of the choices, or is only its
+number, such as 2 for coffee. "Not tea" names tea, so it counts as a vote for
+it. Each person has one vote: if they change their mind, the newest counts.
+Your own messages are not counted.
+
+Control+S, or /poll, says the score: "Votes in #test: tea 3, coffee 1. 4
+votes." /poll send sends the score to the channel, and /poll stop says it and
+ends the poll. There is one poll at a time, and closing the program ends it.
+
+### YOUR CLAUDE USAGE, FOR PEOPLE WHO ASK
+
+If you use Claude Code with the plain-usage mod, people can ask how much of your
+Claude allowance you have used. Off at first. To turn it on:
+
+1. In the plain-usage mod's settings, turn on "Save the figures for other
+   programs", then let Claude answer once.
+2. In Simple IRC, type /claudeusage on, or tick "Tell people who type !usage
+   how much of my Claude allowance is used" on the Privacy tab (Alt+U there).
+
+Then anyone who types !usage in a channel you are in, or to you privately, is
+told, in a notice only they see: "Claude usage: 38 percent of this week's
+allowance used, resets in 1 day and 3 hours." You see quietly who asked. Each
+person gets one answer a minute at most, and people you ignore get none.
+
+Alt+Shift+F12, or /claudeusage, says it to you. /claudeusage off stops
+answering. /claudeusage send tells the channel you are in: "Claude: apple has used
+75 percent of the five-hour allowance, which resets at 3 PM on Wednesday
+16 December, UTC+11", and the same for the week. That is your own time, so
+people there can tell roughly where you live; answers to !usage do not say it.
+
+Figures more than 10 minutes old are said with their age. Only these percentages and times are ever sent.
+
+You can ask other people too. /claudeusage bob asks bob privately, and
+/claudeusage ask, or typing !usage, asks everyone in the channel. Answers are
+spoken: "Notice from bob: Claude usage: 12 percent of this week's allowance
+used." Only people who use Claude Code with the plain-usage mod, and Simple IRC
+9.44.1 or newer with /claudeusage on, can answer. Nobody else's program does, so
+no answer may just mean bob has not set it up.
 
 ### COUNTDOWN, MOON AND MORSE
 
@@ -1110,6 +1185,8 @@ Windows' own contrast themes work too, without this.
     Control+F5              the questions to you not answered yet (/unanswered)
     Shift+F1                who spoke since the message you are on (/talkers)
     Shift+F12               your note for whoever sent it (/notethis)
+    Alt+Shift+0             what time it is for them (/theirtime this)
+    Alt+Shift+F12           your Claude usage (/claudeusage)
     Alt+Shift+F7, F8        back or on to where someone else starts talking
                             (/speakerback, /speakernext)
     Alt+Shift+H             where you are reading (/position)
@@ -1117,6 +1194,7 @@ Windows' own contrast themes work too, without this.
                             (/mark, /gomark)
     Alt+Shift+Y             answer whoever sent it (/answerthis)
     Alt+Shift+E             copy it (/copythis)
+    Control+C               in the message list, copy the line you are on (/copyline)
     Control+F9              put its words in the typing box (/usethis)
     Alt+F9                  join the channel it names (/jointhis)
     Shift+F9                their name where you are typing (/namethis)
@@ -1657,7 +1735,9 @@ restoring.
 "Restore settings from a backup..." (Alt+R there), or /restore, asks which
 backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
-the password saved now. /backup and /restore can be given a file; one
+the password saved now, if its address, port, proxy, certificate choice and
+account are the same in the backup. For any other, type the password again.
+/backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
 To run the program from a USB stick, unpack the zip there and put an empty
@@ -1854,7 +1934,14 @@ sign in. It can also have:
   /msg ChanServ invite #private. They are sent in order once you are signed
   in, before your channels are joined. Only commands for the server, such as
   /msg, /mode and /join, are sent; nothing a server or another person sends
-  is ever run.
+  is ever run. Some bots, such as IdleRPG's, only take messages from people
+  in their channel: put /join and the channel on the line above the login.
+  If two commands are on one line, the program asks before saving; No takes
+  you to the second one, where Enter puts it on its own line.
+- Stay in my usual channel when these commands join another (Alt+J), off at
+  first. A /join among those commands puts its channel in front. Ticked, you
+  start in the channel you were in before, or the first one in your channels
+  box, and the other is joined behind it.
 - If someone has your nickname, ask NickServ to give it back (Alt+R), off at
   first: with a password saved, it asks NickServ (REGAIN) for your nickname,
   and says so. It only asks once the server has signed you in, so your
@@ -1910,6 +1997,7 @@ once you are signed in, /msg NickServ CERT ADD. From then on the certificate
 signs you in, and you can take the password out of the server's settings.
 Nothing needs installing. If the server already has a certificate,
 /makecertificate says so; /makecertificate new makes a new one in its place.
+The certificate file must be on this computer, not another one on the network.
 Keep the certificate file to yourself, as you would a password. Bots such as
 IdleRPG's do not know about certificates, so they still need their own login.
 

@@ -152,6 +152,7 @@ def media_at_once(script, then, *, mac_action="query", delta=0) -> None:
 
 now_playing.in_background = media_at_once
 update_check.fetch = lambda address: VERSION
+update_check.fetch_bytes = lambda address, limit: b"[]"  # no development versions
 countdown_moon_morse.Morse.play = staticmethod(lambda played, stopping: None)
 server_connection.SEND_GAP = 0.05  # the flood guard, kept short so the check is quick
 asked: list[tuple[str, str]] = []
@@ -470,6 +471,7 @@ TYPED = [
     "/volume",
     "/slap bob",
     "/pc",
+    "/pcuptime",
     "/flip",
     "/flip send",
     "/wifi",
@@ -530,6 +532,7 @@ TYPED = [
     "/gomark",
     "/answerthis",
     "/copythis",
+    "/copyline",
     "/openthis",
     "/linkthis",
     "/myquestion",
@@ -555,6 +558,20 @@ TYPED = [
     "/personnote",
     "/personnote here",
     "/personnote bob off",
+    "/theirtime bob London",
+    "/theirtime bob",
+    "/theirtime",
+    "/theirtime this",
+    "/theirtime bob off",
+    "/birthday bob 3 march",
+    "/birthday bob",
+    "/birthday",
+    "/birthday bob off",
+    "/poll tea, coffee",
+    "/poll",
+    "/poll stop",
+    "/claudeusage",
+    "/claudeusage bob",
     "/notethis",
     "/personvoice list",
     "/personvoice bob 1",

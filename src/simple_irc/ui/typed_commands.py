@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
-from simple_irc.network import certificate_maker, client_certificate, dcc
+from simple_irc.network import certificate_maker, claude_usage, client_certificate, dcc
 from simple_irc.network.connection_commands import CONNECTION_COMMANDS
 from simple_irc.network.multiline import LINE_BREAK
 from simple_irc.protocol.irc_protocol import irc_lower, split_text
@@ -59,6 +59,7 @@ from simple_irc.ui import (
     person_sounds,
     person_voice,
     phrases,
+    poll,
     quiet_hours,
     quietest,
     random_soundsoff,
@@ -71,6 +72,7 @@ from simple_irc.ui import (
     snooze_from_copy,
     sound_words,
     tell_support,
+    their_time,
     time_tools,
     todo_list,
     topic_count_stopwatch,
@@ -361,7 +363,8 @@ HELP = (
     "Slash battery says the battery level. Slash volume says the computer's volume; "
     "slash volume 40, up, down or mute changes it. "
     "Slash slap and a name slaps them with a large trout; slash slap words changes what it says. "
-    "Slash pc says how long the computer has been on, its memory and free space. "
+    "Slash pc says how long the computer has been on, its memory and free space; "
+    "slash pcuptime says only how long it has been on. "
     "Slash flip tosses a coin; slash flip send sends it. Slash wifi says your Wi-Fi network and signal. "
     "Slash days 25 dec says how many days until then. "
     "Slash pomodoro start times 25 minutes of work, then 5 of break; slash pomodoro stop ends it. "
@@ -400,6 +403,16 @@ HELP = (
     "Slash personnote bob and words keeps a note about bob, said the first time bob talks; "
     "Shift F12, or slash notethis, says the note for whoever sent the message you are on; "
     "slash notethis and words saves one. "
+    "Slash theirtime bob London saves where bob is; slash theirtime bob then says the time there, "
+    "and Alt Shift 0, or slash theirtime this, says it for whoever sent the message you are on. "
+    "Slash birthday bob 3 march saves a birthday, said on the day; "
+    "Control Shift Enter, or slash birthday, says them all. "
+    "Slash poll tea, coffee counts votes in the channel; Control S, or slash poll, says the score, "
+    "slash poll send sends it, and slash poll stop ends it. "
+    "Alt Shift F12, or slash claudeusage, says your Claude usage; slash claudeusage on lets people "
+    "ask for it by typing !usage, slash claudeusage off stops that, and slash claudeusage send "
+    "says it in the channel. Slash claudeusage bob asks bob for theirs, and slash claudeusage ask "
+    "asks everyone in the channel. "
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
@@ -440,6 +453,8 @@ HELP = (
     "Alt Shift J, or slash gomark, goes back to it. "
     "Alt Shift Y, or slash answerthis, answers whoever sent the message you are on. "
     "Alt Shift E, or slash copythis, copies it. "
+    "Control C in the message list, or slash copyline, copies the line you are on there, "
+    "messages from the server too. "
     "Alt Shift U, or slash openthis, opens its link. "
     "Alt Shift V, or slash aboutthis, tells you about whoever sent it. "
     "Alt Shift F9, or slash privatethis, talks privately with them. "
@@ -597,6 +612,10 @@ COMMANDS = (
     "hidewords",  # release 3.44
     "channelnote",  # release 3.45
     "personnote",  # release 4.93
+    "theirtime",  # release 9.42.1
+    "birthday",  # release 9.42.2
+    "poll",  # release 9.42.3
+    "claudeusage",  # release 9.44.1
     "notethis",
     "personvoice",  # release 4.94
     "answeredby",  # release 4.95
@@ -675,6 +694,7 @@ COMMANDS = (
     "volume",  # release 4.13
     "slap",  # release 4.14
     "pc",  # release 4.15
+    "pcuptime",  # release 9.41.2
     "flip",  # release 4.16
     "wifi",  # release 4.17
     "days",  # release 4.19
@@ -727,6 +747,7 @@ COMMANDS = (
     "gomark",
     "answerthis",  # release 4.32
     "copythis",  # release 4.33
+    "copyline",  # release 9.42
     "openthis",  # release 4.35
     "aboutthis",  # release 4.36
     "privatethis",  # release 4.55
@@ -1675,6 +1696,14 @@ class TypedCommands:
             channel_notes.command(frame, argument)
         elif command == "personnote":
             person_notes.command(frame, argument)
+        elif command == "theirtime":
+            their_time.command(frame, argument)
+        elif command == "birthday":
+            frame.birthdays.command(argument)
+        elif command == "poll":
+            poll.command(frame, argument)
+        elif command == "claudeusage":
+            claude_usage.command(frame, argument)
         elif command == "notethis":
             frame.review.note_this(argument)
         elif command == "personvoice":
@@ -1823,6 +1852,8 @@ class TypedCommands:
             slap.slap(frame, argument)
         elif command == "pc":
             pc_flip_wifi.pc(frame)
+        elif command == "pcuptime":
+            pc_flip_wifi.pc_uptime(frame)
         elif command == "flip":
             pc_flip_wifi.flip(frame, argument)
         elif command == "wifi":
@@ -1903,6 +1934,8 @@ class TypedCommands:
             frame.review.answer_this()
         elif command == "copythis":
             frame.review.copy_this()
+        elif command == "copyline":
+            frame.message_choice.copy_line()
         elif command == "openthis":
             word = argument.strip()
             if word and not word.isdigit():

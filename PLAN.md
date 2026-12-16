@@ -418,6 +418,66 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.42: stay in your usual channel, and copy any line
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Out first as development version 9.41.1, then in stable 9.42 on 16 December 2026, with 9.41.2 and 9.41.3 below. A choice in each server's window, off at first, so a /join among the commands sent after connecting no longer puts its channel in front. Also, Control+C in the message list, its menu, and /copyline copy the line you are on, whatever it is. The server's window also asks before saving two commands on one line.
+
+**Your checklist:** in the CHANGELOG, version 9.42.
+
+---
+
+## Version 9.41.2: how long the computer has been on
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. A development version, to go into stable 9.42: /pcuptime says only how long the computer has been on.
+
+**Your checklist:** in the CHANGELOG, version 9.41.2.
+
+---
+
+## Version 9.41.3: development versions in a new place
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. GitHub never lets a published release be replaced, so each development version is now its own pre-release with its own tag, and the program finds the newest in GitHub's list of releases.
+
+**Your checklist:** in the CHANGELOG, version 9.41.3.
+
+---
+
+## Version 9.43: their time, birthdays and votes
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Made as 9.42.1 to 9.42.3, and together the stable version 9.43. You chose them from a list of ideas. The fourth idea, someone's earlier nicknames, was left out: /nicks already says them.
+
+- 9.42.1: /theirtime (Alt+Shift+0 for the message you are on) says what time it is for someone.
+- 9.42.2: /birthday (Control+Shift+Enter) keeps birthdays, and says them on the day.
+- 9.42.3: /poll (Control+S for the score) counts votes in a channel.
+
+**Your checklist:** in the CHANGELOG, versions 9.42.1 to 9.42.3.
+
+---
+
+## Version 9.44: security fixes from a review
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Made as 9.43.1, and now the stable version 9.44: link titles can no longer freeze the program, a restored backup cannot send a password another way, folders on other computers are refused however they are written, and Windows' own programs are started by their whole path. An audit then added: certificate files on other computers are refused, /poll counts on after /connect, /theirtime knows South Korea and New Delhi as places, and hidden messages' link titles are not said.
+
+**Your checklist:** in the CHANGELOG, version 9.43.1.
+
+---
+
+## Version 9.44.1: your Claude usage, for people who ask
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.45. You asked for a way people can request your Claude usage: !usage is answered with a notice, off until you choose it, as the away reply is. /claudeusage (Alt+Shift+F12) says it to you. The figures come from a file the plain-usage mod saves.
+
+**Your checklist:** in the CHANGELOG, version 9.44.1.
+
+---
+
+## Version 9.44.2: asking other people for their Claude usage
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.45. /claudeusage bob asks one person privately, and /claudeusage ask asks the channel. /claudeusage send has your name, and when each allowance resets.
+
+**Your checklist:** in the CHANGELOG, version 9.44.2.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

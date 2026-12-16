@@ -28,7 +28,10 @@ Release 9.40: stable or development. Stable versions are the finished releases, 
 the only ones looked for at first. With "Look for development versions too" on the
 Privacy tab, DEVELOPMENT_ADDRESS is asked as well, and the newer of the two is the one
 you hear about, so a finished release is never missed. /update stable and /update
-development choose for one check only.
+development choose for one check only. Release 9.41.3: each development version is its
+own GitHub pre-release, as GitHub never lets a published one be replaced, so
+DEVELOPMENT_ADDRESS is GitHub's list of releases. Only the numbers in it are used:
+where to download from is always worked out here.
 
 Until UPDATE_ADDRESS is filled in, there is nothing to ask: the checkbox is not
 shown, and /update says so. Only an https address is ever asked, the answer may
@@ -39,6 +42,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import json
 import logging
 import os
 import re
@@ -46,7 +50,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import urllib.error
 import urllib.request
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -71,6 +74,7 @@ FIRST_LOOK = 60  # seconds after the program starts
 LOOK_EVERY = 60 * 60  # seconds between looks at whether a day has passed
 TIMEOUT = 15  # seconds to wait for the answer
 MAX_ANSWER = 200  # bytes
+MAX_RELEASES = 2 * 1024 * 1024  # bytes: the list of releases, with their notes
 MAX_SUMS = 4096  # bytes: the checksums file
 MAX_INSTALLER = 300 * 1024 * 1024  # bytes
 CAN_INSTALL = sys.platform in ("win32", "darwin")
@@ -96,6 +100,23 @@ def parse_version(text: str) -> tuple[int, ...] | None:
     if not VERSION_PATTERN.fullmatch(text):
         return None
     return tuple(int(part) for part in text.split("."))
+
+
+def newest_development(data: bytes) -> tuple[int, ...] | None:
+    """The newest pre-release in GitHub's list of releases, such as (9, 41, 3) for the tag
+    v9.41.3, or None if there is none. Raises ValueError if it is not such a list."""
+    releases = json.loads(data.decode("utf-8", errors="replace"))
+    if not isinstance(releases, list):
+        raise ValueError("the answer is not a list of releases")
+    newest = None
+    for release in releases:
+        if not isinstance(release, dict) or release.get("prerelease") is not True or release.get("draft"):
+            continue
+        tag = str(release.get("tag_name", ""))
+        version = parse_version(tag[1:]) if tag.startswith("v") else None
+        if version is not None and (newest is None or is_newer(version, newest)):
+            newest = version
+    return newest
 
 
 def is_newer(latest: tuple[int, ...], current: tuple[int, ...]) -> bool:
@@ -222,7 +243,7 @@ def describe_new(latest: str, development: bool = False) -> str:
     if development:
         return (
             f"Development version {latest} of Simple IRC Client is out; you have {app_info.VERSION}. "
-            f"It is less tested than a stable version. It is at {app_info.DEVELOPMENT_PAGE}."
+            f"It is less tested than a stable version. It is at {app_info.DEVELOPMENT_PAGE}{latest}."
         )
     page = f" It is at {app_info.UPDATE_PAGE}." if app_info.UPDATE_PAGE else ""
     return f"Version {latest} of Simple IRC Client is out; you have {app_info.VERSION}.{page}"
@@ -291,13 +312,13 @@ class UpdateCheck:
         stable check."""
         problem = NO_DEVELOPMENT
         try:
-            found = parse_version(self.fetch(address))
+            found = newest_development(self.fetch_bytes(address, MAX_RELEASES))
             if found is not None:
                 return found
-            problem = "Could not check for a development version: no version number."
+        except json.JSONDecodeError:
+            problem = "Could not check for a development version: the answer made no sense."
         except (OSError, ValueError) as error:
-            if not (isinstance(error, urllib.error.HTTPError) and error.code == 404):
-                problem = f"Could not check for a development version: {error}."
+            problem = f"Could not check for a development version: {error}."
         log.info("%s", problem)
         if by_hand:
             self.frame.add_message(problem, speak=True)
@@ -328,8 +349,10 @@ class UpdateCheck:
             if development_address:
                 found = self.find_development(development_address, by_hand)
                 if found is not None and is_newer(found, latest):
-                    latest, address, development = found, development_address, True
+                    latest, development = found, True
             number = ".".join(str(part) for part in latest)
+            if development:
+                address = f"{app_info.DEVELOPMENT_FILES}{number}/latest-version.txt"
             current = parse_version(app_info.VERSION) or ()
             if is_newer(latest, current):
                 if by_hand or number != told:
