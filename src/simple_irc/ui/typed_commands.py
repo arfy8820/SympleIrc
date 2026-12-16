@@ -96,6 +96,7 @@ NO_SERVER = "No server is set up. Press Control+comma to add one."
 ADDRESSED = re.compile(r"([^\s:,]+)[:,]\s")  # "bob: hi" or "bob, hi" (release 4.47)
 # Commands rarely the first word of a chat message, so "msg bob hi" counts as a forgotten
 # slash; other commands only alone, or before a channel name (release 4.49).
+SPACED_USAGE = ("claude", "usage")  # /claude usage send, with a space (release 9.46.1)
 LIKELY_COMMANDS = frozenset({"msg", "nick", "query", "whois", "notice"})
 BIG_CHANNEL = 500  # more people than this, and you can choose to be asked before sending (4.71)
 
@@ -352,7 +353,9 @@ HELP = (
     "Slash nowplaying words and your own words changes what slash nowplaying says. "
     "Alt Shift K, or slash media pause, plays or pauses your player; "
     "Alt Shift Page Down, or slash media next, skips; Alt Shift Page Up, or slash media back, goes back. "
-    "Slash media shuffle and slash media repeat change those. Slash songs says the last songs heard. "
+    "Slash media shuffle and slash media repeat change those. "
+    "Slash media shuffle on or off sets shuffle, and slash media shuffle status says how it is set. "
+    "Slash songs says the last songs heard. "
     "Slash until 17:00 says how long until then. "
     "Slash media where says how far through the song; "
     "slash media forward 30s and slash media rewind 30s jump. "
@@ -414,6 +417,7 @@ HELP = (
     "says it in the channel. Slash claudeusage bob asks bob for theirs, and slash claudeusage ask "
     "asks everyone in the channel. Slash claudeusage link says in the channel where to get the "
     "plain usage mod, and slash claudeusage link on tells people who type !plainusage. "
+    "You can also put a space between claude and usage. "
     "Slash lastgo bob goes to where bob last spoke, with your reading place on it. "
     "Control Shift 1 and 2, or slash betweenback and slash betweennext, follow two people's conversation. "
     "Control Shift 3, or slash linkthis, puts the link in the message you are on in the typing box. "
@@ -1540,6 +1544,9 @@ class TypedCommands:
         pieces = text[1:].split(" ", 1)
         command = pieces[0].lower()
         argument = pieces[1].strip() if len(pieces) > 1 else ""
+        first, _, rest = argument.partition(" ")
+        if (command, first.lower()) == SPACED_USAGE and not self.is_command(command):
+            command, argument = "claudeusage", rest.strip()  # unless a script has its own /claude
 
         if command == "settings":
             frame.open_settings()

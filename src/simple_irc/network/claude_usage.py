@@ -9,6 +9,8 @@
   /claudeusage link      says where to get plain-usage, in the channel you are in (release 9.45.1)
   /claudeusage link on   tells anyone who types !plainusage the same, in a notice; link off stops
 
+/claude usage, with a space, is the same command (release 9.46.1).
+
 The figures come from plain-usage, a mod for Claude Code. With its setting "Save the
 figures for other programs" on, it keeps them in the file .plain-usage.json in your user
 folder. Nothing is asked of Claude, and no sign-in of yours is used.

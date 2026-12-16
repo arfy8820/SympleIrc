@@ -488,6 +488,9 @@ class ShuffleRepeatTests(WindowTestCase):
         answer = now_playing.toggle_answer
         self.assertEqual(answer("SH\tSpotify.exe\tTrue\r\n"), "Shuffle is on in Spotify.")
         self.assertEqual(answer("SH\tSpotify.exe\tFalse\r\n"), "Shuffle is off in Spotify.")
+        self.assertEqual(
+            answer("SX\tSpotify.exe\tFalse\r\n"), "Shuffle did not change: it is still off in Spotify."
+        )
         self.assertEqual(answer("RP\tSpotify.exe\tList\r\n"), "Repeat is on, for all in Spotify.")
         self.assertEqual(answer("RP\tSpotify.exe\tTrack\r\n"), "Repeat is on, for this song in Spotify.")
         self.assertEqual(answer("RP\tSpotify.exe\tNone\r\n"), "Repeat is off in Spotify.")
@@ -515,6 +518,35 @@ class ShuffleRepeatTests(WindowTestCase):
         self.assertNotIn("{MT}", scripts[0])
         self.frame.commands.handle("/media louder")
         self.assertIn("/media shuffle and /media repeat", self.speaker.spoken[-1])
+
+    def test_on_off_and_status(self):
+        """Release 9.46.1: asked for by name, said once, and put in the message list."""
+        asked = []
+
+        def fake(script, then, **mac):
+            asked.append((script, mac.get("mac_action")))
+            then("SH\tSpotify.exe\tTrue\r\n", "")
+
+        for platform in ("win32", "darwin"):
+            for word in ("on", "off", "status", ""):
+                with (
+                    self.subTest(platform=platform, word=word),
+                    mock.patch("simple_irc.ui.now_playing.sys.platform", platform),
+                    mock.patch("simple_irc.ui.now_playing.in_background", fake),
+                    mock.patch.object(self.frame, "add_message") as shown,
+                ):
+                    before = len(self.speaker.spoken)
+                    self.frame.commands.handle(f"/media shuffle {word}")
+                    shown.assert_called_once_with("Shuffle is on in Spotify.")
+                    self.assertEqual(self.speaker.spoken[before:], ["Shuffle is on in Spotify."])
+                    script, action = asked[-1]
+                    self.assertIn(f"switch ('{word}')", script)
+                    if platform == "darwin":
+                        self.assertEqual(action, f"shuffle {word}".strip())
+        count = len(asked)
+        self.frame.commands.handle("/media shuffle maybe")
+        self.frame.commands.handle("/media repeat on")
+        self.assertEqual(len(asked), count)
 
 
 class TimelineTests(WindowTestCase):

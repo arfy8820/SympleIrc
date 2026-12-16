@@ -486,6 +486,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.46.1: /claude usage with a space, and shuffle on, off or status
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. /claude usage send, typed with a space, now does the same as /claudeusage send. /media shuffle on, off and status set shuffle or say how it is set, read back from the player and put in the message list.
+
+**Your checklist:** in the CHANGELOG, version 9.46.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

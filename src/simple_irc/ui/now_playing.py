@@ -19,6 +19,10 @@ state in its accessible status bar. Only /nowplaying without "me" shares playbac
   /media shuffle, /media repeat
                        shuffle on or off; repeat off, all, or this song, in
                        turn (release 4.4)
+  /media shuffle on, off, status
+                       sets shuffle, or only says how it is set (release 9.46.1).
+                       Shuffle is read back from the player before it is said,
+                       and the answer is put in the message list too
   /media where         how far through the song or video: "1:23 of 3:45"
                        (release 4.6; Alt+Shift+I since 4.9)
   /media sleep 30m     pauses the player after 30 minutes; /media sleep says how
@@ -196,7 +200,8 @@ Tell $s
 """
 )
 # /media shuffle and repeat: SH or RP, the player and how it is set now; U if the
-# player cannot do it. Repeat goes off, all (List), this song (Track), off again.
+# player cannot do it; SX if shuffle did not change. {WANT} is on, off, status, or
+# nothing for the other way round. Repeat goes off, all (List), this song (Track), off again.
 TOGGLE_SCRIPT = (
     HEAD
     + r"""
@@ -207,9 +212,17 @@ $info = $s.GetPlaybackInfo()
 if ('{WHAT}' -eq 'shuffle') {
   $now = $info.IsShuffleActive
   if ($null -eq $now) { "U`t" + $app; exit }
-  $ok = Wait-Op ($s.TryChangeShuffleActiveAsync(-not $now)) ([bool])
-  if (-not $ok) { "F`t" + $app; exit }
-  "SH`t" + $app + "`t" + (-not $now)
+  $to = switch ('{WANT}') { 'on' { $true } 'off' { $false } 'status' { $now } default { -not $now } }
+  if ($to -ne $now) {
+    $ok = Wait-Op ($s.TryChangeShuffleActiveAsync($to)) ([bool])
+    if (-not $ok) { "F`t" + $app; exit }
+    for ($i = 0; $i -lt 20 -and $now -ne $to; $i++) {
+      Start-Sleep -Milliseconds 100
+      $now = $s.GetPlaybackInfo().IsShuffleActive
+    }
+    if ($null -eq $now) { "U`t" + $app; exit }
+  }
+  $(if ($now -eq $to) { "SH`t" } else { "SX`t" }) + $app + "`t" + $now
 } else {
   $now = $info.AutoRepeatMode
   if ($null -eq $now) { "U`t" + $app; exit }
@@ -576,8 +589,10 @@ def media_answer(output: str) -> str:
 def toggle_answer(output: str) -> str:
     """What you hear after /media shuffle or repeat (release 4.4)."""
     parts = output.strip().split("\t")
-    if parts[0] in ("SH", "RP") and len(parts) >= 3:
+    if parts[0] in ("SH", "SX", "RP") and len(parts) >= 3:
         app = app_name(parts[1])
+        if parts[0] == "SX":
+            return f"Shuffle did not change: it is still {'on' if parts[2] == 'True' else 'off'} in {app}."
         if parts[0] == "SH":
             return f"Shuffle is {'on' if parts[2] == 'True' else 'off'} in {app}."
         return f"{REPEAT_SAID.get(parts[2], 'Repeat changed')} in {app}."
@@ -629,12 +644,16 @@ def media(frame: MainFrame, argument: str) -> None:
     if word == "sleep":
         sleep_timer(frame, rest)
         return
+    shuffle_to = rest if word == "shuffle" and rest in ("on", "off", "status") else ""
+    if shuffle_to:
+        rest = ""
     wanted = MEDIA.get(word) if not rest else None
     timeline = word in ("where", "forward", "rewind")
     if wanted is None and not timeline and (word not in ("shuffle", "repeat") or rest):
         say(
             "Usage: /media pause plays or pauses, /media next skips, /media back goes back, "
-            "/media shuffle and /media repeat change those, /media where says how far through, "
+            "/media shuffle and /media repeat change those, /media shuffle on, off or status sets shuffle "
+            "or says how it is set, /media where says how far through, "
             "/media forward 30s or /media rewind 30s jumps, and /media sleep 30m pauses after 30 minutes."
         )
         return
@@ -656,7 +675,7 @@ def media(frame: MainFrame, argument: str) -> None:
         script = TIMELINE_SCRIPT.replace("{DELTA}", str(delta))
         answer = timeline_answer
     elif wanted is None:
-        script = TOGGLE_SCRIPT.replace("{WHAT}", word)
+        script = TOGGLE_SCRIPT.replace("{WHAT}", word).replace("{WANT}", shuffle_to)
         answer = toggle_answer
     else:
         method, wait = wanted
@@ -669,10 +688,13 @@ def media(frame: MainFrame, argument: str) -> None:
             return
         found = parse(output)
         remember(frame, found[0] if found else None)
-        say(answer(output))
+        said = answer(output)
+        if word == "shuffle":
+            frame.add_message(said)  # in the message list too (release 9.46.1)
+        say(said)
 
     if sys.platform == "darwin":
-        in_background(script, then, mac_action=word, delta=delta)
+        in_background(script, then, mac_action=f"{word} {shuffle_to}".strip(), delta=delta)
     else:
         in_background(script, then)
 

@@ -465,6 +465,7 @@ TYPED = [
     "/todo check the release",
     "/todo",
     "/todo done 1",
+    "/media shuffle status",
     "/media sleep",
     "/convert 5 km to miles",
     "/battery",

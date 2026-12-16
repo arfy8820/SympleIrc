@@ -32,12 +32,17 @@ function run(args) {
         case "next": player.nextTrack(); break;
         case "back": player.previousTrack(); break;
         case "shuffle":
-            if (name === "Music") {
-                player.shuffleEnabled = !player.shuffleEnabled();
-                return row("SH", name, player.shuffleEnabled() ? "True" : "False");
-            }
-            player.shuffling = !player.shuffling();
-            return row("SH", name, player.shuffling() ? "True" : "False");
+        case "shuffle on":
+        case "shuffle off":
+        case "shuffle status": {
+            const setting = name === "Music" ? "shuffleEnabled" : "shuffling";
+            const now = player[setting]();
+            const wanted = { "shuffle on": true, "shuffle off": false, "shuffle status": now };
+            const to = action in wanted ? wanted[action] : !now;
+            if (to !== now) player[setting] = to;
+            const after = player[setting]();
+            return row(after === to ? "SH" : "SX", name, after ? "True" : "False");
+        }
         case "repeat":
             if (name === "Music") {
                 const modes = ["off", "all", "one"];

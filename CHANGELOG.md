@@ -913,6 +913,26 @@ The stable version, made on 16 December 2026. It has version 9.45.1 above, with 
 
 - Status: you confirmed everything in it, as version 9.45.1, with NVDA on 16 December 2026.
 
+### Version 9.46.1: /claude usage with a space, and shuffle on, off or status
+
+A test version. You typed /claude usage send, with a space between the words, and it was an unknown command.
+
+- **/claude usage** now works with a space, and so does everything after it, such as /claude usage send. /claudeusage as one word still works.
+- If a script of yours has its own /claude command, that is run instead, as before.
+- **/media shuffle on** and **/media shuffle off** set shuffle, and **/media shuffle status** says how it is set without changing it. All are in the actions list (Control+K). /media shuffle still switches it the other way.
+- What you hear about shuffle is now read back from the player after the change, instead of what was asked for, and is put in the message list too. If it did not change, you hear so.
+
+**Your checklist**
+
+- [x] In a channel, /claude usage send: your usage is said there.
+- [x] /claude usage: you hear your own usage.
+- [x] /claudeusage send, as one word, still works.
+- [x] With Spotify open, /media shuffle on: you hear that shuffle is on, and it is the newest line in the message list.
+- [x] /media shuffle status: you hear on again, and nothing changes.
+- [x] /media shuffle off: you hear that shuffle is off, and it is in the message list.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.46, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -923,7 +943,7 @@ The stable version, made on 16 December 2026. It has version 9.45.1 above, with 
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.46 you have, braille included.
 
-## Quick reference for version 9.46
+## Quick reference for version 9.46.1
 
 ### Keys
 
@@ -1052,7 +1072,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on
 - /birthday [name] [date or off]: birthdays, said on the day
 - /poll [choices with commas, send or stop]: count votes in the channel
-- /claudeusage [on, off, send, ask, link, link on, link off or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs
+- /claudeusage [on, off, send, ask, link, link on, link off or a name]: your Claude usage, whether people can ask with !usage, and asking for theirs; /claude usage, with a space, is the same
 - /copyline: copy the line you are on in the message list (Control+C there).
 - /savemessage: save the message you are on. /saved: your saved messages
 - /profile name: someone's profile. /myprofile [key words]: say, set or clear yours (pronouns, status, name, homepage)
