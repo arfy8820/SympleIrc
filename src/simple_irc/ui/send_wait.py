@@ -78,7 +78,7 @@ class SendWait:
             say(f"Messages wait {frame.settings.send_wait} seconds before they are sent.{on}")
             return
         word = words[0].lower().removesuffix("s")
-        if not word.isdigit() or not MIN_SEND_WAIT <= int(word) <= MAX_SEND_WAIT:
+        if not word.isdecimal() or not MIN_SEND_WAIT <= int(word) <= MAX_SEND_WAIT:
             say(
                 f"Usage: /sendwait and a number of seconds from {MIN_SEND_WAIT} to {MAX_SEND_WAIT}, "
                 "such as /sendwait 5."

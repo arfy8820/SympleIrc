@@ -46,7 +46,7 @@ class Peek:
         frame = self.frame
         say = frame.review.speak_now
         words = argument.split()
-        if not words or len(words) > 2 or (len(words) == 2 and not words[1].isdigit()):
+        if not words or len(words) > 2 or (len(words) == 2 and not words[1].isdecimal()):
             say(USAGE)
             return
         count = min(KEPT, max(1, int(words[1]))) if len(words) == 2 else SAID

@@ -50,7 +50,7 @@ def filled_in(frame: MainFrame, text: str) -> str:
 
 def find(phrases: tuple[tuple[str, str], ...], word: str) -> int | None:
     """The index of the phrase with this number or name, or None."""
-    if word.isdigit():
+    if word.isdecimal():
         index = int(word) - 1
         return index if 0 <= index < len(phrases) else None
     return next((i for i, (name, _) in enumerate(phrases) if name and name.lower() == word.lower()), None)

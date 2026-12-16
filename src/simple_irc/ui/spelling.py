@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Protocol
 import wx
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, read_patiently, write_safely
 from simple_irc.ui.windows_spelling import Misspelt, WindowsSpelling
 
 if TYPE_CHECKING:
@@ -57,7 +57,7 @@ def words_file() -> Path:
 def load_words(path: Path | None = None) -> set[str]:
     """Your own words, in lower case. A missing or unreadable file is no words."""
     try:
-        text = (path or words_file()).read_text(encoding="utf-8", errors="replace")
+        text = read_patiently(path or words_file(), errors="replace")
     except OSError:
         return set()
     words = (line.strip().lower() for line in text.splitlines())

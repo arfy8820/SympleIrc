@@ -494,6 +494,9 @@ class ShuffleRepeatTests(WindowTestCase):
         self.assertEqual(answer("RP\tSpotify.exe\tList\r\n"), "Repeat is on, for all in Spotify.")
         self.assertEqual(answer("RP\tSpotify.exe\tTrack\r\n"), "Repeat is on, for this song in Spotify.")
         self.assertEqual(answer("RP\tSpotify.exe\tNone\r\n"), "Repeat is off in Spotify.")
+        self.assertEqual(
+            answer("RX\tSpotify.exe\tNone\r\n"), "Repeat did not change as asked: repeat is off in Spotify."
+        )
         self.assertEqual(answer("U\tChrome\r\n"), "Chrome cannot do that, or not from here.")
         self.assertEqual(answer("F\tSpotify.exe\r\n"), "Spotify did not do that.")
         self.assertIn("No player is open", answer("NONE\r\n"))

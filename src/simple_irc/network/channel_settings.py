@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from simple_irc.network.channel_members import chanmode_groups
-from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.protocol.irc_protocol import irc_lower, server_number
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -77,7 +77,7 @@ def read_modes(state: ChannelState, modes: str, parameters: list[str], takes_val
             state.key = remaining.pop(0) if remaining else "*"
         elif letter == "l":
             value = remaining.pop(0) if remaining else ""
-            state.limit = int(value) if value.isdigit() else 0
+            state.limit = server_number(value) or 0
         elif letter in takes_value and remaining:
             remaining.pop(0)  # a mode this window does not show, and its value
 

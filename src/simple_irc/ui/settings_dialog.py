@@ -31,7 +31,14 @@ import wx
 from simple_irc import app_info
 from simple_irc.protocol.irc_protocol import irc_lower, nick_problem
 from simple_irc.settings import say_as
-from simple_irc.settings.dcc_choices import address_problem, clean_ports, folder_problem, ports_problem
+from simple_irc.settings.dcc_choices import (
+    address_problem,
+    clean_address,
+    clean_folder,
+    clean_ports,
+    folder_problem,
+    ports_problem,
+)
 from simple_irc.settings.settings_store import (
     AWAY_SAID,
     BACK_SAID,
@@ -1305,7 +1312,10 @@ class SettingsDialog(wx.Dialog):
         self.folder_box.SetFocus()
 
     def problem(self) -> tuple[str, wx.TextCtrl | None]:
-        """What is wrong with what was typed, and the box it is in; ("", None) if nothing."""
+        """What is wrong with what was typed, and the box it is in; ("", None) if nothing.
+        With DCC off its boxes cannot be reached, so anything wrong there is just not kept."""
+        if not self.dcc_box.GetValue():
+            return "", None
         for text, check in (
             (self.folder_box, folder_problem),
             (self.ports_box, ports_problem),
@@ -1616,9 +1626,9 @@ class SettingsDialog(wx.Dialog):
             claude_usage=self.claude_usage_box.GetValue(),
             plain_usage_link=self.plain_link_box.GetValue(),
             dcc=self.dcc_box.GetValue(),
-            dcc_folder=self.folder_box.GetValue().strip(),
-            dcc_ports=clean_ports(self.ports_box.GetValue()) or self.ports_box.GetValue().strip(),
-            dcc_address=self.address_box.GetValue().strip(),
+            dcc_folder=clean_folder(self.folder_box.GetValue()),
+            dcc_ports=clean_ports(self.ports_box.GetValue()),
+            dcc_address=clean_address(self.address_box.GetValue()),
             mention_words=clean_mention_words(self.words_box.GetValue()),
             say_as=say_as.clean(self.say_as_box.GetValue()),
             show_times=self.times_box.GetValue(),

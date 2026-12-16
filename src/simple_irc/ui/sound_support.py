@@ -226,7 +226,7 @@ class SoundChoices:
             new = min(MAX_VOLUME, current + VOLUME_STEP)
         elif word in ("down", "quieter"):
             new = max(MIN_VOLUME, current - VOLUME_STEP)
-        elif word.isdigit() and MIN_VOLUME <= int(word) <= MAX_VOLUME:
+        elif word.isdecimal() and MIN_VOLUME <= int(word) <= MAX_VOLUME:
             new = int(word)
         else:
             self.say(

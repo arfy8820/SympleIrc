@@ -69,6 +69,8 @@ def split_address(text: str) -> tuple[str, int | None] | None:
             ipaddress.IPv6Address(host)
         except ValueError:
             return None
+        if "%" in host:  # only means something on one computer, and can hide other characters
+            return None
         if not closed or (rest and not rest.startswith(":")):
             return None
         port = rest[1:]

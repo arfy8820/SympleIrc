@@ -111,7 +111,7 @@ def server_time(value: str | None) -> datetime | None:
         return None
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone().replace(tzinfo=None)
-    except ValueError:
+    except (ValueError, OverflowError, OSError):  # not a time, or a year the computer cannot work with
         return None
 
 
@@ -1437,6 +1437,19 @@ class ServerConnection:
                 f"No authority vouches for {server}'s certificate, so it was accepted as you chose, "
                 f"and remembered. Its fingerprint starts {seen[:11]}.",
                 speak=True,
+            )
+        elif status == "unsaved":  # release 9.47.1
+            self.add_message(
+                f"No authority vouches for {server}'s certificate, so it was accepted as you chose, "
+                f"but it could not be remembered. If it is ever a different one, you will not be told. "
+                f"Its fingerprint starts {seen[:11]}.",
+                speak=True,
+            )
+        elif status == "unreadable":
+            return (
+                f"Could not connect to {server}: the certificates remembered for servers could not all be "
+                "read, so there is no telling if this is the right one. Try again in a moment. If it keeps "
+                "happening, type /forgetcertificate and connect again."
             )
         elif status == "changed":
             return (

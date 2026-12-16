@@ -502,6 +502,22 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.47.1: fixes from checking all the code
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.48. A check of all the code, old and new, for bugs, wiring and security, with each problem it found fixed and tested. Mac and Linux parts were not tried on those computers.
+
+**Your checklist:** in the CHANGELOG, version 9.47.1.
+
+---
+
+## Version 9.47.2: media controls in the actions list
+
+**Done**, 16 December 2026, and confirmed by you with NVDA. Part of the stable version 9.48. The actions list (Control+K) has a Media controls section, with the player, volume, sleep timer and what is playing, taken out of Tools and fun.
+
+**Your checklist:** in the CHANGELOG, version 9.47.2.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

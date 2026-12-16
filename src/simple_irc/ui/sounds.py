@@ -22,10 +22,10 @@ import subprocess
 import sys
 import wave
 import zipfile
-import zlib
 from array import array
 from pathlib import Path
 
+from simple_irc.settings.damaged_zip import DAMAGED_ZIP
 from simple_irc.settings.paths import data_folder
 from simple_irc.settings.sound_choices import FALLBACK, OFF, STANDARD, clean_choice
 
@@ -331,7 +331,7 @@ def zip_sounds(zip_path: Path) -> dict[str, bytes]:
 def unpack_zip(zip_path: Path, target: Path) -> bool:
     try:
         found = zip_sounds(zip_path)
-    except (OSError, zipfile.BadZipFile, zlib.error, RuntimeError, ValueError, NotImplementedError, EOFError):
+    except DAMAGED_ZIP:
         return False  # damaged, locked with a password, or packed in a way Python cannot read
     if not found:
         return False

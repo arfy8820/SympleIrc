@@ -20,6 +20,7 @@ from __future__ import annotations
 import secrets
 from typing import TYPE_CHECKING
 
+from simple_irc.protocol.irc_protocol import server_number
 from simple_irc.protocol.message import Message
 
 if TYPE_CHECKING:
@@ -40,8 +41,9 @@ def limits(value: str) -> tuple[int, int]:
     found: dict[str, int] = {}
     for item in value.split(","):
         key, _, number = item.partition("=")
-        if number.isdigit():
-            found[key.strip()] = int(number)
+        size = server_number(number)
+        if size is not None:
+            found[key.strip()] = size
     lines = found.get("max-lines", MAX_LINES)
     return found.get("max-bytes", 0), min(lines, MAX_LINES)
 

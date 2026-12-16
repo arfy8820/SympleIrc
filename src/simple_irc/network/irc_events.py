@@ -20,7 +20,14 @@ from simple_irc.network.sasl_login import SignInStage
 from simple_irc.network.server_notes import KINDS as NOTE_KINDS
 from simple_irc.network.server_notes import describe as describe_note
 from simple_irc.network.whois_info import WhoisInfo, how_long
-from simple_irc.protocol.irc_protocol import JOIN_FAILURES, irc_lower, is_ctcp_request, remember
+from simple_irc.protocol.irc_protocol import (
+    JOIN_FAILURES,
+    irc_lower,
+    is_ctcp_request,
+    remember,
+    server_moment,
+    server_number,
+)
 from simple_irc.protocol.links import find_links
 from simple_irc.protocol.message import Message
 from simple_irc.settings import say_as
@@ -521,7 +528,7 @@ class EventHandler:
             return
         channel, setter = message.params[1], message.params[2].split("!")[0]
         stamp = message.param(3)
-        self.conn.topic_set[irc_lower(channel)] = (setter, float(stamp) if stamp.isdigit() else 0.0)
+        self.conn.topic_set[irc_lower(channel)] = (setter, server_moment(stamp) or 0.0)
 
     def on_no_topic(self, message: Message) -> None:
         if len(message.params) >= 2:
@@ -561,8 +568,10 @@ class EventHandler:
             elif token.upper().startswith("CHANMODES="):
                 self.conn.channel_settings.server_features(token)
                 self.conn.members.set_chanmodes(token)
-            elif token.upper().startswith("CHATHISTORY=") and token.partition("=")[2].isdigit():
-                self.conn.history_limit = int(token.partition("=")[2])
+            elif token.upper().startswith("CHATHISTORY="):
+                limit = server_number(token.partition("=")[2])
+                if limit is not None:
+                    self.conn.history_limit = limit
             elif token.upper() == "MONITOR" or token.upper().startswith("MONITOR="):
                 self.conn.notify.server_features(token)
             elif token.upper().startswith("BOT="):
@@ -628,15 +637,16 @@ class EventHandler:
 
     def on_created(self, message: Message) -> None:
         """329: when a channel was made. Said if /created asked (release 3.93)."""
-        if len(message.params) < 3 or not message.params[2].isdigit():
+        made = server_moment(message.param(2))
+        if made is None:
             return
         conn = self.conn
         key = irc_lower(message.params[1])
-        conn.channel_created[key] = float(message.params[2])
+        conn.channel_created[key] = made
         if key in conn.created_asked or key in conn.created_wanted:
             conn.created_asked.discard(key)
             conn.created_wanted.discard(key)
-            conn.add_message(created_text(message.params[1], float(message.params[2])), speak=True)
+            conn.add_message(created_text(message.params[1], made), speak=True)
 
     def list_entry(self, letter: str, message: Message) -> None:
         """367, 348 or 346: one ban, exception or invite entry."""
@@ -733,9 +743,11 @@ class EventHandler:
         elif command == "313":
             parts.append("a server operator")
             info.operator = True
-        elif command == "317" and params[2].isdigit():
-            parts.append("idle " + how_long(int(params[2])))
-            info.idle = int(params[2])
+        elif command == "317":
+            idle = server_number(params[2])
+            if idle is not None:
+                parts.append("idle " + how_long(idle))
+                info.idle = idle
         elif command == "319":
             channels = [c.lstrip(self.conn.members.marks) for c in params[-1].split()]
             parts.append("in " + ", ".join(channels))

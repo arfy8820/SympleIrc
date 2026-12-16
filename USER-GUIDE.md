@@ -950,7 +950,7 @@ After each you hear what is playing now.
 
 /media shuffle turns shuffle on or off, and /media repeat goes from repeat
 off, to repeat all, to repeat this song, and back to off. You hear how it is
-set now. Not every player lets other programs change these: YouTube in a
+set now, read back from the player, and it is in the message list too. Not every player lets other programs change these: YouTube in a
 browser does not, and some music players may not. When one does not, you
 hear so.
 
@@ -1116,9 +1116,11 @@ another). One that needs more, such as joining a channel, is put in the
 typing box for you to finish. It is also in the File menu.
 
 Since 9.25 the actions come in sections, such as Channels, Talking, People
-and nicknames, Speech and Sounds, each saying how many actions it has. They
+and nicknames, Speech, Media controls and Sounds, each saying how many actions it has. They
 start closed. Right arrow or Enter opens a section and Left closes it; Enter
-on an action does it. Typing in the search box shows only the matches, with
+on an action does it. Media controls (9.48) has everything for your music
+or video: play or pause, next, back, shuffle, repeat, the computer's volume,
+the sleep timer and what is playing. Typing in the search box shows only the matches, with
 their sections open. To have the old single list instead, tick "Show
 Control+K's actions as one long list, not in sections" on the Window tab of
 settings (Alt+0).
@@ -1480,7 +1482,8 @@ Shift+F11, or /saved, lists your saved messages, newest first, each with
 where it was and when you saved it. Copy (Alt+C, or Enter) puts the one you
 are on on the clipboard; Remove (Alt+R, or Delete) takes it off the list;
 Escape closes it. They are kept between visits, in saved_messages.json, and
-go into a backup with your settings.
+go into a backup with your settings. If that file is ever damaged, a copy is
+kept as saved_messages.broken.json.
 
 Note (Alt+N) gives the message you are on a note of your own, such as "ask
 bob about this". The note is read with it in the list. Leave the note empty
@@ -1753,6 +1756,7 @@ backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
 the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
+A damaged backup is checked first, and puts nothing back.
 /backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
@@ -1970,7 +1974,8 @@ sign in. It can also have:
   first time, remembers it, and says the start of its fingerprint. After
   that it refuses if the server ever shows a different one, as someone may be
   pretending to be the server. If the server's owner says they changed it,
-  /forgetcertificate forgets the old one. /servercertificate says the whole
+  /forgetcertificate forgets the old one. The same command puts it right if
+  the program says its file of remembered certificates is damaged. /servercertificate says the whole
   fingerprint, to check with the server's owner. Certificates that an
   authority vouches for are checked as always.
     Control+Page Down and Up  the next and previous server
@@ -2233,7 +2238,8 @@ know why.
   and chat logs. It is `%APPDATA%\SimpleIRC` on Windows and
   `~/Library/Application Support/SimpleIRC` on macOS.
 - If the settings file is ever damaged, the program says so, starts with the
-  defaults, and keeps a copy as settings.broken.json.
+  defaults, and keeps a copy as settings.broken.json. If another program is
+  holding the file so it cannot be read, it is not written over.
 
 
 ### LICENCE

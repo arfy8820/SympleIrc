@@ -16,13 +16,15 @@ so a zip made to harm cannot write anywhere else."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import zipfile
 from pathlib import Path, PurePosixPath
 
 from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
 from simple_irc.settings.chat_logs import LOGS
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.damaged_zip import DAMAGED_ZIP
+from simple_irc.settings.paths import data_folder, read_patiently, write_safely
 
 SETTINGS = "settings.json"
 FILES = (SETTINGS, "script_vars.json", "spelling_words.txt", "saved_messages.json")  # kept as they are
@@ -40,12 +42,16 @@ LOCKED = ("password", "password_locked", "connect_commands", "connect_commands_l
 USUAL_PORT = "6697"  # for a server saved without one
 MAX_FILES = 20000
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
+UNREADABLE = DAMAGED_ZIP
 
 
 def without_passwords(text: str) -> str:
     """settings.json with every saved password taken out."""
     data = json.loads(text)
-    for server in data.get("servers", []):
+    if not isinstance(data, dict):
+        raise ValueError("not settings")
+    servers = data.get("servers")
+    for server in servers if isinstance(servers, list) else []:
         if isinstance(server, dict):
             for key in LOCKED:
                 server.pop(key, None)
@@ -83,14 +89,19 @@ def make_backup(target: Path, include_logs: bool) -> int:
     if not any(name == SETTINGS for _, name in files):
         raise OSError("There are no saved settings to back up yet.")
     temporary = target.with_name(target.name + ".saving")
-    with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(ABOUT, ABOUT_TEXT)
-        for path, name in files:
-            if name == SETTINGS:
-                archive.writestr(name, without_passwords(path.read_text(encoding="utf-8")))
-            else:
-                archive.write(path, name)
-    temporary.replace(target)
+    try:
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(ABOUT, ABOUT_TEXT)
+            for path, name in files:
+                if name == SETTINGS:
+                    archive.writestr(name, without_passwords(path.read_text(encoding="utf-8-sig")))
+                else:
+                    archive.write(path, name)
+        temporary.replace(target)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            temporary.unlink(missing_ok=True)  # nothing half made is left (release 9.47.1)
+        raise
     return len(files)
 
 
@@ -109,7 +120,7 @@ def check_backup(source: Path) -> tuple[list[zipfile.ZipInfo], str | None]:
     try:
         with zipfile.ZipFile(source) as archive:
             infos = [info for info in archive.infolist() if not info.is_dir() and info.filename != ABOUT]
-    except (OSError, ValueError, zipfile.BadZipFile):
+    except UNREADABLE:
         return [], "That is not a backup this program can read."
     names = [info.filename for info in infos]
     if SETTINGS not in names:
@@ -154,13 +165,14 @@ def script_count(infos: list[zipfile.ZipInfo]) -> int:
 def merged_settings(text: str, current: Path) -> str:
     """The backup's settings, each server keeping the password saved now, if it is
     in both with the same address and account. Which scripts may send raw lines
-    is left out. Raises ValueError if the backup's settings cannot be read."""
+    is left out. Raises ValueError if the backup's settings cannot be read, and OSError if
+    yours are there but cannot be: your passwords would be lost."""
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("not settings")
     try:
-        now = json.loads(current.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        now = json.loads(read_patiently(current, "utf-8-sig"))
+    except (FileNotFoundError, ValueError):
         now = {}
     data.pop("scripts_raw_allowed", None)  # each script asks again
     saved = [
@@ -192,6 +204,8 @@ def restore_backup(source: Path) -> tuple[int, str | None]:
         with zipfile.ZipFile(source) as archive:
             settings_text = archive.read(SETTINGS).decode("utf-8")
             settings = merged_settings(settings_text, folder / SETTINGS)
+            if archive.testzip() is not None:  # read it all before writing any (release 9.47.1)
+                return 0, "That backup is damaged, so nothing was restored."
             for info in infos:
                 if info.filename == SETTINGS:
                     continue
@@ -199,6 +213,6 @@ def restore_backup(source: Path) -> tuple[int, str | None]:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(info))
         write_safely(folder / SETTINGS, settings)  # last, so a half restore keeps your settings
-    except (OSError, ValueError, UnicodeDecodeError, zipfile.BadZipFile):
+    except UNREADABLE:
         return 0, "The backup could not be restored completely."
     return len(infos), None

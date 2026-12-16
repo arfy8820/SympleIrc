@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from simple_irc.protocol.irc_protocol import strip_codes
+from simple_irc.protocol.irc_protocol import server_number, strip_codes
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -100,7 +100,7 @@ class ChannelList:
         if len(self.channels) >= MAX_CHANNELS:
             self.cut_short = True
             return
-        users = int(params[2]) if params[2].isdigit() else 0
+        users = server_number(params[2]) or 0
         topic = " ".join(strip_codes(params[3] if len(params) > 3 else "").split())
         topic = MODES.sub("", topic)[:MAX_TOPIC]
         if FAKE.search(topic):

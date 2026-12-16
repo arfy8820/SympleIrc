@@ -194,7 +194,7 @@ class Pomodoro:
             return
         if words == ["start"]:
             work, rest = WORK, BREAK
-        elif len(words) <= 2 and all(w.isdigit() for w in words):
+        elif len(words) <= 2 and all(w.isdecimal() for w in words):
             work = int(words[0])
             rest = int(words[1]) if len(words) == 2 else BREAK
             if not (1 <= work <= 180 and 1 <= rest <= 60):

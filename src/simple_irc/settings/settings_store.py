@@ -16,7 +16,6 @@ without passwords in "channels". Whichever is locked is read first."""
 
 import json
 import re
-import shutil
 import sys
 import uuid
 from dataclasses import asdict, dataclass, field, fields, replace
@@ -29,7 +28,7 @@ from simple_irc.protocol.irc_protocol import channels_text, irc_lower, nick_prob
 from simple_irc.settings import say_as, secret
 from simple_irc.settings.dcc_choices import clean_address, clean_folder, clean_ports
 from simple_irc.settings.key_bindings import clean_bindings
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, keep_damaged, read_patiently, write_safely
 from simple_irc.settings.sound_choices import (
     clean_event_sounds,
     clean_pack,
@@ -623,15 +622,16 @@ def read_settings() -> tuple[Settings, str]:
     still be found in it even after the settings are saved again."""
     path = settings_path()
     try:
-        loaded = json.loads(path.read_text(encoding="utf-8-sig"))
+        loaded = json.loads(read_patiently(path, "utf-8-sig"))
     except FileNotFoundError:
         return settings_from_data({}), ""  # the first time the program runs
     except OSError as error:
         return settings_from_data({}), (
             f"Your settings file could not be read ({error.strerror or error}), "
-            "so the default settings are in use for now."
+            "so the default settings are in use for now. Nothing you change will be saved, so "
+            "that your own settings are not lost. Close the program and start it again."
         )
-    except ValueError:
+    except (ValueError, RecursionError):
         loaded = None  # not JSON at all
     if not isinstance(loaded, dict):
         return settings_from_data({}), keep_broken_file(path)
@@ -658,10 +658,7 @@ def has_plain_password(data: dict[str, Any]) -> bool:
 
 def keep_broken_file(path: Path) -> str:
     """Copy a damaged settings file out of the way. Returns what to tell you."""
-    broken = path.with_name(BROKEN_FILE)
-    try:
-        shutil.copyfile(path, broken)
-    except OSError:
+    if keep_damaged(path) is None:
         return (
             "Your settings file is damaged, so the default settings are in use. "
             "A copy of it could not be kept, so saving your settings will replace it."
@@ -1201,7 +1198,7 @@ def voice_value(voice: str, rate: int) -> str:
 def parse_voice(value: str) -> tuple[str, int] | None:
     """(voice name, speed) from "speed|voice name", or None if it is not one."""
     rate, bar, voice = value.partition("|")
-    if not bar or not voice.strip() or not rate.isdigit() or int(rate) > 100:
+    if not bar or not voice.strip() or not rate.isdecimal() or int(rate) > 100:
         return None
     return voice, int(rate)
 

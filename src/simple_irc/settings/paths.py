@@ -11,11 +11,16 @@ installer never makes one."""
 
 import ctypes
 import os
+import shutil
 import sys
+import time
 from pathlib import Path
 
 PORTABLE_FILE = "portable.txt"
 PORTABLE_FOLDER = "SimpleIRC-data"
+READ_WAITS = (0.1, 0.3)  # seconds before trying again to read a file another program is holding
+
+_unread: set[Path] = set()  # files that are there but could not be read: never written over
 
 
 def program_folder() -> Path | None:
@@ -77,11 +82,50 @@ def windows_tool(*parts: str) -> str:
     return "\\".join((folder, *parts))
 
 
+def read_patiently(path: Path, encoding: str = "utf-8", errors: str = "strict") -> str:
+    """Read a file the program will later write over (release 9.47.1). Another program, such
+    as a virus checker, can hold a file for a moment, so it is tried a few times. If it is
+    there but cannot be read, write_safely leaves it alone until it has been read, as
+    saving would otherwise put nearly nothing in place of everything you had.
+    Raises OSError, or UnicodeDecodeError, as reading does."""
+    for wait in (*READ_WAITS, None):
+        try:
+            text = path.read_text(encoding=encoding, errors=errors)
+        except FileNotFoundError:
+            _unread.discard(path)
+            raise
+        except OSError:
+            if wait is None:
+                _unread.add(path)
+                raise
+            time.sleep(wait)
+        except UnicodeDecodeError:
+            _unread.discard(path)  # it was read: it is damaged, which is another matter
+            raise
+        else:
+            _unread.discard(path)
+            return text
+    raise AssertionError  # the last try always returns or raises
+
+
+def keep_damaged(path: Path) -> Path | None:
+    """Copy a damaged file to name.broken.json, so that saving cannot lose what is in it.
+    The copy, or None if it could not be made."""
+    broken = path.with_name(f"{path.stem}.broken{path.suffix}")
+    try:
+        shutil.copyfile(path, broken)
+    except OSError:
+        return None
+    return broken
+
+
 def write_safely(path: Path, text: str) -> None:
     """Write a whole file so that it is either all old or all new: the text goes
     to a temporary file first, which then takes the old file's place. If the
     program or computer stops halfway, the old file is still there, whole.
-    Raises OSError if it could not be written."""
+    Raises OSError if it could not be written, or is there but could not be read."""
+    if path in _unread:
+        raise PermissionError(f"{path.name} could not be read, so it was not written over")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".saving")
     temporary.write_text(text, encoding="utf-8")

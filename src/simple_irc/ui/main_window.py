@@ -26,7 +26,7 @@ import sys
 import threading
 import time
 import weakref
-from dataclasses import replace
+from dataclasses import fields, replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -178,6 +178,18 @@ class EmptyPage(wx.Panel):
 
     def AcceptsFocusFromKeyboard(self) -> bool:  # noqa: N802
         return False
+
+
+def with_later_changes(opened: Settings, now: Settings, chosen: Settings) -> Settings:
+    """What the settings window chose, keeping what changed by itself while it was open, such
+    as a channel a server renamed, unless you changed that setting too (release 9.47.1)."""
+    later = {
+        field.name: getattr(now, field.name)
+        for field in fields(Settings)
+        if getattr(now, field.name) != getattr(opened, field.name)
+        and getattr(chosen, field.name) == getattr(opened, field.name)
+    }
+    return replace(chosen, **later) if later else chosen
 
 
 class MainFrame(wx.Frame):
@@ -1060,12 +1072,13 @@ class MainFrame(wx.Frame):
             self.add_message("The channel password could not be saved.", speak=True)
 
     def open_settings(self, event: wx.CommandEvent | None = None) -> None:
-        dialog = SettingsDialog(self, self.settings)
+        opened = self.settings
+        dialog = SettingsDialog(self, opened)
         restore = False
         if dialog.ShowModal() == wx.ID_OK:
             old = self.settings
             friends_before = [(conn, conn.notify.names()) for conn in self.connections]
-            self.settings = dialog.get_settings()
+            self.settings = with_later_changes(opened, old, dialog.get_settings())
             saved = save_settings(self.settings)
             if saved:
                 self.add_message("Settings saved.", speak=True)

@@ -306,7 +306,7 @@ def refused(key: str) -> str | None:
     """Why a key cannot be given a command, or None if it can. Keys that typing,
     the window's boxes and menus, the people list or NVDA need are kept clear."""
     *mods, name = key.split("+")
-    function_key = name.startswith("F") and name[1:].isdigit()
+    function_key = name.startswith("F") and name[1:].isdecimal()
     if "Ctrl" in mods and "Alt" in mods:
         if sys.platform == "darwin":
             return "Use Command and Option for Mac shortcuts."

@@ -38,7 +38,7 @@ from simple_irc.scripting.mirc_common import (
 )
 from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
-from simple_irc.settings.paths import write_safely
+from simple_irc.settings.paths import read_patiently, write_safely
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ class ScriptEngine:
         if not self.vars_path:
             return
         try:
-            data = json.loads(self.vars_path.read_text(encoding="utf-8-sig"))
+            data = json.loads(read_patiently(self.vars_path, "utf-8-sig"))
         except FileNotFoundError:
             return  # nothing saved yet
         except (OSError, ValueError) as error:
@@ -136,6 +136,8 @@ class ScriptEngine:
             aliases, events, warnings = parse_script(text)
         except ScriptError as error:
             return False, [f"{name}, line {error.line}: {error.message}"]
+        except RecursionError:  # thousands of brackets inside each other (release 9.47.1)
+            return False, [f"{name} has too many brackets inside each other."]
         self.scripts[name.lower()] = {
             "name": name,
             "path": path,
@@ -469,7 +471,7 @@ class ScriptEngine:
         if not match:
             return -1
         end = match.end()
-        if text[end : end + 1] == "(" and not text[start].isdigit():
+        if text[end : end + 1] == "(" and not text[start].isdecimal():
             close = matching_paren(text, end)
             if close < 0:
                 raise ScriptError("missing ) after $!" + match.group(0))

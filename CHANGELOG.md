@@ -962,17 +962,76 @@ The stable version, made on 16 December 2026. It has versions 9.46.1 and 9.46.2 
 
 - Status: you confirmed everything in it, as versions 9.46.1 and 9.46.2, with NVDA on 16 December 2026.
 
+### Version 9.47.1: fixes from checking all the code
+
+Part of the stable version 9.48. You asked for a check of the code for bugs, wiring, broken code and security, and of all the old code too. These are the problems it found, now fixed.
+
+Security:
+
+- If the file of remembered server certificates is damaged, a server whose line is damaged is refused, instead of being trusted as if it were new. /forgetcertificate clears the damage.
+- A login certificate the program makes for you can be read only by you on Mac and Linux.
+- Nobody can send a message with an odd line break in it that looks like several messages in your chat logs.
+- /addserver refuses a link whose address has hidden characters in it.
+
+Your files:
+
+- If another program is holding your settings, saved messages, spelling words, reminders or kept messages, this program tries again, and never writes over a file it could not read.
+- Damaged saved messages are kept as saved_messages.broken.json.
+- A damaged backup is checked first, and puts nothing back. Before, it could put back part of itself.
+- What changes by itself while the settings window is open, such as a channel the server renamed, is no longer lost when you press OK.
+
+Other fixes:
+
+- /media repeat says how repeat is set after reading it back from the player, and puts it in the message list, as shuffle does.
+- The menu on a message always acts on the message you opened it on, even when new messages arrive while it is open.
+- With DCC off, a mistake in its folder, ports or address no longer stops OK in settings.
+- Typing the command to check for a new version while a check is already going now says so.
+- Making a second login certificate with a very long name no longer freezes the program, and one can be made on 29 February.
+- Strange or huge numbers, dates and scripts, and damaged sound packs, no longer cause errors.
+
+**Your checklist**
+
+- [x] Start the program. Your servers, channels and settings are as you left them, and it connects.
+- [x] With Spotify open, type /media repeat. You hear how repeat is set, and it is the newest line in the message list. Type it until it is back as you like it.
+- [x] In the message list, press the Applications key on a message and choose Copy. Paste it in Notepad: it is that message.
+- [x] Open settings, change one thing, and press OK. Open settings again: it was kept. Change it back.
+- [x] Type /backup, then /restore, and choose the backup you just made. You hear that it was put back, and your servers are still there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.47.2: media controls in the actions list
+
+Part of the stable version 9.48. You asked for a section for media controls in the actions list (Control+K).
+
+- **Media controls** is a new section, between Speech and Sounds. It has play or pause, next, back, where you are in the song, forward, rewind, shuffle, repeat, the computer's volume, the sleep timer, what is playing, and the last songs.
+- These were in Tools and fun before, mixed with other things. The commands and keys are the same.
+
+**Your checklist**
+
+- [x] Press Control+K, then Down to the list. Press M until you reach Media controls, which says it has 22 actions.
+- [x] Press Right arrow to open it, then Down. The first is play or pause, with its key.
+- [x] With Spotify open, press Enter on play or pause. Your music plays or pauses.
+- [x] Press Control+K and type shuffle. The matches are under Media controls.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 16 December 2026, and every item passed.
+
+### Version 9.48: media controls, and fixes from checking all the code
+
+The stable version, made on 16 December 2026. It has versions 9.47.1 and 9.47.2 above, with nothing else changed.
+
+- Status: you confirmed everything in it, as versions 9.47.1 and 9.47.2, with NVDA on 16 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.47, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.48, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.47 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.48 you have, braille included.
 
-## Quick reference for version 9.47
+## Quick reference for version 9.48
 
 ### Keys
 

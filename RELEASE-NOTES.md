@@ -27,6 +27,19 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.48
+
+- The actions list (Control+K) has a Media controls section: play or pause,
+  next, back, shuffle, repeat, volume, the sleep timer and what is playing.
+- Safer: a damaged file of remembered server certificates no longer makes a
+  server look new, and odd line breaks cannot forge lines in your chat logs.
+- Your settings, saved messages and other files are not written over when
+  they could not be read, and a damaged backup puts nothing back.
+- /media repeat is read back from your player, and is in the message list.
+- The menu on a message stays on that message when new ones arrive.
+- Settings: a mistake in a DCC box no longer stops OK when DCC is off.
+- Many smaller fixes from a check of all the code.
+
 ## NEW IN 9.47
 
 - Share a server with a friend: /sharelink copies a link to the server and

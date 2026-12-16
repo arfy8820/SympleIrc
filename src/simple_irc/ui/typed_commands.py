@@ -1017,7 +1017,7 @@ class TypedCommands:
         review = self.frame.review
         if choice == "mention":
             review.repeat_mention()
-        elif choice.isdigit() and 1 <= int(choice) <= 9:
+        elif choice.isdecimal() and 1 <= int(choice) <= 9:
             review.repeat_message(int(choice))
         else:
             self.say("Usage: /repeat and a number from 1 to 9, or /repeat mention")
@@ -1078,7 +1078,7 @@ class TypedCommands:
             return
         if word in ("off", "all", "0"):
             value, told = 0, "All of each new message is said again."
-        elif word.isdigit() and MIN_SPEAK_WORDS <= int(word) <= MAX_SPEAK_WORDS:
+        elif word.isdecimal() and MIN_SPEAK_WORDS <= int(word) <= MAX_SPEAK_WORDS:
             value = int(word)
             told = f"At most {value} words of a new message are said. Control+1 reads the latest in full."
         else:
@@ -1704,7 +1704,7 @@ class TypedCommands:
             frame.review.my_question()
         elif command == "linkthis":
             word = argument.strip()
-            if word and not word.isdigit():
+            if word and not word.isdecimal():
                 frame.review.speak_now("Usage: /linkthis, or /linkthis and which link, such as 2.")
             else:
                 frame.review.link_this(int(word) if word else 1)
@@ -1956,7 +1956,7 @@ class TypedCommands:
             frame.message_choice.copy_line()
         elif command == "openthis":
             word = argument.strip()
-            if word and not word.isdigit():
+            if word and not word.isdecimal():
                 frame.review.speak_now("Usage: /openthis, or /openthis and which link, such as 2.")
             else:
                 frame.review.open_this(int(word) if word else 1)

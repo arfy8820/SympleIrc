@@ -21,8 +21,9 @@ state in its accessible status bar. Only /nowplaying without "me" shares playbac
                        turn (release 4.4)
   /media shuffle on, off, status
                        sets shuffle, or only says how it is set (release 9.46.1).
-                       Shuffle is read back from the player before it is said,
-                       and the answer is put in the message list too
+                       Both are read back from the player before they are said,
+                       and the answer is put in the message list too (repeat
+                       since release 9.47.1)
   /media where         how far through the song or video: "1:23 of 3:45"
                        (release 4.6; Alt+Shift+I since 4.9)
   /media sleep 30m     pauses the player after 30 minutes; /media sleep says how
@@ -200,7 +201,7 @@ Tell $s
 """
 )
 # /media shuffle and repeat: SH or RP, the player and how it is set now; U if the
-# player cannot do it; SX if shuffle did not change. {WANT} is on, off, status, or
+# player cannot do it; SX or RX if it did not change as asked. {WANT} is on, off, status, or
 # nothing for the other way round. Repeat goes off, all (List), this song (Track), off again.
 TOGGLE_SCRIPT = (
     HEAD
@@ -229,7 +230,12 @@ if ('{WHAT}' -eq 'shuffle') {
   $next = @{ 'None' = 'List'; 'List' = 'Track'; 'Track' = 'None' }[$now.ToString()]
   $ok = Wait-Op ($s.TryChangeAutoRepeatModeAsync([Enum]::Parse($now.GetType(), $next))) ([bool])
   if (-not $ok) { "F`t" + $app; exit }
-  "RP`t" + $app + "`t" + $next
+  for ($i = 0; $i -lt 20 -and "$now" -ne $next; $i++) {
+    Start-Sleep -Milliseconds 100
+    $now = $s.GetPlaybackInfo().AutoRepeatMode
+  }
+  if ($null -eq $now) { "U`t" + $app; exit }
+  $(if ("$now" -eq $next) { "RP`t" } else { "RX`t" }) + $app + "`t" + $now
 }
 """
 )
@@ -589,12 +595,15 @@ def media_answer(output: str) -> str:
 def toggle_answer(output: str) -> str:
     """What you hear after /media shuffle or repeat (release 4.4)."""
     parts = output.strip().split("\t")
-    if parts[0] in ("SH", "SX", "RP") and len(parts) >= 3:
+    if parts[0] in ("SH", "SX", "RP", "RX") and len(parts) >= 3:
         app = app_name(parts[1])
         if parts[0] == "SX":
             return f"Shuffle did not change: it is still {'on' if parts[2] == 'True' else 'off'} in {app}."
         if parts[0] == "SH":
             return f"Shuffle is {'on' if parts[2] == 'True' else 'off'} in {app}."
+        if parts[0] == "RX":  # release 9.47.1
+            now = REPEAT_SAID.get(parts[2], "")
+            return f"Repeat did not change as asked{': ' + now[0].lower() + now[1:] if now else ''} in {app}."
         return f"{REPEAT_SAID.get(parts[2], 'Repeat changed')} in {app}."
     if parts[0] == "U" and len(parts) >= 2:
         return f"{app_name(parts[1])} cannot do that, or not from here."
@@ -630,7 +639,7 @@ def jump_seconds(word: str) -> int | None:
     """Seconds to jump from "30s", "1m30s" or "30" (seconds); JUMP_SECONDS for nothing."""
     if not word:
         return JUMP_SECONDS
-    if word.isdigit():
+    if word.isdecimal():
         seconds = int(word)
         return seconds if 0 < seconds <= MAX_SECONDS else None
     return parse_time(word)
@@ -689,8 +698,8 @@ def media(frame: MainFrame, argument: str) -> None:
         found = parse(output)
         remember(frame, found[0] if found else None)
         said = answer(output)
-        if word == "shuffle":
-            frame.add_message(said)  # in the message list too (release 9.46.1)
+        if word in ("shuffle", "repeat"):
+            frame.add_message(said)  # in the message list too (releases 9.46.1 and 9.47.1)
         say(said)
 
     if sys.platform == "darwin":

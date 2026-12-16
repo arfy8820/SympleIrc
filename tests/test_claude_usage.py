@@ -93,6 +93,21 @@ class ReadingTests(FileCase):
                 self.assertIsNone(claude_usage.read_figures())
 
 
+class ImpossibleFiguresTests(FileCase):
+    def test_numbers_and_dates_too_big(self):
+        """Release 9.47.1: these were errors."""
+        item = '{"kind": "five_hour", "percentUsed": %s, "resetsAt": "%s"}'
+        whole = '{"savedAt": "2026-12-16T00:00:00Z", "limits": [%s]}'
+        path = claude_usage.figures_path()
+        for number in ("1" + "0" * 400, "1e999", "NaN"):
+            path.write_text(whole % (item % (number, "2026-12-17T00:00:00Z")), encoding="utf-8")
+            self.assertIsNone(claude_usage.read_figures(), number[:5])
+        path.write_text(whole % (item % ("5", "9999-01-01T00:00:00Z")), encoding="utf-8")
+        figures = claude_usage.read_figures()
+        assert figures is not None
+        self.assertIn("5 percent", claude_usage.announcement("apple", figures, figures.saved))
+
+
 class AnnouncementTests(unittest.TestCase):
     """/claudeusage send, in the words asked for (release 9.44.2)."""
 

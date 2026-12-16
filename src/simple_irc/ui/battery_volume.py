@@ -215,7 +215,7 @@ def volume(frame: MainFrame, argument: str) -> None:
     """/volume [number, up, down or mute]."""
     say = frame.review.speak_now
     word = argument.strip().lower()
-    if word and word not in ("up", "down", "mute") and not (word.isdigit() and int(word) <= 100):
+    if word and word not in ("up", "down", "mute") and not (word.isdecimal() and int(word) <= 100):
         say("Usage: /volume says the computer's volume; /volume 40 sets it; /volume up, down or mute.")
         return
     try:

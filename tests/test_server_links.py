@@ -69,6 +69,8 @@ class LinkTests(unittest.TestCase):
             "irc://irc.x.net:0/",
             "irc://irc.x.net:12a/",
             "irc://[nope]/",
+            "ircs://[fe80::1%x\x01y]/a",  # release 9.47.1: an address that hides characters
+            "ircs://[fe80::1%eth0]/a",
             "irc://-x.net/",
             "irc://x..net/",
             "irc://" + "a" * 300 + "/",

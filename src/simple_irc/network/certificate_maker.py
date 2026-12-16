@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
 import re
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -170,12 +171,16 @@ def make_certificate(common_name: str, key: RsaKey | None = None, now: datetime 
     now = (now or datetime.now(UTC)).replace(microsecond=0)
     algorithm = sequence(_SHA256_WITH_RSA, _NULL)
     serial = secrets.randbits(127) | 1  # positive, never 0, under 20 bytes
+    try:
+        until = now.replace(year=now.year + YEARS)
+    except ValueError:  # made on 29 February (release 9.47.1)
+        until = now.replace(year=now.year + YEARS, day=28)
     tbs = sequence(
         tagged(0xA0, integer(2)),  # version 3
         integer(serial),
         algorithm,
         name(common_name),
-        sequence(when(now - timedelta(days=1)), when(now.replace(year=now.year + YEARS))),
+        sequence(when(now - timedelta(days=1)), when(until)),
         name(common_name),
         key.public_info(),
     )
@@ -183,10 +188,11 @@ def make_certificate(common_name: str, key: RsaKey | None = None, now: datetime 
     return pem("CERTIFICATE", certificate) + pem("RSA PRIVATE KEY", key.private_der())
 
 
-def file_name(server: str, nick: str) -> str:
-    """A safe file name, such as Libera-Lisa.pem."""
+def file_name(server: str, nick: str, number: int = 1) -> str:
+    """A safe file name, such as Libera-Lisa.pem, or Libera-Lisa-2.pem for number 2."""
     cleaned = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{server}-{nick}").strip("._-") or "certificate"
-    return cleaned[:60] + ".pem"
+    # The number goes on after the name is cut short, or it could be cut off (release 9.47.1).
+    return cleaned[:60] + (f"-{number}" if number > 1 else "") + ".pem"
 
 
 def save_new(server: str, nick: str, folder: Path | None = None) -> Path:
@@ -197,8 +203,12 @@ def save_new(server: str, nick: str, folder: Path | None = None) -> Path:
     path = folder / file_name(server, nick)
     number = 2
     while path.exists():
-        path = folder / file_name(server, f"{nick}-{number}")
+        path = folder / file_name(server, nick, number)
         number += 1
-    with open(path, "x", encoding="ascii", newline="\n") as handle:
-        handle.write(make_certificate(nick or "SimpleIRC"))
+    text = make_certificate(nick or "SimpleIRC")
+    # Only you may read it: it holds the private key (release 9.47.1; Windows keeps your
+    # settings folder to you already).
+    handle = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with open(handle, "w", encoding="ascii", newline="\n") as file:
+        file.write(text)
     return path

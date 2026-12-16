@@ -168,6 +168,13 @@ class SectionTests(unittest.TestCase):
         self.assertEqual(self.sections(), [])
         self.assertFalse(self.dialog.do_button.IsEnabled())
 
+    def test_media_controls(self):
+        """Release 9.47.2: the player and volume actions together, play or pause first."""
+        found = [action.command for action in dict(in_sections(self.actions))["Media controls"]]
+        self.assertEqual(found[:3], ["/media pause", "/media next", "/media back"])
+        self.assertIn("/volume up", found)
+        self.assertIn("/songs", found)
+
     def test_your_own_keys(self):
         mine = all_actions((("F11", "/msg bob hi"),))
         grouped = dict(in_sections(mine))

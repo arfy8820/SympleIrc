@@ -301,7 +301,7 @@ class Buffers:
         if wanted.lower() in ("next", "previous"):
             self.step(1 if wanted.lower() == "next" else -1)  # Control+Tab, Control+Shift+Tab
             return
-        if wanted.isdigit() and int(wanted) >= 1:
+        if wanted.isdecimal() and len(wanted) < 9 and int(wanted) >= 1:
             self.jump(int(wanted))  # Alt+1 to 9
             return
         lowered = wanted.lower()
