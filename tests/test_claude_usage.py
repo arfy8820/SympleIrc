@@ -233,6 +233,24 @@ class CommandTests(FileCase, WindowTestCase):
         self.assertEqual(self.do("/claudeusage two words"), claude_usage.USAGE)
         self.assertEqual(self.do(f"/claudeusage {conn.nick.upper()}"), SAID + " People cannot ask for it.")
 
+    def test_with_a_space(self):
+        """Release 9.46.1: /claude usage send is /claudeusage send, and so on."""
+        with mock.patch.object(claude_usage, "command") as run:
+            for typed, argument in (
+                ("/claude usage", ""),
+                ("/claude usage send", "send"),
+                ("/Claude  Usage   link on", "link on"),
+                ("/claudeusage send", "send"),
+            ):
+                self.do(typed)
+                self.assertEqual(run.call_args.args[1], argument, typed)
+            run.reset_mock()
+            self.do("/claude")
+            self.do("/claude usages")
+            with mock.patch.object(self.frame.commands, "is_command", return_value=True):
+                self.do("/claude usage send")  # a script's own /claude is left alone
+            run.assert_not_called()
+
     def test_link(self):
         self.assertEqual(self.do("/claudeusage link"), "Go to a channel first.")
         conn = self.sign_in()

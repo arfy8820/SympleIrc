@@ -27,6 +27,14 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.46.1
+
+- /claude usage send, typed with a space, now works like /claudeusage send,
+  and so do the others.
+- /media shuffle on and /media shuffle off set shuffle, and /media shuffle
+  status says how it is set. The answer is read back from your player, and is
+  in the message list too.
+
 ## NEW IN 9.46
 
 - /claudeusage link says in the channel where to get the plain-usage mod, and

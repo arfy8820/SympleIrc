@@ -786,6 +786,9 @@ answering. /claudeusage send tells the channel you are in: "Claude: apple has us
 16 December, UTC+11", and the same for the week. That is your own time, so
 people there can tell roughly where you live; answers to !usage do not say it.
 
+You can also type it with a space: /claude usage send is the same as
+/claudeusage send, and so on for the others.
+
 Figures more than 10 minutes old are said with their age. Only these percentages and times are ever sent.
 
 You can ask other people too. /claudeusage bob asks bob privately, and
@@ -950,6 +953,10 @@ off, to repeat all, to repeat this song, and back to off. You hear how it is
 set now. Not every player lets other programs change these: YouTube in a
 browser does not, and some music players may not. When one does not, you
 hear so.
+
+/media shuffle on and /media shuffle off set shuffle however it was before, and
+/media shuffle status only says how it is set. What you hear about shuffle is
+read back from the player, and is in the message list too. Only you see it.
 
 /songs says the last 10 songs heard since the program started, newest
 first, each with how long ago, so you can find one after it has finished.
