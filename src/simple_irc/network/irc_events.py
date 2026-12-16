@@ -415,6 +415,8 @@ class EventHandler:
                 skippable=True,
                 place=where,
                 hidden=hidden,
+                who=(who, ""),
+                kind="members",
             )
             if conn.frame.settings.note_on_join and not conn.replaying and not hidden:
                 self.say_person_note(who)  # after the join, said once (release 4.98)
@@ -440,6 +442,8 @@ class EventHandler:
                 skippable=True,
                 place=where,
                 hidden=conn.noise.hides(where, nick, "leave"),
+                who=(nick, ""),
+                kind="members",
             )
         conn.fire_script_event("PART", nick=nick, chan=where, target=where, text="")
 
@@ -470,6 +474,8 @@ class EventHandler:
                 sound="leave",
                 skippable=True,
                 place=channel,
+                who=(victim, ""),
+                kind="members",
             )
         conn.fire_script_event(
             "KICK", nick=nick, chan=channel, target=channel, knick=victim, reason=reason, text=reason
@@ -789,7 +795,12 @@ class EventHandler:
         else:
             hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick, "nick")
             conn.add_message(
-                nick + " is now known as " + new_nick + ".", speak=True, skippable=True, hidden=hidden
+                nick + " is now known as " + new_nick + ".",
+                speak=True,
+                skippable=True,
+                hidden=hidden,
+                who=(new_nick, ""),
+                kind="members",
             )
         conn.noise.renamed(nick, new_nick)
         if (poll := conn.frame.poll) is not None:  # release 9.42.3
@@ -840,7 +851,15 @@ class EventHandler:
         hidden = conn.noise.split_quit(nick, message.param(0), were_in) or conn.noise.hides_everywhere(
             were_in, nick, "quit"
         )
-        conn.add_message(nick + " quit.", speak=True, sound="leave", skippable=True, hidden=hidden)
+        conn.add_message(
+            nick + " quit.",
+            speak=True,
+            sound="leave",
+            skippable=True,
+            hidden=hidden,
+            who=(nick, ""),
+            kind="members",
+        )
         self.conn.fire_script_event("QUIT", nick=nick, text=message.param(0))
 
     # ---- messages ---------------------------------------------------------------
@@ -975,7 +994,7 @@ class EventHandler:
         if place:
             conn.note_time(place)
             if not conn.replaying:
-                conn.note_unread(place, mention, short)  # Control+J says the place first
+                conn.note_unread(place, mention, short, nick)  # Control+J says the place first
             conn.log_chat(place, short)
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
@@ -1023,6 +1042,8 @@ class EventHandler:
             chat=not is_server,
             sound=None if is_server else "notice",
             place=target if in_channel(target) else None,
+            who=None if is_server else (who, ""),
+            kind="" if is_server else "notice",
         )
         if not is_server:
             channel = in_channel(target)
@@ -1173,7 +1194,7 @@ class EventHandler:
     def about_someone(self, nick: str, text: str) -> None:
         """A line about someone you share a channel with, said like a nickname change."""
         hidden = self.conn.noise.hides_everywhere(self.shared_channels(nick), nick)
-        self.conn.add_message(text, speak=True, skippable=True, hidden=hidden)
+        self.conn.add_message(text, speak=True, skippable=True, hidden=hidden, who=(nick, ""), kind="members")
 
     def on_registration(self, message: Message) -> None:
         """REGISTER or VERIFY: the server's answer to registering (release 3.15)."""

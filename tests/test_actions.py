@@ -170,6 +170,9 @@ class SectionTests(unittest.TestCase):
 
     def test_media_controls(self):
         """Release 9.47.2: the player and volume actions together, play or pause first."""
+        buffers = [action.command for action in dict(in_sections(self.actions))["Reading buffers"]]
+        self.assertEqual(buffers[:2], ["/buffer next", "/buffer back"])
+        self.assertTrue(all(command.split()[0] in ("/buffer", "/bots") for command in buffers))
         found = [action.command for action in dict(in_sections(self.actions))["Media controls"]]
         self.assertEqual(found[:3], ["/media pause", "/media next", "/media back"])
         self.assertIn("/volume up", found)

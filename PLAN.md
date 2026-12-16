@@ -518,6 +518,30 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.48.1: bot messages and notices in a hidden buffer of their own
+
+**Done**, 17 December 2026, and confirmed by you with NVDA. A test version. /bots on, off at first, keeps bot messages and notices out of the reading keys; Alt+Page Up and Alt+Page Down read them.
+
+**Your checklist:** in the CHANGELOG, version 9.48.1.
+
+---
+
+## Version 9.48.2: bot messages are only in the bot buffer
+
+**Done**, 17 December 2026, and replaced by version 9.49, which does this too and which you confirmed. A test version. While /bots is on, new bot messages and notices are in no other buffer, list or window.
+
+**Your checklist:** in the CHANGELOG, version 9.48.2.
+
+---
+
+## Version 9.49: six reading buffers, and copy and paste on Control+1 to 0
+
+**Done**, 17 December 2026, and confirmed by you with NVDA. Chat, Mentions, Private messages, Services, Bots and Members replace the old buffers. Alt+Home and Alt+End move between them, and Alt+Shift+Left and Right read. Your own messages in them, and copy and paste with Control+1 to 0, are off at first.
+
+**Your checklist:** in the CHANGELOG, version 9.49.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

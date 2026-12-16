@@ -44,6 +44,7 @@ from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.message_actions import MessageActions
+from simple_irc.network.message_kinds import kept_apart, kind_of
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.profiles import Profiles
@@ -261,6 +262,7 @@ class Window(Protocol):
         hidden: bool = False,
         ref: MessageRef | None = None,
         who: tuple[str, str] | None = None,
+        kind: str = "",
     ) -> None: ...
 
     def replace_message(self, server: str, msgid: str, text: str) -> None:
@@ -489,6 +491,7 @@ class ServerConnection:
         hidden: bool = False,
         ref: MessageRef | None = None,
         who: tuple[str, str] | None = None,
+        kind: str = "",
     ) -> None:
         """Show a line. When there is more than one server, the window puts
         this server's name in front of it. Formatting codes are taken out, so
@@ -502,13 +505,16 @@ class ServerConnection:
         goes only in the review buffer, not the messages, and is not spoken. ref: which
         message it is, for replying, reacting and deleting (message_refs.py). who: for a
         chat message, (who sent it, the line without their name, or "" if it has none),
-        for Alt+Shift+Up and Down and saying a name only once (releases 4.25 and 4.26)."""
+        for Alt+Shift+Up and Down and saying a name only once (releases 4.25 and 4.26). kind: "notice",
+        "members" for someone coming, going or changing their name, "own" for yours, or else ""
+        (message_kinds.py)."""
         if self.replaying:
             speak, sound, mention = False, None, False
         if place:
             mode = self.speech_mode(place)
             # "friends" (release 6.4): mentions, and messages from your friends list.
-            friend = mode == "friends" and bool(who and who[0] and self.notify.watching(who[0]))
+            theirs = who[0] if who and kind != "members" else ""
+            friend = mode == "friends" and bool(theirs and self.notify.watching(theirs))
             if mode == "off" or (mode in ("mentions", "friends") and not mention and not friend):
                 speak, sound = False, None
         window = where if where is not None else place
@@ -526,6 +532,7 @@ class ServerConnection:
             hidden=hidden,
             ref=ref,
             who=(who[0], reading(who[1]) if who[1] else "") if who else None,
+            kind=kind,
         )
 
     def through(self) -> str:
@@ -676,7 +683,12 @@ class ServerConnection:
             return
         settings = self.frame.settings
         self.add_message(
-            text, speak=settings.speak_own, skippable=settings.quiet_own, where=place, sound="sent"
+            text,
+            speak=settings.speak_own,
+            skippable=settings.quiet_own,
+            where=place,
+            sound="sent",
+            kind="own",
         )
         if place and logged:
             self.log_chat(place, logged)
@@ -707,7 +719,13 @@ class ServerConnection:
             shown, logged = f"You to {target}{note}: {text}", f"{self.nick}{note}: {text}"
         ref = self.message_actions.ref(message, self.nick, place, text, own=True) if message else None
         self.add_message(
-            shown, speak=own.speak_own, skippable=own.quiet_own, where=place, sound="sent", ref=ref
+            shown,
+            speak=own.speak_own,
+            skippable=own.quiet_own,
+            where=place,
+            sound="sent",
+            ref=ref,
+            kind="own",
         )
         self.note_time(place)
         if not self.replaying:
@@ -864,12 +882,14 @@ class ServerConnection:
         if self.channel and irc_lower(self.channel) == key:
             self.channel = new
 
-    def note_unread(self, where: str, mention: bool, line: str = "") -> None:
+    def note_unread(self, where: str, mention: bool, line: str = "", nick: str = "") -> None:
         """A message arrived in where. Counted unless you are typing there now.
         line is how it reads, kept so Control+J can read the latest ones."""
         if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
             self.mark_read(where)  # you are there, so it is read
             return
+        if kept_apart(self.frame.settings, kind_of(self.frame.settings, self, where, nick)):
+            return  # it is only in its own buffer, so Control+J leaves it out (release 9.48.2)
         key = irc_lower(where)
         count, mentioned, _ = self.unread.get(key, (0, 0, where))
         self.unread[key] = (count + 1, mentioned + mention, where)

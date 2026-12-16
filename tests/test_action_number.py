@@ -56,6 +56,6 @@ class ActionNumberTests(WindowTestCase):
     def test_say_number(self):
         self.frame.settings = replace(self.frame.settings, say_number=True)
         review = self.frame.review
-        total = len(review.history)
+        total = len(review.in_view_places())
         review.step("chat", -1)
         self.assertEqual(self.said(), f"carol: three. {total} of {total}.")

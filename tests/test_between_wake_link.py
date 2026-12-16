@@ -35,7 +35,7 @@ class BetweenWakeLinkTests(WindowTestCase):
         self.hear("dave", "last")
         review = self.frame.review
         review.chat_pos = None
-        for _ in range(4):
+        for _ in range(3):
             review.step("chat", -1)
         self.assertIn("erin: carol: yes", self.said())
         self.frame.commands.handle("/betweenback")

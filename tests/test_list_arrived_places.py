@@ -1,6 +1,6 @@
 """Releases 4.42 to 4.44: the message list following the reading keys
 (list_follows), how many messages came while you read back (say_arrived), and a
-reading place for each channel (place_per_channel). All are off at first."""
+reading place for each channel (always so since 9.49). The rest are off at first."""
 
 from dataclasses import replace
 
@@ -23,7 +23,7 @@ class ListArrivedPlacesTests(WindowTestCase):
 
     def test_all_off_at_first(self):
         settings = self.frame.settings
-        self.assertFalse(settings.list_follows or settings.say_arrived or settings.place_per_channel)
+        self.assertFalse(settings.list_follows or settings.say_arrived)
 
     def test_the_list_follows(self):
         conn = self.sign_in()
@@ -67,7 +67,6 @@ class ListArrivedPlacesTests(WindowTestCase):
             ":bob!u@h PRIVMSG #other :other one",
             ":bob!u@h PRIVMSG #other :other two",
         )
-        self.choose(review_here=True, place_per_channel=True)
         review = self.frame.review
         conn.switch_to("#test")
         review.step("chat", -1)

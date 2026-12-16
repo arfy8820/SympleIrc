@@ -557,27 +557,18 @@ class SettingsDialog(wx.Dialog):
         page = pages["Reading keys"]
         self.review_box = self.check(
             page,
-            "Enable hidden &review buffer (Command+Option+Shift+Up or Down)"
+            "Command+Option+Shift+Up and Down &read everything printed, from every channel"
             if sys.platform == "darwin"
-            else "Enable hidden &review buffer (Ctrl+Up, Ctrl+Down)",
+            else "Everything printed: Control+Up and Down &read every line, from every channel",
             settings.review_buffer,
         )
         self.chat_box = self.check(
             page,
-            "Alt+Shift+&Left and Alt+Shift+Right step through chat only",
+            "Alt+Shift+&Left and Alt+Shift+Right read in the reading buffer you are in",
             settings.chat_arrows,
         )
-        review_here_label, self.review_here_choice = self.switch_choice(  # releases 4.34 and 4.44; 9.26
-            page,
-            "Alt+Shift+Left, Right and the other reading keys move through (c&hannels)",
-            [
-                ("Every channel's messages together", dict(review_here=False)),
-                ("Only the channel I am in", dict(review_here=True, place_per_channel=False)),
-                (
-                    "Only the channel I am in, and each channel keeps its own place",
-                    dict(review_here=True, place_per_channel=True),
-                ),
-            ],
+        self.own_in_buffers_box = self.check(  # release 9.49
+            page, "Show &my own messages in the Chat and Private messages buffers", settings.own_in_buffers
         )
         self.answer_there_box = self.check(  # release 4.41
             page, "Alt+Shift+&Y answers in the message's own channel", settings.answer_there
@@ -588,8 +579,21 @@ class SettingsDialog(wx.Dialog):
         self.say_arrived_box = self.check(  # release 4.43
             page, "Say how many messages came &while I was reading back", settings.say_arrived
         )
-        self.skip_bots_box = self.check(  # release 4.50
-            page, "The reading keys skip messages from &bots", settings.skip_bots
+        self.bot_buffer_box = self.check(  # release 9.48.1
+            page,
+            "Keep bots, services and notices out of the message list, only in their reading buffers (&V)",
+            settings.bot_buffer,
+        )
+        self.bot_quiet_box = self.check(
+            page,
+            "Do not speak bots, services and notices as they arrive; mentions still are (&U)",
+            settings.bot_quiet,
+        )
+        bot_names_label = wx.StaticText(
+            page, label="People and channels that cou&nt as bots, separated by spaces, such as #idlerpg"
+        )
+        self.bot_names_box = wx.TextCtrl(
+            page, value=" ".join(settings.bot_names), name="People and channels that count as bots"
         )
         self.say_ago_box = self.check(  # release 4.51
             page, "The reading keys say how long a&go each message came", settings.say_ago
@@ -623,9 +627,14 @@ class SettingsDialog(wx.Dialog):
             else "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)",
             settings.repeat_shortcuts,
         )
+        number_keys = "Command+1 to 0" if sys.platform == "darwin" else "Control+1 to 0"
+        self.repeat_copies_box = self.check(  # release 9.49
+            page,
+            f"{number_keys}: twice quickly copies the message, three times puts it in the typing &box",
+            settings.repeat_copies,
+        )
         self.windows_choice.Bind(wx.EVT_CHOICE, self.on_buffers_toggle)
         self.people_box.Bind(wx.EVT_CHECKBOX, self.on_people_toggle)
-        self.review_box.Bind(wx.EVT_CHECKBOX, self.on_review_toggle)
         self.typed_history_box = self.check(
             page,
             "Up and Down in the typing box bring back only what I &typed in the channel I am in",
@@ -711,12 +720,14 @@ class SettingsDialog(wx.Dialog):
             [
                 self.review_box,
                 self.chat_box,
-                review_here_label,
-                self.review_here_choice,
+                self.own_in_buffers_box,
                 self.answer_there_box,
                 self.list_follows_box,
                 self.say_arrived_box,
-                self.skip_bots_box,
+                self.bot_buffer_box,
+                self.bot_quiet_box,
+                bot_names_label,
+                self.bot_names_box,
                 self.say_ago_box,
                 self.skip_short_box,
                 self.quiet_reading_box,
@@ -727,6 +738,7 @@ class SettingsDialog(wx.Dialog):
                 self.skip_hidden_box,
                 self.enter_reads_box,
                 self.repeat_box,
+                self.repeat_copies_box,
             ],
         )
         self.lay_out(
@@ -1216,7 +1228,6 @@ class SettingsDialog(wx.Dialog):
 
             label_named_fields(self)
 
-        self.on_review_toggle(None)
         self.on_buffers_toggle(None)
         self.on_people_toggle(None)
         self.on_dcc_toggle(None)
@@ -1335,26 +1346,6 @@ class SettingsDialog(wx.Dialog):
             box.SetFocus()
             return
         event.Skip()  # everything is fine, so let the dialog close
-
-    def on_review_toggle(self, event: wx.CommandEvent | None) -> None:
-        # The chat-only arrows are part of the review buffer, so they follow it.
-        self.chat_box.Enable(self.review_box.GetValue())
-        for box in (
-            self.review_here_choice,
-            self.list_follows_box,
-            self.say_arrived_box,
-            self.skip_bots_box,
-            self.say_ago_box,
-            self.skip_short_box,
-            self.quiet_reading_box,
-            self.jump_first_box,
-            self.say_number_box,
-            self.skip_hushed_box,
-            self.say_gap_box,
-        ):
-            box.Enable(self.review_box.GetValue())
-
-    # ---- the list of servers ---------------------------------------------
 
     def refresh_servers(self, select: int | None = None) -> None:
         self.server_list.Set([describe(p) for p in self.servers])
@@ -1612,6 +1603,8 @@ class SettingsDialog(wx.Dialog):
             review_buffer=self.review_box.GetValue(),
             chat_arrows=self.chat_box.GetValue(),
             repeat_shortcuts=self.repeat_box.GetValue(),
+            own_in_buffers=self.own_in_buffers_box.GetValue(),
+            repeat_copies=self.repeat_copies_box.GetValue(),
             speak_own=self.own_box.GetValue(),
             say_parts=self.parts_box.GetValue(),
             speak_with=self.chosen_speech(),
@@ -1684,7 +1677,9 @@ class SettingsDialog(wx.Dialog):
             forgot_slash=self.forgot_slash_box.GetValue(),
             refused_back=self.refused_back_box.GetValue(),
             ask_split=self.ask_split_box.GetValue(),
-            skip_bots=self.skip_bots_box.GetValue(),
+            bot_buffer=self.bot_buffer_box.GetValue(),
+            bot_quiet=self.bot_quiet_box.GetValue(),
+            bot_names=clean_channel_list(self.bot_names_box.GetValue()),
             say_ago=self.say_ago_box.GetValue(),
             skip_short=self.skip_short_box.GetValue(),
             quiet_reading=self.quiet_reading_box.GetValue(),

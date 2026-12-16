@@ -256,6 +256,19 @@ TYPED = [
     "/textcolours next",  # release 9.24
     "/textcolours usual",
     "/makecertificate",  # release 9.36: made in the check's own settings folder
+    "/bots",  # release 9.48.1
+    "/buffer",  # release 9.49
+    "/buffer next",
+    "/buffer earlier",
+    "/buffer later",
+    "/buffer back",
+    "/buffer services",
+    "/buffer chat",
+    "/buffer mine on",
+    "/buffer mine off",
+    "/buffer mine",
+    "/bots add helperbot",
+    "/bots remove helperbot",
     "/sharelink",  # release 9.46.2: then its own link, which is already in the list
     "/addserver",
     "/soundwords",  # release 9.30: on, then off again
@@ -314,6 +327,8 @@ TYPED = [
     "/scriptraw",
     "/repeat 1",
     "/repeat mention",
+    "/repeat copy 1",  # release 9.49
+    "/repeat paste 1",
     "/speech off",
     "/speech on",
     "/keys",

@@ -1,5 +1,5 @@
 """Releases 4.49 to 4.51: asking before "join #python" goes out without its slash
-(forgot_slash), the reading keys skipping bots (skip_bots), and saying how long
+(forgot_slash), bots having their own buffer (9.49), and saying how long
 ago each message came (say_ago). All are off at first."""
 
 from dataclasses import replace
@@ -70,19 +70,15 @@ class BotsAndAgoTests(WindowTestCase):
     def said(self):
         return self.speaker.spoken[-1]
 
-    def test_off_at_first_bots_are_read(self):
+    def test_bots_have_their_own_buffer(self):
+        """Release 9.49: the chat buffer has only people."""
         review = self.frame.review
-        review.step("chat", -1)
-        review.step("chat", -1)
-        self.assertEqual(self.said(), "helper: beep")
-
-    def test_skip_bots(self):
-        self.frame.settings = replace(self.frame.settings, skip_bots=True)
-        review = self.frame.review
+        review.record("helper: beep", True, False, datetime.now(), "helper", (self.conn, "#test"), "bots")
         review.step("chat", -1)
         self.assertEqual(self.said(), "carol: last")
+        self.frame.commands.handle("/buffer bots")
         review.step("chat", -1)
-        self.assertEqual(self.said(), "bob: first")
+        self.assertEqual(self.said(), "helper: beep")
 
     def test_say_ago(self):
         self.frame.settings = replace(self.frame.settings, say_ago=True)

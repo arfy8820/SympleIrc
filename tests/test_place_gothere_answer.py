@@ -14,7 +14,7 @@ class GoThereAnswerTests(WindowTestCase):
         conn.handle_line(":Apple!u@h JOIN #other")
         for line in (
             ":carol!u@h PRIVMSG #test :carol one",
-            ":bob!u@h PRIVMSG #other :bob in other",
+            ":bob!u@h PRIVMSG #other :bob in other, apple",
         ):
             conn.handle_line(line)
         conn.switch_to("#test")
@@ -23,28 +23,33 @@ class GoThereAnswerTests(WindowTestCase):
     def said(self):
         return self.speaker.spoken[-1]
 
+    def go_to_other(self):
+        """A mention in #other, reached from #test."""
+        self.frame.commands.handle("/buffer mentions")
+        self.frame.review.step("chat", -1)
+
     def test_the_channel_is_already_said(self):
         """Why there is no setting to say it: in two channels, every message names its own."""
         conn = self.sign_in()
         self.talk(conn)
-        self.frame.review.step("chat", -1)
-        self.assertEqual(self.said(), "Local, other, bob: bob in other")
+        self.go_to_other()
+        self.assertEqual(self.said(), "Local, other, bob: bob in other, apple")
 
     def test_go_there(self):
         conn = self.sign_in()
         self.talk(conn)
         self.assertEqual(conn.channel, "#test")
-        self.frame.review.step("chat", -1)  # bob, in #other
+        self.go_to_other()
         self.frame.commands.handle("/gothere")
         self.assertEqual(conn.channel, "#other")
-        self.assertEqual(self.said(), "Now in Local, #other.")
+        self.assertEqual(self.said(), "Chat. Now in Local, #other.")
 
     def test_go_there_when_closed(self):
         conn = self.sign_in()
         self.talk(conn)
         conn.handle_line(":Apple!u@h PART #other")
         settle()
-        self.frame.review.step("chat", -1)
+        self.go_to_other()
         self.frame.commands.handle("/gothere")
         self.assertEqual(self.said(), "#other is not open any more.")
 
@@ -52,7 +57,7 @@ class GoThereAnswerTests(WindowTestCase):
         conn = self.sign_in()
         self.talk(conn)
         self.assertFalse(self.frame.settings.answer_there)
-        self.frame.review.step("chat", -1)  # bob, in #other
+        self.go_to_other()
         self.frame.commands.handle("/answerthis")
         self.assertEqual(conn.channel, "#test", "off at first: you stay where you are")
         self.frame.settings = replace(self.frame.settings, answer_there=True)

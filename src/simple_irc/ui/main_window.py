@@ -34,6 +34,7 @@ import wx
 
 from simple_irc.app_info import TITLE
 from simple_irc.network import dcc
+from simple_irc.network.message_kinds import kept_apart, kind_of
 from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
 from simple_irc.protocol.links import short_links
 from simple_irc.settings import say_as
@@ -75,6 +76,7 @@ from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
 from simple_irc.ui.backup_support import Backups
 from simple_irc.ui.birthdays import Birthdays
+from simple_irc.ui.bot_settings import BotSettings
 from simple_irc.ui.breathe import Breathe
 from simple_irc.ui.buffers_support import MAX_LINES, Buffers
 from simple_irc.ui.buffers_support import TRIM_BY as BUFFER_TRIM
@@ -93,6 +95,7 @@ from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
 from simple_irc.ui.places_support import Places
 from simple_irc.ui.poll import Poll
+from simple_irc.ui.reading_buffers import ReadingBuffers
 from simple_irc.ui.reminders import Reminders
 from simple_irc.ui.review_buffer import ReviewBuffer
 from simple_irc.ui.saved_window import SavedMessages
@@ -112,6 +115,7 @@ from simple_irc.ui.update_check import UpdateCheck
 
 if TYPE_CHECKING:
     from simple_irc.network.channel_settings import ChannelState
+    from simple_irc.network.message_kinds import Kind
     from simple_irc.network.message_refs import MessageRef
     from simple_irc.network.server_connection import ServerConnection
     from simple_irc.network.whois_info import WhoisInfo
@@ -203,6 +207,7 @@ class MainFrame(wx.Frame):
         self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
         self.review = ReviewBuffer(self)
+        self.reading = ReadingBuffers(self)  # moving between the reading buffers (release 9.49)
         self.links = LinkList(self)
         self.scripting = Scripting(self)
         self.sound_choices = SoundChoices(self)
@@ -213,6 +218,7 @@ class MainFrame(wx.Frame):
         self.finding = Finding(self)
         self.buffers = Buffers(self)
         self.people = PeopleList(self)
+        self.bots = BotSettings(self)  # what counts as a bot, and what is done with them (9.48.1)
         self.missed = Missed(self)  # Control+M: mentions and private messages (release 2.5)
         self.several = SeveralLines(self)  # pasting lines, and Control+Enter (release 2.7)
         self.backups = Backups(self)  # /backup and /restore (release 2.10)
@@ -418,6 +424,7 @@ class MainFrame(wx.Frame):
         hidden: bool = False,
         ref: MessageRef | None = None,
         who: tuple[str, str] | None = None,
+        kind: str = "",
     ) -> None:
         """Add a line to the list. Safe to call from any thread.
         source: the server it came from. With more than one server, that server's
@@ -431,7 +438,10 @@ class MainFrame(wx.Frame):
         when: when it was sent, if the server said (IRCv3 server-time); otherwise now.
         hidden: only kept in the review buffer (a join or leave /channelnoise hides).
         ref: which message it is, for replying, reacting and deleting (message_refs.py).
-        who: (who sent it, the line without their name or ""), for a chat message."""
+        who: (who sent it, the line without their name or ""), for a chat message.
+        kind: "notice", or "members" for a line about someone coming, going or changing
+        their name, "own" for a message you sent, or else "", to choose its reading
+        buffer (message_kinds.py)."""
         if source is not None and len(self.connections) > 1:
             text = source.name + ", " + text
             if who and who[1]:
@@ -456,6 +466,7 @@ class MainFrame(wx.Frame):
             hidden,
             ref,
             who,
+            kind,
         )
 
     def wait_for_window(self) -> None:
@@ -586,18 +597,33 @@ class MainFrame(wx.Frame):
         hidden: bool = False,
         ref: MessageRef | None = None,
         who: tuple[str, str] | None = None,
+        kind: str = "",
     ) -> None:
         when = when or datetime.now()
         sender = who[0] if who else ""
         where = (source, place) if source and place else None
+        # Which reading buffer it is for (release 9.49), or none, for the program's and server's lines.
+        buffer: Kind | None = None
+        if chat or kind == "members":
+            buffer = kind_of(self.settings, source, place, sender, kind)
+        elif kind == "own" and place and self.settings.own_in_buffers:
+            # Only beside what people say: not a password sent to NickServ, or a bot's commands.
+            to = "" if place[:1] in ("#", "&") else place
+            if kind_of(self.settings, source, place, to) in ("channel", "private"):
+                buffer = "own"
+        # With /bots on, services' and bots' messages are there and nowhere else (release 9.48.2).
+        bot = buffer is not None and kept_apart(self.settings, buffer)
+        to_you = mention or (kind == "notice" and not place)
+        if buffer in ("services", "bots") and self.settings.bot_quiet and not to_you:
+            speak, sound = False, None
+        self.review.record(text, chat, mention, when, sender, where, buffer, bot)
         if hidden:
-            self.review.record(text, chat, mention, when, sender, where)
             return
         self.buffers.follow()  # first, so a line about where you just went is shown there
         self.people.moved()
         key = self.buffers.key_for(source, place)
-        self.append_line(text, when, key, place, chat, mention, ref)
-        self.review.record(text, chat, mention, when, sender, where)
+        if not bot:
+            self.append_line(text, when, key, place, chat, mention, ref)
         # Say a name only once in a row (release 4.26): the same person, in the same place.
         talker = (key, irc_lower(sender)) if chat and sender else None
         said = text
@@ -613,11 +639,12 @@ class MainFrame(wx.Frame):
             self.last_place_said = key
         elif not chat or place:
             self.last_place_said = None
-        if chat:
+        if chat and not bot:
             self.peek.record(source, place, text)
         if chat and mention:
             self.alerts.message(text, source, place)
-            self.missed.record(text, when, source, place)
+            if not bot:
+                self.missed.record(text, when, source, place)
         if sound and not (skippable and self.quiet_now()):
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)

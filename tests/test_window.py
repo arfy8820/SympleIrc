@@ -495,7 +495,9 @@ class EveryKeyHasACommandTests(WindowTestCase):
     def test_repeat(self):
         self.sign_in()
         self.frame.commands.handle("/repeat 1")
-        self.assertTrue(self.speaker.spoken[-1].endswith("hello there"))
+        self.assertTrue(self.speaker.spoken[-1].endswith("apple"))
+        self.frame.commands.handle("/repeat 2")
+        self.assertIn("No message there", self.speaker.spoken[-1])
         self.frame.commands.handle("/repeat mention")
         self.assertTrue(self.speaker.spoken[-1].endswith("apple"))
         self.frame.commands.handle("/repeat 10")
@@ -662,6 +664,7 @@ class DialogTests(unittest.TestCase):
             mention_words=("lisa", "pear"),
             away_skip=("#idlerpg", "#quiet"),  # release 9.16
             away_also=("#python",),  # release 9.18
+            bot_names=("#idlerpg", "helper"),  # release 9.48.1
             part_fonts=(("people", "Arial 14"),),  # release 9.21
             text_zoom=4,  # release 9.22
             text_colours="yellow on black",  # release 9.24
@@ -779,7 +782,7 @@ class DialogTests(unittest.TestCase):
             (dialog.rejoin_all_box, "Starting and closing"),
             (dialog.echo_box, "IRCv3 features"),
             (dialog.review_box, "Reading keys"),
-            (dialog.chat_box, "Reading keys"),  # beside the box it depends on
+            (dialog.chat_box, "Reading keys"),
             (dialog.repeat_box, "Reading keys"),
             (dialog.tab_words_box, "Typing"),
             (dialog.spell_box, "Typing"),

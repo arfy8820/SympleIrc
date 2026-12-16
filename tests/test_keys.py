@@ -47,13 +47,16 @@ class KeyTextTests(unittest.TestCase):
         self.assertEqual(spoken_key("Alt+Shift+Q"), "Command+Option+Shift+Q")
 
     def test_not_keys(self):
-        for typed in ("", "Ctrl", "Ctrl+Shift", "Ctrl+Home", "Ctrl+é", "Ctrl+JK", "F13", "Ctrl+Left"):
+        for typed in ("", "Ctrl", "Ctrl+Shift", "Ctrl+Insert", "Ctrl+é", "Ctrl+JK", "F13", "Ctrl+Left"):
             with self.subTest(typed):
                 self.assertIsNone(parse_key(typed))
         for arrow in ("Ctrl+Up", "Alt+Down", "Up", "Shift+Up"):  # release 9.22: known, but kept clear
             with self.subTest(arrow):
                 self.assertIsNotNone(refused(arrow))
         self.assertIsNone(refused("Ctrl+Shift+Up"))
+        for key in ("Home", "Ctrl+End", "Ctrl+Shift+Home", "Alt+Shift+End"):  # release 9.49
+            self.assertIsNotNone(refused(key), key)
+        self.assertIsNone(refused("Alt+Home"))
 
     def test_said_with_control_in_full(self):
         self.assertEqual(spoken_key("Ctrl+Shift+J"), "Command+Shift+J" if support.MAC else "Control+Shift+J")

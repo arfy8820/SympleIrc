@@ -182,6 +182,27 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/newest", "Jump to the newest message, Alt+Shift+End"),
     ("/mentionback", "The earlier message that names you, Control+Shift+Page Up"),
     ("/mentionnext", "The later message that names you, Control+Shift+Page Down"),
+    ("/buffer next", "Go to the next reading buffer"),
+    ("/buffer back", "Go to the reading buffer before this one"),
+    ("/buffer earlier", "The earlier message in the reading buffer you are in, Alt+Shift+Left"),
+    ("/buffer later", "The later message in the reading buffer you are in, Alt+Shift+Right"),
+    ("/buffer chat", "Reading buffer: chat, the channel or conversation you are in"),
+    ("/buffer mentions", "Reading buffer: mentions, messages in any channel that name you"),
+    ("/buffer private", "Reading buffer: private messages"),
+    ("/buffer services", "Reading buffer: services, such as NickServ"),
+    ("/buffer bots", "Reading buffer: bots and notices"),
+    ("/buffer members", "Reading buffer: members joining, leaving and changing their name"),
+    ("/buffer", "Say which reading buffer you are in, and what is in each"),
+    ("/buffer mine on", "Show my own messages in the chat and private reading buffers"),
+    ("/buffer mine off", "Keep my own messages out of the reading buffers"),
+    ("/buffer mine", "Say whether my own messages are in the reading buffers"),
+    ("/bots on", "Keep bots and services out of the message list, only in their own reading buffers"),
+    ("/bots off", "Put new messages from bots and services in the message list too"),
+    ("/bots quiet", "Do not speak messages from bots and services as they arrive"),
+    ("/bots aloud", "Speak messages from bots and services as they arrive"),
+    ("/bots add ...", "Put a person or channel in the bots buffer, such as #idlerpg"),
+    ("/bots remove ...", "Take a person or channel out of the bots buffer"),
+    ("/bots", "Say what is done with bots and services"),
     ("/friendback", "The earlier message from someone on your friends list, Control+Shift+F1"),
     ("/friendnext", "The later message from someone on your friends list, Control+Shift+F2"),
     ("/sincemine", "The first message here since you last spoke, Control+Shift+F3"),
@@ -269,6 +290,10 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/repeat 1", "Repeat the latest message"),
     *((f"/repeat {n}", f"Repeat the {ORDINALS[n]} latest message") for n in range(2, 10)),
     ("/repeat mention", "Repeat the last message that mentions you"),
+    ("/repeat copy 1", "Copy the latest message"),
+    ("/repeat copy ...", "Copy one of the latest messages: a number from 1 to 9, or mention"),
+    ("/repeat paste 1", "Put the latest message in the typing box"),
+    ("/repeat paste ...", "Put one of the latest messages in the typing box: 1 to 9, or mention"),
     ("/unread", "Say which channels and conversations have new messages"),
     ("/jump", "Go to the first channel with new messages, and read them"),
     ("/when", "Say when the line you are on arrived"),
@@ -459,10 +484,12 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         "topwords copylast where pin unpin pinned saved savemessage exportsaved find findnext "
         "findprevious readlog",
     ),
+    ("Reading buffers", "buffer bots"),  # release 9.49
     (
         "Moving through messages",
         "jump when ago return gothere oldest newest mark gomark position mentionback mentionnext "
-        "friendback friendnext sincemine tenback tennext firstback firstnext mineback minenext actionback "
+        "friendback friendnext sincemine tenback tennext firstback firstnext "
+        "mineback minenext actionback "
         "actionnext longback longnext gapback gapnext toback tonext opback opnext linkback linknext "
         "questionback questionnext speakerback speakernext betweenback betweennext askedback askednext",
     ),

@@ -28,6 +28,7 @@ NAMED_KEYS = {"pageup": "PageUp", "pgup": "PageUp", "pagedown": "PageDown", "pgd
 NAMED_KEYS |= {"enter": "Enter", "return": "Enter", "delete": "Delete", "del": "Delete"}
 NAMED_KEYS |= {f"f{n}": f"F{n}" for n in range(1, 13)}
 NAMED_KEYS |= {"up": "Up", "down": "Down"}  # release 9.22, only with Control+Shift
+NAMED_KEYS |= {"home": "Home", "end": "End"}  # release 9.49
 
 MAX_BINDINGS = 200  # most of your own key choices kept
 # Alt and a letter no box or menu in the window uses (the window had checkboxes on these).
@@ -155,6 +156,8 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Alt+Shift+I", "/media where", ""),
     ("Ctrl+Shift+PageUp", "/mentionback", ""),  # release 4.29
     ("Ctrl+Shift+PageDown", "/mentionnext", ""),
+    ("Alt+Home", "/buffer back", ""),  # release 9.49
+    ("Alt+End", "/buffer next", ""),
     ("Ctrl+Shift+F1", "/friendback", ""),  # release 4.62
     ("Ctrl+Shift+F2", "/friendnext", ""),
     ("Ctrl+Shift+F3", "/sincemine", ""),  # release 4.63
@@ -316,11 +319,19 @@ def refused(key: str) -> str | None:
     if name in ("Up", "Down") and mods != ["Ctrl", "Shift"]:
         reason = "is needed for reading and typing; only Control+Shift with an arrow can be used."
         return f"{spoken_key(key)} {reason}"
+    if name in ("Home", "End") and mods != ["Alt"]:  # release 9.49
+        return f"{spoken_key(key)} is needed for reading and typing; only Alt with it can be used."
     if name == "F10" or key == "Alt+F4":
         return f"{spoken_key(key)} belongs to Windows."
     if not function_key and mods in ([], ["Shift"]):
         return f"{spoken_key(key)} is needed for typing."
-    if not function_key and mods == ["Alt"] and name.isalpha() and key not in FREE_ALT_KEYS:
+    if (
+        not function_key
+        and mods == ["Alt"]
+        and len(name) == 1
+        and name.isalpha()
+        and key not in FREE_ALT_KEYS
+    ):
         return "Alt and a letter belong to the boxes and menus in the window."
     if mods in (["Alt"], ["Alt", "Shift"]) and name == "Tab":
         return f"{spoken_key(key)} belongs to Windows."
