@@ -293,23 +293,36 @@ kind keeps its newest 1000 messages.
 
 Your own messages are not in the buffers at first. To have them in Chat and
 Private messages, in order with what people said to you, tick "Show my own
-messages in the Chat and Private messages buffers" on the Reading keys tab
+messages in the Chat and Private messages buffers" on the Buffers tab
 (Alt+M), or type /buffer mine on; /buffer mine off takes them out, and
-/buffer mine says which. It counts from then on, and leaves out what you send to services and
-bots. Control+1 to 9 still read only other people's.
+/buffer mine says which. It counts from then on, and leaves out what you send
+to services and bots. Control+1 to 9 still read only other people's.
 
 Control+Up and Down are not one of the buffers: they go through everything
 printed, from every channel, your own messages and the server's lines too.
 "Everything printed" on the Reading keys tab (Alt+R) turns them off, and only
 them.
 
+You can choose which keys read the buffer you are in (9.49.1): "Keys that read
+the reading buffer you are in" on the Buffers tab (Alt+K), or /buffer keys and
+one of these words:
+- usual: Alt+Shift+Left and Right, and Control+1 to 0. It starts like this.
+- updown: only Control+Up and Down.
+- leftright: only Alt+Shift+Left and Right.
+- numbers: only Control+1 to 0.
+- all: all three.
+- none: none of them.
+/buffer keys on its own says which. With updown or all, Control+Up and Down
+read the buffer in place of everything printed; the message list (Alt+M) still
+has that. /buffer earlier and later, and /repeat 1, work whatever you choose.
+
 /bots add helperbot puts someone, or a channel, in the Bots buffer, and
 /bots remove helperbot takes them out. Settings has the same list, on the
-Reading keys tab (Alt+N).
+Buffers tab (Alt+N).
 
 Messages from bots and services are in the message list too, at first. To
-have them only in their own buffers, type /bots on, or tick it on the Reading
-keys tab (Alt+V). Then they are not in the message list, the separate
+have them only in their own buffers, type /bots on, or tick it on the Buffers
+tab (Alt+V). Then they are not in the message list, the separate
 windows, Control+Up and Down, your mentions (Control+M and Control+0), the
 unread messages Control+J goes to, or /peek, even if they mention you. Your
 chat logs on disk, if you keep them, still have them, and so do commands that
@@ -319,7 +332,11 @@ They are spoken as they arrive. /bots quiet stops that, and their sounds,
 except for messages that mention you and notices sent to you alone; /bots
 aloud brings it back. /bots on its own says how everything is set.
 
-Copy and paste with Control+1 to 9 and Control+0: on the Reading keys tab,
+The settings for the buffers have their own tab in Settings, Buffers (9.49.1).
+/settings buffers opens Settings there, and it is in Control+K too, under
+Settings tabs.
+
+Copy and paste with Control+1 to 9 and Control+0: on the Buffers tab,
 "Control+1 to 0: twice quickly copies the message, three times puts it in the
 typing box" (Alt+B), off at first. Press Control+1 once to hear the newest
 message in the buffer you are in, twice quickly to copy it, and three times to
@@ -1172,7 +1189,8 @@ Since 9.25 the actions come in sections, such as Channels, Talking, People
 and nicknames, Speech, Media controls and Sounds, each saying how many actions it has. They
 start closed. Right arrow or Enter opens a section and Left closes it; Enter
 on an action does it. Reading buffers (9.49) has everything for the six
-buffers. Media controls (9.48) has everything for your music
+buffers. Settings tabs (9.49.1) opens Settings on the tab you choose.
+Media controls (9.48) has everything for your music
 or video: play or pause, next, back, shuffle, repeat, the computer's volume,
 the sleep timer and what is playing. Typing in the search box shows only the matches, with
 their sections open. To have the old single list instead, tick "Show
@@ -1188,6 +1206,7 @@ settings in this guide are now on a smaller tab than the one named:
   joining your channels again, keeping reminders, half-typed and typed text,
   and bouncers.
 - Reading keys: what was on the Keys tab about the review and reading keys.
+- Buffers (9.49.1): the reading buffers, bots and services, and Control+1 to 0.
 - Typing: what was on the Keys tab about the typing box, plus spell checking.
 - IRCv3 features: echo, replies, reactions, deleting, profiles, typing to
   you, sign-ins, invites, bots, and the other IRCv3 boxes.
@@ -1234,7 +1253,8 @@ Windows' own contrast themes work too, without this.
     Alt+Shift+I             how far through the song (/media where)
     Alt+Shift+D             read your to-do list (/todo)
     Control+0               repeat the last time someone mentioned you
-    Control+Up and Down     step through everything printed, without moving
+    Control+Up and Down     step through everything printed, without moving, or
+                            the buffer you are in (/buffer keys updown)
     Alt+Shift+Left, Right   step through messages in the buffer you are in
                             (/buffer earlier, /buffer later)
     Alt+Shift+Up, Down      step through messages from the same person as
@@ -2143,9 +2163,11 @@ you Alt+Tab to the program.
 
 ### SETTINGS
 
-Control+comma opens settings, in eleven tabs, each about one thing.
+Control+comma opens settings, in sixteen tabs, each about one thing.
 Control+Tab and Control+Shift+Tab move between them. Alt keys only reach the
-tab you are on.
+tab you are on. /settings and a tab's name, such as /settings buffers, opens it
+on that tab; the start of the name is enough. All are in Control+K, under
+Settings tabs.
 
     Servers                 your servers
     Speech                  what is spoken: new messages, your own, quiet mode,
@@ -2160,7 +2182,12 @@ tab you are on.
                             and deleting messages, the server's warnings and
                             notes, following renamed channels, registering
                             the server's own way, /setname, and profiles
-    Keys                    the review keys and the repeat keys
+    Reading keys            everything printed with Control+Up and Down, and what
+                            the reading keys say, skip and follow
+    Buffers                 the reading buffers: their keys, your own messages,
+                            bots and services, and Control+1 to 0
+    Typing                  the typing box, finishing words with Tab, and what to
+                            ask before sending
     Sounds                  sounds, the sound pack and its volume, and every
                             sound, each played as you move to it
     Notifications           for mentions and private messages while another

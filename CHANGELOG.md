@@ -1093,24 +1093,51 @@ A test version. You asked for one buffer system, with services, bots, members, m
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 17 December 2026, and every item passed.
 
+### Version 9.49.1: a Buffers tab in Settings
+
+You asked for a tab for the buffers.
+
+- **The Buffers tab** comes right after Reading keys. It has the settings for the reading buffers: which keys read them (Alt+K), your own messages (Alt+M), bots and services only in their buffers (Alt+V), not speaking them (Alt+U), who counts as a bot (Alt+N), and copy and paste with Control+1 to 0 (Alt+B).
+- **Which keys read the buffer you are in** (Alt+K) is one choice box: Left and Right and the number row (as it was, and how it starts), only Up and Down, only Left and Right, only the number row, all three, or none. It takes the place of the boxes for Alt+Shift+Left and Right (Alt+L) and the repeat keys (Alt+P), and starts on how you had those set.
+- With Up and Down chosen, Control+Up and Down read the buffer in place of everything printed. The message list still has everything.
+- /buffer keys and usual, updown, leftright, numbers, all or none does the same, and /buffer keys says which. They are in Control+K, under Reading buffers.
+- Alt+Shift+Up, Down, Home and End keep working when Left and Right are off.
+- The settings stay how you set them. They are no longer on the Reading keys tab.
+- **/settings buffers** opens Settings on that tab. Any other tab's name works too, such as /settings sounds, and the start of the name is enough.
+- **Control+K** has a new section, Settings tabs, with all sixteen.
+
+**Your checklist**
+
+- [x] Press Control+K, type buffers tab, and press Enter. Settings opens on the Buffers tab, on the choice box for which keys read the buffer.
+- [x] Tab through it: each setting is read properly, and is set how you had it.
+- [x] Choose All three in the choice box and press OK. Control+Up and Down, Alt+Shift+Left and Right, and Control+1 all read in the buffer you are in. Alt+End to another buffer, and they read in that one.
+- [x] Choose the one that starts Only Control+Up and press OK. Control+Up reads the buffer, and Alt+Shift+Left does nothing.
+- [x] Type /buffer keys usual: it says Left and Right and Control+1 to 0, and Control+Up reads everything printed again.
+- [x] Press Alt+M: the box for your own messages changes. Press Escape to keep it as it was.
+- [x] Press Control+comma: Settings still opens on Servers. Press Control+Tab until Reading keys, then once more: you hear Buffers.
+- [x] Type /settings sounds: Settings opens on the Sounds tab.
+- [x] In Control+K, open the section Settings tabs: it has 16 actions. Choose one, and Settings opens on that tab.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 17 December 2026, and every item passed.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.49, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.49.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.49 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.49.1 you have, braille included.
 
-## Quick reference for version 9.49
+## Quick reference for version 9.49.1
 
 ### Keys
 
 - Alt+M: message list. Alt+T: typing box. Alt+S: speak new messages on or off.
 - Alt+W: speak your own messages on or off.
 - Control+1 to 9: repeat the latest messages in the buffer you are in. Control+0: repeat the last mention. If you choose, twice copies and three times puts it in the typing box.
-- Control+Up and Control+Down: step through everything printed.
+- Control+Up and Control+Down: step through everything printed, or the buffer you are in if you choose.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages in the buffer you are in (Control+Left and Right jump by word).
 - Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+0: what time it is for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.
 - Alt+Shift+X and J: mark the message you are reading, and go back to it. Alt+Shift+Y: answer it. Alt+Shift+E: copy it. Alt+Shift+U: open its link. Alt+Shift+V: about whoever sent it. Alt+Shift+F9: talk privately with them. Alt+Shift+F11: pass it on.
@@ -1123,7 +1150,8 @@ A test version. You asked for one buffer system, with services, bots, members, m
   Starting and closing tab, Alt+2: ask before closing with something not sent. Alt+3: start in the channel or private chat you closed in. Alt+8: join every channel you closed in again. Alt+V: keep reminders and /tell messages. Alt+X: keep half-typed text for each channel. Alt+0: remember what you typed. Alt+U: bouncers.
   IRCv3 features tab, Alt+H: echo. Alt+T: say when someone is typing to you. Alt+R: replies and reactions to you count as mentions. Alt+1: say people signing in and out. Alt+I: say invites to other people. Alt+O: say (bot) after bots. Alt+U: which channel a private message is about. Alt+M: long and pasted messages as one. Alt+2: replies. Alt+A: reactions. Alt+D: deleting messages. Alt+S: the server's warnings and notes. Alt+L: follow renamed channels. Alt+G: register the server's own way. Alt+N: /setname. Alt+P: profiles.
   Sounds tab, Alt+O: sounds on or off. Alt+W: each sound as words in a status bar.
-  Reading keys tab, Alt+R: everything printed, with Control+Up and Down. Alt+L: Alt+Shift+Left and Right. Alt+M: your own messages in the buffers. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+V: bots and services only in their buffers. Alt+U: do not speak them. Alt+N: who counts as a bot. Alt+B: Control+1 to 0 twice copies, three times pastes. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+6: skip /hidewords messages. Alt+5: Enter in an empty box reads on. Alt+P: the repeat keys.
+  Reading keys tab, Alt+R: everything printed, with Control+Up and Down. Alt+Y: Alt+Shift+Y answers in the message's own channel. Alt+F: the message list follows the reading keys. Alt+W: say how many came while you read back. Alt+G: they say how long ago. Alt+O: they skip very short messages. Alt+D: quiet while reading back. Alt+J: Control+J to the first unread. Alt+X: the reading keys say the number. Alt+Q: they skip hushed people. Alt+3: they say long quiets. Alt+6: skip /hidewords messages. Alt+5: Enter in an empty box reads on.
+  Buffers tab, Alt+K: which keys read the buffer you are in. Alt+M: your own messages in the buffers. Alt+V: bots and services only in their buffers. Alt+U: do not speak them. Alt+N: who counts as a bot. Alt+B: Control+1 to 0 twice copies, three times pastes.
   Typing tab, Alt+T: typing history for each channel. Alt+C: Tab finishes commands. Alt+N: Tab finishes channel names. Alt+7: Tab finishes words people used. Alt+E: Escape empties the typing box. Alt+A: warn when you address someone not there. Alt+M: suggest the closest command when you mistype one. Alt+S: ask about a forgotten slash. Alt+U: put a refused message back. Alt+V: ask before a message in several parts. Alt+I: Shift+Enter sends an action. Alt+Z: ask before sending in a big channel. Alt+2: ask before sending the same thing twice. Alt+4: Control+Backspace deletes a word. Alt+8: :smile: codes become emoji. Alt+9: wait before sending (3 seconds, or /sendwait), so Escape can take it back. Alt+1: start messages with a capital letter. Alt+0: check spelling.
   Away tab, Alt+A minutes without using the computer before you are marked away (0 for never), Alt+M the away message, Alt+N tell your channels when you go away (no, every channel, or only the channel you are in), Alt+E other channels that hear it too, Alt+C channels that never hear you go away, Alt+R answer private messages once while away, Alt+T marked back when you talk after /away, Alt+L marked away while the computer is locked.
   Notifications tab, Alt+D a desktop notification for mentions and private messages, Alt+W read the FastPlay window for /nowplaying, Alt+M with the message in it, Alt+N choosing one does not bring the program in front, Alt+Y the cursor to the typing box when you come back,
@@ -1173,7 +1201,7 @@ A test version. You asked for one buffer system, with services, bots, members, m
 
 Every key above has a command that does the same; these are the ones for keys:
 
-- /buffer [back, next, earlier, later, or a buffer's name]: the reading buffers. /buffer mine [on or off]: your own messages in them
+- /buffer [back, next, earlier, later, or a buffer's name]: the reading buffers. /buffer mine [on or off]: your own messages in them. /buffer keys [usual, updown, leftright, numbers, all or none]: which keys read them
 - /repeat 1 to 9, /repeat mention, /repeat copy 1, /repeat paste 1, /nextserver, /previousserver, /people, /jump, /when
 - /find (on its own asks), /findnext, /findprevious, /speech [on or off], /scriptsfolder
 - /window next, /window previous, /window number
@@ -1187,7 +1215,7 @@ Every key above has a command that does the same; these are the ones for keys:
 
 - /join channel [password], /part, /channel name, /channels
 - /nick name, /msg name text, /me action, /kick name reason
-- /reconnect, /quit, /settings, /help, /speakown [on or off]
+- /reconnect, /quit, /settings [a tab's name, such as buffers], /help, /speakown [on or off]
 - /ignore name, /unignore name, and /ignore on its own to list them
 - /names, /query name [message], /close, /unread
 - /info name: who someone is, in a window

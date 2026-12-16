@@ -389,7 +389,8 @@ class ReviewBuffer:
 
     def on_key(self, event: wx.KeyEvent) -> None:
         """Arrow keys step through the hidden review buffer. Control+Up and Down step
-        through every line the client printed. Alt+Shift+Left and Right step through
+        through every line the client printed, or the buffer you are in if you chose
+        that (release 9.49.1). Alt+Shift+Left and Right step through
         just the messages from other people (release 3.75: they were Control+Left and
         Right, which now always jump by word, as in any text box)."""
         if self.frame.key_help:  # release 6.9: say what the key does instead
@@ -417,19 +418,23 @@ class ReviewBuffer:
         else:
             all_modifiers = control and not alt and not shift
             chat_modifiers = alt and shift and not control
-        if settings.review_buffer and all_modifiers and code in (wx.WXK_UP, wx.WXK_DOWN):
-            self.step("all", -1 if code == wx.WXK_UP else 1)
+        up_down = settings.buffer_up_down or settings.review_buffer
+        if up_down and all_modifiers and code in (wx.WXK_UP, wx.WXK_DOWN):
+            # Release 9.49.1: in the reading buffer you are in, if you chose that.
+            self.step("chat" if settings.buffer_up_down else "all", -1 if code == wx.WXK_UP else 1)
             return
         chat_key = chat_modifiers and code in (wx.WXK_LEFT, wx.WXK_RIGHT)
         if settings.chat_arrows and chat_key:
             self.step("chat", -1 if code == wx.WXK_LEFT else 1)
             return
         person_key = chat_modifiers and code in (wx.WXK_UP, wx.WXK_DOWN)
-        if settings.chat_arrows and person_key:  # release 4.25, also /follow
+        # These go with whichever arrows read the buffer (release 9.49.1).
+        arrows = settings.chat_arrows or up_down
+        if arrows and person_key:  # release 4.25, also /follow
             self.follow(-1 if code == wx.WXK_UP else 1)
             return
         end_key = chat_modifiers and code in (wx.WXK_HOME, wx.WXK_END)
-        if settings.chat_arrows and end_key:  # release 4.28, also /oldest and /newest
+        if arrows and end_key:  # release 4.28, also /oldest and /newest
             self.go_to_end(code == wx.WXK_END)
             return
         event.Skip()

@@ -1098,9 +1098,12 @@ class MainFrame(wx.Frame):
         else:
             self.add_message("The channel password could not be saved.", speak=True)
 
-    def open_settings(self, event: wx.CommandEvent | None = None) -> None:
+    def open_settings(self, event: wx.CommandEvent | None = None, tab: str = "") -> None:
+        """The settings window, on its first tab or the one named (/settings buffers)."""
         opened = self.settings
         dialog = SettingsDialog(self, opened)
+        if tab:
+            dialog.show_tab(tab)
         restore = False
         if dialog.ShowModal() == wx.ID_OK:
             old = self.settings

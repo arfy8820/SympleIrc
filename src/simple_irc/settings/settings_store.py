@@ -81,6 +81,7 @@ class Settings:
     scripts: bool = False  # run mIRC-style scripts from the scripts folder; off at first since 9.35
     review_buffer: bool = True  # Ctrl+Up and Ctrl+Down step through everything printed
     chat_arrows: bool = True  # Alt+Shift and the arrows read in the reading buffer you are in
+    buffer_up_down: bool = False  # Ctrl+Up and Ctrl+Down read in that buffer instead (9.49.1)
     bot_buffer: bool = False  # bots' and services' messages go only in their own buffers (9.48.2)
     bot_quiet: bool = False  # ...and are not spoken as they arrive
     answer_there: bool = False  # Alt+Shift+Y goes to the message's own channel first (release 4.41)

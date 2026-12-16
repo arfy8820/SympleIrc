@@ -88,6 +88,7 @@ from simple_irc.ui import (
 from simple_irc.ui.desktop import open_folder
 from simple_irc.ui.links_support import copy_to_clipboard
 from simple_irc.ui.reminders import CLOCK_HELP, TIME_HELP, how_long, parse_clock, parse_time
+from simple_irc.ui.settings_dialog import TABS, tab_named
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -126,9 +127,10 @@ HELP = (
     "Control 1 to 9 repeat the latest messages in the reading buffer you are in. "
     "Control 0 repeats the last mention. "
     "Slash repeat number, or slash repeat mention, does the same. "
-    "Control up and down step through everything printed. "
+    "Control up and down step through everything printed, or the reading buffer you are in if you choose. "
     "Alt Shift left and right step through messages in the reading buffer you are in. "
     "Control comma, or slash settings, opens the settings window. "
+    "Slash settings buffers opens it on the Buffers tab, and any other tab's name works too. "
     "Slash channel name switches where you type. Slash channels lists your channels. "
     "Slash reconnect connects again. Slash join channel key joins a channel with a key. "
     "Slash kick name reason removes someone, if you are an operator. "
@@ -389,6 +391,8 @@ HELP = (
     "one to the next, and Alt Shift Left and Right, or slash buffer earlier and slash buffer later, "
     "read in the one you are in. Slash buffer services goes straight there, and slash buffer says what is "
     "in each. Slash buffer mine on puts your own messages in chat and private messages too. "
+    "Slash buffer keys, then usual, updown, leftright, numbers, all or none, chooses which keys read "
+    "in the buffer you are in. "
     "Slash bots add and a name or channel puts more in the bots buffer, slash bots on keeps bots "
     "and services out of the message list, and slash bots quiet stops them being spoken as they arrive. "
     "Slash repeat copy 1 copies the latest message, and slash repeat paste 1 puts it in the typing box. "
@@ -1558,6 +1562,16 @@ class TypedCommands:
         saved = self.frame.set_channel_noise(conn.profile.id, place, choice)
         self.say(what[choice] if saved else what[choice] + " This could not be saved.")
 
+    def settings_tab(self, words: str) -> None:
+        """/settings, or /settings and a tab's name, such as /settings buffers (release 9.49.1)."""
+        tab = tab_named(words)
+        if words and tab is None:
+            self.frame.review.speak_now(
+                f"There is no settings tab called {words}. They are: {', '.join(TABS)}."
+            )
+            return
+        self.frame.open_settings(tab=tab or "")
+
     def handle(self, text: str, connection: ServerConnection | None = None) -> None:
         """Run a slash command. connection is the server it is for, which is
         the active server unless a script says otherwise."""
@@ -1570,7 +1584,7 @@ class TypedCommands:
             command, argument = "claudeusage", rest.strip()  # unless a script has its own /claude
 
         if command == "settings":
-            frame.open_settings()
+            self.settings_tab(argument)
         elif command == "quit":
             frame.alerts.quit()
         elif command == "focus":

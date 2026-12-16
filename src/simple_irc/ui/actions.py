@@ -193,6 +193,13 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/buffer bots", "Reading buffer: bots and notices"),
     ("/buffer members", "Reading buffer: members joining, leaving and changing their name"),
     ("/buffer", "Say which reading buffer you are in, and what is in each"),
+    ("/buffer keys", "Say which keys read the reading buffer you are in"),
+    ("/buffer keys usual", "Buffer keys: left and right arrows, and the number row, the usual way"),
+    ("/buffer keys updown", "Buffer keys: only up and down arrows read the buffer"),
+    ("/buffer keys leftright", "Buffer keys: only left and right arrows read the buffer"),
+    ("/buffer keys numbers", "Buffer keys: only the number row reads the buffer"),
+    ("/buffer keys all", "Buffer keys: up and down, left and right, and the number row"),
+    ("/buffer keys none", "Buffer keys: none of them read the buffer"),
     ("/buffer mine on", "Show my own messages in the chat and private reading buffers"),
     ("/buffer mine off", "Keep my own messages out of the reading buffers"),
     ("/buffer mine", "Say whether my own messages are in the reading buffers"),
@@ -426,6 +433,23 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     # The program
     ("/actions", "Find an action by name (this window)"),
     ("/settings", "Open the settings window"),
+    # Its tabs, in their order: a section of their own (release 9.49.1)
+    ("/settings servers", "Open Settings on the Servers tab"),
+    ("/settings speech", "Open Settings on the Speech tab"),
+    ("/settings speech details", "Open Settings on the Speech details tab"),
+    ("/settings window", "Open Settings on the Window tab"),
+    ("/settings starting and closing", "Open Settings on the Starting and closing tab"),
+    ("/settings reading keys", "Open Settings on the Reading keys tab"),
+    ("/settings buffers", "Open Settings on the Buffers tab"),
+    ("/settings typing", "Open Settings on the Typing tab"),
+    ("/settings ircv3 features", "Open Settings on the IRCv3 features tab"),
+    ("/settings sounds", "Open Settings on the Sounds tab"),
+    ("/settings notifications", "Open Settings on the Notifications tab"),
+    ("/settings friends", "Open Settings on the Friends tab"),
+    ("/settings away", "Open Settings on the Away tab"),
+    ("/settings scripts", "Open Settings on the Scripts tab"),
+    ("/settings privacy", "Open Settings on the Privacy tab"),
+    ("/settings dcc", "Open Settings on the DCC tab"),
     ("/keys", "Say your shortcut keys"),
     ("/bind ...", "Give a key a command, such as /bind F2 /join #python"),
     ("/unbind ...", "Put a key back as it came"),
@@ -457,6 +481,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
 
 # Release 9.25: the sections of the actions window, in order, each with the command
 # words in it. Every action's command word is in exactly one; test_actions.py checks.
+SETTINGS_TABS = "Settings tabs"
 SECTIONS: tuple[tuple[str, str], ...] = (
     (
         "Channels",
@@ -511,6 +536,7 @@ SECTIONS: tuple[tuple[str, str], ...] = (
         " time ctcp bouncer uptime",
     ),
     ("Windows", "window windows closewindow focus clear"),
+    (SETTINGS_TABS, ""),  # release 9.49.1: /settings and a tab's name, see section_of
     ("Scripts", "scripts reload load unload timers scriptraw scriptsfolder"),
     (
         "Tools and fun",
@@ -530,6 +556,8 @@ OTHER = "Your own keys"
 def section_of(command: str) -> str:
     """The section an action is in, by its command word, such as "Channels" for /join."""
     word = command.split()[0].lstrip("/") if command.strip() else ""
+    if word == "settings" and len(command.split()) > 1:
+        return SETTINGS_TABS
     return SECTION_OF.get(word, OTHER)
 
 

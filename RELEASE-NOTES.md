@@ -27,6 +27,19 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.49.1
+
+- Settings has a Buffers tab, with the settings for the reading buffers, bots
+  and services, and Control+1 to 0. They were on the Reading keys tab, and
+  stay how you set them.
+- Choose which keys read the reading buffer you are in: "Keys that read the
+  reading buffer you are in" on the Buffers tab (Alt+K). Up and Down, Left and
+  Right, the number row, all three, or none. It starts as it was. It takes the
+  place of the two boxes for Alt+Shift+Left and Right and the repeat keys.
+  /buffer keys does the same.
+- /settings buffers opens Settings on that tab, and any other tab's name works
+  too. The actions list (Control+K) has a Settings tabs section with them all.
+
 ## NEW IN 9.49
 
 - Six reading buffers in place of the old ones: Chat (the channel you are in),

@@ -542,6 +542,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.49.1: a Buffers tab in Settings
+
+**Done**, 17 December 2026, and confirmed by you with NVDA. The settings for the reading buffers move from the Reading keys tab to a Buffers tab of their own, and /settings buffers opens it. Any other tab's name works too, and Control+K has a Settings tabs section with all sixteen. One choice box on the new tab, and /buffer keys, picks which keys read the buffer you are in: Up and Down, Left and Right, the number row, all three, or none.
+
+**Your checklist:** in the CHANGELOG, version 9.49.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

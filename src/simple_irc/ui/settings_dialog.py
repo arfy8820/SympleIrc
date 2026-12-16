@@ -71,6 +71,7 @@ from simple_irc.settings.sound_choices import (
 )
 from simple_irc.ui import fonts, sounds, speech
 from simple_irc.ui.network_choice import choose_network
+from simple_irc.ui.reading_buffers import READING_KEYS
 from simple_irc.ui.server_dialog import ServerDialog
 
 
@@ -92,6 +93,7 @@ TABS = (
     "Window",
     "Starting and closing",
     "Reading keys",
+    "Buffers",  # release 9.49.1: the reading buffers, from the Reading keys tab
     "Typing",
     "IRCv3 features",
     "Sounds",
@@ -102,6 +104,13 @@ TABS = (
     "Privacy",
     "DCC",
 )
+
+
+def tab_named(words: str) -> str | None:
+    """The tab someone typed the name of, or the start of it, or None (release 9.49.1)."""
+    wanted = " ".join(words.lower().split())
+    matches = [name for name in TABS if name.lower().startswith(wanted)] if wanted else []
+    return next((name for name in matches if name.lower() == wanted), matches[0] if matches else None)
 
 
 def own_wording(typed: str, *standard: str) -> str:
@@ -562,10 +571,8 @@ class SettingsDialog(wx.Dialog):
             else "Everything printed: Control+Up and Down &read every line, from every channel",
             settings.review_buffer,
         )
-        self.chat_box = self.check(
-            page,
-            "Alt+Shift+&Left and Alt+Shift+Right read in the reading buffer you are in",
-            settings.chat_arrows,
+        buffer_keys_label, self.buffer_keys_choice = self.switch_choice(  # release 9.49.1
+            page, "&Keys that read the reading buffer you are in", list(READING_KEYS.values())
         )
         self.own_in_buffers_box = self.check(  # release 9.49
             page, "Show &my own messages in the Chat and Private messages buffers", settings.own_in_buffers
@@ -619,13 +626,6 @@ class SettingsDialog(wx.Dialog):
         )
         self.say_gap_box = self.check(  # release 4.80
             page, "The reading keys say a quiet of 10 minutes or more before a message (&3)", settings.say_gap
-        )
-        self.repeat_box = self.check(
-            page,
-            "Enable re&peat shortcuts (Command+1 to 9, Command+0)"
-            if sys.platform == "darwin"
-            else "Enable re&peat shortcuts (Ctrl+1 to 9, Ctrl+0)",
-            settings.repeat_shortcuts,
         )
         number_keys = "Command+1 to 0" if sys.platform == "darwin" else "Control+1 to 0"
         self.repeat_copies_box = self.check(  # release 9.49
@@ -719,15 +719,9 @@ class SettingsDialog(wx.Dialog):
             page,
             [
                 self.review_box,
-                self.chat_box,
-                self.own_in_buffers_box,
                 self.answer_there_box,
                 self.list_follows_box,
                 self.say_arrived_box,
-                self.bot_buffer_box,
-                self.bot_quiet_box,
-                bot_names_label,
-                self.bot_names_box,
                 self.say_ago_box,
                 self.skip_short_box,
                 self.quiet_reading_box,
@@ -737,9 +731,23 @@ class SettingsDialog(wx.Dialog):
                 self.say_gap_box,
                 self.skip_hidden_box,
                 self.enter_reads_box,
-                self.repeat_box,
-                self.repeat_copies_box,
             ],
+        )
+        self.lay_out(
+            pages["Buffers"],
+            self.moved(
+                pages["Buffers"],
+                [
+                    buffer_keys_label,
+                    self.buffer_keys_choice,
+                    self.own_in_buffers_box,
+                    self.bot_buffer_box,
+                    self.bot_quiet_box,
+                    bot_names_label,
+                    self.bot_names_box,
+                    self.repeat_copies_box,
+                ],
+            ),
         )
         self.lay_out(
             pages["Typing"],
@@ -1236,6 +1244,14 @@ class SettingsDialog(wx.Dialog):
         self.refresh_servers(0 if self.servers else None)
         self.server_list.SetFocus()
 
+    def show_tab(self, name: str) -> None:
+        """Open on one tab, on its first box (release 9.49.1)."""
+        self.notebook.SetSelection(TABS.index(name))
+        page = self.notebook.GetCurrentPage()
+        first = next((child for child in page.GetChildren() if child.AcceptsFocus()), None)
+        if first is not None:
+            first.SetFocus()
+
     def switch_choice(
         self, page: wx.Window, label: str, options: list[tuple[str, dict[str, bool]]]
     ) -> tuple[wx.StaticText, wx.Choice]:
@@ -1601,8 +1617,6 @@ class SettingsDialog(wx.Dialog):
             pack_own_sounds=self.pack_own_box.GetValue(),
             scripts=self.scripts_box.GetValue(),
             review_buffer=self.review_box.GetValue(),
-            chat_arrows=self.chat_box.GetValue(),
-            repeat_shortcuts=self.repeat_box.GetValue(),
             own_in_buffers=self.own_in_buffers_box.GetValue(),
             repeat_copies=self.repeat_copies_box.GetValue(),
             speak_own=self.own_box.GetValue(),

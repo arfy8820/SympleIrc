@@ -4,11 +4,14 @@
 from dataclasses import replace
 from unittest import mock
 
-import support  # noqa: F401  (a throwaway settings folder)
+import wx
+
+import support  # a throwaway settings folder
 
 from simple_irc.settings.key_bindings import DEFAULT_KEYS, refused
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, settings_from_data
 from simple_irc.ui import review_buffer
+from simple_irc.ui.reading_buffers import READING_KEYS
 from simple_irc.ui.settings_dialog import SettingsDialog
 from test_window import WindowTestCase, settle
 
@@ -347,6 +350,84 @@ class BotTests(BufferTestCase):
         self.typed("/bots off")
         self.assertFalse(self.frame.settings.bot_buffer)
 
+    def press(self, code, keys):
+        """Press an arrow, and say what it stepped through: "all", "chat", or None."""
+        event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+        event.SetKeyCode(code)
+        event.SetControlDown(support.MAC or keys == "ctrl")
+        event.SetAltDown(support.MAC or keys == "alt+shift")
+        event.SetShiftDown((keys == "ctrl") if support.MAC else (keys == "alt+shift"))
+        with (
+            mock.patch.object(self.frame.review, "step") as step,
+            mock.patch.object(self.frame.review, "follow") as follow,
+        ):
+            self.frame.review.on_key(event)
+        if follow.called:
+            return "follow"
+        return step.call_args.args if step.called else None
+
+    def test_which_keys_read_the_buffer(self):
+        """Release 9.49.1: /buffer keys, and what each key then does."""
+        up, left = (wx.WXK_UP, "ctrl"), (wx.WXK_LEFT, "alt+shift")
+        for word, up_does, left_does, numbers in (
+            ("updown", "chat", None, False),
+            ("leftright", "all", "chat", False),
+            ("numbers", "all", None, True),
+            ("all", "chat", "chat", True),
+            ("none", "all", None, False),
+            ("usual", "all", "chat", True),
+        ):
+            with self.subTest(word):
+                with mock.patch.object(self.frame.shortcuts, "apply") as applied:
+                    said = self.typed(f"/buffer keys {word}")
+                applied.assert_called_once_with()
+                self.assertEqual(self.typed("/buffer keys"), said)
+                self.assertEqual(self.press(*up), (up_does, -1))
+                self.assertEqual(self.press(*left), (left_does, -1) if left_does else None)
+                self.assertEqual(self.frame.settings.repeat_shortcuts, numbers)
+                self.assertEqual(self.press(wx.WXK_UP, "alt+shift"), "follow")
+        self.assertEqual(self.frame.settings, replace(self.frame.settings, **READING_KEYS["usual"][1]))
+        for wrong in ("/buffer keys sideways", "/buffer usual", "/buffer keysall"):
+            self.assertTrue(self.typed(wrong).startswith("Usage: "), wrong)
+
+    def test_up_and_down_without_everything_printed(self):
+        self.choose(review_buffer=False)
+        self.assertIsNone(self.press(wx.WXK_UP, "ctrl"))
+        self.typed("/buffer keys updown")
+        self.assertEqual(self.press(wx.WXK_DOWN, "ctrl"), ("chat", 1))
+
+    def test_the_keys_box(self):
+        for index, (_, switches) in enumerate(READING_KEYS.values()):
+            dialog = SettingsDialog(self.frame, replace(self.frame.settings, **switches))
+            try:
+                self.assertEqual(dialog.buffer_keys_choice.GetSelection(), index)
+            finally:
+                dialog.Destroy()
+        self.assertEqual(
+            {name: getattr(DEFAULT_SETTINGS, name) for name in READING_KEYS["usual"][1]},
+            READING_KEYS["usual"][1],
+            "as it always was, at first",
+        )
+
+    def test_settings_opens_on_a_tab(self):
+        for typed, tab in (("buffers", "Buffers"), ("  Speech ", "Speech"), ("reading", "Reading keys")):
+            with mock.patch.object(self.frame, "open_settings") as opened:
+                self.frame.commands.handle(f"/settings {typed}")
+            opened.assert_called_once_with(tab=tab)
+        with mock.patch.object(self.frame, "open_settings") as opened:
+            self.assertIn("no settings tab called pickles", self.typed("/settings pickles"))
+            opened.assert_not_called()
+            self.frame.commands.handle("/settings")
+            opened.assert_called_once_with(tab="")
+        dialog = SettingsDialog(self.frame, self.frame.settings)
+        try:
+            with mock.patch.object(dialog.buffer_keys_choice, "SetFocus") as focused:
+                dialog.show_tab("Buffers")
+            self.assertEqual(dialog.notebook.GetPageText(dialog.notebook.GetSelection()), "Buffers")
+            focused.assert_called_once_with()
+        finally:
+            dialog.Destroy()
+
     def test_the_settings_boxes(self):
         settings = replace(
             self.frame.settings, bot_buffer=True, bot_quiet=True, bot_names=("a", "#b"), repeat_copies=True
@@ -358,7 +439,7 @@ class BotTests(BufferTestCase):
             self.assertEqual((found.bot_buffer, found.bot_quiet, found.bot_names), (True, True, ("a", "#b")))
             self.assertTrue(found.repeat_copies)
             self.assertTrue(found.own_in_buffers)
-            self.assertTrue(dialog.chat_box.IsEnabled(), "its keys do not need Control+Up and Down")
+            self.assertTrue(dialog.buffer_keys_choice.IsEnabled(), "its keys do not need Control+Up and Down")
             dialog.bot_buffer_box.SetValue(False)
             dialog.bot_names_box.SetValue("")
             dialog.repeat_copies_box.SetValue(False)

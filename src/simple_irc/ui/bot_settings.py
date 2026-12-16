@@ -1,7 +1,7 @@
 """What counts as a bot, and what is done with messages from bots and services (/bots).
 
 They always have reading buffers of their own (reading_buffers.py, release 9.49). If you
-choose it (Reading keys tab, or /bots on; off at first), they go there and nowhere
+choose it (Buffers tab, or /bots on; off at first), they go there and nowhere
 else: not in the message list, the windows, Control+Up and Down, Control+M, Control+0,
 Control+J or /peek (release 9.48.2). They are spoken as they arrive, unless you choose
 /bots quiet; messages that mention you, and notices to you alone, always are."""
