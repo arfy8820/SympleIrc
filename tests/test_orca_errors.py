@@ -142,7 +142,8 @@ class MessageListTests(WindowTestCase):
             mock.patch.object(speech, "SPEAKER", Failing()),
         ):
             self.frame.add_message("Friend: hello", speak=True)
-            speech.ORCA.waiting.join()  # on Linux it is said from a thread of its own
+            settle()  # the window shows it, and has it said
+            speech.ORCA.waiting.join()  # on Linux that is from a thread of its own
             settle()
         return [line for line in self.frame.messages.GetStrings() if "Speech error" in line]
 
