@@ -9,6 +9,7 @@ import support  # noqa: F401  (a throwaway settings folder)
 
 from simple_irc.settings.settings_store import ServerProfile
 from simple_irc.ui.server_dialog import ServerDialog, command_in_channels, joined_up
+from simple_irc.ui.typing_box import USES_UTF16_OFFSETS, from_box
 from test_window import WindowTestCase
 
 ONE_LINE = "/mode Apple +i\n/join #game /msg bot login me secret"
@@ -54,11 +55,12 @@ class AskingTests(WindowTestCase):
         self.assertEqual(lines, ["/mode Apple +i", "/join #game", "/msg bot login me secret"])
 
     def test_an_emoji_before_it_does_not_move_the_place(self):  # release 9.49.4
-        line = "/join #\U0001f389\U0001f389 /msg bot hi"
-        dialog, _asked = self.press_ok("/mode Apple +i\n" + line)
+        first = "/msg bot \U0001f389"
+        join = "/join #\U0001f389\U0001f389"
+        dialog, _asked = self.press_ok(f"{first}\n{join} /msg bot hi")
         dialog.commands_box.WriteText("\n")
         lines = [line.strip() for line in dialog.commands_box.GetValue().splitlines()]
-        self.assertEqual(lines, ["/mode Apple +i", "/join #\U0001f389\U0001f389", "/msg bot hi"])
+        self.assertEqual(lines, [first, join, "/msg bot hi"])
 
     def test_yes_saves_it_anyway(self):
         dialog, _asked = self.press_ok(ONE_LINE, answer=wx.YES)
@@ -67,12 +69,16 @@ class AskingTests(WindowTestCase):
 
     def test_a_command_in_the_channels_is_selected(self):  # release 9.49.4
         for before in ("#idlerpg", "#\U0001f389\U0001f389"):
-            dialog, asked = self.press_ok("", channels=f"{before}/msg bot login me secret, #b")
+            command = "/msg bot login me secret"
+            text = f"{before}{command}, #b"
+            dialog, asked = self.press_ok("", channels=text)
             self.assertEqual(len(asked), 1)
             self.assertNotIn("secret", asked[0])
             self.assertIsNone(dialog.result, "still open")
-            dialog.channels_box.Remove(*dialog.channels_box.GetSelection())  # as Delete does
-            self.assertEqual(dialog.channels_box.GetValue(), before + ", #b")
+            start, end = dialog.channels_box.GetSelection()
+            if USES_UTF16_OFFSETS:
+                start, end = from_box(text, start), from_box(text, end)
+            self.assertEqual((start, end), (len(before), len(before + command)))
 
     def test_a_channel_really_called_that(self):
         dialog, _asked = self.press_ok("", answer=wx.YES, channels="#idlerpg/msg")

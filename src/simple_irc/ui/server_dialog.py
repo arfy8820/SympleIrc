@@ -12,7 +12,7 @@ import wx
 
 from simple_irc.network.connection_commands import CONNECT_ALLOWED
 from simple_irc.settings.settings_store import ServerProfile, validate_profile
-from simple_irc.ui.typing_box import to_box
+from simple_irc.ui.typing_box import USES_UTF16_OFFSETS, to_box
 
 
 def joined_up(text: str) -> tuple[int, int, str, str] | None:
@@ -263,7 +263,7 @@ class ServerDialog(wx.Dialog):
         )
         if answer == wx.YES:
             return True
-        if sys.platform == "win32":  # which counts an emoji twice
+        if USES_UTF16_OFFSETS:
             start, end = to_box(text, start), to_box(text, end)
         self.channels_box.SetFocus()
         self.channels_box.SetSelection(start, end)
@@ -272,12 +272,13 @@ class ServerDialog(wx.Dialog):
     def one_command_a_line(self) -> bool:
         """Ask about two commands on one line. False means stay, to put it right. It may be
         meant, as in a message that mentions a command, so you can save it anyway."""
-        found = joined_up(self.commands_box.GetValue())
+        text = self.commands_box.GetValue()
+        found = joined_up(text)
         if found is None:
             return True
         row, column, first, second = found
-        if sys.platform == "win32":  # which counts an emoji twice (release 9.49.4)
-            column = to_box(self.commands_box.GetValue().splitlines()[row], column)
+        if USES_UTF16_OFFSETS:
+            column = to_box(text.splitlines()[row], column)
         answer = wx.MessageBox(
             f"In the commands to send after connecting, {first} and {second} are on the same line, so "
             f"{second} will not be sent as a command. Each command needs its own line.\n\n"

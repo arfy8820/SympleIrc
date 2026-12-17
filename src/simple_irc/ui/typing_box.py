@@ -6,15 +6,16 @@ import sys
 
 import wx
 
+USES_UTF16_OFFSETS = sys.platform in ("win32", "darwin")
+
 
 def to_box(text: str, position: int) -> int:
-    """A place in text, counted as Windows counts: an emoji, and any other character
-    past the first 65,536, takes two places there."""
+    """Convert a character index to a UTF-16 offset, preserving negative sentinels."""
     return position + sum(character > "\uffff" for character in text[: max(position, 0)])
 
 
 def from_box(text: str, position: int) -> int:
-    """The other way: Windows' place, counted in characters, as Python does."""
+    """Convert a UTF-16 offset to a Python character index."""
     counted = 0
     for index, character in enumerate(text):
         if counted >= position:
@@ -24,28 +25,41 @@ def from_box(text: str, position: int) -> int:
 
 
 class TypingBox(wx.TextCtrl):
-    """Places in it are counted in characters on every system (release 9.49.3). Windows
-    counts an emoji twice, so after one, Tab, and spelling used the wrong place."""
+    """Expose cursor and selection positions as Python character indices."""
 
     def GetInsertionPoint(self) -> int:  # noqa: N802 (wxPython's names, here and below)
+        if sys.platform == "win32":
+            # wxMSW gets the caret through GetSelection, which already converts the offset.
+            return self.GetSelection()[0]
         place = super().GetInsertionPoint()
-        return from_box(self.GetValue(), place) if sys.platform == "win32" else place
+        return from_box(self.GetValue(), place) if USES_UTF16_OFFSETS else place
 
     def SetInsertionPoint(self, pos: int) -> None:  # noqa: N802
-        super().SetInsertionPoint(to_box(self.GetValue(), pos) if sys.platform == "win32" else pos)
+        super().SetInsertionPoint(to_box(self.GetValue(), pos) if USES_UTF16_OFFSETS else pos)
+
+    def SetInsertionPointEnd(self) -> None:  # noqa: N802
+        # Pass a character index when wx calls back into our SetInsertionPoint.
+        end = len(self.GetValue())
+        if self.GetInsertionPoint() != end:
+            self.SetInsertionPoint(end)
 
     def GetSelection(self) -> tuple[int, int]:  # noqa: N802
         start, end = super().GetSelection()
-        if sys.platform == "win32":
+        if USES_UTF16_OFFSETS:
             text = self.GetValue()
             start, end = from_box(text, start), from_box(text, end)
         return start, end
 
     def SetSelection(self, from_: int, to_: int) -> None:  # noqa: N802
-        if sys.platform == "win32":  # -1 and -1, for everything, stay as they are
+        if USES_UTF16_OFFSETS:
             text = self.GetValue()
             from_, to_ = to_box(text, from_), to_box(text, to_)
         super().SetSelection(from_, to_)
+
+    def GetStringSelection(self) -> str:  # noqa: N802
+        # wx on macOS reads a character range using native selection offsets.
+        start, end = self.GetSelection()
+        return self.GetValue()[start:end]
 
     def SetFocus(self) -> None:  # noqa: N802
         """Go to the box, leaving the cursor where it was. Linux selects everything in a
