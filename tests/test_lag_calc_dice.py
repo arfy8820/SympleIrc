@@ -59,6 +59,7 @@ class CalcTests(unittest.TestCase):
             "9**9**9",
             "x" * 300,
             "1e300*1e300",
+            "1e999-1e999",  # not a number at all (release 9.49.4)
         ):
             with self.assertRaises((ValueError, OverflowError), msg=text):
                 work_out(text)

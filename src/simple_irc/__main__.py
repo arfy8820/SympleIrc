@@ -11,6 +11,7 @@ import wx
 
 from simple_irc.network.tls import client_context
 from simple_irc.settings.log import setup_logging
+from simple_irc.settings.paths import keep_to_yourself
 from simple_irc.settings.settings_store import is_first_run
 from simple_irc.ui import first_run, speech
 from simple_irc.ui.main_window import MainFrame
@@ -38,8 +39,13 @@ class SimpleIRCApp(wx.App):
 def main() -> None:
     if "--check" in sys.argv[1:]:
         sys.exit(self_check())
+    keep_to_yourself()  # before anything is written there
     setup_logging()
     app = SimpleIRCApp()
+    if sys.platform == "linux":
+        from simple_irc.ui import linux_accessibility
+
+        linux_accessibility.start(app)  # names for Orca, before any window is made
     if sys.platform != "darwin":
         speech.initialise()
     if is_first_run():

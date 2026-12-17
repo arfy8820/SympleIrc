@@ -314,6 +314,9 @@ ui: the window, and what you hear
     battery_volume.py    /battery, and /volume: the computer's own volume.
     slap.py              /slap: the large trout, or your own words.
     pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
+    linux_system.py      What Linux says for /battery, /pc and /pcuptime.
+    linux_accessibility.py  names of lists and boxes for Orca, the Linux screen reader.
+    typing_box.py        the box you type in, keeping your place as you go to it.
     time_tools.py        the time every hour, /days, and /pomodoro.
     breathe.py           /breathe: a calm breathing guide.
     their_time.py        Alt+Shift+0 and /theirtime: what time it is for someone.
@@ -331,6 +334,7 @@ ui: the window, and what you hear
     update_check.py      Once a day, whether a new version is out, where there is an
                          address to ask at (UPDATE_ADDRESS in app_info.py).
     mac_update.py        On macOS, putting a downloaded new version in place.
+    linux_spelling.py    Spelling on Linux, with its Enchant library, reached through ctypes.
     windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.

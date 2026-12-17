@@ -97,6 +97,10 @@ class FileNameTests(unittest.TestCase):
         self.assertEqual(safe_name("con"), "_con")
         self.assertEqual(safe_name("COM1.txt"), "_COM1.txt")
         self.assertEqual(safe_name("console"), "console")
+        for letter in ("\u4e2d", "\U0001f389"):  # release 9.49.4: 255 bytes is the most on Linux
+            path = log_path("Libera", "#" + letter * 200, datetime(2026, 12, 17))
+            self.assertLessEqual(len(path.name.encode()), 255)
+            self.assertTrue(path.name.endswith(" 2026-12-17.txt"))
         self.assertEqual(safe_name("dots..."), "dots")
         self.assertEqual(safe_name("..."), "_")
         self.assertEqual(safe_name(""), "_")

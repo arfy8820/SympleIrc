@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import sys
 
+from simple_irc.settings.paths import system_name
+
 FINISH = " ..."  # a command ending in this is put in the typing box, not run
 
 MODIFIERS = ("Ctrl", "Alt", "Shift")  # in the order they are written
@@ -313,6 +315,8 @@ def refused(key: str) -> str | None:
     if "Ctrl" in mods and "Alt" in mods:
         if sys.platform == "darwin":
             return "Use Command and Option for Mac shortcuts."
+        if sys.platform == "linux":
+            return "Control+Alt keys are left for your desktop and your screen reader."
         return "Control+Alt keys are left for NVDA and other programs."
     if key in MENU_KEYS:
         return f"{spoken_key(key)} opens the settings window."
@@ -322,7 +326,7 @@ def refused(key: str) -> str | None:
     if name in ("Home", "End") and mods != ["Alt"]:  # release 9.49
         return f"{spoken_key(key)} is needed for reading and typing; only Alt with it can be used."
     if name == "F10" or key == "Alt+F4":
-        return f"{spoken_key(key)} belongs to Windows."
+        return f"{spoken_key(key)} belongs to {system_name()}."
     if not function_key and mods in ([], ["Shift"]):
         return f"{spoken_key(key)} is needed for typing."
     if (
@@ -334,7 +338,7 @@ def refused(key: str) -> str | None:
     ):
         return "Alt and a letter belong to the boxes and menus in the window."
     if mods in (["Alt"], ["Alt", "Shift"]) and name == "Tab":
-        return f"{spoken_key(key)} belongs to Windows."
+        return f"{spoken_key(key)} belongs to {system_name()}."
     if mods == ["Ctrl"] and name in "ACVXZY" and len(name) == 1:
         return f"{spoken_key(key)} is needed for typing: cut, copy, paste, undo and select all."
     if sys.platform == "darwin" and key in ("Ctrl+H", "Ctrl+W"):

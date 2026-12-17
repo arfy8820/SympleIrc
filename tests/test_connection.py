@@ -88,8 +88,7 @@ class FakeClient:
         self.send(f":irc.test 001 {nick} :Welcome")
 
     def close(self):
-        with contextlib.suppress(OSError):
-            self.sock.close()
+        hang_up(self.sock)
 
 
 class FakeServer:
@@ -116,7 +115,16 @@ class FakeServer:
             raise AssertionError("the program never connected") from None
 
     def close(self):
-        self.listener.close()
+        hang_up(self.listener)
+
+
+def hang_up(sock):
+    """Close a socket another thread is still reading. Windows ends it at once, but Linux
+    and macOS only once that thread stops, so it is told to stop first."""
+    with contextlib.suppress(OSError):
+        sock.shutdown(socket.SHUT_RDWR)
+    with contextlib.suppress(OSError):
+        sock.close()
 
 
 def wait_until(condition, what):

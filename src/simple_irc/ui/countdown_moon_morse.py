@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.ui import sounds
+
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
@@ -207,8 +209,8 @@ class Morse:
         if not text:
             say(MORSE_USAGE)
             return
-        if sys.platform not in ("win32", "darwin"):
-            say("/morse needs Windows.")
+        if sys.platform == "linux" and sounds.linux_player() is None:  # release 9.49.2
+            say("/morse needs paplay or aplay to play it, and this computer has neither.")
             return
         codes = to_morse(text[:MAX_MORSE])
         if not codes:
@@ -223,17 +225,18 @@ class Morse:
 
     @staticmethod
     def play(played: list[tuple[int, int]], stopping: threading.Event) -> None:
-        if sys.platform == "darwin":
-            from simple_irc.ui.sounds import write_tone_file
-
+        if sys.platform in ("darwin", "linux"):  # Linux: release 9.49.2
+            program = "/usr/bin/afplay" if sys.platform == "darwin" else sounds.linux_player()
+            if program is None:
+                return
             try:
                 with tempfile.TemporaryDirectory(prefix="simpleirc-morse-") as folder:
                     path = Path(folder) / "morse.wav"
-                    write_tone_file(path, played, rate=8000, gap=0)
+                    sounds.write_tone_file(path, played, rate=8000, gap=0)
                     if stopping.is_set():
                         return
                     with subprocess.Popen(
-                        ["/usr/bin/afplay", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                        [program, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
                     ) as player:
                         while player.poll() is None:
                             if stopping.wait(0.05):

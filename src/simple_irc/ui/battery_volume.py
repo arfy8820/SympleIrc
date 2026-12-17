@@ -17,7 +17,8 @@ import sys
 from ctypes import POINTER, byref, c_float, c_int, c_void_p
 from typing import TYPE_CHECKING
 
-from simple_irc.ui import mac_system
+from simple_irc.settings.paths import system_name
+from simple_irc.ui import linux_system, mac_system
 from simple_irc.ui.reminders import how_long
 
 if TYPE_CHECKING:
@@ -55,7 +56,7 @@ def power_status() -> PowerStatus | None:
 def battery_text(status: PowerStatus | None) -> str:
     """What you hear for /battery."""
     if status is None:
-        return "Windows did not say about the battery."
+        return f"{system_name()} did not say about the battery."
     if (
         status.BatteryFlag & NO_BATTERY
         or status.BatteryFlag == UNKNOWN
@@ -82,6 +83,8 @@ def battery(frame: MainFrame) -> None:
             text = mac_system.battery()
         except OSError as error:
             text = f"Could not ask macOS about the battery: {error}"
+    elif sys.platform == "linux":
+        text = linux_system.battery()
     else:
         text = battery_text(power_status())
     frame.review.speak_now(text)
@@ -139,7 +142,7 @@ class Volume:
         if sys.platform == "darwin":
             return mac_system.Volume()
         if sys.platform != "win32":
-            raise OSError("this needs Windows")
+            raise OSError(f"this does not work on {system_name()} yet")
         # Done already for the window's thread; again only counts up, so count down after.
         self.initialised = ctypes.windll.ole32.CoInitialize(None) >= 0
         enumerator, device = c_void_p(), c_void_p()

@@ -149,7 +149,8 @@ class TrayTests(WindowTestCase):
 
     def test_closing_keeps_it_in_the_tray_and_quit_closes(self):
         self.frame.settings = replace(self.frame.settings, tray=True)
-        self.frame.alerts.apply_setting()
+        with mock.patch("simple_irc.ui.alerts.tray_works", return_value=True):  # not all Linux desktops
+            self.frame.alerts.apply_setting()
         self.assertIsInstance(self.frame.alerts.tray, Tray)
         menu = self.frame.alerts.tray.CreatePopupMenu()  # pyright: ignore[reportOptionalMemberAccess]
         self.assertEqual([i.GetItemLabel() for i in menu.GetMenuItems()], ["&Show the window", "&Quit"])

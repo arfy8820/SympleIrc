@@ -44,7 +44,9 @@ class BatteryTests(unittest.TestCase):
             battery_text(status(flag=255, percent=255)),
             "This computer has no battery: it runs on mains power.",
         )
-        self.assertEqual(battery_text(None), "Windows did not say about the battery.")
+        for platform, system in (("win32", "Windows"), ("linux", "Linux")):
+            with mock.patch.object(sys, "platform", platform):
+                self.assertEqual(battery_text(None), f"{system} did not say about the battery.")
 
     @unittest.skipUnless(sys.platform == "win32", "asks Windows")
     def test_windows_answers(self):
@@ -104,6 +106,7 @@ class VolumeTests(WindowTestCase):
     def test_battery_command(self):
         with (
             mock.patch("simple_irc.ui.battery_volume.power_status", return_value=status(ac=1, flag=8)),
+            mock.patch("simple_irc.ui.linux_system.battery", return_value="Battery 64 percent, charging."),
             mock.patch("simple_irc.ui.mac_system.battery", return_value="Battery 64 percent, charging."),
         ):
             self.frame.commands.handle("/battery")

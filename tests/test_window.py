@@ -604,7 +604,7 @@ class DialogTests(unittest.TestCase):
             autoconnect=False,
             account="pearlogin",
             password="pw",
-            certificate=r"C:\certs\me.pem",
+            certificate=os.path.join(support.TEST_APPDATA, "me.pem"),
             proxy="tor",
             id="m1",
             alt_nicks="Pear_, Pear2",
@@ -696,7 +696,7 @@ class DialogTests(unittest.TestCase):
             key_bindings=(("Ctrl+Shift+H", "/msg nickserv ..."), ("F1", "")),
             # Packs that are not in the sounds folder: kept, not lost.
             sound_pack="Birds",
-            dcc_folder=r"C:\Files",
+            dcc_folder=support.DCC_FOLDER,
             dcc_ports="5000-5010",
             dcc_address="203.0.113.7",
             event_sounds=(("mention", "off"), ("join", "Retro"), ("leave", "standard")),

@@ -15,6 +15,7 @@ that offers IRCv3 account registration, REGISTER is sent to the server instead
 
 from __future__ import annotations
 
+import sys
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -71,9 +72,11 @@ class RegisterDialog(wx.Dialog):
         )
         email_label = wx.StaticText(self, label="&Email address")
         self.email_box = wx.TextCtrl(self, name="Email address")
-        password_label = wx.StaticText(
-            self, label=f"&Password, at least {MIN_PASSWORD} long (saved locked to your Windows account)"
-        )
+        kept = {  # release 9.49.2: what is true on each system
+            "darwin": "saved securely on this computer",
+            "linux": "not saved on Linux: type it again after a restart",
+        }.get(sys.platform, "saved locked to your Windows account")
+        password_label = wx.StaticText(self, label=f"&Password, at least {MIN_PASSWORD} long ({kept})")
         self.password_box = wx.TextCtrl(self, style=wx.TE_PASSWORD, name="Password")
         again_label = wx.StaticText(self, label="Type the password &again")
         self.again_box = wx.TextCtrl(self, style=wx.TE_PASSWORD, name="Type the password again")

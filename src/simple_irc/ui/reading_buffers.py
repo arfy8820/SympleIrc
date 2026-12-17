@@ -44,13 +44,25 @@ def reading_keys(up_down: bool, left_right: bool, numbers: bool) -> dict[str, bo
 # Release 9.49.1: which keys read the buffer you are in: the word for /buffer keys, how the
 # box on the Buffers tab reads, and the switches.
 READING_KEYS: dict[str, tuple[str, dict[str, bool]]] = {
-    "usual": (f"{LEFT_RIGHT}, and the number row, {NUMBERS}", reading_keys(False, True, True)),
+    "usual": (
+        f"{LEFT_RIGHT}, and the number row, {NUMBERS}. {UP_DOWN} read everything printed",
+        reading_keys(False, True, True),
+    ),
     "updown": (f"Only {UP_DOWN}", reading_keys(True, False, False)),
     "leftright": (f"Only {LEFT_RIGHT}", reading_keys(False, True, False)),
     "numbers": (f"Only the number row, {NUMBERS}", reading_keys(False, False, True)),
     "all": (f"All three: {UP_DOWN}, {LEFT_RIGHT}, and {NUMBERS}", reading_keys(True, True, True)),
     "none": ("None of them", reading_keys(False, False, False)),
 }
+
+
+def everything_printed(word: str, now: bool) -> bool:
+    """Whether Control+Up and Down are to read everything printed once these keys are chosen
+    (release 9.49.4). "Only" some other keys means it: they are off. The usual way has them
+    on. With updown and all they read the buffer, so it stays as it was."""
+    if word in ("leftright", "numbers", "none"):
+        return False
+    return word == "usual" or now
 
 
 class ReadingBuffers:
@@ -98,7 +110,8 @@ class ReadingBuffers:
         Buffers tab does; /buffer keys says which (release 9.49.1)."""
         saved = True
         if word:
-            saved = self.frame.change_settings(**READING_KEYS[word][1])
+            everything = everything_printed(word, self.frame.settings.review_buffer)
+            saved = self.frame.change_settings(**READING_KEYS[word][1], review_buffer=everything)
             self.frame.shortcuts.apply()  # the number row is in the window's own table of keys
         settings = self.frame.settings
         now = [
@@ -111,6 +124,8 @@ class ReadingBuffers:
             if on
         ]
         said = f"Keys that read the buffer you are in: {', '.join(now) or 'none of them'}."
+        if settings.review_buffer and not settings.buffer_up_down:
+            said += f" {UP_DOWN} read everything printed."
         self.frame.review.speak_now(said + ("" if saved else " This could not be saved."))
 
     def go_to(self, buffer: str) -> None:

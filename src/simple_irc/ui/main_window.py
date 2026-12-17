@@ -109,6 +109,7 @@ from simple_irc.ui.time_tools import HourChime, Pomodoro
 from simple_irc.ui.topic_count_stopwatch import Stopwatch
 from simple_irc.ui.topic_on_move import TopicOnMove
 from simple_irc.ui.typed_commands import TypedCommands
+from simple_irc.ui.typing_box import TypingBox
 from simple_irc.ui.typing_helpers import TypingHelpers
 from simple_irc.ui.typing_speed_catchup import Catchup
 from simple_irc.ui.update_check import UpdateCheck
@@ -292,7 +293,7 @@ class MainFrame(wx.Frame):
         # Alt+T jumps to the typing box.
         input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
         # The box sees Tab itself, to finish names (typing_helpers.py), and moves on when there is none.
-        self.input_box = wx.TextCtrl(
+        self.input_box = TypingBox(
             panel, style=wx.TE_PROCESS_ENTER | wx.TE_PROCESS_TAB, name="Type a message"
         )
 

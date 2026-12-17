@@ -1,0 +1,94 @@
+"""Names for Orca, the Linux screen reader (release 9.49.2).
+
+NVDA is told the name a list or box was made with. On Linux wxPython keeps that name
+to itself, so here each one is passed on as its window is made. It uses GTK and ATK,
+which wxPython itself needs. If either is missing, Orca only misses the names."""
+
+from __future__ import annotations
+
+import ctypes
+from functools import lru_cache
+
+import wx
+
+# The names wxPython gives a control that was not given one: they tell nobody anything.
+PLAIN_NAMES = frozenset(
+    {"", "text", "listBox", "choice", "comboBox", "wxSpinCtrl", "notebook", "checkListBox", "control"}
+)
+NAMED = (wx.TextCtrl, wx.ListBox, wx.Choice, wx.SpinCtrl, wx.Notebook)
+Callback = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p)
+
+
+class Toolkit:
+    """The few GTK and ATK functions used here."""
+
+    def __init__(self) -> None:
+        gtk, atk = ctypes.CDLL("libgtk-3.so.0"), ctypes.CDLL("libatk-1.0.so.0")
+        objects = ctypes.CDLL("libgobject-2.0.so.0")
+        widget, text, number, kind = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_size_t
+
+        def function(library, name, result, *arguments):
+            found = getattr(library, name)
+            found.restype, found.argtypes = result, arguments
+            return found
+
+        self.accessible = function(gtk, "gtk_widget_get_accessible", widget, widget)
+        self.can_focus = function(gtk, "gtk_widget_get_can_focus", number, widget)
+        self.children = function(gtk, "gtk_container_forall", None, widget, Callback, widget)
+        self.container = function(gtk, "gtk_container_get_type", kind)
+        self.is_a = function(objects, "g_type_check_instance_is_a", number, widget, kind)
+        self.set_name = function(atk, "atk_object_set_name", None, widget, text)
+        self.get_name = function(atk, "atk_object_get_name", text, widget)
+
+    def focusable(self, widget: int) -> int | None:
+        """The part the cursor goes to: a list sits inside a pane that scrolls it."""
+        if self.can_focus(widget):
+            return widget
+        if not self.is_a(widget, self.container()):
+            return None
+        inside: list[int] = []
+        self.children(widget, Callback(lambda child, _data: inside.append(child)), None)
+        for child in inside:
+            if (found := self.focusable(child)) is not None:
+                return found
+        return None
+
+
+@lru_cache(maxsize=1)
+def toolkit() -> Toolkit | None:
+    try:
+        return Toolkit()
+    except (AttributeError, OSError):
+        return None
+
+
+def name_for(control: wx.Window) -> str:
+    """The name a control was made with, or else the words just before it."""
+    name = control.GetName()
+    if name not in PLAIN_NAMES:
+        return name
+    before = control.GetPrevSibling()
+    return before.GetLabelText() if isinstance(before, wx.StaticText) else ""
+
+
+def label(control: wx.Window, name: str) -> bool:
+    """Give Orca a name for a control. Whether it could be given."""
+    tools = toolkit()
+    widget = int(control.GetGtkWidget() or 0) if tools else 0
+    if tools is None or not widget:
+        return False
+    part = tools.focusable(widget) or widget
+    tools.set_name(tools.accessible(part), name.encode("utf-8"))
+    return True
+
+
+def on_made(event: wx.WindowCreateEvent) -> None:
+    event.Skip()
+    control = event.GetEventObject()
+    if isinstance(control, NAMED) and (name := name_for(control)):
+        label(control, name)
+
+
+def start(app: wx.AppConsole) -> None:
+    """From now on, name everything in every window as it is made."""
+    app.Bind(wx.EVT_WINDOW_CREATE, on_made)

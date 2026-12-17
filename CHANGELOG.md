@@ -1120,17 +1120,88 @@ You asked for a tab for the buffers.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 17 December 2026, and every item passed.
 
+### Version 9.49.2: no more taking Windows for granted
+
+You asked for the file transfer test to stop assuming a Windows path, and the same for everything like it, since the program is for Windows, Mac and Linux. On Windows only one thing changes: the file transfer warning knows more kinds of file.
+
+- **The tests** use paths that are right on any system, in place of ones such as C:\Files. The pretend IRC server in them now hangs up properly on Linux too. Tests of saved passwords are skipped on Linux, where passwords are not saved yet.
+- **What you hear** names the system you are on. On a Mac or Linux it no longer says a key belongs to Windows, or that your password is locked to your Windows account, and the downloads folder has the right slash.
+- **On Linux, /battery, /pc, /pcuptime and /morse work.** /morse uses paplay or aplay, and says so if the computer has neither. /volume and /wifi say they do not work on Linux yet.
+- **Fixed on Linux:** a sound pack was only found if its folder had the same capitals as the name you typed or chose.
+- **Settings on Linux** says that the box for locking commands and channel passwords does nothing there yet.
+- **Fixed on Linux, the typing box:** going to it selected everything in it, so the next key you pressed wiped a half-typed message. Bold, colours and emoji wiped it too.
+- **Fixed on Linux, for Orca:** lists and boxes had no names. Now each has the same name NVDA gets. Control+K is always one long list there, since Orca cannot read the sections.
+- **On Linux and Mac,** nobody else who uses the computer can open your SimpleIRC folder, with its settings and chat logs. Windows did this already.
+- **File transfers:** the Careful warning now also covers programs for Linux and Mac, such as .sh, .deb, .dmg and .py, and archives such as .tar and .gz.
+- **Tested on a real Linux, windows and all,** on a pretend screen. Every test passed but one, which checks for the exact wxPython version, and that Linux has an older one. Nobody has heard it with Orca yet.
+
+**Your checklist** (on Windows, all the same as before)
+
+- [x] Type /battery: it says your battery, or that the computer has none.
+- [x] Type /pc: it says how long the computer has been on, and its memory and disk.
+- [x] Type /morse hi: you hear it as beeps.
+- [x] Type /settings dcc and press Alt+F: it says Folder for files you receive, blank for Downloads\SimpleIRC. Press Escape.
+- [x] Type half a message, press Alt+M, then Alt+T: the half message is still there.
+
+- Status: you confirmed it worked. You tested the checklist above with NVDA on 17 December 2026, and every item passed.
+
+## Version 9.49.3: spelling on Linux
+
+You asked for the spelling check to work on Linux, and then for a check of the code. The check found two faults, both on Windows too, and they are fixed here.
+
+- **Control+D and /spell work on Linux,** the same way as on Windows, once you have switched spelling on in settings. They use Enchant, the spelling library most Linux desktops already have, and its dictionary for your language. If there is none for Australian English, say, another English one is used.
+- If Enchant or a dictionary is missing, Control+D says which, and what to install.
+- Your own words are kept as before.
+- **Fixed: an emoji in what you type put things in the wrong place.** Windows counts an emoji as two places and the program counted one. After an emoji, the spelling check said the wrong letters, and Tab, Control+Backspace (if you chose it) and Control+B could work on the wrong part of the line.
+- **Fixed: received files go in your real Downloads folder,** even if you moved it to another drive, or your Linux calls it something else. If you already have a SimpleIRC folder in the usual Downloads, it goes on being used.
+
+**Your checklist**
+
+- [x] With spelling switched on, type teh weather and press Control+D: it says teh.
+- [x] Press Control+D again: the list of suggestions opens. Choose one and press Enter, and it takes the place of teh.
+- [x] Put an emoji in the box, then type a space and teh, and press Control+D: it still says teh.
+
+- Status: confirmed by you on 17 December 2026.
+
+## Version 9.49.4: buffer keys that really go off, and three small faults
+
+You asked for a check of all the code, old and new. It found three small faults and no security holes. All three are fixed here.
+
+- **Fixed: the warning about two commands on one line** put the cursor in the wrong place if there was an emoji earlier on that line. It is in a server's settings, in the commands to send after connecting.
+- **Fixed, on Linux and Mac: a received file with a very long name in Chinese, Japanese or emoji** could not be saved. The name is now cut a little shorter. Chat log names are too.
+- **Fixed: /calc** could answer nan to a sum with no answer. It now says it cannot work it out.
+
+You also asked that keys you switch off really go off.
+
+- **Fixed: choosing only some keys to read the buffer** left Control+Up and Down on, reading everything printed. Now only Left and Right, only the number row, and none switch Control+Up and Down off too. The usual way switches them on again. You can still tick Everything printed yourself, on the Reading keys tab (Alt+R).
+- **/buffer keys** also says when Control+Up and Down read everything printed.
+
+And #idlerpg/msg was being joined as a channel each time you connected, as it was in that server's Channels to join box.
+
+- **New: a warning about a command in Channels to join**, such as #idlerpg/msg. The program asks before saving the server. No goes back with the command selected, so Delete takes it out; Yes saves it as it is.
+
+**Your checklist**
+
+- [x] Type /buffer keys numbers and press Enter. Control+Up and Alt+Shift+Left read nothing now, and Control+1 still reads the newest message.
+- [x] Type /buffer keys usual and press Enter. Control+Up reads everything printed again.
+- [x] Open Settings with Control+comma, go to the Buffers tab, press Alt+K, choose Only the number row, and press Enter. Control+Up reads nothing.
+- [x] Type /settings servers and press Enter, press Alt+S and choose the server, then press Alt+E. Press Enter to save: it warns you about /msg. Press N, then Delete, then Enter. #idlerpg/msg is left, and not joined again.
+- [x] Type /calc 1e999-1e999 and press Enter: it says that is not a sum it can work out.
+- [x] Type /calc 12*7+3 and press Enter: it says 87.
+
+- Status: confirmed by you on 17 December 2026.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.49.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.49.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
-- **Linux, version 9.19:** not run or heard on Linux yet; only tested on Windows, pretending to be Linux.
+- **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. It has not been heard with Orca yet.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.49.1 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.49.4 you have, braille included.
 
-## Quick reference for version 9.49.1
+## Quick reference for version 9.49.4
 
 ### Keys
 

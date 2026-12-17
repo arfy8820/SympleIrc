@@ -148,7 +148,7 @@ def pack_file(pack: str, event: str) -> Path | None:
     if name is None or name in (STANDARD, OFF) or name.startswith("."):
         return None
     path = sounds_folder() / name / (event + ".wav")
-    if sys.platform == "darwin":
+    if sys.platform in ("darwin", "linux"):  # Linux: release 9.49.2
         # The volume may be case sensitive. Use the actual directory name for a case-insensitive pack choice.
         try:
             canonical = next(

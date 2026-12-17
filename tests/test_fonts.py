@@ -1,5 +1,6 @@
 """Release 9.21: fonts for parts of the window (/fonts, Fonts in the File menu)."""
 
+import sys
 from unittest import mock
 
 import wx
@@ -11,8 +12,17 @@ from simple_irc.ui import fonts
 from test_window import WindowTestCase, settle
 
 
+def face():
+    """A font this computer has: not every Linux has Arial."""
+    return (
+        wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT).GetFaceName()
+        if sys.platform == "linux"
+        else "Arial"
+    )
+
+
 def big_font():
-    return wx.Font(wx.FontInfo(20).FaceName("Arial").Bold())
+    return wx.Font(wx.FontInfo(20).FaceName(face()).Bold())
 
 
 class FontsTests(WindowTestCase):
@@ -44,11 +54,13 @@ class FontsTests(WindowTestCase):
             dialog.part_list.SetSelection(1)
             with mock.patch.object(fonts, "ask_font", return_value=big_font()):
                 dialog.on_choose()
-            self.assertEqual(dialog.part_list.GetString(1).lower(), "people list: arial, 20 points, bold")
+            self.assertEqual(
+                dialog.part_list.GetString(1).lower(), f"people list: {face().lower()}, 20 points, bold"
+            )
             self.assertEqual(dialog.part_list.GetSelection(), 1)
             with mock.patch.object(fonts, "ask_font", return_value=None):  # cancelled
                 dialog.on_choose()
-            self.assertIn("arial", dialog.part_list.GetString(1).lower())
+            self.assertIn(face().lower(), dialog.part_list.GetString(1).lower())
             dialog.on_default()
             self.assertEqual(dialog.part_list.GetString(1), "People list: usual font")
         finally:
@@ -105,7 +117,7 @@ class TextSizeTests(WindowTestCase):
         fonts.set_font(self.frame, "people", big_font())
         self.frame.commands.handle("/textsize bigger")
         self.assertEqual(self.frame.people_list.GetFont().GetPointSize(), 22)
-        self.assertIn("arial", self.frame.people_list.GetFont().GetFaceName().lower())
+        self.assertIn(face().lower(), self.frame.people_list.GetFont().GetFaceName().lower())
 
     def test_limits_keys_and_menu(self):
         for _ in range(30):

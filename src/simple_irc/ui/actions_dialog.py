@@ -38,7 +38,8 @@ class ActionsDialog(wx.Dialog):
         self.actions = actions
         self.found: list[Action] = []
         self.chosen: Action | None = None
-        self.sections = sections
+        # Orca cannot read the sections: on Linux wxPython draws that list itself.
+        self.sections = sections = sections and sys.platform != "linux"
 
         search_label = wx.StaticText(self, label="&Search for an action")
         self.search_box = wx.TextCtrl(

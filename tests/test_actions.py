@@ -1,6 +1,7 @@
 """Finding any action by name (release 2.1): ui/actions.py, the actions window,
 Control+K and /actions."""
 
+import sys
 import unittest
 from unittest import mock
 
@@ -115,7 +116,9 @@ class SectionTests(unittest.TestCase):
 
     def setUp(self):
         self.actions = all_actions(())
-        self.dialog = ActionsDialog(None, self.actions, sections=True)
+        system = "win32" if sys.platform == "linux" else sys.platform  # Linux has the list instead
+        with mock.patch.object(sys, "platform", system):
+            self.dialog = ActionsDialog(None, self.actions, sections=True)
         self.addCleanup(self.dialog.Destroy)
         self.tree = self.dialog.action_tree
 

@@ -27,6 +27,45 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.49.4
+
+- Fixed: choosing only the number row, only Left and Right, or none of the keys
+  that read the reading buffers left Control+Up and Down on. They go off now.
+- New: a server's window warns you if a command, such as /msg, is in its
+  channels to join. It would be joined as a channel each time you connect.
+- Fixed: the warning about two commands on one line, in a server's settings,
+  put the cursor in the wrong place after an emoji.
+- Fixed, on Linux and Mac: a received file with a very long name in Chinese,
+  Japanese or emoji could not be saved.
+- Fixed: /calc answered nan to some sums that have no answer.
+
+## NEW IN 9.49.3
+
+- Linux: the spelling check works (Control+D, or /spell), if your Linux has the
+  Enchant library and a dictionary. If not, it says what to install.
+- Fixed: after an emoji in the typing box, the spelling check, Tab,
+  Control+Backspace and Control+B could use the wrong part of the line.
+- Fixed: received files go in your real Downloads folder, even if you moved it
+  or your Linux has another name for it. A SimpleIRC folder already in the usual
+  place goes on being used.
+
+## NEW IN 9.49.2
+
+- Windows, Mac and Linux: what you hear names the system you are on, and
+  folders are shown the way that system writes them.
+- Linux: /battery, /pc, /pcuptime and /morse work.
+- Linux: going to the typing box no longer selects what you had half typed, so
+  the next key does not wipe it.
+- Linux: the Orca screen reader is told the names of lists and boxes, and
+  Control+K is one long list, which Orca can read.
+- Linux and Mac: nobody else who uses the computer can open your settings and
+  chat logs.
+- File transfers: the warning about files that can run programs now covers Linux
+  and Mac ones too, such as .sh, .deb, .dmg and .py.
+- Linux: a sound pack is found whichever way its folder uses capitals.
+- Linux: Settings and the register window say plainly that passwords are not
+  locked or saved there yet.
+
 ## NEW IN 9.49.1
 
 - Settings has a Buffers tab, with the settings for the reading buffers, bots

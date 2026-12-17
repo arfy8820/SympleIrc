@@ -2,7 +2,7 @@
 Wi-Fi (/wifi, release 4.17).
 
   /pc            how long since the computer started, how much memory is used,
-                 and the free space on the drive Windows is on
+                 and the free space on the drive the system is on
   /pcuptime      only how long since the computer started
   /flip          heads or tails, just for you; /flip send sends it to the
                  channel, as /roll send does
@@ -19,8 +19,8 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
-from simple_irc.settings.paths import windows_tool
-from simple_irc.ui import mac_system
+from simple_irc.settings.paths import system_name, windows_tool
+from simple_irc.ui import linux_system, mac_system
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
 
@@ -77,11 +77,11 @@ def pc_text(
     if disk is not None:
         drive, total, free = disk
         parts.append(f"Drive {drive} has {size_words(free)} free, of {size_words(total)}.")
-    return " ".join(parts) or "Windows did not say about the computer."
+    return " ".join(parts) or f"{system_name()} did not say about the computer."
 
 
 def pc_facts() -> tuple[float | None, tuple[int, int, int] | None, tuple[str, int, int] | None]:
-    """How long it has been on, its memory and its main drive, asked of Windows now."""
+    """How long it has been on, its memory and its main drive, asked of the system now."""
     up = memory = disk = None
     if sys.platform == "win32":
         kernel = ctypes.windll.kernel32
@@ -93,6 +93,8 @@ def pc_facts() -> tuple[float | None, tuple[int, int, int] | None, tuple[str, in
             memory = (status.dwMemoryLoad, status.ullTotalPhys, status.ullAvailPhys)
     elif sys.platform == "darwin":
         up, memory = mac_system.uptime(), mac_system.memory()
+    elif sys.platform == "linux":
+        up, memory = linux_system.uptime(), linux_system.memory()
     drive = os.environ.get("SYSTEMDRIVE", "C:") if sys.platform == "win32" else "/"
     try:
         usage = shutil.disk_usage(drive + "\\" if sys.platform == "win32" else drive)
@@ -175,7 +177,7 @@ def wifi(frame: MainFrame) -> None:
             say(f"Could not ask macOS about Wi-Fi: {error}")
         return
     if sys.platform != "win32":
-        say("/wifi is unavailable on this platform.")
+        say(f"/wifi does not work on {system_name()} yet.")
         return
     try:
         say(wifi_text(ask_netsh()), as_written=True)

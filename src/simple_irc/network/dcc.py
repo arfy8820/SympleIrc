@@ -49,6 +49,7 @@ from simple_irc.network import proxy
 from simple_irc.network.event_loop import network
 from simple_irc.protocol.irc_protocol import decode_line, irc_lower, server_number
 from simple_irc.settings.dcc_choices import parse_ports
+from simple_irc.settings.paths import cut_to_bytes, your_downloads
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -63,6 +64,7 @@ MAX_OFFERS = 20  # offers waiting for you at once; the oldest is forgotten
 MAX_GOING = 10  # transfers and chats at once
 MAX_KEPT = 30  # finished ones kept, for /dcc
 MAX_NAME = 120  # the longest file name kept
+MAX_NAME_BYTES = 225  # and in bytes: Linux and macOS allow 255, with " (2)" and .part.json on the end
 CHAT_LINE_LIMIT = 16 * 1024
 CHAT_LINES_PER_SECOND = 20  # more than this in one second of a direct chat are left out
 CHAT_SPOKEN_PER_SECOND = 2  # spoken, with a sound; the rest only shown (release 9.1)
@@ -134,10 +136,36 @@ RISKY = frozenset(
         ".diagcab",
         ".mht",
         ".mhtml",
+        # release 9.49.2: Linux and macOS
+        ".sh",
+        ".bash",
+        ".zsh",
+        ".command",
+        ".desktop",
+        ".run",
+        ".bin",
+        ".appimage",
+        ".deb",
+        ".rpm",
+        ".flatpakref",
+        ".snap",
+        ".app",
+        ".pkg",
+        ".dmg",
+        ".scpt",
+        ".applescript",
+        ".workflow",
+        ".terminal",
+        ".py",
+        ".pyw",
+        ".pl",
+        ".rb",
     }
 )
 # Archives can have programs inside (release 9.1).
-ARCHIVES = frozenset({".zip", ".7z", ".rar"})
+ARCHIVES = frozenset(
+    {".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".tbz2", ".xz", ".txz", ".zst"}  # since 9.49.2
+)
 RESERVED = frozenset(
     ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
     + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
@@ -164,11 +192,12 @@ PROXY_NOTE = (
 
 
 def downloads_folder(chosen: str = "") -> Path:
-    """Where received files go: the folder chosen on the DCC tab of settings, or Downloads\\SimpleIRC."""
+    """Where received files go: the folder chosen on the DCC tab of settings, or SimpleIRC in
+    your Downloads. If there is already one in the usual place, it goes on being used."""
     if chosen:
         return Path(chosen)
-    home = os.environ.get("USERPROFILE")
-    return (Path(home) if home else Path.home()) / "Downloads" / "SimpleIRC"
+    usual = Path(os.environ.get("USERPROFILE") or Path.home()) / "Downloads" / "SimpleIRC"
+    return usual if usual.is_dir() else your_downloads() / "SimpleIRC"
 
 
 def size_words(size: int) -> str:
@@ -193,9 +222,10 @@ def safe_name(name: str) -> str:
         stem, extension = name, ""
     if stem.split(".")[0].rstrip(" ").upper() in RESERVED:  # "CON .txt" too (release 9.1)
         name = "_" + name
-    if len(name) > MAX_NAME:
-        extension = ("." + extension)[: MAX_NAME // 2] if dot else ""
-        name = name[: MAX_NAME - len(extension)].rstrip(" .") + extension
+    if len(name) > MAX_NAME or len(name.encode("utf-8", "replace")) > MAX_NAME_BYTES:
+        extension = cut_to_bytes(("." + extension)[: MAX_NAME // 2], MAX_NAME_BYTES // 2) if dot else ""
+        room = MAX_NAME_BYTES - len(extension.encode("utf-8", "replace"))
+        name = cut_to_bytes(name[: MAX_NAME - len(extension)], room).rstrip(" .") + extension
     return name or "file"
 
 
