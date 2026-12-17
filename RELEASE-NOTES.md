@@ -36,6 +36,8 @@ CHANGELOG-ARCHIVE.md, with the source code.
   windows and people.
 - Fixed, on Linux: Alt+M and Alt+N put you beside the list, where the arrow
   keys did not move through it.
+- Fixed, on Linux: Orca sometimes did not say the answer to a command, such as
+  /nowplaying, and the program stopped for a moment.
 
 ## NEW IN 9.49.5
 

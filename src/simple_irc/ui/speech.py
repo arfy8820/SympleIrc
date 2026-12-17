@@ -24,6 +24,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from simple_irc.ui import linux_system
+from simple_irc.ui.orca_queue import OrcaQueue
 
 if TYPE_CHECKING:
     from prism import Backend, Context
@@ -65,6 +66,7 @@ DEFAULT_RATE = 50  # 0 to 100; 50 is the voice's own speed
 PRISM_CONTEXT: Context | None = None
 SPEAKER: Backend | None = None
 SPEAK_ERROR = ""
+ORCA = OrcaQueue()  # Orca is spoken to from a thread of its own (release 9.50)
 
 
 def initialise() -> None:
@@ -174,12 +176,16 @@ def preview(choice: str, voice: str, rate: int, text: str) -> str:
     return ""
 
 
+def is_orca(backend: Backend) -> bool:
+    return sys.platform == "linux" and backend.name == "Orca"
+
+
 def false_failure(backend: Backend, error: Exception) -> bool:
     """Release 9.49.5, issue 25: on Linux, Prism 0.18.4 can say that Orca failed to speak
     when it did speak. It says the same when Orca has stopped, which you do need to hear
     about, so Orca must still be running. Written once in the connection log."""
     global FALSE_FAILURE_LOGGED
-    if sys.platform != "linux" or backend.name != "Orca" or type(error).__name__ != "PrismSpeakError":
+    if not is_orca(backend) or type(error).__name__ != "PrismSpeakError":
         return False
     if not linux_system.orca_running():
         return False
@@ -190,7 +196,14 @@ def false_failure(backend: Backend, error: Exception) -> bool:
 
 
 def send(backend: Backend, text: str, interrupt: bool, braille: bool = False) -> None:
-    """Have backend say text. Raises on a speech error, unless it is a false one."""
+    """Have backend say text. Raises on a speech error, unless it is a false one.
+
+    Orca is asked to stop and to speak separately: Prism gives up before it has passed
+    on the words if Orca is slow to say that it stopped (release 9.50)."""
+    if interrupt and is_orca(backend):
+        with contextlib.suppress(Exception):
+            backend.stop()
+        interrupt = False
     try:
         if braille:
             backend.output(text, interrupt=interrupt)
@@ -238,10 +251,13 @@ LAST_SAID = ""  # the last thing said, for /sayagain (release 3.95)
 
 def say(text: str, interrupt: bool, braille: bool = False) -> None:
     """Say text, and show it on the braille display too if asked. Raises on a
-    speech error; does nothing if nothing can speak."""
+    speech error, except that with Orca ORCA.report is told; does nothing if nothing can speak."""
     global LAST_SAID
     speaker = SPEAKER
     if speaker is None:
         return
     LAST_SAID = text
-    send(speaker, text, interrupt, braille)
+    if is_orca(speaker):
+        ORCA.add(lambda: send(speaker, text, interrupt, braille), interrupt)
+    else:
+        send(speaker, text, interrupt, braille)

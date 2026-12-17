@@ -206,6 +206,18 @@ class OrcaNameTests(unittest.TestCase):
             self.assertEqual(name, f"My {type(control).__name__}")
 
     @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
+    def test_a_drop_down_box_keeps_its_words(self):
+        """Orca gets the name of a drop-down box from the words whose Alt key goes to it."""
+        words = wx.StaticText(self.dialog, label="&Colours")
+        made = wx.Choice(self.dialog, choices=["one", "two"])
+        self.dialog.Show()
+        settle()
+        self.assertFalse(linux_accessibility.aim_key(made))
+        goes_to = ctypes.CDLL("libgtk-3.so.0").gtk_label_get_mnemonic_widget
+        goes_to.argtypes, goes_to.restype = [ctypes.c_void_p], ctypes.c_void_p
+        self.assertEqual(goes_to(int(words.GetGtkWidget())), int(made.GetGtkWidget()))
+
+    @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
     def test_the_alt_key_goes_into_the_list(self):
         words = wx.StaticText(self.dialog, label="&Messages")
         made = wx.ListBox(self.dialog, choices=["one", "two"])

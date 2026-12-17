@@ -1229,6 +1229,8 @@ On Linux, for someone with Orca:
 - Keys with a comma are now said with the word comma, so NVDA reads them.
 - **Fixed, on Linux: the names of the lists.** This is the first version tried here with the real Orca. The names added in 9.49.2 went to the wrong place, so Orca said only "table". Now it says Messages, Windows and People.
 - **Fixed, on Linux: Alt+M and Alt+N** put you beside the list, where the arrow keys did not move through it. Now they go into it.
+- **Fixed, on Linux: answers Orca did not say.** Just after you pressed Enter, Simple IRC and Orca could wait for each other for two and a half seconds, and the answer to a command, such as /nowplaying, was lost. Simple IRC no longer waits for Orca, and the answer is always passed on. Windows and Mac speak as before.
+- **jextern's Orca tests** (tools/linux-orca) now switch on the list of windows and the people list, and leave out lists that are hidden.
 
 **Your checklist**
 
@@ -1238,7 +1240,7 @@ On Linux, for someone with Orca:
 - [x] Pause it and press Alt+comma: you hear that nothing was sent.
 - [x] Press Control+K and type link to it: you hear the action, with Alt+comma.
 
-- Status: confirmed by you with NVDA on Windows, 17 December 2026. The Linux fixes were checked here with Orca 50.3 on Ubuntu, by reading what Orca was about to say.
+- Status: confirmed by you with NVDA on Windows, 17 December 2026. The Linux fixes were checked here with Orca 50.3 on Ubuntu, by reading what Orca was about to say. After that, jextern's eight Orca tests found that the Alt key fix had taken the names from the drop-down boxes in settings, and the lost answers. Both were fixed the same day, and all eight pass.
 
 ## Where things stand
 
