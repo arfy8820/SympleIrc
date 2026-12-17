@@ -3,3 +3,6 @@ hooks/* text eol=lf
 
 # The Linux checklist runs these inside Linux: Windows line endings would stop them.
 tools/linux-orca/** text eol=lf
+
+# The Linux release is built and installed by these, inside Linux.
+tools/linux-build/** text eol=lf

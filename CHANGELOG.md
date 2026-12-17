@@ -1242,6 +1242,28 @@ On Linux, for someone with Orca:
 
 - Status: confirmed by you with NVDA on Windows, 17 December 2026. The Linux fixes were checked here with Orca 50.3 on Ubuntu, by reading what Orca was about to say. After that, jextern's eight Orca tests found that the Alt key fix had taken the names from the drop-down boxes in settings, and the lost answers. Both were fixed the same day, and all eight pass.
 
+## Version 9.51: an easier way to install on Linux
+
+You asked for this after 9.50: on Linux, people had to build the program themselves, which could take most of an hour.
+
+- **New: a Linux download**, SimpleIRC-9.51-linux-x86_64.tar.gz, with everything the program needs inside, Python included. It runs on most Linuxes from 2023 on, on Intel and AMD processors.
+- **Installing:** unpack it, then type `sh install.sh` in the folder it makes. It installs for you alone, with no administrator password. Simple IRC Client is then in the applications menu, and the command `simple-irc` starts it.
+- **Updating:** a newer version's install.sh replaces the old copy, all at once, so a failed copy never leaves half a program. Your settings, in ~/.config/SimpleIRC, are never touched, and nor is a portable copy's SimpleIRC-data folder.
+- **Removing:** `simple-irc-uninstall` takes away the program, the menu entry and the two commands, and keeps your settings.
+- **What it packs:** Python, wxPython, the speech library and the picture libraries. It uses the computer's own GTK, display, fonts, sound and accessibility parts, which any desktop with Orca has, so Orca hears it the same way as other programs. Copies of those from the Debian it was built in clashed with newer Linuxes when tried.
+- **Without installing:** SimpleIRC/SimpleIRC in the unpacked folder runs it as it is.
+- **For building it:** build_linux.py builds it inside Debian 12, in Docker, from the same locked packages and checksums as the Windows build, and tests the new program before packing it. Its line is added to the release's checksums file beside the Windows ones.
+- Programs Simple IRC starts on Linux, such as the web browser for links or the sound player, use the computer's own libraries, not the ones packed inside it.
+- Secure connections in the Linux download use the certificates the computer trusts, wherever its Linux keeps them, as Arch and Fedora keep them in other places than Debian.
+- /update on Linux still only says that a new version is out.
+- Nothing changes on Windows or macOS.
+
+**Your checklist**
+
+- [ ] On Windows, after updating to 9.51, Simple IRC works as before, and /whatsnew tells you about the Linux download.
+
+- Status: not yet confirmed.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -1252,7 +1274,7 @@ On Linux, for someone with Orca:
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 you have, braille included.
 
-## Quick reference for version 9.50
+## Quick reference for version 9.51
 
 ### Keys
 

@@ -590,6 +590,16 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.51: an easier way to install on Linux
+
+**Made**, 18 December 2026, not yet confirmed. You asked for the first of four Linux ideas: an easier way to install. A download with everything inside, installed by `sh install.sh` with no administrator password, into the applications menu and as the command simple-irc. build_linux.py builds it inside Debian 12, in Docker.
+
+**Left for later, if Linux users ask:** saving server passwords, now playing and media keys, going away when idle, and /update installing on Linux.
+
+**Your checklist:** in the CHANGELOG, version 9.51.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.

@@ -71,7 +71,11 @@ server = ServerProfile(name="Test", server="localhost", port=6697, nick="Tester"
 print(save_settings(replace(settings, servers=(server,), buffers=True, people_list=True)))
 EOF
 
-cd "$SRC" && "$VENV/bin/python" main.py > "$OUT/app.log" 2>&1 &
+if [ -n "${PROGRAM:-}" ]; then
+    "$PROGRAM" > "$OUT/app.log" 2>&1 &  # a built copy (since 9.51)
+else
+    cd "$SRC" && "$VENV/bin/python" main.py > "$OUT/app.log" 2>&1 &
+fi
 APP=$!
 
 case "$MODE" in

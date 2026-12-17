@@ -165,10 +165,19 @@ def write_latest_version(folder: Path) -> Path:
 
 def write_checksums(files: list[Path]) -> Path:
     """SimpleIRC-<version>-checksums.txt beside the files (release 3.3): each file's
-    SHA-256 checksum and name, as PowerShell's Get-FileHash says it, one to a line."""
+    SHA-256 checksum and name, as PowerShell's Get-FileHash says it, one to a line.
+    Lines already there for other files still beside it are kept (release 9.51), so the
+    Windows and Linux builds can each add theirs, in either order."""
     path = files[0].parent / f"SimpleIRC-{VERSION}-checksums.txt"
+    names = {file.name for file in files}
+    kept = []
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            parts = line.split()
+            if len(parts) == 2 and parts[1] not in names and (path.parent / parts[1]).is_file():
+                kept.append(line + "\n")
     lines = [f"{hashlib.sha256(file.read_bytes()).hexdigest().upper()}  {file.name}\n" for file in files]
-    path.write_text("".join(lines), encoding="utf-8")
+    path.write_text("".join(kept + lines), encoding="utf-8")
     return path
 
 

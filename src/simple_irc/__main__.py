@@ -5,7 +5,9 @@ With --check, nothing opens: it only checks that everything the program needs
 can be loaded (wxPython, the speech library, secure connections), and exits
 with 0 if so. build_exe.py uses it to test the built SimpleIRC.exe."""
 
+import os
 import sys
+from collections.abc import MutableMapping
 
 import wx
 
@@ -29,6 +31,20 @@ def self_check() -> int:
     return 0
 
 
+def give_back_library_path(environment: MutableMapping[str, str] = os.environ) -> None:
+    """The built Linux program (release 9.51) starts with LD_LIBRARY_PATH pointing at its
+    own libraries. Programs it starts, such as the web browser, xdg-open or paplay, must
+    use the computer's own, so the path it was started with is put back. The program
+    itself already has its libraries loaded, or finds them beside it."""
+    if sys.platform != "linux" or not getattr(sys, "frozen", False):
+        return
+    before = environment.pop("LD_LIBRARY_PATH_ORIG", None)
+    if before:
+        environment["LD_LIBRARY_PATH"] = before
+    else:
+        environment.pop("LD_LIBRARY_PATH", None)
+
+
 class SimpleIRCApp(wx.App):
     def MacReopenApp(self) -> None:  # noqa: N802 (wxPython's name)
         frame = self.GetTopWindow()
@@ -37,6 +53,7 @@ class SimpleIRCApp(wx.App):
 
 
 def main() -> None:
+    give_back_library_path()
     if "--check" in sys.argv[1:]:
         sys.exit(self_check())
     keep_to_yourself()  # before anything is written there

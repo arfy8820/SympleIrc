@@ -1122,8 +1122,37 @@ Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
 screen reader. Version 9.50 has been tried with Orca 50 on Ubuntu: messages are
 spoken, and the lists and settings are read with their names. Expect a few rough edges still, and say what you find.
 
-There is no installer for Linux. It runs from the source code, with Python
-3.13 or later. In the program's folder, type:
+Installing (9.51): download SimpleIRC-9.51-linux-x86_64.tar.gz from the
+release page on GitHub. It has Python and everything else the program needs,
+and runs on most Linuxes from 2023 on, on Intel and AMD processors. It uses
+your Linux's own desktop libraries, GTK 3 among them, which any desktop with
+Orca already has. In a
+terminal, in the folder you downloaded it to, type these three lines, pressing
+Enter after each (with the version you downloaded):
+
+    tar xzf SimpleIRC-9.51-linux-x86_64.tar.gz
+    cd SimpleIRC-9.51-linux-x86_64
+    sh install.sh
+
+It installs for you alone, so it needs no administrator password; don't use
+sudo. Simple IRC Client is then in your applications menu, and typing
+simple-irc in a terminal starts it too. If that terminal says simple-irc is
+not found, sign out and in again, or type ~/.local/bin/simple-irc
+
+- To update, do the same with the newer download. Your settings are kept.
+- To remove it, type simple-irc-uninstall. Your settings and logs stay in
+  ~/.config/SimpleIRC, in case you come back; delete that folder too if you
+  want them gone.
+- To try it without installing, run SimpleIRC/SimpleIRC in the unpacked folder.
+
+The program is put in ~/.local/share/simple-irc, the menu entry in
+~/.local/share/applications, and the two commands in ~/.local/bin.
+
+/update says when a new version is out, but on Linux it does not download or
+install it for you yet: download it from the page it names.
+
+From the source code instead: with Python 3.13 or later, in the program's
+folder, type:
 
     python3 -m venv .venv
     .venv/bin/pip install .

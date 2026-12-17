@@ -27,6 +27,16 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.51
+
+- New: a Linux download, SimpleIRC-9.51-linux-x86_64.tar.gz, with
+  everything the program needs inside, Python included. Unpack it, then type
+  sh install.sh in the folder it makes. No administrator password is needed.
+  Simple IRC Client is then in your applications menu, and the command
+  simple-irc starts it. A newer version's install.sh updates it, and
+  simple-irc-uninstall removes it. Your settings are always kept.
+- Nothing changes on Windows or macOS.
+
 ## NEW IN 9.50
 
 - New: Alt+comma, or /nowplaying link, says in the channel what you are

@@ -62,7 +62,9 @@ when a newer version is available.
 The [User Guide](USER-GUIDE.md) covers all three platforms.
 
 On Linux, with the Orca screen reader (a first try, since 9.19): see "On
-Linux, with Orca" in USER-GUIDE.md. Settings are then kept in the SimpleIRC
+Linux, with Orca" in USER-GUIDE.md. Since 9.51 there is a download with
+everything inside, and `sh install.sh` installs it without an administrator
+password. Settings are then kept in the SimpleIRC
 folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
 `~/.config` by default.
 
@@ -189,6 +191,10 @@ Start here
     build_exe.py (in this folder) Builds SimpleIRC.exe, the release zip and the
                               installer, in dist.
     installer.iss (in this folder) The installer, for Inno Setup 6.
+    build_linux.py (in this folder) Builds the Linux release, a .tar.gz, inside
+                              Docker (release 9.51), in dist.
+    SimpleIRC-linux.spec, tools/linux-build/  What it builds with: the Debian it
+                              builds in, and install.sh, which goes in the release.
     USER-GUIDE.md, RELEASE-NOTES.md, LICENSE.md, THIRD-PARTY-NOTICES.md
                               Go in the release, beside SimpleIRC.exe.
     check.py (in this folder) Runs every check on the code (for changing the code).
@@ -451,6 +457,17 @@ creates `dist/SimpleIRC-<version>-macOS-release/` with the two ZIPs,
 release folder is preserved. Run `python build_macos.py` without options to
 build only for the architecture of the selected Python.
 
+On Windows, macOS or Linux with Docker running, build the Linux release:
+
+    .venv\Scripts\python build_linux.py              makes dist\SimpleIRC-9.51-linux-x86_64.tar.gz
+
+It builds inside Debian 12 (tools/linux-build/Dockerfile), with the packages and
+checksums in requirements-build.txt, so the result runs on most Linuxes from 2023 on.
+The first build makes that Debian and builds wxPython, taking 20 to 40 minutes. It
+runs the new program with `--check` on a hidden screen, and adds the archive's line to
+`SimpleIRC-<version>-checksums.txt`, keeping the Windows lines, in either order.
+Upload the archive with the Windows files.
+
 For a macOS release,
 upload the version file, the checksums, and the architecture-specific archives
 together to a release on arfy8820's GitHub page (arfy8820/SympleIrc). Copies on macOS look
@@ -462,7 +479,7 @@ Local builds are ad hoc signed. Sign and notarize a build for public
 distribution.
 
 
-requirements-build.txt is the Windows release build lockfile: the exact version and checksum of every
+requirements-build.txt is the Windows and Linux release build lockfile: the exact version and checksum of every
 package in the build. pip refuses any file that differs, and build_exe.py stops
 if a different version is installed. To change a version, edit
 requirements-build.in, make the lock file again, and test:

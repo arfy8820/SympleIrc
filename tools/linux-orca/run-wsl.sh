@@ -6,6 +6,9 @@
 #   wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh                   runs the checklist tests
 #   wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh --listen          Orca and Simple IRC, to use
 #
+# To test a built copy, such as the Linux download's, instead of the source code, name
+# its program after the option (since 9.51): ... run-wsl.sh "" /path/to/SimpleIRC/SimpleIRC
+#
 # The tests run on a hidden screen, so nothing appears on the desktop. --listen opens
 # Orca and Simple IRC on the Windows desktop (through WSLg), speaking on its speakers.
 # Everything else, the test settings included, lives in a folder of its own that is
@@ -16,6 +19,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 out="$here/out"
 mode=check
+program="${2:-}"
+if [ -n "$program" ]; then
+    [ -x "$program" ] || { echo "Not a program that can run: $program"; exit 2; }
+    program="$(cd "$(dirname "$program")" && pwd)/$(basename "$program")"
+fi
 
 case "${1:-}" in
     --setup)
@@ -105,7 +113,7 @@ fi
 
 cd "$repo"
 env HOME="$run/home" DISPLAY="$display" GDK_BACKEND=x11 SSL_CERT_FILE="$run/trusted.pem" \
-    PATH="$run/bin:$PATH" MODE="$mode" OUT="$out" H="$here" SRC="$repo" VENV="$venv" \
+    PATH="$run/bin:$PATH" MODE="$mode" OUT="$out" H="$here" SRC="$repo" VENV="$venv" PROGRAM="$program" \
     dbus-run-session -- bash "$here/inner.sh"
 
 echo
