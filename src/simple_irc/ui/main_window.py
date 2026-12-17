@@ -177,6 +177,8 @@ class EmptyPage(wx.Panel):
 
     def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, size=(0, 0))
+        if sys.platform == "linux":  # which does not ask the two below (release 9.49.5)
+            self.SetCanFocus(False)
 
     def AcceptsFocus(self) -> bool:  # noqa: N802 (wx's own name)
         return False

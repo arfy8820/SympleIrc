@@ -26,6 +26,14 @@ def word(path: Path) -> str:
         return ""
 
 
+def orca_running() -> bool:
+    """Whether Orca, the screen reader, is running (release 9.49.5)."""
+    try:
+        return any(word(folder / "comm") == "orca" for folder in PROC.iterdir() if folder.name.isdecimal())
+    except OSError:
+        return False
+
+
 def battery() -> str:
     """What you hear for /battery: the computer's own, not a mouse's or a keyboard's."""
     try:

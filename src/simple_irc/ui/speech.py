@@ -19,13 +19,18 @@ whose voice and speed can be chosen like a Windows voice's."""
 from __future__ import annotations
 
 import contextlib
+import logging
 import sys
 from typing import TYPE_CHECKING
+
+from simple_irc.ui import linux_system
 
 if TYPE_CHECKING:
     from prism import Backend, Context
 
     from simple_irc.settings.settings_store import Settings
+
+logger = logging.getLogger(__name__)
 
 # (setting, what you hear, Prism's name for it; None for its own best choice)
 WINDOWS_CHOICES: tuple[tuple[str, str, str | None], ...] = (
@@ -163,11 +168,40 @@ def preview(choice: str, voice: str, rate: int, text: str) -> str:
     try:
         backend = create(choice)
         set_voice(backend, voice, rate)
-        backend.speak(text, interrupt=True)
+        send(backend, text, interrupt=True)
     except Exception as error:
         return f"{label_of(choice)} could not be used: {error}"
     return ""
 
+
+def false_failure(backend: Backend, error: Exception) -> bool:
+    """Release 9.49.5, issue 25: on Linux, Prism 0.18.4 can say that Orca failed to speak
+    when it did speak. It says the same when Orca has stopped, which you do need to hear
+    about, so Orca must still be running. Written once in the connection log."""
+    global FALSE_FAILURE_LOGGED
+    if sys.platform != "linux" or backend.name != "Orca" or type(error).__name__ != "PrismSpeakError":
+        return False
+    if not linux_system.orca_running():
+        return False
+    if not FALSE_FAILURE_LOGGED:
+        FALSE_FAILURE_LOGGED = True
+        logger.info("Prism says Orca could not speak (%s), but Orca is running: not shown again.", error)
+    return True
+
+
+def send(backend: Backend, text: str, interrupt: bool, braille: bool = False) -> None:
+    """Have backend say text. Raises on a speech error, unless it is a false one."""
+    try:
+        if braille:
+            backend.output(text, interrupt=interrupt)
+        else:
+            backend.speak(text, interrupt=interrupt)
+    except Exception as error:
+        if not false_failure(backend, error):
+            raise
+
+
+FALSE_FAILURE_LOGGED = False
 
 # Release 3.29: Windows voices for one channel's messages, made once each.
 CHANNEL_VOICES: dict[tuple[str, int], Backend] = {}
@@ -210,7 +244,4 @@ def say(text: str, interrupt: bool, braille: bool = False) -> None:
     if speaker is None:
         return
     LAST_SAID = text
-    if braille:
-        speaker.output(text, interrupt=interrupt)
-    else:
-        speaker.speak(text, interrupt=interrupt)
+    send(speaker, text, interrupt, braille)

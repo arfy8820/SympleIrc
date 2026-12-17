@@ -27,6 +27,17 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.49.5
+
+- Fixed, on Linux: "Speech error: Speak failure" came after every message,
+  though Orca had spoken it. Real speech errors still show.
+- Fixed, on Linux: with your windows shown as tabs, Tab stopped on an empty
+  place between the tabs and the messages.
+- Fixed, on Mac: after an emoji in the typing box, Tab, the spelling check and
+  other keys could use the wrong part of the line. Thanks to arfy.
+- Fixed: with your own messages in the reading buffers, Control+1 to 9 now
+  read them too.
+
 ## NEW IN 9.49.4
 
 - Fixed: choosing only the number row, only Left and Right, or none of the keys

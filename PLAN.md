@@ -574,6 +574,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.49.5: no false speech errors with Orca
+
+**Done**, and confirmed by you on 17 December 2026 on Windows; Orca still to be confirmed. From issue 25, jextern's test with Orca on 9.49.1: a speech error line no longer follows every message when Orca did speak, and Tab no longer stops on an empty place behind the window tabs on Linux. A real speech error still shows. Also arfy's pull request 26: places after an emoji are right on a Mac too. And Control+1 to 9 read your own messages when they are in the buffers.
+
+**Your checklist:** in the CHANGELOG, version 9.49.5.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

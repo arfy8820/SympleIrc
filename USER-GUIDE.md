@@ -296,7 +296,8 @@ Private messages, in order with what people said to you, tick "Show my own
 messages in the Chat and Private messages buffers" on the Buffers tab
 (Alt+M), or type /buffer mine on; /buffer mine off takes them out, and
 /buffer mine says which. It counts from then on, and leaves out what you send
-to services and bots. Control+1 to 9 still read only other people's.
+to services and bots. Every key that reads the buffer reads them, Control+1 to
+9 on the number row too.
 
 Control+Up and Down are not one of the buffers: they go through everything
 printed, from every channel, your own messages and the server's lines too.
@@ -1106,8 +1107,8 @@ Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
 ### ON LINUX, WITH ORCA
 
 Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
-screen reader. Since 9.49.2 its windows have been tested on a real Linux, but
-nobody has heard it with Orca yet, so expect rough edges, and say what you find.
+screen reader. Version 9.49.1 has been tried with Orca, and speaking, sounds and
+chatting worked. Expect a few rough edges still, and say what you find.
 
 There is no installer for Linux. It runs from the source code, with Python
 3.13 or later. In the program's folder, type:
@@ -1124,6 +1125,8 @@ What works on Linux:
 - Speech. "Speak with" on the Speech tab of settings offers Automatic (Orca if
   it is running, otherwise Speech Dispatcher), Orca (version 49 or later), and
   Speech Dispatcher, whose voice and speed can be chosen.
+- If Orca speaks but the speech library says it failed, that is written once in
+  connection.log, not in your messages (9.49.5).
 - Sounds, played with paplay or aplay, whichever the computer has.
 - The folder commands, such as /soundsfolder, open the folder in your file
   manager with xdg-open.
