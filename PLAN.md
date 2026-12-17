@@ -582,6 +582,14 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.50: send a link to what you are playing
+
+**Done**, and confirmed by you with NVDA on Windows on 17 December 2026. You asked for a key that gives the channel a link to what you are playing. Alt+comma, or /nowplaying link, sends the song and its page when the browser shows one, or a YouTube search for it when the player gives no link. Also, the first run with the real Orca, on Ubuntu: the lists now have their names, and Alt+M and Alt+N go into them.
+
+**Your checklist:** in the CHANGELOG, version 9.50.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

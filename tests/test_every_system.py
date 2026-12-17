@@ -2,6 +2,7 @@
 pretended in turn, so these run on any of them: what you hear names the right
 system, and Linux answers /battery, /pc and /morse for itself."""
 
+import ctypes
 import sys
 import tempfile
 import threading
@@ -190,15 +191,32 @@ class OrcaNameTests(unittest.TestCase):
             kind(self.dialog, name=f"My {kind.__name__}")
             for kind in (wx.TextCtrl, wx.ListBox, wx.Choice, wx.SpinCtrl, wx.Notebook)
         ]
+        for control in made:
+            if isinstance(control, wx.Choice):
+                control.Append("one")  # GTK does not let the cursor into an empty one
         self.dialog.Show()
         settle()
         tools = linux_accessibility.toolkit()
         assert tools is not None
         for control in made:
-            widget = int(control.GetGtkWidget())
-            part = tools.focusable(widget) or widget
-            name = tools.get_name(tools.accessible(part)).decode()
+            control.SetFocus()
+            settle()
+            # GTK's own word for where the cursor went: the part Orca reads out.
+            name = tools.get_name(tools.accessible(tools.focused(int(self.dialog.GetGtkWidget())))).decode()
             self.assertEqual(name, f"My {type(control).__name__}")
+
+    @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
+    def test_the_alt_key_goes_into_the_list(self):
+        words = wx.StaticText(self.dialog, label="&Messages")
+        made = wx.ListBox(self.dialog, choices=["one", "two"])
+        self.dialog.Show()
+        settle()
+        tools = linux_accessibility.toolkit()
+        assert tools is not None
+        self.assertTrue(linux_accessibility.aim_key(made))
+        goes_to = ctypes.CDLL("libgtk-3.so.0").gtk_label_get_mnemonic_widget
+        goes_to.argtypes, goes_to.restype = [ctypes.c_void_p], ctypes.c_void_p
+        self.assertEqual(goes_to(int(words.GetGtkWidget())), tools.focusable(int(made.GetGtkWidget())))
 
 
 class KeptToYourselfTests(unittest.TestCase):

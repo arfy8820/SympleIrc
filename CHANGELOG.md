@@ -1218,17 +1218,39 @@ On Linux, for someone with Orca:
 
 - Status: confirmed by you on 17 December 2026, on Windows. The two Linux lines wait for someone with Orca.
 
+## Version 9.50: send a link to what you are playing
+
+- **New: Alt+comma, or /nowplaying link** (/np link is shorter), says in the channel what you are playing, with a link so others can open it: "* Apple is listening to Song by Artist on YouTube: https://www.youtube.com/watch?v=..." It is in Control+K too, under Media controls. /nowplaying and Alt+Shift+N work as before. Your own /nowplaying words are used here too.
+- It sends once each time you press it, and only while something is playing.
+- **A real link** is sent for YouTube, YouTube Music, SoundCloud, Bandcamp, Twitch and Vimeo in a browser on Windows, when the song's tab is the one showing in its window; the window may be minimised or behind others. On a Mac, for those and the Spotify app.
+- **Otherwise it sends a YouTube search** for the song, and says it is a search. The Spotify app on Windows does not tell other programs its link, and neither do most players.
+- Only the part of the address that names the song is sent: not your playlist, your place in it, or tracking. Any other page's address is never sent. The browser is only looked at when you ask for a link.
+- /nowplaying is still not on Linux.
+- Keys with a comma are now said with the word comma, so NVDA reads them.
+- **Fixed, on Linux: the names of the lists.** This is the first version tried here with the real Orca. The names added in 9.49.2 went to the wrong place, so Orca said only "table". Now it says Messages, Windows and People.
+- **Fixed, on Linux: Alt+M and Alt+N** put you beside the list, where the arrow keys did not move through it. Now they go into it.
+
+**Your checklist**
+
+- [x] Play a YouTube video in your browser, go to a channel where a test is fine, and press Alt+comma: your message has the song and a YouTube link.
+- [x] Press Control+L: the link is in the list, and opens the right video.
+- [x] Play something in the Spotify app and press Alt+comma: your message says YouTube search, with a link.
+- [x] Pause it and press Alt+comma: you hear that nothing was sent.
+- [x] Press Control+K and type link to it: you hear the action, with Alt+comma.
+
+- Status: confirmed by you with NVDA on Windows, 17 December 2026. The Linux fixes were checked here with Orca 50.3 on Ubuntu, by reading what Orca was about to say.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.49.5, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
-- **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. 9.49.5 has not been heard with Orca yet.
+- **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.49.5 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 you have, braille included.
 
-## Quick reference for version 9.49.5
+## Quick reference for version 9.50
 
 ### Keys
 
@@ -1262,6 +1284,7 @@ On Linux, for someone with Orca:
   DCC tab, Alt+A: allow file transfers and direct chats. Alt+F the folder for received files,
   Alt+P the ports people connect to, Alt+I your internet address.
   In a server's window, Alt+X: its proxy (blank, tor, socks5://host:port or http://host:port). Alt+J: stay in your usual channel when its commands join another.
+- Alt+comma: say in the channel what you are playing, with a link.
 - Control+L: list of links. Control+Shift+C: copy the newest link.
 - Control+Shift+Up and Control+Shift+Down: text bigger or smaller.
 - Control+Page Down and Control+Page Up: next and previous server.

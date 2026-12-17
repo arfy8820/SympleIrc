@@ -151,6 +151,7 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     ("Ctrl+Shift+8", "/soundwords", ""),  # release 9.30
     ("Alt+Shift+A", "/sayagain", ""),  # release 3.95
     ("Alt+Shift+N", "/nowplaying me", ""),  # release 3.99
+    ("Alt+,", "/nowplaying link", ""),  # release 9.50
     ("Alt+Shift+K", "/media pause", ""),  # release 4.2
     ("Alt+Shift+PageDown", "/media next", ""),
     ("Alt+Shift+PageUp", "/media back", ""),
@@ -300,7 +301,7 @@ def parse_parts(words: list[str], modifiers: dict[str, str]) -> str | None:
 
 def spoken_key(key: str) -> str:
     """How a key is said: "Control+Shift+J"."""
-    names = {"Ctrl": "Control", "PageUp": "Page Up", "PageDown": "Page Down"}
+    names = {"Ctrl": "Control", "PageUp": "Page Up", "PageDown": "Page Down", ",": "comma"}
     if sys.platform == "darwin":
         names.update(Ctrl="Command", Alt="Option", RawCtrl="Control", RawAlt="Option")
         key = mac_key(key)

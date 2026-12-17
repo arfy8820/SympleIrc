@@ -140,7 +140,7 @@ class ReadingTests(unittest.TestCase):
 def answered(text: str):
     """find_playing, answering at once with what the script printed."""
 
-    def fake(then, *, fastplay_window=False):
+    def fake(then, *, fastplay_window=False, link=False):
         then(choose(parse(text)), "")
 
     return mock.patch("simple_irc.ui.now_playing.find_playing", fake)
@@ -189,7 +189,7 @@ class CommandTests(WindowTestCase):
         self.assertIn("Usage: /nowplaying", self.speaker.spoken[-1])
 
     def test_a_problem_is_said(self):
-        def fake(then, *, fastplay_window=False):
+        def fake(then, *, fastplay_window=False, link=False):
             then(None, "PowerShell could not answer")
 
         with mock.patch("simple_irc.ui.now_playing.find_playing", fake):

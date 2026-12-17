@@ -308,6 +308,7 @@ ui: the window, and what you hear
                          your own words for it, hearing song changes, /media
                          (with shuffle, repeat, where, forward, rewind and sleep),
                          and /songs.
+    song_links.py        the link Alt+comma, or /nowplaying link, sends for a song.
     until_clock.py       /until: how long until a time.
     todo_list.py         /todo: your own to-do list, kept between runs.
     unit_convert.py      /convert: units, with no internet.

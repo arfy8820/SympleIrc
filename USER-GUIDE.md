@@ -1003,7 +1003,19 @@ Music and Spotify.
 
 Alt+Shift+N, or /nowplaying me, just tells you what is playing, and where,
 and sends nothing. Nothing about what you play ever leaves your computer
-unless you type /nowplaying.
+unless you type /nowplaying or press Alt+comma.
+
+Alt+comma, or /nowplaying link, does the same as /nowplaying and adds a link,
+so others can open what you are playing. /np link is the short way. The link is
+to the song or video itself for YouTube, YouTube Music, SoundCloud, Bandcamp,
+Twitch and Vimeo in a browser, and on a Mac for the Spotify app too. On Windows
+the song's tab must be the one showing in its browser window; the window can be
+minimised or behind others.
+
+When the link cannot be found, as with the Spotify app on Windows, you send a
+YouTube search for the song instead, and the message says it is a search. Only
+the part of an address that names the song is sent, never your playlist or any
+other page you have open. An unlisted video's link is sent like any other.
 
 /nowplaying words and your own words changes what it says instead of "is
 listening to", such as /nowplaying words is jamming to. Put {song} where
@@ -1107,8 +1119,8 @@ Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
 ### ON LINUX, WITH ORCA
 
 Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
-screen reader. Version 9.49.1 has been tried with Orca, and speaking, sounds and
-chatting worked. Expect a few rough edges still, and say what you find.
+screen reader. Version 9.50 has been tried with Orca 50 on Ubuntu: messages are
+spoken, and the lists and settings are read with their names. Expect a few rough edges still, and say what you find.
 
 There is no installer for Linux. It runs from the source code, with Python
 3.13 or later. In the program's folder, type:
@@ -1132,7 +1144,7 @@ What works on Linux:
   manager with xdg-open.
 - Your settings are kept in the SimpleIRC folder inside the .config folder in
   your home folder, which only you can open.
-- Orca is told the name of every list and box (since 9.49.2).
+- Orca is told the name of every list and box (put right in 9.50).
 - Control+K always shows its actions as one long list, as Orca cannot read the
   sections.
 - The spelling check (9.49.3), if your Linux has Enchant and a dictionary. Most
@@ -1264,6 +1276,8 @@ Windows' own contrast themes work too, without this.
                             /buffer next)
     Alt+Shift+A             say the last thing said again (/sayagain)
     Alt+Shift+N             hear what is playing (/nowplaying me)
+    Alt+comma               say in the channel what you are playing, with a
+                            link (/nowplaying link)
     Alt+Shift+K             play or pause your player (/media pause)
     Alt+Shift+Page Down, Up the next or previous song (/media next, back)
     Alt+Shift+I             how far through the song (/media where)
