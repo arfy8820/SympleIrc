@@ -1,0 +1,5 @@
+#! /bin/zsh
+uv run build_macos.py \
+    --arm64-python .venv/bin/python \
+    --x86-64-python "$HOME/.local/share/sympleirc-build/venv-intel/bin/python"
+                                                                                                                                                                                                                 
