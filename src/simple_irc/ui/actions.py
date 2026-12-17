@@ -422,6 +422,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/media sleep off", "Stop the sleep timer"),
     ("/nowplaying me", "Hear what is playing, without sending it"),
     ("/nowplaying", "Say in this channel what is playing in Spotify, YouTube and others"),
+    ("/nowplaying link", "Say in this channel what is playing, with a link to it for others"),
     ("/np", "Say in this channel what is playing, the short way"),
     ("/nowplaying words ...", "Your own words for /nowplaying, or off"),
     ("/songs", "Say the last songs heard"),

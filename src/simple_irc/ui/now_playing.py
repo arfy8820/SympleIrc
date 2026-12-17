@@ -6,6 +6,8 @@ state in its accessible status bar. Only /nowplaying without "me" shares playbac
 
   /nowplaying, /np     says what is playing in the channel you are in, as an
                        action: "* Apple is listening to Song by Artist on YouTube"
+  /nowplaying link     the same with a link to it (Alt+comma; release 9.50). See
+                       song_links.py for which links are sent
   /nowplaying me       just tells you, and sends nothing (Alt+Shift+N)
   /nowplaying words is jamming to
                        your own words instead of "is listening to" (release 4.0);
@@ -59,6 +61,7 @@ from simple_irc.settings.paths import windows_tool
 from simple_irc.settings.settings_store import save_settings
 from simple_irc.ui import fastplay_media, mac_system, speech
 from simple_irc.ui.reminders import MAX_SECONDS, TIME_HELP, how_long, parse_time
+from simple_irc.ui.song_links import song_link, with_link
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -115,6 +118,50 @@ foreach ($s in $sessions) {
 )
 WINDOW_TITLES = r"""
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "W`t" + (Clean $_.MainWindowTitle) }
+"""
+# /nowplaying link (release 9.50): the address shown by a browser window whose title has
+# the title of what plays. Windows reads it as a screen reader would. The page itself
+# (Document) is not looked in, and only song_links.py decides if an address is used.
+ADDRESSES = r"""
+try {
+  $titles = @(foreach ($s in $sessions) {
+    try {
+      if ($s.GetPlaybackInfo().PlaybackStatus -eq 'Playing') {
+        (Wait-Op ($s.TryGetMediaPropertiesAsync()) ([{MT}MediaProperties])).Title }
+    } catch { } }) | Where-Object { $_ }
+  if ($titles) {
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $kind = [System.Windows.Automation.ControlType]
+    $value = [System.Windows.Automation.ValuePattern]::Pattern
+    $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $all = [System.Windows.Automation.Condition]::TrueCondition
+    $until = [DateTime]::UtcNow.AddSeconds(6)
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    foreach ($window in $root.FindAll('Children', $all)) {
+      try {
+        $name = $window.Current.Name
+        if ($window.Current.ClassName -notmatch '^(Chrome_WidgetWin_|MozillaWindowClass)') { continue }
+        if (-not ($titles | Where-Object {
+          $name.IndexOf($_, [StringComparison]::OrdinalIgnoreCase) -ge 0 })) { continue }
+        $queue = New-Object System.Collections.Queue
+        $queue.Enqueue($window)
+        $found = $false
+        while ($queue.Count -and -not $found -and [DateTime]::UtcNow -lt $until) {
+          $part = $walker.GetFirstChild($queue.Dequeue())
+          while ($part -and -not $found -and [DateTime]::UtcNow -lt $until) {
+            $type = $part.Current.ControlType
+            $pattern = $null
+            if ($type -eq $kind::Edit -and $part.TryGetCurrentPattern($value, [ref]$pattern)) {
+              "L`t" + (Clean $name) + "`t" + (Clean $pattern.Current.Value)
+              $found = $true
+            } elseif ($type -ne $kind::Document) { $queue.Enqueue($part) }
+            $part = $walker.GetNextSibling($part)
+          }
+        }
+      } catch { }
+    }
+  }
+} catch { }
 """
 FASTPLAY_WINDOW = r"""
 # Find FastPlay's native status bar even when the player is hidden in the tray.
@@ -282,6 +329,7 @@ SCRIPT_WITH_FASTPLAY = (
     + "if ($fastPlayError) { Write-Verbose $fastPlayError }\n$fastPlay\n"
     + WINDOW_TITLES
 ).replace("{MT}", MT)
+ADDRESSES = ADDRESSES.replace("{MT}", MT)
 MEDIA_SCRIPT = (OUTPUT + MEDIA_SCRIPT).replace("{MT}", MT)
 TOGGLE_SCRIPT = (OUTPUT + TOGGLE_SCRIPT).replace("{MT}", MT)
 TIMELINE_SCRIPT = (OUTPUT + TIMELINE_SCRIPT).replace("{MT}", MT)
@@ -342,6 +390,7 @@ class Playing:
     artist: str = ""
     album: str = ""
     site: str = ""
+    link: str = ""  # its page, if known: already cleaned by song_links.py (release 9.50)
 
     @property
     def song(self) -> str:
@@ -372,12 +421,14 @@ def parse(output: str) -> list[Playing]:
     found: list[Playing] = []
     fastplay: list[Playing] = []
     windows: list[str] = []
+    addresses: list[tuple[str, str]] = []
     for line in output.splitlines():
         parts = line.split("\t")
         if parts[0] == "S" and len(parts) >= 6 and parts[3].strip():
             app, status, title, artist, album = (part.strip() for part in parts[1:6])
             site = parts[6].strip() if len(parts) > 6 else ""
-            found.append(Playing(app_name(app), status, title, artist, album, site))
+            link = song_link(parts[7], title)[1] if len(parts) > 7 else ""
+            found.append(Playing(app_name(app), status, title, artist, album, site, link))
         elif parts[0] == "FP" and len(parts) == 3:
             if item := fastplay_media.playback(parts[1], parts[2]):
                 title, status = item
@@ -386,11 +437,19 @@ def parse(output: str) -> list[Playing]:
                     fastplay.append(playing)
         elif parts[0] == "W" and len(parts) >= 2:
             windows.append(parts[1])
+        elif parts[0] == "L" and len(parts) == 3:
+            addresses.append((parts[1], parts[2]))
     if not any(entry.app == "FastPlay" and entry.status in {"Playing", "Paused"} for entry in found):
         found.extend(fastplay)
     for playing in found:
         if not playing.site and playing.app in BROWSERS:
             playing.site = site_for(playing.title, windows)
+        if not playing.link and playing.app in BROWSERS:
+            for window, address in addresses:
+                site, link = song_link(address, playing.title)
+                if link and playing.title.lower() in window.lower() and playing.site in ("", site):
+                    playing.site, playing.link = site, link
+                    break
     return found
 
 
@@ -491,9 +550,15 @@ def in_background(
     threading.Thread(target=work, daemon=True).start()
 
 
-def find_playing(then: Callable[[Playing | None, str], None], *, fastplay_window: bool = False) -> None:
-    """Find playback in the background and return the result on the window thread."""
+def find_playing(
+    then: Callable[[Playing | None, str], None], *, fastplay_window: bool = False, link: bool = False
+) -> None:
+    """Find playback in the background and return the result on the window thread.
+
+    link: also look in the browser for the address of what plays (release 9.50)."""
     script = SCRIPT_WITH_FASTPLAY if sys.platform == "win32" and fastplay_window else SCRIPT
+    if link:
+        script += ADDRESSES
     in_background(script, lambda output, problem: then(choose(parse(output)), problem))
 
 
@@ -538,17 +603,18 @@ def set_words(frame: MainFrame, text: str) -> None:
 
 
 def now_playing(frame: MainFrame, argument: str) -> None:
-    """/nowplaying [me, or words ...]."""
+    """/nowplaying [me, link, or words ...]."""
     say = frame.review.speak_now
     first, _, rest = argument.strip().partition(" ")
     if first.lower() == "words":
         set_words(frame, rest.strip())
         return
     just_me = first.lower() == "me" and not rest
-    if argument.strip() and not just_me:
+    with_address = first.lower() == "link" and not rest
+    if argument.strip() and not just_me and not with_address:
         say(
-            "Usage: /nowplaying says what is playing in this channel; /nowplaying me just tells you; "
-            "/nowplaying words changes what it says."
+            "Usage: /nowplaying says what is playing in this channel; /nowplaying link adds a link; "
+            "/nowplaying me just tells you; /nowplaying words changes what it says."
         )
         return
     if sys.platform not in ("win32", "darwin"):
@@ -572,11 +638,14 @@ def now_playing(frame: MainFrame, argument: str) -> None:
             say(f"Nothing is playing, so nothing was sent. {heard(playing)}")
         elif conn is not None and channel and conn.connected:
             text = shared(playing, frame.settings.now_playing_words)
+            if with_address:
+                room = conn.room_for(channel, action=True)
+                text = with_link(text, playing.title, playing.artist, playing.link, room)
             conn.send_chat(channel, text, action=True)
             own = "* " + conn.nick + " " + text
             conn.show_own(conn.channel_label(channel, own), channel, own)
 
-    find_playing(then, fastplay_window=frame.settings.fastplay_window)
+    find_playing(then, fastplay_window=frame.settings.fastplay_window, link=with_address)
 
 
 def media_answer(output: str) -> str:

@@ -356,6 +356,7 @@ HELP = (
     "Slash lastprivate says your last private message. "
     "Slash quietest says which of your channels have been quiet longest. "
     "Slash nowplaying, or slash np, says in this channel what is playing in Spotify, YouTube and others; "
+    "Alt comma, or slash nowplaying link, adds a link so others can open it. "
     "Alt Shift N, or slash nowplaying me, just tells you. "
     "Slash nowplaying words and your own words changes what slash nowplaying says. "
     "Alt Shift K, or slash media pause, plays or pauses your player; "

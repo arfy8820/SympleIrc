@@ -27,6 +27,27 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.50
+
+- New: Alt+comma, or /nowplaying link, says in the channel what you are
+  playing, with a link for others to open. If the player gives no link, as with
+  Spotify on Windows, it sends a YouTube search for the song and says so.
+- Fixed, on Linux: Orca did not say the names of the lists of messages,
+  windows and people.
+- Fixed, on Linux: Alt+M and Alt+N put you beside the list, where the arrow
+  keys did not move through it.
+
+## NEW IN 9.49.5
+
+- Fixed, on Linux: "Speech error: Speak failure" came after every message,
+  though Orca had spoken it. Real speech errors still show.
+- Fixed, on Linux: with your windows shown as tabs, Tab stopped on an empty
+  place between the tabs and the messages.
+- Fixed, on Mac: after an emoji in the typing box, Tab, the spelling check and
+  other keys could use the wrong part of the line. Thanks to arfy.
+- Fixed: with your own messages in the reading buffers, Control+1 to 9 now
+  read them too.
+
 ## NEW IN 9.49.4
 
 - Fixed: choosing only the number row, only Left and Right, or none of the keys

@@ -194,6 +194,8 @@ Start here
     check.py (in this folder) Runs every check on the code (for changing the code).
     release_check.py          Runs the real program against a pretend server and
                               checks everything works together (before a release).
+    .github/workflows/tests.yml Runs the tests on GitHub, on Windows, macOS and
+                              Linux, for pull requests and pushes to main.
     update_prs.py (in this folder) Brings open pull requests up to date with main, and
                               the version in your "latest release" comments (after
                               every push to main and every release). Also your
@@ -308,13 +310,14 @@ ui: the window, and what you hear
                          your own words for it, hearing song changes, /media
                          (with shuffle, repeat, where, forward, rewind and sleep),
                          and /songs.
+    song_links.py        the link Alt+comma, or /nowplaying link, sends for a song.
     until_clock.py       /until: how long until a time.
     todo_list.py         /todo: your own to-do list, kept between runs.
     unit_convert.py      /convert: units, with no internet.
     battery_volume.py    /battery, and /volume: the computer's own volume.
     slap.py              /slap: the large trout, or your own words.
     pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
-    linux_system.py      What Linux says for /battery, /pc and /pcuptime.
+    linux_system.py      What Linux says for /battery, /pc and /pcuptime, and whether Orca is running.
     linux_accessibility.py  names of lists and boxes for Orca, the Linux screen reader.
     typing_box.py        the box you type in, keeping your place as you go to it.
     time_tools.py        the time every hour, /days, and /pomodoro.
@@ -403,6 +406,11 @@ equivalent is `uv pip install --group dev`. From the project folder, run:
 The tests use temporary settings and a local test server. The release check
 opens the app briefly to exercise the real window and startup path. Run both
 from a signed-in desktop session on macOS.
+
+GitHub runs the tests too, on Windows, macOS and Linux, for every pull request
+and every push to main. The results are on the project's Actions page. It only
+tests, and cannot change or publish anything. On Linux it uses wxPython 4.2.5,
+as 4.3.2 has no ready-made copy for Linux.
 
 The optional pre-commit hook uses the project's `.venv` to check the
 staged snapshot. Enable it with `git config core.hooksPath hooks`.

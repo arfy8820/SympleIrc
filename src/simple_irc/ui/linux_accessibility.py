@@ -34,15 +34,21 @@ class Toolkit:
 
         self.accessible = function(gtk, "gtk_widget_get_accessible", widget, widget)
         self.can_focus = function(gtk, "gtk_widget_get_can_focus", number, widget)
+        self.focused = function(gtk, "gtk_window_get_focus", widget, widget)
         self.children = function(gtk, "gtk_container_forall", None, widget, Callback, widget)
         self.container = function(gtk, "gtk_container_get_type", kind)
+        self.scrolled = function(gtk, "gtk_scrolled_window_get_type", kind)
         self.is_a = function(objects, "g_type_check_instance_is_a", number, widget, kind)
+        self.label_kind = function(gtk, "gtk_label_get_type", kind)
+        self.key_goes_to = function(gtk, "gtk_label_set_mnemonic_widget", None, widget, widget)
         self.set_name = function(atk, "atk_object_set_name", None, widget, text)
         self.get_name = function(atk, "atk_object_get_name", text, widget)
 
     def focusable(self, widget: int) -> int | None:
-        """The part the cursor goes to: a list sits inside a pane that scrolls it."""
-        if self.can_focus(widget):
+        """The part the cursor goes to: a list sits inside a pane that scrolls it.
+
+        GTK says that pane can be focused too, so it is passed over (release 9.50)."""
+        if self.can_focus(widget) and not self.is_a(widget, self.scrolled()):
             return widget
         if not self.is_a(widget, self.container()):
             return None
@@ -82,11 +88,29 @@ def label(control: wx.Window, name: str) -> bool:
     return True
 
 
+def aim_key(control: wx.Window) -> bool:
+    """Make the Alt key of the words before a control go to the part the cursor uses.
+
+    wxPython aims it at the pane around a list, where the arrow keys do not move
+    through the list (release 9.50)."""
+    tools, before = toolkit(), control.GetPrevSibling()
+    if tools is None or not isinstance(before, wx.StaticText):
+        return False
+    widget, words = int(control.GetGtkWidget() or 0), int(before.GetGtkWidget() or 0)
+    part = tools.focusable(widget) if widget else None
+    if part is None or part == widget or not words or not tools.is_a(words, tools.label_kind()):
+        return False
+    tools.key_goes_to(words, part)
+    return True
+
+
 def on_made(event: wx.WindowCreateEvent) -> None:
     event.Skip()
     control = event.GetEventObject()
     if isinstance(control, NAMED) and (name := name_for(control)):
         label(control, name)
+    if isinstance(control, NAMED):
+        aim_key(control)
 
 
 def start(app: wx.AppConsole) -> None:

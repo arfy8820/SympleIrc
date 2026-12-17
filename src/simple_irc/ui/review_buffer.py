@@ -106,7 +106,7 @@ class Tap:
     count: int
     when: float
     text: str
-    who: str
+    words: str  # without who said it, for the typing box
 
 
 class ReviewBuffer:
@@ -1529,26 +1529,26 @@ class ReviewBuffer:
                 if tap.count == 2:
                     self.copy_text(tap.text)
                 else:
-                    self.to_typing_box(self.words_in(tap.text, tap.who))
+                    self.to_typing_box(tap.words)
                 return
         self.tap = None
         if choice == "mention":
             if not self.mentions:
                 self.speak_now("No mentions yet.")
                 return
-            text, who = self.mentions[-1], self.mentions_who[-1]
+            text = self.mentions[-1]
+            words = self.words_in(text, self.mentions_who[-1])
         else:
-            # Not your own messages, even with them in the buffers: these are for hearing others again.
-            shown = [place for place in self.places_in(self.buffer) if self.history_kind[place] != "own"]
+            shown = self.places_in(self.buffer)  # yours too, if you chose to have them in it (9.49.5)
             if int(choice) > len(shown):
                 self.speak_now("No message there yet.")
                 return
             place = shown[-int(choice)]
-            text, who = self.history[place], self.history_who[place]
+            text, words = self.history[place], self.words_of(place)
         if how == "copy":
             self.copy_text(text)
         elif how == "paste":
-            self.to_typing_box(self.words_in(text, who))
+            self.to_typing_box(words)
         else:
-            self.tap = Tap(choice, 1, now, text, who)
+            self.tap = Tap(choice, 1, now, text, words)
             self.speak_now(text)

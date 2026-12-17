@@ -205,12 +205,29 @@ class OwnMessageTests(BufferTestCase):
         self.typed("/buffer chat")
         self.assertEqual(self.typed("/buffer earlier"), "Local, You: my answer")
         self.assertEqual(self.typed("/answerthis"), "That is your own message.")
-        self.assertTrue(self.typed("/repeat 1").endswith("question"), "Control+1 is for other people")
+        self.assertEqual(self.typed("/repeat 1"), "Local, You: my answer")
+        self.assertTrue(self.typed("/repeat 2").endswith("question"))
+        self.typed("/repeat paste 1")
+        self.assertEqual(self.frame.input_box.GetValue(), "my answer")
         self.typed("/mark")
         self.typed("/buffer bots")
         self.assertEqual(self.typed("/gomark"), "Chat. Local, You: my answer")
         self.choose(own_in_buffers=False)
         self.assertEqual(self.own("chat"), [])
+        self.assertTrue(self.typed("/repeat 1").endswith("question"), "Control+1 is for other people")
+
+    def test_as_the_server_sends_them_back(self):
+        """With echo-message, yours are shown when they come back: the number row has them too."""
+        self.choose(own_in_buffers=True, echo_messages=True)
+        self.say(":srv CAP Apple ACK :echo-message")
+        self.assertTrue(self.conn.echoing())
+        self.conn.switch_to("#test")
+        self.say(":carol!u@h PRIVMSG #test :question")
+        self.say(f":{self.conn.nick}!u@h PRIVMSG #test :my answer")
+        self.assertEqual(self.typed("/repeat 1"), "Local, You: my answer")
+        self.typed("/buffer private")
+        self.say(f":{self.conn.nick}!u@h PRIVMSG carol :psst")
+        self.assertEqual(self.typed("/repeat 1"), "Local, You to carol: psst")
 
 
 class RepeatTests(BufferTestCase):

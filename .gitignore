@@ -13,3 +13,6 @@ dist/
 # uv's uv.lock.
 uv.lock
 
+
+# Results of tools/linux-orca/run.sh.
+tools/linux-orca/out/

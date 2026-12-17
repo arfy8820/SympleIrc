@@ -1,2 +1,5 @@
 # The hooks are shell scripts: Windows line endings would stop them running.
 hooks/* text eol=lf
+
+# The Linux checklist runs these inside Linux: Windows line endings would stop them.
+tools/linux-orca/** text eol=lf

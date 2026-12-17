@@ -89,7 +89,12 @@ function readTrack({ name, player }) {
     const state = player.playerState();
     if (state === "stopped") return "";
     const track = player.currentTrack();
-    return row("S", name, status(state), track.name(), track.artist(), track.album());
+    // Spotify says where the song is, as spotify:track:...; the empty place is the site.
+    let link = "";
+    if (name === "Spotify") {
+        try { link = track.spotifyUrl(); } catch (error) { link = ""; }
+    }
+    return row("S", name, status(state), track.name(), track.artist(), track.album(), "", link);
 }
 
 function running(id) {
@@ -170,6 +175,7 @@ function readPage(siteFor) {
         site,
         artist: (metadata && metadata.artist) || "",
         album: (metadata && metadata.album) || "",
+        link: location.href,
     });
 }
 
@@ -201,7 +207,7 @@ function browserTrack() {
                         : tab.execute({ javascript: probe });
                     if (!payload) continue;
                     const track = JSON.parse(payload);
-                    return row("S", name, "Playing", track.title, track.artist, track.album, track.site);
+                    return row("S", name, "Playing", track.title, track.artist, track.album, track.site, track.link);
                 }
             }
         } catch (error) {

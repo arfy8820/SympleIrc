@@ -237,6 +237,8 @@ class DependencyTests(unittest.TestCase):
             name, _, pinned = requirement.partition("==")  # exact since release 9.1
             with self.subTest(name):
                 self.assertTrue(pinned, f"{requirement} is not pinned exactly")
+                if name == "wxPython" and os.environ.get("SIMPLE_IRC_OTHER_WX"):
+                    continue  # only GitHub's Linux test sets this (.github/workflows/tests.yml)
                 self.assertEqual(version(name), pinned, "a different version is installed")
 
     def test_build_lock_file(self):
