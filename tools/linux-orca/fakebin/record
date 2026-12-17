@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands in for paplay, aplay and xdg-open, which have no sound card or file
+# manager to talk to in the container: records that the program called them.
+echo "$(date +%T) $(basename "$0") $*" >> /out/calls.log
+exit 0
