@@ -1,0 +1,82 @@
+# Runs the tests on GitHub's own computers, on Windows, macOS and Linux: for every
+# pull request, after every push to main, and when you choose Run workflow.
+# It only tests. It may read the code and nothing else: it cannot change, build or
+# publish anything, and it is given no passwords or keys.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows, every check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # Each action is named by its full commit, so it cannot change underneath us.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Install what the checks need
+        run: |
+          python -m pip install --only-binary :all: wxPython==4.3.2 prismatoid==0.18.4 ruff==0.17.6 "pyright[nodejs]==1.1.414"
+      - name: Run check.py
+        run: python check.py
+
+  mac:
+    name: macOS, the tests
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Install what the tests need
+        run: |
+          python -m pip install --only-binary :all: wxPython==4.3.2 prismatoid==0.18.4
+      - name: Run the tests
+        run: python -X faulthandler -m unittest discover -s tests
+
+  linux:
+    name: Linux, the tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # wxPython 4.3.2 has no ready-made copy for Linux, and making one takes most of
+      # an hour. So Linux is tested with 4.2.5, the newest there is ready-made.
+      SIMPLE_IRC_OTHER_WX: "1"
+      GDK_BACKEND: x11
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install what the tests need
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb dbus libgtk-3-0t64 libnotify4 libsdl2-2.0-0 \
+            libwebkit2gtk-4.1-0 libxtst6 libpcre2-32-0 libspeechd2 libenchant-2-2 hunspell-en-us
+          python -m pip install --only-binary :all: prismatoid==0.18.4
+          python -m pip install --only-binary :all: wxPython==4.2.5 \
+            --find-links https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-24.04/
+      - name: Run the tests on a pretend screen
+        run: dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1200x24" python -X faulthandler -m unittest discover -s tests
