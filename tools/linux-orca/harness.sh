@@ -49,5 +49,6 @@ if [ "${WATCH:-0}" = 1 ]; then
     x11vnc -display :99 -forever -shared -passwd simpleirc -rfbport 5900 -quiet > /out/vnc.log 2>&1 &
 fi
 chown -R tester:tester /out
-exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester WATCH=${WATCH:-0} PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
+mode=check; [ "${WATCH:-0}" = 1 ] && mode=watch
+exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester MODE=$mode OUT=/out H=/h SRC=/src VENV=/opt/venv PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
     dbus-run-session -- bash /h/inner.sh

@@ -1,10 +1,11 @@
 """A friend on the test IRC server: joins #test, says a few lines once Tester is
-there, and records every message it receives in /out/bot.log."""
+there, and records every message it receives in bot.log, in the results folder."""
 
+import os
 import socket
 import time
 
-log = open("/out/bot.log", "a", buffering=1)  # noqa: SIM115 (open for the whole run)
+log = open(os.path.join(os.environ.get("OUT", "/out"), "bot.log"), "a", buffering=1)  # noqa: SIM115 (open for the whole run)
 sock = socket.create_connection(("127.0.0.1", 6667))
 file = sock.makefile("r", encoding="utf-8", errors="replace")
 
