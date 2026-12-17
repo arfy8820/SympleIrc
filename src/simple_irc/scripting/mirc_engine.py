@@ -38,7 +38,7 @@ from simple_irc.scripting.mirc_common import (
 )
 from simple_irc.scripting.mirc_functions import FUNCTIONS
 from simple_irc.scripting.mirc_parser import parse_script
-from simple_irc.settings.paths import read_patiently, write_safely
+from simple_irc.settings.paths import read_patiently, system_name, write_safely
 
 logger = logging.getLogger(__name__)
 
@@ -128,8 +128,8 @@ class ScriptEngine:
         name = path.name
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
-        except ValueError:  # a name Windows cannot have, such as one with a NUL in it
-            return False, [f"Could not read {name}: that is not a file name Windows allows."]
+        except ValueError:  # a name no file can have, such as one with a NUL in it
+            return False, [f"Could not read {name}: that is not a file name {system_name()} allows."]
         except OSError as error:
             return False, [f"Could not read {name}: {error}"]
         try:

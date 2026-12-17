@@ -3,6 +3,7 @@ EXTERNAL), the certificate file in a server's settings, and /fingerprint.
 The certificates used are throwaway ones in tests/certificates."""
 
 import ssl
+import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -77,10 +78,9 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(profile.certificate, "")
 
     def test_saved_and_read_back(self):
-        settings = settings_from_data({"servers": [{"server": "irc.x", "certificate": " C:\\me.pem "}]})
-        self.assertEqual(
-            settings.servers[0].certificate, "C:\\me.pem"
-        )  # a missing file is said when connecting
+        settings = settings_from_data({"servers": [{"server": "irc.x", "certificate": f" {MISSING} "}]})
+        # A missing file is said when connecting.
+        self.assertEqual(settings.servers[0].certificate, MISSING)
         settings = settings_from_data({"servers": [{"server": "irc.x", "certificate": 5}]})
         self.assertEqual(settings.servers[0].certificate, "")
 
@@ -219,7 +219,8 @@ class ServerWindowTests(unittest.TestCase):
         try:
             self.assertEqual(dialog.certificate_box.GetValue(), GOOD)
             labels = " ".join(w.GetLabel() for w in dialog.GetChildren() if isinstance(w, wx.StaticText))
-            self.assertIn("saved securely on this computer", labels)  # since version 23
+            kept = "not saved on Linux" if sys.platform == "linux" else "saved securely on this computer"
+            self.assertIn(kept, labels)  # since version 23
             self.assertNotIn("plain text", labels)
             dialog.on_ok(wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_OK))
             assert dialog.result is not None

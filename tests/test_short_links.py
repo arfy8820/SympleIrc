@@ -4,6 +4,8 @@ the setting on the Speech tab. Only speech changes; the list keeps the whole add
 import unittest
 from dataclasses import replace
 
+import support  # noqa: F401  (finds the program)
+
 from simple_irc.protocol.links import short_links
 from test_window import WindowTestCase, settle
 

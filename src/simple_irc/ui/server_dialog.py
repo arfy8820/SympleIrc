@@ -12,6 +12,7 @@ import wx
 
 from simple_irc.network.connection_commands import CONNECT_ALLOWED
 from simple_irc.settings.settings_store import ServerProfile, validate_profile
+from simple_irc.ui.typing_box import to_box
 
 
 def joined_up(text: str) -> tuple[int, int, str, str] | None:
@@ -26,6 +27,17 @@ def joined_up(text: str) -> tuple[int, int, str, str] | None:
                 and found[1].lower() in CONNECT_ALLOWED
             ):
                 return row, found.start(), first, found[0]
+    return None
+
+
+def command_in_channels(text: str) -> tuple[int, int, str] | None:
+    """The first command in the channels to join, such as the /msg in "#idlerpg/msg", which would
+    be joined as a channel each time you connect (release 9.49.4): where it starts, where that
+    channel's part of the box ends, and the command."""
+    for found in re.finditer(r"/(\w+)(?=[\s,]|$)", text):
+        if found[1].lower() in CONNECT_ALLOWED:
+            comma = text.find(",", found.end())
+            return found.start(), len(text) if comma < 0 else comma, found[0]
     return None
 
 
@@ -226,10 +238,36 @@ class ServerDialog(wx.Dialog):
             if field is not None:
                 self.boxes[field].SetFocus()
             return
-        if not self.one_command_a_line():
+        if not self.only_channels() or not self.one_command_a_line():
             return
         self.result = profile
         event.Skip()  # everything is fine, so let the dialog close
+
+    def only_channels(self) -> bool:
+        """Ask about a command in the channels to join. False means stay, with it selected. A
+        channel's name may really end like that, so you can save it anyway."""
+        text = self.channels_box.GetValue()
+        found = command_in_channels(text)
+        if found is None:
+            return True
+        start, end, command = found
+        answer = wx.MessageBox(
+            f"Channels to join has the command {command} in it. It would be taken as part of a "
+            "channel's name or password, each time you connect. Commands go in the box for commands "
+            "to send after connecting, each on its own line.\n\n"
+            f"Save it like this anyway? No goes back to the box with {command}, and anything after it "
+            "up to the next comma, selected: press Delete to take it out.",
+            "A command in the channels",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
+            self,
+        )
+        if answer == wx.YES:
+            return True
+        if sys.platform == "win32":  # which counts an emoji twice
+            start, end = to_box(text, start), to_box(text, end)
+        self.channels_box.SetFocus()
+        self.channels_box.SetSelection(start, end)
+        return False
 
     def one_command_a_line(self) -> bool:
         """Ask about two commands on one line. False means stay, to put it right. It may be
@@ -238,6 +276,8 @@ class ServerDialog(wx.Dialog):
         if found is None:
             return True
         row, column, first, second = found
+        if sys.platform == "win32":  # which counts an emoji twice (release 9.49.4)
+            column = to_box(self.commands_box.GetValue().splitlines()[row], column)
         answer = wx.MessageBox(
             f"In the commands to send after connecting, {first} and {second} are on the same line, so "
             f"{second} will not be sent as a command. Each command needs its own line.\n\n"

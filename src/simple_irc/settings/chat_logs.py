@@ -9,10 +9,11 @@ from datetime import datetime
 from pathlib import Path
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.settings.paths import data_folder
+from simple_irc.settings.paths import cut_to_bytes, data_folder
 
 LOGS = "logs"
 MAX_NAME = 80  # a server or place name is cut to this many characters in a file name
+MAX_NAME_BYTES = 238  # and to this many bytes: Linux and macOS allow 255, with the date
 
 # Characters Windows does not allow in file names, and control characters.
 NOT_ALLOWED = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
@@ -29,7 +30,8 @@ def logs_folder() -> Path:
 def safe_name(name: str) -> str:
     """name, made safe to use in a file name: characters Windows refuses become _,
     and a device name such as CON gets _ in front, so the file can always be made."""
-    name = NOT_ALLOWED.sub("_", name).strip().rstrip(". ")[:MAX_NAME].rstrip(". ")
+    name = NOT_ALLOWED.sub("_", name).strip().rstrip(". ")[:MAX_NAME]
+    name = cut_to_bytes(name, MAX_NAME_BYTES).rstrip(". ")
     if not name:
         return "_"
     if name.split(".")[0].lower() in RESERVED:

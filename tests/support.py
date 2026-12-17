@@ -19,16 +19,24 @@ from typing import Any
 
 MAC = sys.platform == "darwin"
 LINUX = sys.platform == "linux"
+SAVES_PASSWORDS = not LINUX  # nothing locks them there yet, so they are never written
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = str(ROOT / "src")
 if SRC not in sys.path:
     sys.path.insert(0, SRC)
+if str(ROOT) not in sys.path:  # for build_exe.py, whichever test runs first
+    sys.path.append(str(ROOT))
 
 TEST_APPDATA = tempfile.mkdtemp(prefix="simpleirc-tests-")
 DCC_FOLDER = str(Path(TEST_APPDATA) / "Downloads" / "SimpleIRC")
+Path(DCC_FOLDER).mkdir(parents=True)  # there already, so a Downloads you moved is never used
 os.environ["APPDATA"] = TEST_APPDATA
-os.environ["USERPROFILE"] = TEST_APPDATA  # so received files (DCC) never go in your real Downloads
+# So received files (DCC) never go in your real Downloads: Windows looks at the first, and
+# macOS and Linux at the second.
+os.environ["USERPROFILE"] = TEST_APPDATA
+if sys.platform != "win32":
+    os.environ["HOME"] = TEST_APPDATA
 
 # Imported after the path is set up.
 from simple_irc.network.server_connection import ServerConnection  # noqa: E402

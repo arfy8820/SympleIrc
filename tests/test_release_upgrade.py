@@ -142,8 +142,9 @@ class UpgradeTests(FolderTestCase):
             for f in fields(DEFAULT_SETTINGS)
             if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)
         }
+        password = "pw-2" if support.SAVES_PASSWORDS else ""
         changed.update(
-            servers=(replace(ServerProfile(), name="Libera", password="pw-2", id="lib1"),),
+            servers=(replace(ServerProfile(), name="Libera", password=password, id="lib1"),),
             ignored=("eve",),
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa",),

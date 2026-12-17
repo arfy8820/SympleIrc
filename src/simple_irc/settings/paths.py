@@ -17,10 +17,16 @@ import time
 from pathlib import Path
 
 PORTABLE_FILE = "portable.txt"
+DOWNLOADS_ID = "{374DE290-123F-4565-9164-39C4925E467B}"  # Windows' own name for the folder
 PORTABLE_FOLDER = "SimpleIRC-data"
 READ_WAITS = (0.1, 0.3)  # seconds before trying again to read a file another program is holding
 
 _unread: set[Path] = set()  # files that are there but could not be read: never written over
+
+
+def system_name() -> str:
+    """What to call the system this is running on, in what you hear (release 9.49.2)."""
+    return {"darwin": "macOS", "linux": "Linux"}.get(sys.platform, "Windows")
 
 
 def program_folder() -> Path | None:
@@ -54,6 +60,64 @@ def data_folder() -> Path:
     if sys.platform == "linux":
         return linux_config_folder() / "SimpleIRC"
     return Path.home() / "SimpleIRC"
+
+
+def keep_to_yourself() -> None:
+    """On macOS and Linux, let nobody else who uses the computer into the SimpleIRC
+    folder: it has your settings, commands and chat logs (release 9.49.2). Windows does
+    this already. A portable copy's folder is left as you made it."""
+    if sys.platform == "win32" or portable_folder() is not None:
+        return
+    folder = data_folder()
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        folder.chmod(0o700)
+    except OSError:
+        pass  # the program still works; a problem writing there is told when it matters
+
+
+def your_downloads() -> Path:
+    """Your Downloads folder, where the system says it is (release 9.49.3): it can be moved
+    to another drive, and on Linux its name is in your language. The usual one, Downloads
+    in your home folder, if the system does not say, or says it is on another computer."""
+    home = Path(os.environ.get("USERPROFILE") or Path.home())
+    try:
+        told = {"win32": windows_downloads, "linux": linux_downloads}[sys.platform]()
+    except (KeyError, OSError, ValueError):
+        told = ""
+    if told and Path(told).is_absolute() and not on_another_computer(told) and Path(told) != home:
+        return Path(told)
+    return home / "Downloads"
+
+
+def windows_downloads() -> str:
+    """What Windows has for Downloads, such as D:\\Downloads."""
+    import winreg
+
+    with winreg.OpenKey(  # pyright: ignore[reportAttributeAccessIssue]
+        winreg.HKEY_CURRENT_USER,  # pyright: ignore[reportAttributeAccessIssue]
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders",
+    ) as key:
+        told = winreg.QueryValueEx(key, DOWNLOADS_ID)[0]  # pyright: ignore[reportAttributeAccessIssue]
+    return os.path.expandvars(told) if isinstance(told, str) else ""
+
+
+def linux_downloads() -> str:
+    """What the desktop has for Downloads, in the file user-dirs.dirs. The line is
+    XDG_DOWNLOAD_DIR="$HOME/Downloads", or has a full path."""
+    base = linux_config_folder() / "user-dirs.dirs"
+    for line in base.read_text(encoding="utf-8").splitlines():
+        name, _, value = line.strip().partition("=")
+        if name == "XDG_DOWNLOAD_DIR":
+            value = value.strip().strip('"')
+            return str(Path.home()) + value[5:] if value.startswith("$HOME/") else value
+    return ""
+
+
+def cut_to_bytes(name: str, most: int) -> str:
+    """The start of name that fits in this many bytes (release 9.49.4). Linux and macOS count
+    a file name's length that way, 255 at most: a Chinese letter is 3 bytes, an emoji 4."""
+    return name.encode("utf-8", "replace")[:most].decode("utf-8", "ignore")
 
 
 def linux_config_folder() -> Path:

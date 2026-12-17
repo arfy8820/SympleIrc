@@ -47,6 +47,7 @@ class LockMoreTests(unittest.TestCase):
         self.assertNotIn('_locked": "dpapi', text.replace("password_locked", ""))
         self.assertEqual(load_settings(), settings)
 
+    @unittest.skipUnless(support.SAVES_PASSWORDS, "Linux does not save passwords yet")
     def test_on_locks_them_and_they_load_back(self):
         settings, text = self.save(True)
         self.assertNotIn("hunter2", text)
@@ -72,6 +73,7 @@ class LockMoreTests(unittest.TestCase):
         self.assertIn("hunter2", text)
         self.assertNotIn("connect_commands_locked", text)
 
+    @unittest.skipUnless(support.SAVES_PASSWORDS, "Linux does not save passwords yet")
     def test_locked_elsewhere_falls_back_and_you_are_told(self):
         self.save(True)
         with mock.patch.object(secret, "unlock", return_value=None):

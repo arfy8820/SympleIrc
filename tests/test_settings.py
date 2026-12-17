@@ -3,6 +3,7 @@ connection log (log.py)."""
 
 import json
 import logging
+import sys
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -212,7 +213,7 @@ class DamagedFileTests(SettingsTestCase):
 
     def test_save_then_load_gives_the_same_settings(self):
         settings = load_settings()
-        server = replace(settings.servers[0], password="secret")
+        server = replace(settings.servers[0], password="secret" if support.SAVES_PASSWORDS else "")
         settings = replace(settings, quiet_mode=True, servers=(server,))
         self.assertTrue(save_settings(settings))
         self.assertEqual(load_settings(), settings)
@@ -231,6 +232,7 @@ class PasswordLockTests(SettingsTestCase):
         self.assertTrue(save_settings(settings))
         return settings
 
+    @unittest.skipUnless(support.SAVES_PASSWORDS, "Linux does not save passwords yet")
     def test_saved_password_is_locked(self):
         settings = self.save_with_password("hunter2 \u00e9")
         saved = self.saved_server()
@@ -245,6 +247,7 @@ class PasswordLockTests(SettingsTestCase):
         self.assertNotIn("password", saved)
         self.assertNotIn("password_locked", saved)
 
+    @unittest.skipUnless(support.SAVES_PASSWORDS, "Linux does not save passwords yet")
     def test_plain_password_from_an_earlier_version_is_locked_on_loading(self):
         write_settings({"servers": [{"name": "Home", "server": "irc.example.org", "password": "old secret"}]})
         settings, problem = read_settings()
@@ -269,7 +272,7 @@ class PasswordLockTests(SettingsTestCase):
             write_settings({"servers": [{"server": "irc.example.org", "password_locked": value}]})
             self.assertEqual(load_settings().servers[0].password, "")
 
-    @unittest.skipIf(support.MAC, "Only Windows falls back to a plain password")
+    @unittest.skipUnless(sys.platform == "win32", "Only Windows falls back to a plain password")
     def test_if_windows_cannot_lock_it_signing_in_still_works(self):
         with mock.patch.object(secret, "lock", return_value=None):
             settings = self.save_with_password("hunter2")

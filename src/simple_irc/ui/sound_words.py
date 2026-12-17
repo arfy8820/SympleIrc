@@ -9,6 +9,7 @@ and /soundwords off choose."""
 
 from __future__ import annotations
 
+import sys
 import time
 from typing import TYPE_CHECKING
 
@@ -82,7 +83,8 @@ def command(frame: MainFrame, argument: str) -> None:
     saved = frame.change_settings(sound_words=on)
     apply_setting(frame)
     if on:
-        said = "Sounds as words on: each sound is written in the status bar, which NVDA+End reads."
+        said = "Sounds as words on: each sound is written in the status bar"
+        said += ", which NVDA+End reads." if sys.platform == "win32" else "."
     else:
         said = "Sounds as words off."
     frame.add_message(said + ("" if saved else " This could not be saved."), speak=True)

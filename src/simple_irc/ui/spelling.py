@@ -1,6 +1,6 @@
 """Spelling in the typing box (release 1.10): Control+D, or /spell.
 
-With "Check spelling of what I type" on (Speech tab, off at first), Control+D
+With "Check spelling of what I type" on (Typing tab, off at first), Control+D
 says the misspelt words in the typing box. Nothing is underlined, as that helps
 nobody using a screen reader. Control+D again, with nothing changed, opens a
 small list of suggestions for the word the cursor is on (or the first misspelt
@@ -11,7 +11,8 @@ kept in spelling_words.txt beside your settings, so it never counts again.
 Nicknames here, channel names, web addresses and email addresses never count as
 misspelt, nor does the command at the start of a line such as /msg. The spell
 checker is the one built into Windows (windows_spelling.py), in your Windows
-language; if there is none, Control+D says so."""
+language; on a Mac it is the Mac's own, and on Linux it is Enchant
+(linux_spelling.py). If there is none, Control+D says so."""
 
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ NOTHING_TYPED = "Nothing is typed to check."
 
 
 class Checker(Protocol):
-    """What a spell checker does: the Windows one, or a pretend one in the tests."""
+    """What a spell checker does: this system's, or a pretend one in the tests."""
 
     problem: str
 
@@ -182,6 +183,10 @@ class Spelling:
                 from simple_irc.ui.mac_accessibility import MacSpelling
 
                 self.checker = MacSpelling()
+            elif sys.platform == "linux":
+                from simple_irc.ui.linux_spelling import LinuxSpelling
+
+                self.checker = LinuxSpelling()
             else:
                 self.checker = WindowsSpelling()
         return self.checker

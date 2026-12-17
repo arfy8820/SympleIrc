@@ -26,6 +26,7 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent
 appdata = Path(tempfile.mkdtemp(prefix="simpleirc-release-"))
 os.environ["USERPROFILE"] = str(appdata)  # received files (DCC) go under here, not your Downloads
+(appdata / "Downloads" / "SimpleIRC").mkdir(parents=True)  # there already, so it is used
 scripts = appdata / "SimpleIRC" / "scripts"
 scripts.mkdir(parents=True)
 (scripts / "hi.mrc").write_text(

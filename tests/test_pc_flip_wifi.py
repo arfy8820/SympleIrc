@@ -56,7 +56,8 @@ class PcTests(unittest.TestCase):
             "On for 3 days and 4 hours, since it last started. Memory 62 percent used, of 16 GB. "
             "Drive C has 120 GB free, of 476 GB.",
         )
-        self.assertEqual(pc_text(None, None, None), "Windows did not say about the computer.")
+        with mock.patch("simple_irc.ui.pc_flip_wifi.sys.platform", "win32"):
+            self.assertEqual(pc_text(None, None, None), "Windows did not say about the computer.")
 
     def test_words(self):
         self.assertEqual(up_words(86400), "1 day")

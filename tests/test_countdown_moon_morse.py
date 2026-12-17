@@ -105,6 +105,9 @@ class MorseCommandTests(WindowTestCase):
         with mock.patch("simple_irc.ui.countdown_moon_morse.sys.platform", "win32"):
             self.frame.commands.handle("/morse §§")
         self.assertIn("Nothing there has a Morse code", self.speaker.spoken[-1])
-        with mock.patch("simple_irc.ui.countdown_moon_morse.sys.platform", "linux"):
+        with (
+            mock.patch("simple_irc.ui.countdown_moon_morse.sys.platform", "linux"),
+            mock.patch("shutil.which", return_value=None),
+        ):
             self.frame.commands.handle("/morse hi")
-        self.assertEqual(self.speaker.spoken[-1], "/morse needs Windows.")
+        self.assertIn("/morse needs paplay or aplay", self.speaker.spoken[-1])

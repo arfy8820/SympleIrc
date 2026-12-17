@@ -371,10 +371,10 @@ class BotTests(BufferTestCase):
         up, left = (wx.WXK_UP, "ctrl"), (wx.WXK_LEFT, "alt+shift")
         for word, up_does, left_does, numbers in (
             ("updown", "chat", None, False),
-            ("leftright", "all", "chat", False),
-            ("numbers", "all", None, True),
+            ("leftright", None, "chat", False),
+            ("numbers", None, None, True),
             ("all", "chat", "chat", True),
-            ("none", "all", None, False),
+            ("none", None, None, False),
             ("usual", "all", "chat", True),
         ):
             with self.subTest(word):
@@ -382,10 +382,12 @@ class BotTests(BufferTestCase):
                     said = self.typed(f"/buffer keys {word}")
                 applied.assert_called_once_with()
                 self.assertEqual(self.typed("/buffer keys"), said)
-                self.assertEqual(self.press(*up), (up_does, -1))
+                self.assertEqual(self.press(*up), (up_does, -1) if up_does else None)
                 self.assertEqual(self.press(*left), (left_does, -1) if left_does else None)
                 self.assertEqual(self.frame.settings.repeat_shortcuts, numbers)
-                self.assertEqual(self.press(wx.WXK_UP, "alt+shift"), "follow")
+                follows = "follow" if up_does or left_does else None
+                self.assertEqual(self.press(wx.WXK_UP, "alt+shift"), follows)
+                self.assertEqual("read everything printed" in said, up_does == "all")
         self.assertEqual(self.frame.settings, replace(self.frame.settings, **READING_KEYS["usual"][1]))
         for wrong in ("/buffer keys sideways", "/buffer usual", "/buffer keysall"):
             self.assertTrue(self.typed(wrong).startswith("Usage: "), wrong)
@@ -408,6 +410,27 @@ class BotTests(BufferTestCase):
             READING_KEYS["usual"][1],
             "as it always was, at first",
         )
+
+    def test_the_keys_box_switches_the_others_off(self):
+        """Release 9.49.4: "Only the number row" used to leave Control+Up and Down on."""
+        words = list(READING_KEYS)
+        for before in (True, False):
+            self.choose(review_buffer=before)
+            dialog = SettingsDialog(self.frame, self.frame.settings)
+
+            def pick(word, dialog=dialog):
+                dialog.buffer_keys_choice.SetSelection(words.index(word))
+                event = wx.CommandEvent(wx.EVT_CHOICE.typeId, dialog.buffer_keys_choice.GetId())
+                dialog.buffer_keys_choice.GetEventHandler().ProcessEvent(event)
+                return dialog.review_box.GetValue()
+
+            try:
+                for word in ("leftright", "numbers", "none"):
+                    self.assertFalse(pick(word), word)
+                self.assertEqual(pick("all"), before)
+                self.assertEqual(pick("usual"), before, "back where it started")
+            finally:
+                dialog.Destroy()
 
     def test_settings_opens_on_a_tab(self):
         for typed, tab in (("buffers", "Buffers"), ("  Speech ", "Speech"), ("reading", "Reading keys")):

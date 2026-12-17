@@ -194,7 +194,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/buffer members", "Reading buffer: members joining, leaving and changing their name"),
     ("/buffer", "Say which reading buffer you are in, and what is in each"),
     ("/buffer keys", "Say which keys read the reading buffer you are in"),
-    ("/buffer keys usual", "Buffer keys: left and right arrows, and the number row, the usual way"),
+    ("/buffer keys usual", "Buffer keys: the usual way, left and right arrows and the number row"),
     ("/buffer keys updown", "Buffer keys: only up and down arrows read the buffer"),
     ("/buffer keys leftright", "Buffer keys: only left and right arrows read the buffer"),
     ("/buffer keys numbers", "Buffer keys: only the number row reads the buffer"),

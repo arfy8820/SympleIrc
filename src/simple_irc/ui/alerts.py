@@ -41,6 +41,9 @@ STILL_RUNNING = (
     "Simple IRC is still running in the system tray. Windows+B goes to the tray; "
     "Enter on its icon brings the window back. /quit closes it."
 )
+STILL_RUNNING_LINUX = (  # release 9.49.2: no Windows+B there
+    "Simple IRC is still running in the system tray. Its icon there brings the window back. /quit closes it."
+)
 
 
 @dataclass
@@ -228,6 +231,8 @@ class Alerts:
             told = (
                 "Simple IRC is still running. Choose its Dock icon to show the window. Command Q quits."
                 if sys.platform == "darwin"
+                else STILL_RUNNING_LINUX
+                if sys.platform == "linux"
                 else STILL_RUNNING
             )
             self.frame.review.speak_now(told)

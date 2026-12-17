@@ -1,6 +1,6 @@
-"""Release 9.19: the first steps on Linux, with Orca. These tests run on Windows,
-pretending to be Linux where the program asks which system it is on, so they check
-the Linux parts are joined up; whether they speak and sound right on a real Linux
+"""Release 9.19: the first steps on Linux, with Orca. These tests pretend
+to be Linux or Windows where the program asks which system it is on, so they run on
+any of them and check the parts are joined up; whether they speak and sound right on a real Linux
 computer can only be heard there."""
 
 import json
@@ -11,7 +11,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-import support  # noqa: F401  (finds the program)
+import support
 
 from simple_irc.settings import paths
 from simple_irc.settings.settings_store import load_settings, save_settings, settings_path
@@ -24,8 +24,8 @@ def on_linux():
 
 class FolderTests(unittest.TestCase):
     def test_windows_keeps_appdata(self):
-        with mock.patch.dict("os.environ", {"APPDATA": "C:\\Somewhere"}):
-            self.assertEqual(paths.data_folder(), Path("C:\\Somewhere") / "SimpleIRC")
+        with mock.patch.dict("os.environ", {"APPDATA": support.TEST_APPDATA}):
+            self.assertEqual(paths.data_folder(), Path(support.TEST_APPDATA) / "SimpleIRC")
 
     def test_linux_uses_the_config_folder(self):
         with on_linux(), mock.patch.dict("os.environ", {"APPDATA": "", "XDG_CONFIG_HOME": ""}):
@@ -104,8 +104,8 @@ class OpenFolderTests(unittest.TestCase):
             mock.patch.object(sys, "platform", "win32"),
             mock.patch("os.startfile", create=True) as startfile,
         ):
-            desktop.open_folder(Path("C:\\x"))
-        startfile.assert_called_once_with(Path("C:\\x"))
+            desktop.open_folder(Path("folder"))
+        startfile.assert_called_once_with(Path("folder"))
 
     def test_linux_uses_xdg_open(self):
         with (
@@ -150,7 +150,10 @@ class PasswordTests(unittest.TestCase):
 
 class TrayTests(unittest.TestCase):
     def test_windows_always_has_a_tray(self):
-        with mock.patch("wx.adv.TaskBarIcon.IsAvailable", return_value=False):
+        with (
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch("wx.adv.TaskBarIcon.IsAvailable", return_value=False),
+        ):
             self.assertTrue(alerts.tray_works())
 
     def test_linux_only_when_the_desktop_has_one(self):

@@ -550,6 +550,30 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.49.2: no more taking Windows for granted
+
+**Done**, 17 December 2026, and confirmed by you with NVDA. The tests no longer use Windows paths or expect Windows, and what the program says names the system it is on. On Linux, /battery, /pc, /pcuptime and /morse work, and sound packs are found whatever their capitals. The whole program was then tested on a real Linux, window and all, and what that found was fixed: the typing box losing half-typed text, and lists and boxes without names for Orca.
+
+**Your checklist:** in the CHANGELOG, version 9.49.2.
+
+---
+
+## Version 9.49.3: spelling on Linux
+
+**Done**, and confirmed by you on 17 December 2026. Control+D and /spell use Enchant on Linux, with the dictionary for your language. Also fixed, from a check of the code: places after an emoji in the typing box, and a Downloads folder that was moved or has another name.
+
+**Your checklist:** in the CHANGELOG, version 9.49.3.
+
+---
+
+## Version 9.49.4: buffer keys that really go off, and three small faults
+
+**Done**, and confirmed by you on 17 December 2026. From a check of all the code: the cursor's place in the warning about two commands on one line, long file names in other alphabets on Linux and Mac, and a sum with no answer in /calc. Choosing only some keys to read the buffer now switches Control+Up and Down off too. A server's window warns about a command in Channels to join, such as #idlerpg/msg.
+
+**Your checklist:** in the CHANGELOG, version 9.49.4.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

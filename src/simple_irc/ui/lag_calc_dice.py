@@ -99,7 +99,7 @@ def work_out(text: str) -> float | int:
         raise ValueError
 
     answer = value(tree)
-    if isinstance(answer, complex) or abs(answer) > 1e100:
+    if isinstance(answer, complex) or not abs(answer) <= 1e100:  # nor one that is no number at all
         raise ValueError
     return answer
 

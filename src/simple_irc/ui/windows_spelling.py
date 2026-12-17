@@ -130,6 +130,9 @@ class WindowsSpelling:
         if method(self.checker, 4, c_wchar_p, POINTER(c_void_p))(text, byref(errors)) != S_OK or not errors:
             return []
         found: list[Misspelt] = []
+        # Windows counts an emoji as two places; Misspelt counts characters (release 9.49.3).
+        characters = [n for n, c in enumerate(text) for _ in range(2 if c > "\uffff" else 1)]
+        characters.append(len(text))
         try:
             while len(found) < 1000:
                 error = c_void_p()
@@ -139,7 +142,10 @@ class WindowsSpelling:
                     start, length = c_uint32(), c_uint32()
                     method(error, 3, POINTER(c_uint32))(byref(start))
                     method(error, 4, POINTER(c_uint32))(byref(length))
-                    found.append(Misspelt(start.value, length.value))
+                    end = start.value + length.value
+                    if end < len(characters):
+                        first = characters[start.value]
+                        found.append(Misspelt(first, characters[end] - first))
                 finally:
                     release(error)
         finally:

@@ -23,6 +23,7 @@ from simple_irc.settings.settings_store import settings_from_data
 from test_window import WindowTestCase, settle
 
 LOOPBACK = str(int.from_bytes(socket.inet_aton("127.0.0.1"), "big"))
+NO_FILE = str(Path(support.TEST_APPDATA, "not", "there.txt"))  # a full path on any system
 LAN = "3232235777"  # 192.168.1.1
 
 
@@ -74,6 +75,19 @@ class NameTests(unittest.TestCase):
         name = dcc.safe_name("a" * 300 + ".mp3")
         self.assertLessEqual(len(name), dcc.MAX_NAME)
         self.assertTrue(name.endswith(".mp3"))
+
+    def test_long_names_in_any_letters_can_be_saved(self):
+        """Release 9.49.4: Linux and macOS allow 255 bytes, and these letters take up to 4."""
+        folder = Path(tempfile.mkdtemp(dir=support.TEST_APPDATA))
+        for letter in ("\u0416", "\u4e2d", "\U0001f389"):
+            for sent in (letter * 200 + ".txt", letter * 200, "a." + letter * 200):
+                with self.subTest(ascii(sent[:3])):
+                    name = dcc.safe_name(sent)
+                    self.assertGreater(len(name), 40)
+                    self.assertEqual(name.endswith(".txt"), sent.endswith(".txt"))
+                    longest = dcc.note_of(folder / f"{name} (99)")
+                    self.assertLessEqual(len(longest.name.encode()), 255)
+                    longest.write_text("x")
 
     def test_nothing_is_replaced(self):
         folder = Path(tempfile.mkdtemp(dir=support.TEST_APPDATA))
@@ -175,7 +189,7 @@ class OfferTests(unittest.TestCase):
         offer(conn, f"DCC SEND report.pdf {LAN} 5000 2000")
         self.assertIn("real address", conn.frame.last().text)
         self.assertEqual(conn.dcc.listing(), [])
-        conn.commands.handle("dcc", "send bob C:\\x.txt")
+        conn.commands.handle("dcc", f"send bob {NO_FILE}")
         self.assertIn("real address", conn.frame.last().text)
 
     def test_an_offer_is_said_and_waits(self):
@@ -264,7 +278,7 @@ class OfferTests(unittest.TestCase):
         conn.commands.handle("dcc", "send bob")
         self.assertEqual(conn.frame.file_prompt, "Choose a file to send to bob")
         self.assertEqual(conn.sent, [], "you changed your mind")
-        conn.commands.handle("dcc", "send bob C:\\not\\there.txt")
+        conn.commands.handle("dcc", f"send bob {NO_FILE}")
         self.assertIn("There is no file called", conn.frame.last().text)
         conn.commands.handle("dcc", "chat #test")
         self.assertIn("Usage: /dcc chat", conn.frame.last().text)

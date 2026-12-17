@@ -306,12 +306,17 @@ them.
 You can choose which keys read the buffer you are in (9.49.1): "Keys that read
 the reading buffer you are in" on the Buffers tab (Alt+K), or /buffer keys and
 one of these words:
-- usual: Alt+Shift+Left and Right, and Control+1 to 0. It starts like this.
+- usual: Alt+Shift+Left and Right, and Control+1 to 0, with Control+Up and Down
+  for everything printed. It starts like this.
 - updown: only Control+Up and Down.
 - leftright: only Alt+Shift+Left and Right.
 - numbers: only Control+1 to 0.
 - all: all three.
 - none: none of them.
+With leftright, numbers and none, Control+Up and Down are off too (9.49.4):
+choosing them unticks "Everything printed", and you can tick it again if you
+want it. With numbers or none, Alt+Shift and Up, Down, Home and End go off as
+well; /follow, /oldest and /newest still work.
 /buffer keys on its own says which. With updown or all, Control+Up and Down
 read the buffer in place of everything printed; the message list (Alt+M) still
 has that. /buffer earlier and later, and /repeat 1, work whatever you choose.
@@ -1101,8 +1106,8 @@ Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
 ### ON LINUX, WITH ORCA
 
 Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
-screen reader. It is new and has not been heard on Linux yet, so expect rough
-edges, and say what you find.
+screen reader. Since 9.49.2 its windows have been tested on a real Linux, but
+nobody has heard it with Orca yet, so expect rough edges, and say what you find.
 
 There is no installer for Linux. It runs from the source code, with Python
 3.13 or later. In the program's folder, type:
@@ -1123,15 +1128,23 @@ What works on Linux:
 - The folder commands, such as /soundsfolder, open the folder in your file
   manager with xdg-open.
 - Your settings are kept in the SimpleIRC folder inside the .config folder in
-  your home folder.
+  your home folder, which only you can open.
+- Orca is told the name of every list and box (since 9.49.2).
+- Control+K always shows its actions as one long list, as Orca cannot read the
+  sections.
+- The spelling check (9.49.3), if your Linux has Enchant and a dictionary. Most
+  desktops have both. If not, Control+D says what is missing: install the
+  enchant package and a hunspell dictionary, such as hunspell-en-us, with your
+  Linux's own software installer. Names differ a little between Linuxes.
 
 What does not work on Linux yet:
 
 - Server passwords are not saved: nothing locks them on Linux yet, so you type
   the password again after a restart. The server window says so.
 - Going away when the computer is idle or locked. The Away tab says so.
-- Now playing, /media, /wifi, /morse, battery and volume, and the spelling
-  check, which use Windows.
+- Now playing, /media, /wifi and /volume. /battery, /pc
+  and /pcuptime work (9.49.2), and /morse does when the computer has paplay or
+  aplay, which most do.
 - The system tray: when the desktop has none (GNOME has none), closing the
   window really closes the program.
 
@@ -1871,7 +1884,7 @@ you reach through a proxy such as Tor.
     Control+Shift+Y         take what you were offered (/dcc accept)
     /dcc close              turn an offer down, or stop a transfer or chat
     F12                     what is going on, and how far each file has got (/dcc)
-    /downloads              open the folder received files go in (Downloads\SimpleIRC)
+    /downloads              open the folder received files go in: SimpleIRC, in your Downloads
 Nothing is taken without you. Files that can run programs, such as .exe, are
 named as such when offered, and so are archives such as .zip, which may have
 programs inside. Windows records the file's Internet zone and macOS applies
@@ -1951,7 +1964,7 @@ On the Notifications tab of settings, each off until you switch it on:
                             keeps going to the program you were using.
     Flash the taskbar       the program's taskbar button flashes for the same
     System tray             closing the window keeps the program running, and
-                            still talking. Windows+B goes to the tray: Enter on
+                            still talking. On Windows, Windows+B goes to the tray: Enter on
                             its icon brings the window back, and its menu
                             (Applications key) has Show and Quit. /quit, or
                             Exit on the File menu, really closes.
@@ -2028,6 +2041,9 @@ sign in. It can also have:
   the channels box. /join #secret password joins one now, and asks whether to
   remember it. Channel passwords are kept as written in your settings, not
   locked as your sign-in password is.
+  If a command such as /msg is in the channels box, as in #idlerpg/msg, the
+  program asks before saving (9.49.4); No goes back with it selected, so
+  Delete takes it out.
 - Commands to send after connecting (Alt+O), one per line, such as
   /msg ChanServ invite #private. They are sent in order once you are signed
   in, before your channels are joined. Only commands for the server, such as
@@ -2218,7 +2234,7 @@ Settings tabs.
                             download and install it" (Alt+D), off at first, on
                             Windows: /update then asks "Download the new
                             version?" Yes downloads the installer to your
-                            downloads folder (Downloads\SimpleIRC, or the DCC
+                            downloads folder (SimpleIRC in your Downloads, or the DCC
                             tab's folder), and keeps it only if it matches the
                             release's checksum. Then it asks "Update now?"
                             Yes checks the file again, and Windows asks you to

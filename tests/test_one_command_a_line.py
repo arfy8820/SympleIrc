@@ -8,7 +8,7 @@ import wx
 import support  # noqa: F401  (a throwaway settings folder)
 
 from simple_irc.settings.settings_store import ServerProfile
-from simple_irc.ui.server_dialog import ServerDialog, joined_up
+from simple_irc.ui.server_dialog import ServerDialog, command_in_channels, joined_up
 from test_window import WindowTestCase
 
 ONE_LINE = "/mode Apple +i\n/join #game /msg bot login me secret"
@@ -24,11 +24,20 @@ class FindingTests(unittest.TestCase):
             with self.subTest(text):
                 self.assertIsNone(joined_up(text))
 
+    def test_a_command_in_the_channels(self):  # release 9.49.4
+        self.assertEqual(command_in_channels("#idlerpg/msg"), (8, 12, "/msg"))
+        self.assertEqual(command_in_channels("#a, #b /MSG bot hi, #c"), (7, 18, "/MSG"))
+        for text in ("", "#linux, #secret pass", "#a/b", "#a/msgs", "#msg", "#home/msg/x"):
+            with self.subTest(text):
+                self.assertIsNone(command_in_channels(text))
+
 
 class AskingTests(WindowTestCase):
-    def press_ok(self, commands, answer=wx.NO):
+    def press_ok(self, commands, answer=wx.NO, channels=""):
         """Press OK with these commands. Returns the window, and what it asked."""
-        profile = ServerProfile(name="Mine", server="irc.mine.net", connect_commands=commands)
+        profile = ServerProfile(
+            name="Mine", server="irc.mine.net", channels=channels, connect_commands=commands
+        )
         dialog = ServerDialog(None, profile, [], "Edit server")  # pyright: ignore[reportArgumentType]
         self.addCleanup(dialog.Destroy)
         with mock.patch("wx.MessageBox", return_value=answer) as box:
@@ -44,10 +53,31 @@ class AskingTests(WindowTestCase):
         lines = [line.strip() for line in dialog.commands_box.GetValue().splitlines()]
         self.assertEqual(lines, ["/mode Apple +i", "/join #game", "/msg bot login me secret"])
 
+    def test_an_emoji_before_it_does_not_move_the_place(self):  # release 9.49.4
+        line = "/join #\U0001f389\U0001f389 /msg bot hi"
+        dialog, _asked = self.press_ok("/mode Apple +i\n" + line)
+        dialog.commands_box.WriteText("\n")
+        lines = [line.strip() for line in dialog.commands_box.GetValue().splitlines()]
+        self.assertEqual(lines, ["/mode Apple +i", "/join #\U0001f389\U0001f389", "/msg bot hi"])
+
     def test_yes_saves_it_anyway(self):
         dialog, _asked = self.press_ok(ONE_LINE, answer=wx.YES)
         assert dialog.result is not None
         self.assertEqual(dialog.result.connect_commands, ONE_LINE)
+
+    def test_a_command_in_the_channels_is_selected(self):  # release 9.49.4
+        for before in ("#idlerpg", "#\U0001f389\U0001f389"):
+            dialog, asked = self.press_ok("", channels=f"{before}/msg bot login me secret, #b")
+            self.assertEqual(len(asked), 1)
+            self.assertNotIn("secret", asked[0])
+            self.assertIsNone(dialog.result, "still open")
+            dialog.channels_box.Remove(*dialog.channels_box.GetSelection())  # as Delete does
+            self.assertEqual(dialog.channels_box.GetValue(), before + ", #b")
+
+    def test_a_channel_really_called_that(self):
+        dialog, _asked = self.press_ok("", answer=wx.YES, channels="#idlerpg/msg")
+        assert dialog.result is not None
+        self.assertEqual(dialog.result.channels, "#idlerpg/msg")
 
     def test_one_a_line_is_not_asked_about(self):
         dialog, asked = self.press_ok("/join #game\n/msg bot login me")

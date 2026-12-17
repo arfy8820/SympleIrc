@@ -71,7 +71,7 @@ from simple_irc.settings.sound_choices import (
 )
 from simple_irc.ui import fonts, sounds, speech
 from simple_irc.ui.network_choice import choose_network
-from simple_irc.ui.reading_buffers import READING_KEYS
+from simple_irc.ui.reading_buffers import READING_KEYS, everything_printed
 from simple_irc.ui.server_dialog import ServerDialog
 
 
@@ -429,7 +429,10 @@ class SettingsDialog(wx.Dialog):
             settings.rejoin_all,
         )
         self.actions_flat_box = self.check(  # release 9.25
-            page, "Show Control+K's actions as one long list, not in sections (&0)", settings.actions_flat
+            page,
+            "Show Control+K's actions as one long list, not in sections (&0)"
+            + (" (on Linux they always are)" if sys.platform == "linux" else ""),
+            settings.actions_flat,
         )
         colours_label = wx.StaticText(page, label="Colours of the text (&9)")  # release 9.24
         self.colours_choice = wx.Choice(
@@ -574,6 +577,7 @@ class SettingsDialog(wx.Dialog):
         buffer_keys_label, self.buffer_keys_choice = self.switch_choice(  # release 9.49.1
             page, "&Keys that read the reading buffer you are in", list(READING_KEYS.values())
         )
+        self.buffer_keys_choice.Bind(wx.EVT_CHOICE, self.on_buffer_keys)
         self.own_in_buffers_box = self.check(  # release 9.49
             page, "Show &my own messages in the Chat and Private messages buffers", settings.own_in_buffers
         )
@@ -1157,7 +1161,9 @@ class SettingsDialog(wx.Dialog):
         self.lock_more_box = self.check(
             page,
             "L&ock each server's commands sent after connecting, and channel passwords, "
-            "like its password (a backup then leaves them out)",
+            "like its password (a backup then leaves them out)"
+            # Release 9.49.2: nothing locks passwords there yet, so it says so.
+            + (" (not on Linux yet: they stay readable there)" if sys.platform == "linux" else ""),
             settings.lock_more,
         )
         # Only offered where there is somewhere to ask (app_info.UPDATE_ADDRESS).
@@ -1195,9 +1201,8 @@ class SettingsDialog(wx.Dialog):
             "&Allow file transfers and direct chats with people (DCC). They see your computer's address",
             settings.dcc,
         )
-        folder_label = wx.StaticText(
-            page, label="&Folder for files you receive (blank for Downloads\\SimpleIRC)"
-        )
+        downloads = Path("Downloads", "SimpleIRC")  # with this system's own slash (release 9.49.2)
+        folder_label = wx.StaticText(page, label=f"&Folder for files you receive (blank for {downloads})")
         self.folder_box = wx.TextCtrl(page, value=settings.dcc_folder, name="Folder for files you receive")
         self.folder_button = wx.Button(page, label="&Browse for a folder...")
         self.folder_button.Bind(wx.EVT_BUTTON, self.on_browse_folder)
@@ -1272,6 +1277,16 @@ class SettingsDialog(wx.Dialog):
         choice.SetSelection(start)
         self.switch_choices.append((choice, [sets for _, sets in options], start))
         return text, choice
+
+    def on_buffer_keys(self, event: wx.CommandEvent) -> None:
+        """Release 9.49.4: choosing only some keys also unticks Everything printed, which is
+        Control+Up and Down; going back to where the box started puts it back."""
+        event.Skip()
+        word = list(READING_KEYS)[self.buffer_keys_choice.GetSelection()]
+        start = next(start for choice, _, start in self.switch_choices if choice is self.buffer_keys_choice)
+        was = self.original.review_buffer
+        back = self.buffer_keys_choice.GetSelection() == start
+        self.review_box.SetValue(was if back else everything_printed(word, was))
 
     def switch_values(self) -> dict[str, bool]:
         """The switches the choice boxes set. One left where it started keeps the
