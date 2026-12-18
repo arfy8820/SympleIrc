@@ -27,6 +27,23 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.57
+
+- New: a Linux download for ARM computers, such as a Raspberry Pi 4 or 5 with
+  64-bit Linux: SimpleIRC-9.57-linux-aarch64.tar.gz. It installs the same way,
+  with sh install.sh, and /update picks the right download by itself.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.56
+
+- New on Linux: /update can update the program for you, as on Windows and
+  macOS. Tick "When /update finds a new version, offer to download and install
+  it" on the Privacy tab of settings (off at first). /update asks before it
+  downloads, and again before it updates. Your settings are kept, and the
+  program starts again by itself. This works for a copy installed with
+  install.sh.
+- Nothing changes on Windows or macOS.
+
 ## NEW IN 9.55
 
 - New on Linux: /volume says and changes the computer's volume, as on Windows,

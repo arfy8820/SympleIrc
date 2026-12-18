@@ -24,6 +24,11 @@ downloaded. The daily check never offers; only /update, which you typed.
 Release 9.39, from arfy8820: the same on macOS, with the zip for this Mac's kind
 of processor. mac_update.py puts the new app in place once this copy has closed.
 
+Release 9.56: the same on Linux, with the .tar.gz for this computer's kind of
+processor. linux_update.py runs its install.sh once this copy has closed, which
+keeps your settings, and starts the program again. Only a copy installed with
+install.sh is updated; one run from the unpacked folder is only downloaded.
+
 Release 9.40: stable or development. Stable versions are the finished releases, and
 the only ones looked for at first. With "Look for development versions too" on the
 Privacy tab, DEVELOPMENT_ADDRESS is asked as well, and the newer of the two is the one
@@ -62,7 +67,7 @@ import wx
 from simple_irc import app_info
 from simple_irc.network.tls import client_context
 from simple_irc.settings.paths import data_folder, write_safely
-from simple_irc.ui import close_check, mac_update
+from simple_irc.ui import close_check, linux_update, mac_update
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -78,7 +83,7 @@ MAX_ANSWER = 200  # bytes
 MAX_RELEASES = 2 * 1024 * 1024  # bytes: the list of releases, with their notes
 MAX_SUMS = 4096  # bytes: the checksums file
 MAX_INSTALLER = 300 * 1024 * 1024  # bytes
-CAN_INSTALL = sys.platform in ("win32", "darwin")
+CAN_INSTALL = sys.platform in ("win32", "darwin", "linux")  # Linux since release 9.56
 # Inno Setup: no screens or questions, close the program if it is still open, and
 # start it again after (installer.iss, StartAgain).
 UPDATE_SWITCHES = ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/startagain=1")
@@ -170,12 +175,27 @@ def fetch(address: str) -> str:
 def installer_name(version: str) -> str:
     if sys.platform == "darwin":
         return mac_update.archive_name(version)
+    if sys.platform == "linux":
+        return linux_update.archive_name(version)
     return f"SimpleIRC-{version}-setup.exe"
 
 
 def package_name() -> str:
     """What is downloaded, in words."""
+    if sys.platform == "linux":
+        return "Linux download"
     return "app archive" if sys.platform == "darwin" else "installer"
+
+
+def can_update_here() -> bool:
+    """Whether this copy can put a download in place itself, not only save it."""
+    if is_portable():
+        return False
+    if sys.platform == "darwin":
+        return mac_update.installed_bundle() is not None
+    if sys.platform == "linux":
+        return linux_update.installed_place() is not None
+    return True
 
 
 def checksum_for(sums: str, name: str) -> str:
@@ -433,7 +453,7 @@ class UpdateCheck:
             "You can update now, or run it later.",
             speak=True,
         )
-        if not is_portable() and (sys.platform != "darwin" or mac_update.installed_bundle() is not None):
+        if can_update_here():
             wx.CallAfter(self.offer_install, folder / name, wanted, number)
 
     def offer_install(self, path: Path, wanted: str, number: str) -> None:
@@ -455,12 +475,14 @@ class UpdateCheck:
                 raise ValueError("it changed since it was downloaded, so it was not run")
             if sys.platform == "darwin":
                 mac_update.start_update(path, wanted, number)
+            elif sys.platform == "linux":  # release 9.56
+                linux_update.start_update(path, wanted, number)
             else:
                 self.installing = (self.start_installer(path), path, number)
         except (OSError, ValueError) as error:
             self.frame.add_message(f"Could not update: {error}.", speak=True)
             return
-        if self.installing is None:  # macOS: the replacement waits for this copy to close
+        if self.installing is None:  # macOS and Linux: the replacement waits for this copy to close
             self.say_updating(number)
             return
         self.install_timer.Start(LOOK_FOR_BEGUN)

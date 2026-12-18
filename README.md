@@ -343,6 +343,7 @@ ui: the window, and what you hear
     update_check.py      Once a day, whether a new version is out, where there is an
                          address to ask at (UPDATE_ADDRESS in app_info.py).
     mac_update.py        On macOS, putting a downloaded new version in place.
+    linux_update.py      On Linux, running a downloaded new version's install.sh (9.56).
     linux_spelling.py    Spelling on Linux, with its Enchant library, reached through ctypes.
     linux_idle.py        Going away on Linux: how long unused, and locked, asked over D-Bus with GLib (9.53).
     linux_media.py       Now playing and /media on Linux, asking players over MPRIS (9.54).
@@ -465,6 +466,10 @@ build only for the architecture of the selected Python.
 On Windows, macOS or Linux with Docker running, build the Linux release:
 
     .venv\Scripts\python build_linux.py              makes dist\SimpleIRC-9.51-linux-x86_64.tar.gz
+    .venv\Scripts\python build_linux.py --arm        makes dist\SimpleIRC-9.51-linux-aarch64.tar.gz (9.57)
+
+The ARM build uses the ARM copy of the same Debian. On an Intel or AMD computer Docker
+imitates the ARM processor, so its first build takes a few hours.
 
 It builds inside Debian 12 (tools/linux-build/Dockerfile), with the packages and
 checksums in requirements-build.txt, so the result runs on most Linuxes from 2023 on.

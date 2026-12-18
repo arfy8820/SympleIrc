@@ -17,7 +17,17 @@ When it is done:
     dist\\latest-version.txt
 
 Before it finishes, it starts the new program with --check, on a hidden screen, to make
-sure it can load wxPython, the speech library and secure connections."""
+sure it can load wxPython, the speech library and secure connections.
+
+Release 9.57: for ARM computers (a Raspberry Pi 4 or 5 with 64-bit Linux, and other
+aarch64 machines), type:
+
+    .venv\\Scripts\\python build_linux.py --arm
+
+That makes dist\\SimpleIRC-<version>-linux-aarch64.tar.gz, in the ARM build of the same
+Debian. On an Intel or AMD computer Docker imitates the ARM processor, so the first
+build takes a few hours, and later ones longer than usual. Both downloads go in the same
+checksums file, whichever is built first."""
 
 from __future__ import annotations
 
@@ -43,6 +53,8 @@ from build_exe import (
 )
 
 IMAGE = "simpleirc-linux-build"
+# Docker's name for each kind of processor, and Linux's (release 9.57).
+PLATFORMS = {"x86_64": "linux/amd64", "aarch64": "linux/arm64"}
 TOOLS = HERE / "tools" / "linux-build"
 VENV = PurePosixPath("/opt/venv")  # where the Dockerfile installs the lock file's packages
 
@@ -63,16 +75,24 @@ def docker() -> str:
     return found
 
 
-def build_image() -> None:
+def image(machine: str) -> str:
+    """The image for this kind of processor: x86_64 keeps the name it always had."""
+    return IMAGE if machine == "x86_64" else f"{IMAGE}-{machine}"
+
+
+def build_image(machine: str = "x86_64") -> None:
     """The Debian to build in, made once and then reused while nothing in it changes."""
     with tempfile.TemporaryDirectory(prefix="simpleirc-linux-") as folder:
         context = Path(folder)
         shutil.copyfile(TOOLS / "Dockerfile", context / "Dockerfile")
         shutil.copyfile(HERE / "requirements-build.txt", context / "requirements-build.txt")
-        subprocess.run([docker(), "build", "-t", IMAGE, str(context)], check=True)
+        subprocess.run(
+            [docker(), "build", "--platform", PLATFORMS[machine], "-t", image(machine), str(context)],
+            check=True,
+        )
 
 
-def build_in_container(dist: Path) -> Path:
+def build_in_container(dist: Path, machine: str = "x86_64") -> Path:
     """Runs this script inside the image, with the code read only. Returns the archive."""
     dist.mkdir(parents=True, exist_ok=True)
     # On Linux and macOS the files it makes are yours; Docker on Windows does that itself.
@@ -84,6 +104,8 @@ def build_in_container(dist: Path) -> Path:
             docker(),
             "run",
             "--rm",
+            "--platform",
+            PLATFORMS[machine],
             *user,
             "--env",
             "HOME=/tmp",
@@ -93,7 +115,7 @@ def build_in_container(dist: Path) -> Path:
             f"{HERE}:/src:ro",
             "--volume",
             f"{dist}:/out",
-            IMAGE,
+            image(machine),
             str(VENV / "bin" / "python"),
             "/src/build_linux.py",
             "--inside",
@@ -101,10 +123,10 @@ def build_in_container(dist: Path) -> Path:
         ],
         check=True,
     )
-    archives = sorted(dist.glob(f"{NAME}-{VERSION}-linux-*.tar.gz"))
-    if not archives:
-        raise SystemExit("The build in Docker made no archive.")
-    return archives[-1]
+    archive = dist / archive_name(machine)
+    if not archive.is_file():
+        raise SystemExit(f"The build in Docker made no {archive.name}.")
+    return archive
 
 
 def run_pyinstaller(work: Path) -> Path:
@@ -198,15 +220,17 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--inside", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--arm", action="store_true", help="build for ARM (aarch64) computers")
     args = parser.parse_args()
     if args.inside:
         if sys.platform != "linux":
             raise SystemExit("--inside is for the build inside Docker.")
         inside(args.inside)
         return
-    build_image()
+    machine = "aarch64" if args.arm else "x86_64"
+    build_image(machine)
     dist = HERE / "dist"
-    archive = build_in_container(dist)
+    archive = build_in_container(dist, machine)
     sums = write_checksums([archive])
     write_latest_version(dist)
     print(sums.read_text(encoding="utf-8"), end="")

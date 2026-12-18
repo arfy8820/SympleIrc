@@ -1298,10 +1298,10 @@ The second of the Linux ideas.
 
 **Your checklist**
 
-- [ ] On Windows, after updating to 9.53, with "Mark me away when I lock the computer" ticked, Windows+L still marks you away and unlocking marks you back.
-- [ ] With the people list on and "Enter on a name in the people list talks privately with them" ticked (Window tab, Alt+E), go to the People list with Alt+P, arrow to someone and press Enter. NVDA should land you in the typing box. Type hello and press Enter: it goes to them, with no "Choose someone in the people list first".
+- [x] On Windows, after updating to 9.53, with "Mark me away when I lock the computer" ticked, Windows+L still marks you away and unlocking marks you back.
+- [x] With the people list on and "Enter on a name in the people list talks privately with them" ticked (Window tab, Alt+E), go to the People list with Alt+P, arrow to someone and press Enter. NVDA should land you in the typing box. Type hello and press Enter: it goes to them, with no "Choose someone in the people list first".
 
-- Status: not yet confirmed.
+- Status: confirmed by you with NVDA on Windows, 18 December 2026. On Linux it was checked here in Docker; not yet on a real GNOME desktop.
 
 ## Version 9.54: now playing and media keys on Linux
 
@@ -1319,10 +1319,10 @@ The third of the Linux ideas.
 
 You cannot try this on Windows, as it is for Linux. Two quick checks that nothing changed for you:
 
-- [ ] Play something in Spotify or a browser, then press Alt+Shift+N. NVDA still says what plays.
-- [ ] Press Alt+Shift+K: it still pauses, and again plays.
+- [x] Play something in Spotify or a browser, then press Alt+Shift+N. NVDA still says what plays.
+- [x] Press Alt+Shift+K: it still pauses, and again plays.
 
-- Status: not yet confirmed.
+- Status: confirmed by you with NVDA on Windows, 18 December 2026. On Linux it was checked here with a pretend player on a real D-Bus; not yet with a real player.
 
 ## Version 9.55: /volume and /wifi on Linux
 
@@ -1344,17 +1344,54 @@ You cannot try the new part on Windows, as it is for Linux. Two quick checks tha
 
 - Status: confirmed by you with NVDA on Windows, 18 December 2026: /volume and /wifi work as before. On Linux it was checked here with pretend tools, and on a real Linux for the "not installed" and "not running" messages; not yet with real PipeWire, PulseAudio or NetworkManager.
 
+## Version 9.56: /update installs on Linux
+
+The fifth of the Linux ideas.
+
+- **New on Linux: /update can install the new version.** With "When /update finds a new version, offer to download and install it" ticked (Privacy tab, Alt+D, off at first), /update asks "Download the new version?", downloads this computer's .tar.gz (x86_64, or later aarch64) to your downloads folder, and keeps it only if it matches the release's checksum. Then it asks "Update now?". Yes checks the file again, unpacks it beside the program, and closes the program; once it has closed, the new version's own install.sh puts it in place and the program starts again. Before, Linux only said where to download it.
+- install.sh is the one from 9.51: it puts the new copy in beside the old one before swapping them, keeps portable settings, and never touches ~/.config/SimpleIRC. If it fails, the old copy is still there and starts again, and the reason is saved as update-problem.txt in the program's folder.
+- Only a copy installed with install.sh is updated. A copy run from the unpacked folder is only downloaded, like a portable copy on Windows.
+- Nothing in the download may be unpacked outside its own folder, and it must hold the version expected (linux_update.py).
+- Nothing changes on Windows or macOS.
+- Tested here on Linux in Docker with the real install.sh and a pretend program: the update went in, portable settings were kept, the program started again, and a failed install started the old copy. Not yet with a real release downloaded from GitHub, which needs 9.56 itself out first.
+
+**Your checklist**
+
+You cannot try the new part on Windows, as it is for Linux. One quick check that nothing changed for you:
+
+- [x] Type /update and press Enter. NVDA says you have the newest version, or offers the new one, as before.
+
+- Status: confirmed by you with NVDA on Windows, 18 December 2026. On Linux it was checked here with the real install.sh and a pretend program; not yet with a real release from GitHub.
+
+## Version 9.57: a Linux download for ARM computers
+
+The last of the six Linux ideas.
+
+- **New: SimpleIRC-<version>-linux-aarch64.tar.gz**, for ARM computers running 64-bit Linux, such as a Raspberry Pi 4 or 5. It installs the same way, with sh install.sh, and /update (9.56) picks the right download for the computer by itself.
+- `build_linux.py --arm` builds it, in the ARM copy of the same Debian 12, so it runs on most ARM Linuxes from 2023 on. Without --arm the build is unchanged. Both downloads go in the same checksums file.
+- The user guide says how to tell which download you need: uname -m says x86_64 or aarch64.
+- Nothing changes on Windows or macOS.
+- Built here with Docker imitating an ARM processor (about an hour). The new program passed its own check (wxPython, speech, secure connections), and install.sh installed it and it ran, on ARM. Not yet tried on a real ARM computer with Orca.
+
+**Your checklist**
+
+Nothing for you to try on Windows: this version only adds a download for other computers.
+
+- [x] Nothing to check.
+
+- Status: confirmed by you, 18 December 2026. There was nothing to try on Windows. The ARM download was built, installed and run here on an imitated ARM processor; not yet on a real ARM computer.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50, 9.52 and 9.55, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.57, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50, 9.52 and 9.55 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.57 you have, braille included.
 
-## Quick reference for version 9.55
+## Quick reference for version 9.57
 
 ### Keys
 

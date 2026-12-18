@@ -1133,7 +1133,11 @@ spoken, and the lists and settings are read with their names. Expect a few rough
 
 Installing (9.51): download SimpleIRC-9.51-linux-x86_64.tar.gz from the
 release page on GitHub. It has Python and everything else the program needs,
-and runs on most Linuxes from 2023 on, on Intel and AMD processors. It uses
+and runs on most Linuxes from 2023 on, on Intel and AMD processors. For an ARM
+computer, such as a Raspberry Pi 4 or 5 with 64-bit Linux, download
+SimpleIRC-9.57-linux-aarch64.tar.gz instead (9.57), and use aarch64 in place of
+x86_64 below. If you are not sure which you have, type uname -m in a terminal:
+it says x86_64 or aarch64. /update picks the right one by itself. It uses
 your Linux's own desktop libraries, GTK 3 among them, which any desktop with
 Orca already has. In a
 terminal, in the folder you downloaded it to, type these three lines, pressing
@@ -1157,8 +1161,14 @@ not found, sign out and in again, or type ~/.local/bin/simple-irc
 The program is put in ~/.local/share/simple-irc, the menu entry in
 ~/.local/share/applications, and the two commands in ~/.local/bin.
 
-/update says when a new version is out, but on Linux it does not download or
-install it for you yet: download it from the page it names.
+/update says when a new version is out. Since 9.56 it can also update the
+program for you, as on Windows: tick "When /update finds a new version, offer
+to download and install it" on the Privacy tab of settings (Alt+D there, off at
+first). /update then asks before downloading, and again before updating. It
+checks the download, closes the program, runs the new version's install.sh, and
+starts the program again; your settings are kept. This works for a copy
+installed with sh install.sh. A copy run from the unpacked folder is only
+downloaded, to your downloads folder.
 
 From the source code instead: with Python 3.13 or later, in the program's
 folder, type:
@@ -2320,6 +2330,12 @@ Settings tabs.
                             On macOS it works the same way, with a zip of the
                             app for your Mac from arfy8820's GitHub page, and
                             the app is replaced once it has closed.
+                            On Linux (9.56) it works the same way too, with the
+                            .tar.gz for your computer: its install.sh is run
+                            once the program has closed, keeping your settings,
+                            and the program starts again. Only a copy installed
+                            with install.sh is updated; one run from the
+                            unpacked folder is only downloaded.
                             "Look for development versions too" (Alt+V), off at
                             first: stable versions are finished and tested;
                             development versions are newer, but less tested.

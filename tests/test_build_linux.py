@@ -31,6 +31,25 @@ class NamesTests(unittest.TestCase):
         self.assertEqual(name, f"SimpleIRC-{build_exe.VERSION}-linux-x86_64")
         self.assertEqual(build_linux.archive_name("x86_64"), build_linux.release_name("x86_64") + ".tar.gz")
 
+    def test_arm_builds_in_the_arm_debian(self):
+        # Release 9.57: --arm builds and runs the ARM image, and finds the aarch64 archive.
+        with tempfile.TemporaryDirectory() as folder:
+            dist = Path(folder)
+            (dist / build_linux.archive_name("aarch64")).write_bytes(b"built")
+            with (
+                mock.patch.object(build_linux, "docker", return_value="docker"),
+                mock.patch.object(build_linux.subprocess, "run") as run,
+            ):
+                build_linux.build_image("aarch64")
+                found = build_linux.build_in_container(dist, "aarch64")
+        built, ran = run.call_args_list[0].args[0], run.call_args_list[1].args[0]
+        self.assertEqual(built[1:5], ["build", "--platform", "linux/arm64", "-t"])
+        self.assertEqual(built[5], "simpleirc-linux-build-aarch64")
+        self.assertIn("linux/arm64", ran)
+        self.assertIn("simpleirc-linux-build-aarch64", ran)
+        self.assertEqual(found.name, build_linux.archive_name("aarch64"))
+        self.assertEqual(build_linux.image("x86_64"), "simpleirc-linux-build", "the usual build is unchanged")
+
     def test_the_files_it_needs_are_there(self):
         tools = support.ROOT / "tools" / "linux-build"
         for path in (INSTALL, tools / "Dockerfile", support.ROOT / "SimpleIRC-linux.spec"):

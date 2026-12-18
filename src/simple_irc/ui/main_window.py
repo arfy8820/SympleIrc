@@ -18,6 +18,7 @@ each in its own file:
   linux_idle.py       how long it has been unused, and whether it is locked, on Linux
   linux_media.py      now playing and /media on Linux (MPRIS)
   linux_volume_wifi.py  /volume and /wifi on Linux (wpctl or pactl, and nmcli)
+  linux_update.py     /update putting a Linux download in place, with its install.sh
   log_reader.py       Control+O: reading and searching the chat logs
   spelling.py         Control+D: the misspelt words in the typing box
   update_check.py     once a day, whether a new version is out"""

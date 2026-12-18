@@ -612,7 +612,7 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ## Version 9.53: going away by yourself on Linux
 
-**Made**, 18 December 2026, not yet confirmed. The second of the six Linux versions. linux_idle.py asks the desktop over D-Bus, through GLib with ctypes: GNOME's idle monitor, or the X screen saver extension on X11, for how long the computer has been unused; logind's LockedHint or the screen saver for locked. KDE on Wayland has no reliable idle time, so only locking works there. Tested here in Docker with a pretend X11 screen and a real D-Bus; not yet with GNOME itself. Also from jextern on issue 25: Orca said "People" twice for the People list; now once.
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The second of the six Linux versions. linux_idle.py asks the desktop over D-Bus, through GLib with ctypes: GNOME's idle monitor, or the X screen saver extension on X11, for how long the computer has been unused; logind's LockedHint or the screen saver for locked. KDE on Wayland has no reliable idle time, so only locking works there. Tested here in Docker with a pretend X11 screen and a real D-Bus; not yet with GNOME itself. Also from jextern on issue 25: Orca said "People" twice for the People list; now once.
 
 **Your checklist:** in the CHANGELOG, version 9.53.
 
@@ -620,7 +620,7 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ## Version 9.54: now playing and media keys on Linux
 
-**Made**, 18 December 2026, not yet confirmed. The third of the six Linux versions. linux_media.py asks players over MPRIS, through the D-Bus helper in linux_idle.py (which now reads lists, dictionaries and text, and sends numbers and variants), and writes the answers as the same lines the Windows script prints, so now_playing.py reads them on every system. /nowplaying, /media, the sleep timer and "Tell me when the song playing changes" all work. Tested with a pretend player on a real D-Bus in Docker; not yet with a real player.
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The third of the six Linux versions. linux_media.py asks players over MPRIS, through the D-Bus helper in linux_idle.py (which now reads lists, dictionaries and text, and sends numbers and variants), and writes the answers as the same lines the Windows script prints, so now_playing.py reads them on every system. /nowplaying, /media, the sleep timer and "Tell me when the song playing changes" all work. Tested with a pretend player on a real D-Bus in Docker; not yet with a real player.
 
 **Your checklist:** in the CHANGELOG, version 9.54.
 
@@ -631,6 +631,22 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 **Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The fourth of the six Linux versions. linux_volume_wifi.py asks wpctl (PipeWire) or pactl (PulseAudio) for /volume, and nmcli (NetworkManager) for /wifi, in English, and says plainly when one is missing or the sound system is not running. battery_volume.py and pc_flip_wifi.py use it on Linux. Tested with pretend tools everywhere, and on Linux in Docker for the messages; not yet with real PipeWire or NetworkManager.
 
 **Your checklist:** in the CHANGELOG, version 9.55.
+
+---
+
+## Version 9.56: /update installs on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The fifth of the six Linux versions. With the download offer ticked, /update downloads this computer's .tar.gz, checks it, and linux_update.py unpacks it beside the program and runs its install.sh once the program has closed, then starts it again. Only copies installed with install.sh are updated. Tested on Linux in Docker with the real install.sh; the first real test is updating from 9.56 to the next release.
+
+**Your checklist:** in the CHANGELOG, version 9.56.
+
+---
+
+## Version 9.57: a Linux download for ARM computers
+
+**Done**, and confirmed by you on 18 December 2026. The last of the six Linux versions. build_linux.py --arm builds SimpleIRC-<version>-linux-aarch64.tar.gz in the ARM copy of Debian 12 (image simpleirc-linux-build-aarch64). Built with Docker imitating ARM: --check passed, and install.sh installed it and it ran. To release it, build both downloads before publishing, so both are in the checksums file. Not yet tried on a real ARM computer.
+
+**Your checklist:** in the CHANGELOG, version 9.57.
 
 ---
 
