@@ -1,7 +1,9 @@
 """Locking saved passwords, so they are not plain text in settings.json.
 
 Windows uses Data Protection. macOS uses a private key in the login Keychain.
-Both tie the saved secrets to your account on this computer."""
+Both tie the saved secrets to your account on this computer. On Linux (release
+9.52), only with "Save server passwords using the desktop's keyring" ticked, a key
+kept in the desktop's keyring does it (linux_keyring.py)."""
 
 import base64
 import binascii
@@ -13,8 +15,9 @@ logger = logging.getLogger(__name__)
 
 WINDOWS_PREFIX = "dpapi:"
 MAC_PREFIX = "keychain:"
-PREFIX = (
-    MAC_PREFIX if sys.platform == "darwin" else WINDOWS_PREFIX
+LINUX_PREFIX = "keyring:"
+PREFIX = {"darwin": MAC_PREFIX, "linux": LINUX_PREFIX}.get(
+    sys.platform, WINDOWS_PREFIX
 )  # what a locked password starts with in settings.json
 _ENTROPY = b"SimpleIRC server password"  # so other programs' locked data is not mixed up with ours
 _UI_FORBIDDEN = 0x1  # never pop up a window asking about it
@@ -84,13 +87,27 @@ def mac_crypt(data: bytes, *, encrypt: bool) -> bytes | None:
     return None
 
 
-def lock(password: str) -> str | None:
-    """Lock a password for saving. None if Windows could not lock it."""
-    raw = password.encode("utf-8")
-    locked = mac_crypt(raw, encrypt=True) if sys.platform == "darwin" else _crypt("CryptProtectData", raw)
-    if locked is None and sys.platform == "linux":
-        logger.info("Nothing locks passwords on Linux yet (release 9.19).")
+def linux_crypt(data: bytes, *, encrypt: bool) -> bytes | None:
+    from simple_irc.settings import linux_keyring
+
+    return linux_keyring.lock(data) if encrypt else linux_keyring.unlock(data)
+
+
+def _system_crypt(data: bytes, *, encrypt: bool) -> bytes | None:
+    if sys.platform == "darwin":
+        return mac_crypt(data, encrypt=encrypt)
+    if sys.platform == "linux":
+        return linux_crypt(data, encrypt=encrypt)
+    return _crypt("CryptProtectData" if encrypt else "CryptUnprotectData", data)
+
+
+def lock(password: str, keyring: bool = False) -> str | None:
+    """Lock a password for saving. None if it could not be locked. On Linux only
+    when keyring, the setting for using the desktop's keyring, is on."""
+    if sys.platform == "linux" and not keyring:
+        logger.info("Passwords are not saved on Linux unless the keyring setting is on (release 9.52).")
         return None
+    locked = _system_crypt(password.encode("utf-8"), encrypt=True)
     if locked is None:
         logger.warning("A password could not be locked.")
         return None
@@ -106,7 +123,7 @@ def unlock(saved: str) -> str | None:
         data = base64.b64decode(saved[len(PREFIX) :], validate=True)
     except (binascii.Error, ValueError):
         return None
-    plain = mac_crypt(data, encrypt=False) if sys.platform == "darwin" else _crypt("CryptUnprotectData", data)
+    plain = _system_crypt(data, encrypt=False)
     if plain is None:
         return None
     try:

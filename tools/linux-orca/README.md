@@ -13,7 +13,7 @@ They are in checklist_test.py, and they run in order:
 3. A sound plays when a message comes in.
 4. It connects to a server, joins #test, and sends a message.
 5. /soundsfolder opens the sounds folder.
-6. /nowplaying, and the Away tab, say what isn't on Linux yet.
+6. /nowplaying answers, and the Away tab says where going away works on Linux (since 9.53).
 7. Speech details offers Automatic, Orca and Speech Dispatcher.
 8. Every control Orca can reach has a name, in the main window and on every settings tab. This one finds new unnamed controls without anyone having to think of them.
 

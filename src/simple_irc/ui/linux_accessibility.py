@@ -69,12 +69,15 @@ def toolkit() -> Toolkit | None:
 
 
 def name_for(control: wx.Window) -> str:
-    """The name a control was made with, or else the words just before it."""
+    """The name a control was made with, or else the words just before it. If those
+    words start with its name, such as "People in #test, 2 people" before the list
+    named People, the words: Orca says the words and the name, so not twice (release 9.53)."""
     name = control.GetName()
-    if name not in PLAIN_NAMES:
-        return name
     before = control.GetPrevSibling()
-    return before.GetLabelText() if isinstance(before, wx.StaticText) else ""
+    words = before.GetLabelText() if isinstance(before, wx.StaticText) else ""
+    if name not in PLAIN_NAMES:
+        return words if name and words.lower().startswith(name.lower()) else name
+    return words
 
 
 def label(control: wx.Window, name: str) -> bool:

@@ -10,6 +10,9 @@ line /away sends. As soon as you use the computer again, you are marked back.
 With "Mark me away when I lock the computer" ticked on the Away tab (release 8.4), locking
 the computer (Windows+L) marks you away at the next look, and unlocking it marks you back.
 
+macOS asks the system the same things (mac_system.py), and so does Linux (release 9.53,
+linux_idle.py), where it depends on the desktop: see there.
+
 A server you marked away yourself, with /away, is left alone, and auto-away
 never marks you back from it. Going away and coming back are shown in the
 messages, but not spoken."""
@@ -44,6 +47,10 @@ def idle_seconds() -> float | None:
             return mac_system.idle_seconds()
         except OSError:
             return None
+    if sys.platform == "linux":
+        from simple_irc.ui import linux_idle
+
+        return linux_idle.idle_seconds()
     try:
         user32 = ctypes.windll.user32  # pyright: ignore[reportAttributeAccessIssue]
         kernel32 = ctypes.windll.kernel32  # pyright: ignore[reportAttributeAccessIssue]
@@ -66,6 +73,10 @@ def computer_locked() -> bool:
             return mac_system.locked()
         except OSError:
             return False
+    if sys.platform == "linux":
+        from simple_irc.ui import linux_idle
+
+        return linux_idle.locked()
     try:
         user32 = ctypes.windll.user32  # pyright: ignore[reportAttributeAccessIssue]
         desk = user32.OpenInputDesktop(0, False, 0x0001)  # DESKTOP_READOBJECTS

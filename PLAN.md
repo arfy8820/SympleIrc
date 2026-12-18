@@ -600,6 +600,40 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.52: saving server passwords on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026; checked here with a real GNOME Keyring on Linux. The first of six Linux versions you asked for ("all of them"): 9.52 passwords, 9.53 going away when idle or locked, 9.54 now playing and media keys, 9.55 /volume and /wifi, 9.56 /update installing, 9.57 a download for ARM computers. The system tray is left out.
+
+A Privacy tab box, Linux only and off at first, saves server passwords locked with a key kept in the desktop's keyring, through libsecret and ctypes: nothing new to install.
+
+**Your checklist:** in the CHANGELOG, version 9.52.
+
+---
+
+## Version 9.53: going away by yourself on Linux
+
+**Made**, 18 December 2026, not yet confirmed. The second of the six Linux versions. linux_idle.py asks the desktop over D-Bus, through GLib with ctypes: GNOME's idle monitor, or the X screen saver extension on X11, for how long the computer has been unused; logind's LockedHint or the screen saver for locked. KDE on Wayland has no reliable idle time, so only locking works there. Tested here in Docker with a pretend X11 screen and a real D-Bus; not yet with GNOME itself. Also from jextern on issue 25: Orca said "People" twice for the People list; now once.
+
+**Your checklist:** in the CHANGELOG, version 9.53.
+
+---
+
+## Version 9.54: now playing and media keys on Linux
+
+**Made**, 18 December 2026, not yet confirmed. The third of the six Linux versions. linux_media.py asks players over MPRIS, through the D-Bus helper in linux_idle.py (which now reads lists, dictionaries and text, and sends numbers and variants), and writes the answers as the same lines the Windows script prints, so now_playing.py reads them on every system. /nowplaying, /media, the sleep timer and "Tell me when the song playing changes" all work. Tested with a pretend player on a real D-Bus in Docker; not yet with a real player.
+
+**Your checklist:** in the CHANGELOG, version 9.54.
+
+---
+
+## Version 9.55: /volume and /wifi on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The fourth of the six Linux versions. linux_volume_wifi.py asks wpctl (PipeWire) or pactl (PulseAudio) for /volume, and nmcli (NetworkManager) for /wifi, in English, and says plainly when one is missing or the sound system is not running. battery_volume.py and pc_flip_wifi.py use it on Linux. Tested with pretend tools everywhere, and on Linux in Docker for the messages; not yet with real PipeWire or NetworkManager.
+
+**Your checklist:** in the CHANGELOG, version 9.55.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.

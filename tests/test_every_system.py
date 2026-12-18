@@ -61,16 +61,18 @@ class WordingTests(unittest.TestCase):
         self.assertIn(f"blank for {Path('Downloads', 'SimpleIRC')}", labels)
 
     def test_the_lock_box_is_honest_on_linux(self):
+        # Release 9.52: on Linux it needs the keyring box, which only Linux has.
         for platform, told in (("win32", False), ("linux", True)):
             with self.subTest(platform), on(platform):
                 labels = self.labels(SettingsDialog(None, DEFAULT_SETTINGS))  # pyright: ignore[reportArgumentType]
-                self.assertEqual("they stay readable there" in labels, told)
+                self.assertEqual("only with the keyring box above ticked" in labels, told)
+                self.assertEqual("kept in the desktop's keyring" in labels, told)
 
     def test_registering_says_where_the_password_goes(self):
         for platform, words in (
             ("win32", "locked to your Windows account"),
             ("darwin", "saved securely on this computer"),
-            ("linux", "not saved on Linux"),
+            ("linux", "saved on Linux only with the keyring box"),
         ):
             with self.subTest(platform), on(platform):
                 self.assertIn(words, self.labels(RegisterDialog(None, "bob", "Libera")))
@@ -181,6 +183,15 @@ class OrcaNameTests(unittest.TestCase):
         self.assertEqual(linux_accessibility.name_for(wx.Choice(self.dialog)), "Speed of it")
         self.assertEqual(linux_accessibility.name_for(wx.Choice(self.dialog)), "")
         self.assertEqual(linux_accessibility.name_for(wx.ListBox(self.dialog, name="Links")), "Links")
+
+    def test_a_name_already_in_the_words_is_said_once(self):
+        # Release 9.53, from jextern on issue 25: "People in #test, 2 people People".
+        wx.StaticText(self.dialog, label="&People in #test, 2 people")
+        self.assertEqual(
+            linux_accessibility.name_for(wx.ListBox(self.dialog, name="People")), "People in #test, 2 people"
+        )
+        wx.StaticText(self.dialog, label="&Folder for files")
+        self.assertEqual(linux_accessibility.name_for(wx.TextCtrl(self.dialog, name="Ports")), "Ports")
 
     @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
     def test_orca_gets_the_names(self):

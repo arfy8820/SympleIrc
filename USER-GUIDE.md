@@ -753,7 +753,8 @@ computer with no battery says so.
 muted. /volume 40 sets it to 40, /volume up and /volume down change it by
 10, and /volume mute turns the sound off, or back on. This is the volume of
 your speakers or headphones, for everything: the volume of this program's
-own sounds is /soundvolume.
+own sounds is /soundvolume. On Linux (9.55) it asks PipeWire or PulseAudio,
+which nearly every desktop has; if neither is there, /volume says so.
 
 ### SLAP
 
@@ -780,6 +781,9 @@ it to the channel, as /roll send does: "flipped a coin: heads".
 it says you are not on Wi-Fi. Newer Windows only tells programs the network
 with location turned on for apps; if it is off, /wifi says where to turn
 it on. On macOS, /wifi reports signal in dBm. macOS may withhold the network name.
+On Linux (9.55), /wifi asks NetworkManager, which most desktops use, and says
+the signal in percent; without NetworkManager it says so. It only asks: it
+never searches for networks or changes anything.
 
 ### TIME, DATES AND A FOCUS TIMER
 
@@ -935,7 +939,8 @@ on its own brings you back sooner.
 "Mark me away when I lock the computer, and back when I unlock it" (Away tab
 of settings, Alt+L there), off at first: Windows+L marks you away on every
 server within 5 seconds, with your away message, and unlocking marks you
-back. A server you marked away yourself with /away is left alone.
+back. A server you marked away yourself with /away is left alone. On Linux,
+see ON LINUX, WITH ORCA.
 
 "Mark me back when I talk in a channel after /away" (Away tab of settings,
 Alt+T there), off at first: once you send a message in a channel or
@@ -981,6 +986,10 @@ including Spotify, VLC and browsers. On macOS it reads Music, Spotify and
 playing VLC tracks through Automation. Both versions can read FastPlay's
 track title and playback status from its main window. Keep that window
 available and turn on FastPlay's "Show track name in window title" option.
+On Linux (9.54) it works with players that tell the desktop what they play
+(MPRIS), which most do: Firefox, Chrome, Chromium, Spotify, VLC, Rhythmbox,
+Elisa and others. /media controls the same player, and the media keys below
+work there too. Nothing has to be installed.
 
 On Windows, enable "Read the FastPlay window for playback reporting" on
 Simple IRC's Notifications tab. This is off until you turn it on. It applies
@@ -1176,6 +1185,26 @@ What works on Linux:
 - Orca is told the name of every list and box (put right in 9.50).
 - Control+K always shows its actions as one long list, as Orca cannot read the
   sections.
+- Saving server passwords (9.52), if you want: tick "Save server passwords,
+  locked with a key kept in the desktop's keyring" on the Privacy tab of
+  settings (Alt+S). Off at first: then passwords are not saved, and you type
+  them again after a restart. Ticking it tries the keyring at once and tells
+  you if it cannot be used. It needs GNOME Keyring, KDE Wallet or another
+  keyring, which most desktops have. The keyring keeps one key, named "Simple
+  IRC Client: key for saved passwords"; the passwords are locked with it in
+  your settings file. Untick it and the next save forgets them.
+- Going away by yourself (9.53), on the Away tab of settings, both off at
+  first as on Windows. "Mark me away after this many minutes" works on GNOME,
+  and on other desktops running X11; KDE on Wayland does not say how long the
+  computer has been unused, so there it never marks you away. "Mark me away
+  when I lock the computer" works on GNOME, KDE, Xfce and most others: it also
+  counts the screen saver coming on.
+- Now playing and /media (9.54), with players that tell the desktop what they
+  play (MPRIS): see NOW PLAYING. Alt+Shift+N, Alt+comma and the other media
+  keys work as on Windows.
+- /volume and /wifi (9.55), through PipeWire or PulseAudio, and NetworkManager,
+  which most desktops have. /battery, /pc and /pcuptime work too (9.49.2), and
+  /morse does when the computer has paplay or aplay, which most do.
 - The spelling check (9.49.3), if your Linux has Enchant and a dictionary. Most
   desktops have both. If not, Control+D says what is missing: install the
   enchant package and a hunspell dictionary, such as hunspell-en-us, with your
@@ -1183,12 +1212,6 @@ What works on Linux:
 
 What does not work on Linux yet:
 
-- Server passwords are not saved: nothing locks them on Linux yet, so you type
-  the password again after a restart. The server window says so.
-- Going away when the computer is idle or locked. The Away tab says so.
-- Now playing, /media, /wifi and /volume. /battery, /pc
-  and /pcuptime work (9.49.2), and /morse does when the computer has paplay or
-  aplay, which most do.
 - The system tray: when the desktop has none (GNOME has none), closing the
   window really closes the program.
 
@@ -1483,7 +1506,8 @@ messages all the time (Alt+I there). Then Alt+P goes to it, and the
 Applications key on a name gives a menu of what you can do. Double-clicking
 a name talks privately with them, as Control+Q does. Enter puts the name in
 the typing box, unless you choose on the Window tab (Alt+E there) for Enter
-to talk privately with them instead. "The people list says my note about
+to talk privately with them instead. Talking privately takes you to the
+typing box, so what you type next goes to them. "The people list says my note about
 someone after their name" (Window tab, Alt+1), off at first, reads "bob,
 note: met at the meetup" for people you have a /personnote about.
 
@@ -2305,9 +2329,13 @@ Settings tabs.
                             only, whatever the setting says. To go back from a
                             development version, turn this off: you hear about
                             the next stable version once it is newer than yours.
+                            On Linux, "Save server passwords, locked with a
+                            key kept in the desktop's keyring" (Alt+S), off at
+                            first: see ON LINUX, WITH ORCA (9.52)
                             "Lock each server's commands sent after
                             connecting, and channel passwords" (Alt+O), off at
-                            first: see PRIVACY
+                            first: see PRIVACY. On Linux it needs the keyring
+                            box ticked too
                             "Say the title of web pages people link to" (Alt+W),
                             off at first: when someone posts a link in a
                             channel or a private message, the program asks that
@@ -2348,7 +2376,8 @@ with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 - File transfers and direct chats (DCC) are off until you switch them on.
 - Each server can go through a proxy, such as Tor: edit the server and fill in
   the proxy (tor, socks5://host:port or http://host:port).
-- Saved server passwords use Windows Data Protection or the macOS login Keychain. With
+- Saved server passwords use Windows Data Protection or the macOS login Keychain,
+  and on Linux, only if you tick its box, the desktop's keyring (9.52). With
   "Lock each server's commands sent after connecting, and channel passwords"
   (Privacy tab, Alt+O) ticked, those are locked the same way, as they can hold
   a password too, such as /msg NickServ identify. A backup always leaves them

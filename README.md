@@ -344,6 +344,9 @@ ui: the window, and what you hear
                          address to ask at (UPDATE_ADDRESS in app_info.py).
     mac_update.py        On macOS, putting a downloaded new version in place.
     linux_spelling.py    Spelling on Linux, with its Enchant library, reached through ctypes.
+    linux_idle.py        Going away on Linux: how long unused, and locked, asked over D-Bus with GLib (9.53).
+    linux_media.py       Now playing and /media on Linux, asking players over MPRIS (9.54).
+    linux_volume_wifi.py /volume and /wifi on Linux: wpctl or pactl, and nmcli (9.55).
     windows_spelling.py  The spell checker built into Windows, reached through ctypes.
     shortcuts.py         The keyboard shortcuts.
     speech.py            Speaking through NVDA.
@@ -360,6 +363,8 @@ settings
     paths.py             Where your files are kept.
     saved_messages.py    The messages you saved, kept in saved_messages.json.
     say_as.py            Words and names said another way (/sayas, the Speech tab).
+    secret.py            Locking saved passwords: Windows Data Protection, the Mac Keychain, or on Linux:
+    linux_keyring.py     a key kept in the desktop's keyring, reached through libsecret with ctypes (9.52).
     networks.py          The list of well-known networks: the one place to update them.
     server_links.py      Writing and reading IRC links, such as ircs://irc.libera.chat:6697/#python.
     sound_choices.py     Which sound each event plays, as kept in your settings.

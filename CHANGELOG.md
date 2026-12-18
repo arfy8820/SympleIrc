@@ -1264,17 +1264,97 @@ You asked for this after 9.50: on Linux, people had to build the program themsel
 
 - Status: not yet confirmed.
 
+## Version 9.52: saving server passwords on Linux
+
+The first of the Linux ideas you asked for after 9.51 ("all of them").
+
+- **New, on Linux only: "Save server passwords, locked with a key kept in the desktop's keyring"**, on the Privacy tab of settings (Alt+S). Off at first: then, as before, server passwords are not saved on Linux and you type them again after a restart.
+- **How it works:** the desktop's keyring (GNOME Keyring, KDE Wallet or another one that speaks the Secret Service) keeps one random key, made the first time, named "Simple IRC Client: key for saved passwords". Each password is locked with that key and saved in settings.json, starting "keyring:", the way the Mac does it. The keyring is reached through libsecret, which desktops with a keyring already have, so nothing new is installed.
+- **Ticking it tries the keyring at once.** If it cannot be used, the box unticks itself and a message says what is needed.
+- **If the keyring is gone later**, such as on another computer, starting says the saved password could not be unlocked, as on Windows and macOS, and the rest of your settings load.
+- **Unticking it** forgets the saved passwords at the next save.
+- "Lock each server's commands sent after connecting, and channel passwords" (Alt+O) now works on Linux too, with the keyring box ticked.
+- The server window and the register window now say that on Linux the password is saved only with the keyring box ticked.
+- The Privacy tab's boxes are now shown in the order Tab reaches them: "Say the title of web pages" moved up, above the two lock boxes.
+- Nothing changes on Windows or macOS.
+
+**Your checklist**
+
+- [x] On Windows, after updating to 9.52, the Privacy tab reads as before, ending with "Say the title of web pages", then "Lock each server's commands", then the update boxes, and your saved server passwords still work.
+
+- Status: confirmed by you with NVDA on Windows, 18 December 2026. On Linux it was checked here with a real GNOME Keyring in Docker: the key was made once and kept in the keyring, the password was saved unreadable and loaded back.
+
+## Version 9.53: going away by yourself on Linux
+
+The second of the Linux ideas.
+
+- **New on Linux: the Away tab's "Mark me away after this many minutes without using the computer"** (Alt+A there). It works on GNOME, which says how long the computer has been unused, on Wayland and X11 alike, and on other desktops running X11, through the X screen saver extension. KDE on Wayland gives no reliable answer, so there it never marks you away, and the box's label says where it works.
+- **New on Linux: "Mark me away when I lock the computer, and back when I unlock it"** (Alt+L there). It asks logind, which GNOME, KDE and most desktops tell when they lock, and also the desktop's screen saver, so the screen saver coming on counts as locked.
+- Both stay off at first, as on Windows and macOS, and work the same way: you are marked away within 5 seconds, and back as soon as you use the computer or unlock it. A server you marked away yourself with /away is left alone.
+- The desktop is asked over D-Bus, through GLib, which every Linux desktop has, so nothing new is installed. It only asks; it never starts anything on the desktop.
+- The Away tab no longer says "not on Linux yet".
+- **Orca says the People list's name once** (thanks to jextern, who reported it on issue 25 after testing 9.51 with Orca): it said "People in #test, 2 people", then "People" again. Now a list whose words before it already start with its name is given those words as its name, and the People list's name follows its words as you move between channels. The eight Orca tests all pass, with test 6 now checking that the Away tab says where going away works.
+- **Talking privately from the People list goes to the typing box** (a bug Lisa found): Enter (when chosen on the Window tab), Control+Q or a double-click opened the private chat but left you in the People list, which is empty for a private chat, so the next Enter said "Choose someone in the people list first". Now you land in the typing box, as Control+P already did. This is on every system.
+
+**Your checklist**
+
+- [ ] On Windows, after updating to 9.53, with "Mark me away when I lock the computer" ticked, Windows+L still marks you away and unlocking marks you back.
+- [ ] With the people list on and "Enter on a name in the people list talks privately with them" ticked (Window tab, Alt+E), go to the People list with Alt+P, arrow to someone and press Enter. NVDA should land you in the typing box. Type hello and press Enter: it goes to them, with no "Choose someone in the people list first".
+
+- Status: not yet confirmed.
+
+## Version 9.54: now playing and media keys on Linux
+
+The third of the Linux ideas.
+
+- **New on Linux: /nowplaying, /np, /nowplaying me (Alt+Shift+N), /nowplaying link (Alt+comma) and every /media command** (Alt+Shift+K plays or pauses, Alt+Shift+PageDown and PageUp skip, Alt+Shift+I says how far through). They work with players that tell the desktop what they play over MPRIS, which most Linux players do: Firefox, Chrome, Chromium, Spotify, VLC, Rhythmbox, Elisa and others. Before, they said "unavailable on this platform".
+- /media controls the player that is playing, or else one that is paused. Shuffle, repeat (off, all, this song, in turn), forward, rewind, where, and the sleep timer (/media sleep 30m, which only ever pauses) all work, when the player allows them; if it does not, you are told.
+- "Tell me when the song playing changes" (Notifications tab, off at first) works on Linux too.
+- A browser says the site, such as YouTube, and /nowplaying link sends only a clean link, the same rules as on Windows (song_links.py).
+- The players are asked over D-Bus, through GLib, which every Linux desktop has, so nothing new is installed. Only players already running are asked; none is started. Nothing is sent to a channel unless you type /nowplaying or press Alt+comma, as before.
+- Nothing changes on Windows or macOS.
+- Tested here with a pretend player on a real D-Bus in a Linux container: play, pause, next, shuffle, repeat, where, forward, rewind and the sleep timer all worked. Not yet with a real player on a real desktop.
+
+**Your checklist**
+
+You cannot try this on Windows, as it is for Linux. Two quick checks that nothing changed for you:
+
+- [ ] Play something in Spotify or a browser, then press Alt+Shift+N. NVDA still says what plays.
+- [ ] Press Alt+Shift+K: it still pauses, and again plays.
+
+- Status: not yet confirmed.
+
+## Version 9.55: /volume and /wifi on Linux
+
+The fourth of the Linux ideas.
+
+- **New on Linux: /volume** says the computer's volume and whether it is muted, and /volume 40, /volume up, /volume down and /volume mute change it, as on Windows. It asks wpctl (PipeWire, which most Linuxes now use), or else pactl (PulseAudio). It is the default speakers' or headphones' volume. Before, it said "this does not work on Linux yet".
+- **New on Linux: /wifi** says the network you are on and its signal in percent, such as "Connected to Home Net, signal 72 percent.", asking nmcli (NetworkManager, which GNOME, KDE and most desktops use). It only asks what NetworkManager already knows: it never searches for networks or changes anything.
+- If a tool is missing, or the sound system is not running, you are told which, in plain words. Nothing has to be installed, and nothing new is added to the program.
+- The tools are asked in English, so the answers can be read whatever language the computer speaks (linux_volume_wifi.py).
+- Nothing changes on Windows or macOS.
+- Tested here with pretend wpctl, pactl and nmcli on every system, and on a real Linux for the "not installed" and "not running" messages. Not yet with real PipeWire, PulseAudio or NetworkManager.
+
+**Your checklist**
+
+You cannot try the new part on Windows, as it is for Linux. Two quick checks that nothing changed for you:
+
+- [x] Type /volume and press Enter. NVDA says the computer's volume, as before.
+- [x] Type /wifi and press Enter. NVDA says your Wi-Fi network, or that you are not on Wi-Fi, as before.
+
+- Status: confirmed by you with NVDA on Windows, 18 December 2026: /volume and /wifi work as before. On Linux it was checked here with pretend tools, and on a real Linux for the "not installed" and "not running" messages; not yet with real PipeWire, PulseAudio or NetworkManager.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50, 9.52 and 9.55, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50, 9.52 and 9.55 you have, braille included.
 
-## Quick reference for version 9.51
+## Quick reference for version 9.55
 
 ### Keys
 

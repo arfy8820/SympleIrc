@@ -74,7 +74,7 @@ class RegisterDialog(wx.Dialog):
         self.email_box = wx.TextCtrl(self, name="Email address")
         kept = {  # release 9.49.2: what is true on each system
             "darwin": "saved securely on this computer",
-            "linux": "not saved on Linux: type it again after a restart",
+            "linux": "saved on Linux only with the keyring box on the Privacy tab",
         }.get(sys.platform, "saved locked to your Windows account")
         password_label = wx.StaticText(self, label=f"&Password, at least {MIN_PASSWORD} long ({kept})")
         self.password_box = wx.TextCtrl(self, style=wx.TE_PASSWORD, name="Password")

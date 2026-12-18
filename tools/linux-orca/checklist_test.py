@@ -324,14 +324,18 @@ class Checklist(unittest.TestCase):
         self.assertRegex(calls, r"xdg-open .*sounds")
 
     def test_6_not_on_linux(self):
-        """6. /nowplaying and the Away tab say what isn't on Linux yet"""
+        """6. /nowplaying answers, and the Away tab says where going away works on Linux"""
         step("/nowplaying", lambda: type_line("/nowplaying"), 3, self.window)
-        said = wait_for(lambda: [line for line in read_from(PRESENTED).splitlines() if "ow playing" in line])
+        said = wait_for(
+            lambda: [line for line in read_from(PRESENTED).splitlines() if "playing" in line.lower()]
+        )  # since 9.54: "Nothing is playing."
         self.assertTrue(said, "/nowplaying asked Orca to say nothing")
         note("/nowplaying said: " + said[-1][:200])
         away = self.open_settings_tab("Away")
         self.assertIsNotNone(away, "no Away tab in settings")
-        self.assertIn("not on Linux yet", "\n".join(walk(away, most=40)))
+        tab = "\n".join(walk(away, most=40))
+        self.assertIn("on Linux, GNOME or an X11 desktop", tab)  # release 9.53: it works there now
+        self.assertNotIn("not on Linux yet", tab)
 
     def test_7_speak_with(self):
         """7. Speech details offers Automatic, Orca and Speech Dispatcher"""

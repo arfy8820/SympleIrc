@@ -88,7 +88,7 @@ class ServerDialog(wx.Dialog):
         password_label = wx.StaticText(
             self,
             label=(
-                "&Password for signing in (not saved on Linux: type it again after a restart)"
+                "&Password for signing in (on Linux saved only with the Privacy tab's keyring box ticked)"
                 if sys.platform == "linux"
                 else "&Password for signing in (saved securely on this computer)"
             ),

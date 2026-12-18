@@ -27,6 +27,46 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.55
+
+- New on Linux: /volume says and changes the computer's volume, as on Windows,
+  and /wifi says the Wi-Fi network you are on and its signal. They use
+  PipeWire or PulseAudio, and NetworkManager, which most Linux desktops have,
+  so nothing has to be installed. If one is missing, you are told which.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.54
+
+- New on Linux: /nowplaying, /np, Alt+Shift+N, Alt+comma and /media work, with
+  players that tell the desktop what they play (MPRIS), which most do: Firefox,
+  Chrome, Chromium, Spotify, VLC, Rhythmbox, Elisa and others. Play and pause,
+  skip, shuffle, repeat, jumping and the sleep timer all work, and so does "Tell
+  me when the song playing changes". Nothing has to be installed.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.53
+
+- New on Linux: going away by yourself, on the Away tab of settings, both off
+  at first. "Mark me away after this many minutes" works on GNOME and on other
+  desktops running X11. "Mark me away when I lock the computer" works on most
+  desktops, and also counts the screen saver coming on.
+- On Linux, Orca says the People list's name once, not "People" twice. Thanks
+  to jextern for reporting this, and for testing 9.51 with Orca (issue 25).
+- Talking privately with someone from the People list now takes you to the
+  typing box, so Enter sends to them, not "Choose someone in the people list
+  first". This one is on every system.
+
+## NEW IN 9.52
+
+- New on Linux: server passwords can be saved, if you want. Tick "Save server
+  passwords, locked with a key kept in the desktop's keyring" on the Privacy
+  tab of settings (Alt+S). The keyring, such as GNOME Keyring or KDE Wallet,
+  keeps one key, and your passwords are locked with it. Off at first, so
+  passwords are not saved until you choose to, as before.
+- On Linux, with that ticked, "Lock each server's commands sent after
+  connecting, and channel passwords" works too.
+- Nothing changes on Windows or macOS.
+
 ## NEW IN 9.51
 
 - New: a Linux download, SimpleIRC-9.51-linux-x86_64.tar.gz, with
