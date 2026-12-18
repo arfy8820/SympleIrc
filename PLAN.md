@@ -650,6 +650,14 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ---
 
+## Version 9.58: windows too tall for a small Linux screen
+
+**Done**, and confirmed by you with NVDA on Windows on 19 December 2026. Made after Storm asked for Linux fixes. On a screen 768 dots high the Add server window lost OK and Cancel off the bottom, and some settings tabs lost their last boxes. Both windows now scroll on Linux when they do not fit (linux_small_screen.py). Also, the program itself now asks for TLS 1.2 or newer (tls.py), as some Linuxes' own Python sets no limit.
+
+**Your checklist:** in the CHANGELOG, version 9.58.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.

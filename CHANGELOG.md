@@ -1381,17 +1381,34 @@ Nothing for you to try on Windows: this version only adds a download for other c
 
 - Status: confirmed by you, 18 December 2026. There was nothing to try on Windows. The ARM download was built, installed and run here on an imitated ARM processor; not yet on a real ARM computer.
 
+## Version 9.58: windows too tall for a small Linux screen
+
+Storm asked for Linux fixes, thank you. Adding a server by hand already worked on Linux from the keyboard, with the same boxes as on Windows, but not with a mouse on a smaller screen.
+
+- **Fixed on Linux:** on a screen 768 dots high, such as many laptops have, the window for adding or editing a server was too tall, so OK and Cancel were squashed to nothing at the bottom. Now the boxes scroll, following the keys, and both buttons stay on show.
+- **Fixed on Linux:** Settings had the same fault. The last boxes of the Speech details and Window tabs were cut off, and on a screen 600 dots high, of the Typing and IRCv3 features tabs too.
+- **Fixed on Linux, running from the source code:** the program now sets the oldest secure connection it accepts, TLS 1.2, itself. It was left to Python, and the Python that comes with some Linuxes, such as Ubuntu 26.04, sets no limit. The downloads, Windows and macOS already needed TLS 1.2. A stricter limit is kept.
+- A window that fits the screen is exactly as before, so this is not a setting. Nothing changes on Windows or macOS.
+
+**Your checklist**
+
+On Windows, only that nothing changed:
+
+- [x] Press Control+comma, then Alt+D. NVDA reads the Add server window as before, and Tab goes through the boxes to OK and Cancel. Press Escape twice to leave.
+
+- Status: confirmed by you with NVDA on Windows, 19 December 2026. The Linux fixes were checked here on small pretend screens, with Orca; not yet on a real Linux laptop.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.57, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.58, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.57 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.58 you have, braille included.
 
-## Quick reference for version 9.57
+## Quick reference for version 9.58
 
 ### Keys
 

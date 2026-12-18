@@ -14,7 +14,7 @@ from simple_irc.network import tls
 class LinuxDownloadTests(unittest.TestCase):
     def context(self, frozen: bool, files: set[str], **environment: str):
         loaded: list[str] = []
-        fake = mock.Mock(spec=ssl.SSLContext)
+        fake = mock.Mock(spec=ssl.SSLContext, minimum_version=ssl.TLSVersion.TLSv1_2)
         fake.load_verify_locations.side_effect = lambda cafile: loaded.append(cafile)
         with (
             mock.patch.object(sys, "platform", "linux"),
@@ -44,6 +44,22 @@ class LinuxDownloadTests(unittest.TestCase):
 
     def test_a_file_you_named_yourself_is_left_alone(self):
         self.assertEqual(self.context(True, {"/etc/ssl/cert.pem"}, SSL_CERT_FILE="/mine.pem"), [])
+
+
+class OldestVersionTests(unittest.TestCase):
+    """Release 9.58: some Linuxes' own Python sets no oldest version, so the program does."""
+
+    def oldest(self, pythons_own: ssl.TLSVersion) -> ssl.TLSVersion:
+        real = ssl.create_default_context()
+        real.minimum_version = pythons_own
+        with mock.patch.object(ssl, "create_default_context", return_value=real):
+            return tls.client_context().minimum_version
+
+    def test_no_limit_becomes_tls_1_2(self):
+        self.assertEqual(self.oldest(ssl.TLSVersion.MINIMUM_SUPPORTED), ssl.TLSVersion.TLSv1_2)
+
+    def test_a_stricter_limit_is_kept(self):
+        self.assertEqual(self.oldest(ssl.TLSVersion.TLSv1_3), ssl.TLSVersion.TLSv1_3)
 
 
 if __name__ == "__main__":

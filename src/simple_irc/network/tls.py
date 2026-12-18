@@ -17,6 +17,9 @@ LINUX_BUNDLES = (
 
 def client_context(exists: Callable[[str], bool] = os.path.isfile) -> ssl.SSLContext:
     context = ssl.create_default_context()
+    if context.minimum_version < ssl.TLSVersion.TLSv1_2:
+        # Some Linuxes' own Python sets no limit of its own (release 9.58).
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
     if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
         return context
     if sys.platform == "darwin" and not context.cert_store_stats()["x509_ca"]:

@@ -1193,6 +1193,9 @@ What works on Linux:
 - Your settings are kept in the SimpleIRC folder inside the .config folder in
   your home folder, which only you can open.
 - Orca is told the name of every list and box (put right in 9.50).
+- If the screen is too small for Settings, or the window for adding a server,
+  the window scrolls to the box you are in, and OK and Cancel stay on show
+  (9.58).
 - Control+K always shows its actions as one long list, as Orca cannot read the
   sections.
 - Saving server passwords (9.52), if you want: tick "Save server passwords,

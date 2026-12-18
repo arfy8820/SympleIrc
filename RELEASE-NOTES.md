@@ -27,6 +27,17 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.58
+
+- On Linux, the window for adding or editing a server was too tall for smaller
+  screens, such as many laptops have, so OK and Cancel could not be seen or
+  clicked. Now the window scrolls, following the keys, and both buttons stay on
+  show. Settings does the same: the last boxes of some tabs were cut off.
+  Thanks to Storm for asking for Linux fixes.
+- Running from the source code on Linux, secure connections always need TLS 1.2
+  or newer. The downloads already did.
+- Nothing changes on Windows or macOS.
+
 ## NEW IN 9.57
 
 - New: a Linux download for ARM computers, such as a Raspberry Pi 4 or 5 with

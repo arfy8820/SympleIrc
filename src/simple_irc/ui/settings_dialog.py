@@ -70,6 +70,7 @@ from simple_irc.settings.sound_choices import (
     with_pack_volume,
 )
 from simple_irc.ui import fonts, sounds, speech
+from simple_irc.ui.linux_small_screen import fit_small_screen
 from simple_irc.ui.network_choice import choose_network
 from simple_irc.ui.reading_buffers import READING_KEYS, everything_printed
 from simple_irc.ui.server_dialog import ServerDialog
@@ -1247,6 +1248,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        fit_small_screen(self)  # release 9.58
         if sys.platform == "darwin":
             from simple_irc.ui.mac_accessibility import label_named_fields
 
