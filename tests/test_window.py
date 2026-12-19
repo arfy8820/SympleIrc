@@ -53,6 +53,30 @@ class WindowConnection(RecordingConnection):
         self.add_message("(stopped)")
 
 
+class PretendClipboard:
+    """Whatever the program copies goes to the test's own list, never to your real
+    clipboard, and your real clipboard is never read."""
+
+    def __init__(self, copied: list[str]) -> None:
+        self.copied = copied
+
+    def Open(self) -> bool:  # noqa: N802 (wx's own names)
+        return True
+
+    def Close(self) -> None:  # noqa: N802
+        pass
+
+    def Flush(self) -> bool:  # noqa: N802
+        return True
+
+    def SetData(self, data: wx.TextDataObject) -> bool:  # noqa: N802
+        self.copied.append(data.GetText())
+        return True
+
+    def GetData(self, data: wx.TextDataObject) -> bool:  # noqa: N802
+        return False
+
+
 class FakeSpeaker:
     name = "test speech"
 
@@ -160,6 +184,7 @@ class WindowTestCase(unittest.TestCase):
             mock.patch.object(speech, "preview", side_effect=lambda *args: self.previews.append(args) or ""),
             mock.patch.object(sounds, "available", return_value=False),
             mock.patch.object(sounds, "play_mac"),
+            mock.patch.object(wx, "TheClipboard", PretendClipboard(self.copied)),
             mock.patch.object(links_support, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(typed_commands, "copy_to_clipboard", side_effect=copy),
             mock.patch.object(saved_window, "copy_to_clipboard", side_effect=copy),
@@ -273,6 +298,12 @@ class CommandTests(WindowTestCase):
                     self.assertEqual(self.errors.records, [])
             if command in ("server", "disconnect", "connect"):
                 self.frame.servers.set_active(self.frame.servers.connections[0])
+
+    def test_sharing_a_link_leaves_your_clipboard_alone(self):
+        self.sign_in()
+        self.frame.commands.handle("/sharelink")
+        settle()
+        self.assertEqual(self.copied, ["ircs://127.0.0.1:6697/#test"])
 
     def test_unknown_commands_are_said_to_be_unknown(self):
         self.frame.commands.handle("/nosuchcommand")
@@ -689,6 +720,7 @@ class DialogTests(unittest.TestCase):
             typing_name="minute",
             typed_lines=("hello", "/whois bob"),
             last_place=("abc", "#python"),
+            first_nick="Pear",
             last_channels=(("abc", "#python"),),
             slap_words="hugs {nick}",
             place_speech=(("m1", "#a", "off"),),
@@ -725,7 +757,8 @@ class DialogTests(unittest.TestCase):
     def test_every_switch_has_a_checkbox(self):
         # The update check's checkbox is shown only where there is an address to ask (release 2.0).
         with mock.patch.object(app_info, "UPDATE_ADDRESS", "https://example.org/version.txt"):
-            dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
+            settings = replace(DEFAULT_SETTINGS, servers=(support.make_profile(),))
+            dialog = self.build(SettingsDialog(None, settings))  # pyright: ignore[reportArgumentType]
         start = dialog.get_settings()
         switched = []
         for box in [c for c in all_children(dialog) if isinstance(c, wx.CheckBox)]:
@@ -758,7 +791,8 @@ class DialogTests(unittest.TestCase):
         self.assertEqual(len(switched), len(set(switched)), "a switch with two checkboxes")
 
     def test_settings_tabs(self):
-        dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
+        settings = replace(DEFAULT_SETTINGS, servers=(support.make_profile(),))
+        dialog = self.build(SettingsDialog(None, settings))  # pyright: ignore[reportArgumentType]
         notebook = dialog.notebook
         self.assertEqual([notebook.GetPageText(i) for i in range(notebook.GetPageCount())], list(TABS))
         self.assertEqual(notebook.GetSelection(), 0, "opens on Servers")
@@ -808,7 +842,7 @@ class DialogTests(unittest.TestCase):
             self.assertTrue(all_children(notebook.GetPage(i)), "an empty tab")
 
     def test_dcc_tab(self):
-        settings = replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))
+        settings = replace(DEFAULT_SETTINGS, servers=(support.make_profile(),))
         dialog = self.build(SettingsDialog(None, settings))  # pyright: ignore[reportArgumentType]
         boxes = (dialog.folder_box, dialog.folder_button, dialog.ports_box, dialog.address_box)
         self.assertFalse(any(box.IsEnabled() for box in boxes), "they only matter with DCC on")
@@ -836,7 +870,8 @@ class DialogTests(unittest.TestCase):
                 box.SetValue("")
 
     def test_mention_words_box(self):
-        dialog = self.build(SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=(ServerProfile(),))))  # pyright: ignore[reportArgumentType]
+        settings = replace(DEFAULT_SETTINGS, servers=(support.make_profile(),))
+        dialog = self.build(SettingsDialog(None, settings))  # pyright: ignore[reportArgumentType]
         dialog.words_box.SetValue("Lisa, pear ,, ")
         self.assertEqual(dialog.get_settings().mention_words, ("Lisa", "pear"))
 

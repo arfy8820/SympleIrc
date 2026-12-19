@@ -1398,17 +1398,39 @@ On Windows, only that nothing changed:
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The Linux fixes were checked here on small pretend screens, with Orca; not yet on a real Linux laptop.
 
+## Version 9.59: your own server the first time
+
+Storm suggested this, thank you.
+
+- **New:** the first time the program runs, the list of networks begins with "Add your own server: type its address yourself". Press Enter on it and the Add server window opens, with your nickname filled in. Type a name and the address, and press Enter. Escape there goes back to the list.
+- **Changed, you asked for this:** Libera is no longer built in. It is still in the list, as one network among the others, but nothing is chosen for you. Escape on the list starts the program without a server, and it says how to add one. Your nickname is kept for when you do.
+- If the settings file is damaged, the program now starts without a server too, instead of with Libera. The damaged file is still kept.
+- Servers you already have, Libera included, stay exactly as they are.
+- **The program's own tests:** they no longer change what you have copied, and on a computer with the faulty processor they stay off its bad core.
+
+**Your checklist**
+
+This uses a pretend first time, so your own settings are not touched. Close Simple IRC first. Then press Windows+R, type  documents\code  and press Enter, and press Enter on the file "try first time".
+
+- [x] Type a nickname and press Enter. NVDA reads "Add your own server" first in the list.
+- [x] Press Enter. The Add server window opens, and the nickname box has the nickname you typed. Press Escape: you are back in the list.
+- [x] Press Escape again. The program opens and says no servers are set up, and to press Control+comma.
+- [x] Press Control+comma, then Alt+D. The nickname box has your nickname, not Apple. Press Escape twice, and close the program.
+- [x] Start Simple IRC the way you always do. Your own servers are all there.
+
+- Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.58, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.59, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.58 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.59 you have, braille included.
 
-## Quick reference for version 9.58
+## Quick reference for version 9.59
 
 ### Keys
 

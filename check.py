@@ -16,19 +16,29 @@ refuses the commit if anything fails. Git uses it after, once per copy:
 
 This computer's processor (an Intel Core i9-14900KF) has a known fault that
 now and then makes Python itself go wrong, inside its own code; see "the rare
-test crash" in PLAN.md. When the tests fail only in that way, they are run
-again, at most twice more, and it says so. Any other failure fails at once.
+test crash" in PLAN.md. One core is to blame, so on a computer with that
+processor the tests are kept off it, and it says so. Everywhere else they use
+every core. If they still fail only in that way, they are run again, at most
+twice more. Any other failure fails at once.
 """
 
+import ctypes
 import re
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 TESTS = "tests (unittest)"
 TRIES = 3  # the tests, run again at most twice when only the processor fault broke them
+
+FAULTY_PROCESSOR = "i9-14900KF"
+# Its sixth fast core is the bad one: the only core Windows has written down errors for
+# (Event Viewer, WHEA-Logger, APIC 40 and 41). Windows counts it as processors 10 and 11.
+BAD_CORE = 0b11 << 10
 
 # The processor fault damages Python's memory; it shows up in the line of Python's
 # own code that the tests run most, in dataclasses.fields.
@@ -49,11 +59,53 @@ def processor_fault(output: str) -> bool:
     return bool(failures) and all(FAULT_LINE in failure for failure in failures)
 
 
+def processor_name() -> str:
+    """The processor's name, as Windows gives it. Empty on other systems."""
+    if sys.platform != "win32":
+        return ""
+    import winreg
+
+    try:
+        place = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, place) as key:
+            return str(winreg.QueryValueEx(key, "ProcessorNameString")[0])
+    except OSError:
+        return ""
+
+
+@contextmanager
+def without_bad_core() -> Iterator[bool]:
+    """On the faulty processor, keep this program, and what it starts, off the bad core.
+    Gives whether it did. Every core is back after."""
+    if sys.platform != "win32" or FAULTY_PROCESSOR not in processor_name():
+        yield False
+        return
+    windows = ctypes.WinDLL("kernel32")
+    windows.GetCurrentProcess.restype = ctypes.c_void_p
+    windows.GetProcessAffinityMask.argtypes = [ctypes.c_void_p] + [ctypes.POINTER(ctypes.c_size_t)] * 2
+    windows.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+    me = windows.GetCurrentProcess()
+    before, system = ctypes.c_size_t(), ctypes.c_size_t()
+    if not windows.GetProcessAffinityMask(me, ctypes.byref(before), ctypes.byref(system)):
+        yield False
+        return
+    good = before.value & ~BAD_CORE
+    kept = bool(good) and bool(windows.SetProcessAffinityMask(me, good))
+    try:
+        yield kept
+    finally:
+        if kept:
+            windows.SetProcessAffinityMask(me, before.value)
+
+
 def run_tests(command: list[str]) -> bool:
     """Run the tests, showing what they print. Run them again if only the
     processor fault broke them (see processor_fault)."""
     for attempt in range(1, TRIES + 1):
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
+        with without_bad_core() as kept:
+            if kept:
+                print("Kept off the sixth fast core, because of the processor fault.", flush=True)
+            result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
         output = result.stdout + result.stderr
         print(output, end="", flush=True)
         if result.returncode == 0:

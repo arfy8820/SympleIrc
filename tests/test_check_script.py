@@ -1,9 +1,11 @@
 """check.py runs the tests again only when the processor fault broke them (see
 "the rare test crash" in PLAN.md), never for a real failure."""
 
+import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -81,6 +83,35 @@ class ProcessorFaultTests(unittest.TestCase):
 
     def test_passing(self):
         self.assertFalse(check.processor_fault("....\nRan 10 tests in 1.0s\n\nOK\n"))
+
+
+class BadCoreTests(unittest.TestCase):
+    def cores(self) -> int:
+        """How many processors a program started now may use."""
+        code = "import os; print(os.process_cpu_count())"
+        return int(subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout)
+
+    def test_other_processors_keep_every_core(self):
+        before = self.cores()
+        other = mock.patch.object(check, "processor_name", return_value="Some other processor")
+        with other, check.without_bad_core() as kept:
+            self.assertFalse(kept)
+            self.assertEqual(self.cores(), before)
+
+    @unittest.skipUnless(
+        check.FAULTY_PROCESSOR in check.processor_name(), "only on the computer with the faulty processor"
+    )
+    def test_the_bad_core_is_left_out(self):
+        def every_core(_me, mask, _system):
+            mask._obj.value = 0xFFFFFFFF
+            return 1
+
+        with mock.patch.object(check.ctypes, "WinDLL") as windows:
+            windows.return_value.GetProcessAffinityMask.side_effect = every_core
+            with check.without_bad_core() as kept:
+                self.assertTrue(kept)
+        masks = [call.args[1] for call in windows.return_value.SetProcessAffinityMask.call_args_list]
+        self.assertEqual(masks, [0xFFFFF3FF, 0xFFFFFFFF])  # all but 10 and 11, then put back
 
 
 if __name__ == "__main__":

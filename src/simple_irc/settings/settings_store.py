@@ -40,16 +40,16 @@ from simple_irc.settings.sound_choices import (
 
 @dataclass(frozen=True)
 class ServerProfile:
-    """One server you can connect to. The defaults are the server used the
-    first time the program runs. Frozen: a change makes a new profile, with
-    dataclasses.replace(profile, nick="Pear")."""
+    """One server you can connect to. No server is built in: you choose one the
+    first time the program runs (release 9.59). Frozen: a change makes a new
+    profile, with dataclasses.replace(profile, nick="Pear")."""
 
-    name: str = "Libera"  # what it is called when you hear it, and in /server
-    server: str = "irc.libera.chat"  # the address
+    name: str = ""  # what it is called when you hear it, and in /server
+    server: str = ""  # the address
     port: int = 6697
     nick: str = "Apple"
     # Channels to join, separated by commas; one with a password is written "#secret password".
-    channels: str = "##apple-test"
+    channels: str = ""
     autoconnect: bool = True  # connect when the program starts
     account: str = ""  # login name for signing in (blank means use the nickname)
     password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
@@ -76,6 +76,8 @@ class Settings:
     """All your settings: the servers, and the switches in the settings window."""
 
     servers: tuple[ServerProfile, ...] = ()  # load_settings fills this in
+    # The nickname you chose the first time, for your first server if you left it for later (release 9.59).
+    first_nick: str = ""
     always_label: bool = False  # label every message with its channel
     sounds: bool = True  # play a short sound for messages, joins and so on
     quiet_mode: bool = False  # speak only mentions, private messages and important notices
@@ -690,6 +692,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
         default = getattr(DEFAULT_SETTINGS, item.name)
         if item.name in (
             "servers",
+            "first_nick",
             "ignored",
             "mention_words",
             "away_skip",
@@ -795,6 +798,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
+    first_nick = data.get("first_nick")  # release 9.59
+    usable = isinstance(first_nick, str) and not nick_problem(first_nick)
+    switches["first_nick"] = first_nick if usable else ""
     switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
     switches["last_channels"] = clean_last_channels(data.get("last_channels"))  # release 9.17
     switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
@@ -804,9 +810,10 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
     elif any(key in data for key in LEGACY_KEYS):
-        raw_servers = [{key: data[key] for key in LEGACY_KEYS if key in data}]
+        # Those versions had Libera built in, so a file that does not name its server means Libera.
+        raw_servers = [{"server": "irc.libera.chat"} | {key: data[key] for key in LEGACY_KEYS if key in data}]
     else:
-        raw_servers = [asdict(DEFAULT_PROFILE)]  # the first time the program runs
+        raw_servers = []  # the first time the program runs: you choose one (first_run.py)
 
     servers: list[ServerProfile] = []
     names: set[str] = set()

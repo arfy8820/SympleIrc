@@ -658,6 +658,14 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ---
 
+## Version 9.59: your own server the first time
+
+**Done**, and confirmed by you with NVDA on Windows on 19 December 2026. Storm suggested it, wanting to start on irc.stormux.org. The first time the program runs, the list of networks now begins with "Add your own server", which opens the Add server window (first_run.py, network_choice.py). You asked for Libera not to be built in either: no server is set up until you choose one, and Libera is one network in the list like the rest. Servers already saved are not touched.
+
+**Your checklist:** in the CHANGELOG, version 9.59.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.
@@ -673,6 +681,8 @@ Once in about 64 full test runs, the tests crashed. The tests now record where a
 **Getting worse, 11 December 2026.** It broke about one full test run in three, and refused commits twice in a row. Windows logged the processor reporting its own errors on 3 and 8 December ("Corrected Machine Check, Internal parity error, Processor Core"), and other programs crash too, Microsoft Defender among them. The real fix is a replacement processor: Intel's warranty for this fault runs 5 years from purchase.
 
 **Until then, check.py copes with it** (you asked for this). When the tests fail only the way this fault does (Python crashing inside its own files, or failures that all happened in its dataclasses code), check.py says so and runs the tests again, at most twice more. Any other failure still fails at once, so a real bug still stops a commit. tests/test_check_script.py checks it tells the two apart.
+
+**Kept off the bad core, 19 December 2026** (you asked for this). The crash broke six full test runs in a row and refused 9.58 twice; the published 9.57 crashed the same way. Windows had written down two processor errors, on 3 and 8 December, both on the same core, the sixth fast one. With that core kept busy by something else, the tests that crash passed 36 times out of 36 on the other cores. So on a computer with this processor, check.py now keeps the tests off that core and says so. GitHub and every other computer still use every core. This avoids the fault in the tests; it does not mend the processor, and other programs still use that core.
 
 ---
 

@@ -41,8 +41,7 @@ class FirstRunTests(FolderTestCase):
         self.assertFalse(settings_path().exists())
         settings, problem = read_settings()
         self.assertEqual(problem, "")
-        self.assertEqual(len(settings.servers), 1, "a server to start from")
-        self.assertEqual(replace(settings, servers=DEFAULT_SETTINGS.servers), DEFAULT_SETTINGS)
+        self.assertEqual(settings, DEFAULT_SETTINGS, "no server is built in")
         self.assertFalse(settings_path().exists(), "nothing is written until you change something")
 
     def test_new_features_start_off(self):
@@ -144,7 +143,11 @@ class UpgradeTests(FolderTestCase):
         }
         password = "pw-2" if support.SAVES_PASSWORDS else ""
         changed.update(
-            servers=(replace(ServerProfile(), name="Libera", password=password, id="lib1"),),
+            servers=(
+                replace(
+                    ServerProfile(), name="Libera", server="irc.libera.chat", password=password, id="lib1"
+                ),
+            ),
             ignored=("eve",),
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa",),

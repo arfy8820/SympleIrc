@@ -15,11 +15,11 @@ from simple_irc.settings import secret
 from simple_irc.settings.log import MAX_BYTES, setup_logging
 from simple_irc.settings.settings_store import (
     BROKEN_FILE,
-    DEFAULT_PROFILE,
     default_name,
     load_settings,
     read_settings,
     save_settings,
+    settings_from_data,
     settings_path,
     validate_profile,
 )
@@ -48,21 +48,31 @@ class PathTests(SettingsTestCase):
 
 
 class LoadTests(SettingsTestCase):
-    def test_first_run_uses_the_default_server(self):
+    def test_first_run_has_no_server(self):
         settings = load_settings()
-        self.assertEqual(len(settings.servers), 1)
-        server = settings.servers[0]
-        for key in ("name", "server", "port", "nick", "autoconnect", "account", "password"):
-            self.assertEqual(getattr(server, key), getattr(DEFAULT_PROFILE, key))
-        self.assertEqual(server.channels, "##apple-test")
-        self.assertTrue(server.id)
+        self.assertEqual(settings.servers, ())
+        self.assertEqual(settings.first_nick, "")
         self.assertTrue(settings.sounds)
         self.assertFalse(settings.quiet_mode)
 
     def test_damaged_file_falls_back_to_defaults(self):
         write_settings("{ this is not json")
         settings = load_settings()
-        self.assertEqual([s.name for s in settings.servers], ["Libera"])
+        self.assertEqual(settings.servers, ())
+
+    def test_the_first_nickname(self):
+        for raw, kept in (("Pear", "Pear"), ("2bad", ""), (7, ""), ("", "")):
+            with self.subTest(raw):
+                self.assertEqual(settings_from_data({"first_nick": raw}).first_nick, kept)
+
+    def test_a_saved_libera_server_stays(self):
+        write_settings({"servers": [{"name": "Libera", "server": "irc.libera.chat", "nick": "Lisa"}]})
+        self.assertEqual([s.server for s in load_settings().servers], ["irc.libera.chat"])
+
+    def test_a_very_old_file_without_an_address_still_means_libera(self):
+        write_settings({"nick": "Lisa"})
+        (server,) = load_settings().servers
+        self.assertEqual((server.server, server.nick), ("irc.libera.chat", "Lisa"))
 
 
 class DamagedFileTests(SettingsTestCase):
@@ -89,7 +99,7 @@ class DamagedFileTests(SettingsTestCase):
         damaged = '{"servers": [{"server": "irc.mine.net"}]'  # the closing } is missing
         write_settings(damaged)
         settings, problem = read_settings()
-        self.assertEqual([s.name for s in settings.servers], ["Libera"])
+        self.assertEqual(settings.servers, ())
         self.assertTrue(
             problem.startswith("Your settings file is damaged, so the default settings are in use.")
         )
@@ -213,7 +223,7 @@ class DamagedFileTests(SettingsTestCase):
 
     def test_save_then_load_gives_the_same_settings(self):
         settings = load_settings()
-        server = replace(settings.servers[0], password="secret" if support.SAVES_PASSWORDS else "")
+        server = replace(support.make_profile(), password="secret" if support.SAVES_PASSWORDS else "")
         settings = replace(settings, quiet_mode=True, servers=(server,))
         self.assertTrue(save_settings(settings))
         self.assertEqual(load_settings(), settings)
@@ -227,7 +237,7 @@ class PasswordLockTests(SettingsTestCase):
 
     def save_with_password(self, password="hunter2"):
         settings = load_settings()
-        server = replace(settings.servers[0], password=password)
+        server = replace(support.make_profile(), password=password)
         settings = replace(settings, servers=(server,))
         self.assertTrue(save_settings(settings))
         return settings

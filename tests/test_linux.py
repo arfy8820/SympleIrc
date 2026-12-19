@@ -128,7 +128,7 @@ class PasswordTests(unittest.TestCase):
 
     def save_with_password(self):
         settings = load_settings()
-        server = replace(settings.servers[0], password="hunter2")
+        server = replace(support.make_profile(), password="hunter2")
         self.assertTrue(save_settings(replace(settings, servers=(server,))))
         return json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]
 

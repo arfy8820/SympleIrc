@@ -34,7 +34,7 @@ class LockMoreTests(unittest.TestCase):
 
     def save(self, lock_more):
         settings = load_settings()
-        server = replace(settings.servers[0], connect_commands=COMMANDS, channels=CHANNELS)
+        server = replace(support.make_profile(), connect_commands=COMMANDS, channels=CHANNELS)
         settings = replace(settings, servers=(server,), lock_more=lock_more)
         self.assertTrue(save_settings(settings))
         return settings, settings_path().read_text(encoding="utf-8")
@@ -60,7 +60,7 @@ class LockMoreTests(unittest.TestCase):
 
     def test_channels_without_passwords_stay_plain(self):
         settings = load_settings()
-        server = replace(settings.servers[0], channels="#linux, #python")
+        server = replace(support.make_profile(), channels="#linux, #python")
         self.assertTrue(save_settings(replace(settings, servers=(server,), lock_more=True)))
         saved = json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]
         self.assertNotIn("channels_locked", saved)

@@ -81,7 +81,9 @@ class CommandTests(unittest.TestCase):
         frame = mock.Mock()
         conn = frame.servers.active
         conn.name, conn.nick = "Libera", "Lisa"
-        conn.profile = replace(ServerProfile(), name="Libera", certificate=certificate)
+        conn.profile = replace(
+            ServerProfile(), name="Libera", server="irc.libera.chat", certificate=certificate
+        )
         frame.set_server_profile.return_value = saved
         made = Path(tempfile.mkdtemp()) / "Libera-Lisa.pem"
         with mock.patch.object(certificate_maker, "save_new", return_value=made) as save:

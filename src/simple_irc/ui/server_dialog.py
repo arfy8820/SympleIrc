@@ -45,7 +45,7 @@ def command_in_channels(text: str) -> tuple[int, int, str] | None:
 class ServerDialog(wx.Dialog):
     def __init__(
         self,
-        parent: wx.Window,
+        parent: wx.Window | None,
         profile: ServerProfile | None,
         other_names: list[str],
         title: str,
@@ -55,7 +55,7 @@ class ServerDialog(wx.Dialog):
         other_names are the names already taken by the other servers.
         note, if given, is read as the window opens: what a link gives (release 9.46.2)."""
         super().__init__(parent, title=title)
-        profile = profile or ServerProfile(name="", server="", channels="")
+        profile = profile or ServerProfile()
         self.other_names = other_names
         self.result: ServerProfile | None = None
 

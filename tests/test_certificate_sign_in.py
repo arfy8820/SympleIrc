@@ -171,7 +171,9 @@ class FingerprintCommandTests(unittest.TestCase):
 
         frame = mock.Mock()
         frame.servers.active.name = "Libera"
-        frame.servers.active.profile = replace(ServerProfile(), certificate=certificate)
+        frame.servers.active.profile = replace(
+            ServerProfile(), name="Libera", server="irc.libera.chat", certificate=certificate
+        )
         with mock.patch("simple_irc.ui.typed_commands.copy_to_clipboard", return_value=True) as copy:
             TypedCommands(frame).handle("/fingerprint")
         said = [c.args[0] for c in frame.add_message.call_args_list]
@@ -214,7 +216,7 @@ class ServerWindowTests(unittest.TestCase):
 
         from simple_irc.ui.server_dialog import ServerDialog
 
-        profile = ServerProfile(name="Libera", certificate=GOOD)
+        profile = ServerProfile(name="Libera", server="irc.libera.chat", certificate=GOOD)
         dialog = ServerDialog(None, profile, [], "Edit server")  # pyright: ignore[reportArgumentType]
         try:
             self.assertEqual(dialog.certificate_box.GetValue(), GOOD)

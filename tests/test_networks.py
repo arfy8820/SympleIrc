@@ -1,6 +1,6 @@
 """Choosing a network and registering your nickname (release 2.2):
 settings/networks.py, the Servers tab's "Add from the list of networks",
-first_run.with_network, and /register."""
+and /register."""
 
 import unittest
 from dataclasses import replace
@@ -8,11 +8,16 @@ from unittest import mock
 
 import wx
 
-import support  # noqa: F401  (finds the program)
+import support
 
 from simple_irc.settings.networks import NETWORKS
-from simple_irc.settings.settings_store import DEFAULT_SETTINGS, ServerProfile, validate_profile
-from simple_irc.ui import first_run, settings_dialog
+from simple_irc.settings.settings_store import (
+    DEFAULT_SETTINGS,
+    ServerProfile,
+    settings_from_data,
+    validate_profile,
+)
+from simple_irc.ui import settings_dialog
 from simple_irc.ui.register_dialog import RegisterDialog, register_problem
 from simple_irc.ui.server_dialog import ServerDialog
 from simple_irc.ui.settings_dialog import SettingsDialog
@@ -36,22 +41,17 @@ class ListTests(unittest.TestCase):
                 self.assertTrue(network.channel.startswith("#"))
                 self.assertTrue(network.describe().startswith(network.title + ": "))
 
-    def test_libera_is_the_old_default(self):
-        default = ServerProfile()
-        self.assertEqual((NETWORKS[0].name, NETWORKS[0].address), (default.name, default.server))
-
-    def test_with_network_keeps_the_rest(self):
-        servers = (ServerProfile(nick="Lisa", id="abc", channels=""), ServerProfile(name="Other", id="def"))
-        changed = first_run.with_network(replace(DEFAULT_SETTINGS, servers=servers), NETWORKS[1], "#oftc")
-        first = changed.servers[0]
-        self.assertEqual((first.name, first.server, first.channels), ("OFTC", "irc.oftc.net", "#oftc"))
-        self.assertEqual((first.nick, first.id), ("Lisa", "abc"))
-        self.assertEqual(changed.servers[1], servers[1])
+    def test_no_network_is_built_in(self):
+        """Release 9.59: a new server starts blank, and none is there until you choose."""
+        self.assertEqual(
+            (ServerProfile().name, ServerProfile().server, ServerProfile().channels), ("", "", "")
+        )
+        self.assertEqual(settings_from_data({}).servers, ())
 
 
 class ServersTabTests(unittest.TestCase):
     def setUp(self):
-        servers = (ServerProfile(nick="Lisa", id="abc"),)
+        servers = (support.make_profile(nick="Lisa", id="abc"),)
         self.dialog = SettingsDialog(None, replace(DEFAULT_SETTINGS, servers=servers))  # pyright: ignore[reportArgumentType]
         self.addCleanup(self.dialog.Destroy)
         self.shown: list[ServerProfile] = []
@@ -86,6 +86,22 @@ class ServersTabTests(unittest.TestCase):
             self.add(NETWORKS[0])  # Libera is there already
         self.assertEqual(len(self.dialog.servers), 1)
         self.assertIn("already has that name", box.call_args[0][0])
+
+    def test_the_first_nickname_is_used_when_there_is_no_server(self):
+        settings = replace(DEFAULT_SETTINGS, servers=(), first_nick="Pear")
+        self.dialog = SettingsDialog(None, settings)  # pyright: ignore[reportArgumentType]
+        self.addCleanup(self.dialog.Destroy)
+        nicks = []
+
+        def cancel(dialog):
+            nicks.append(dialog.nick_box.GetValue())
+            return wx.ID_CANCEL
+
+        with mock.patch.object(ServerDialog, "ShowModal", cancel):
+            self.dialog.on_add(mock.Mock())
+        self.assertEqual(nicks, ["Pear"])
+        self.add(NETWORKS[2])
+        self.assertEqual(self.dialog.servers[0].nick, "Pear")
 
     def test_cancelling_adds_nothing(self):
         self.add(None)

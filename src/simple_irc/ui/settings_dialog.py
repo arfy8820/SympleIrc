@@ -1506,7 +1506,9 @@ class SettingsDialog(wx.Dialog):
         return [p.name for k, p in enumerate(self.servers) if k != index]
 
     def on_add(self, event: wx.CommandEvent) -> None:
-        dialog = ServerDialog(self, None, self.names_except(-1), "Add server")
+        nick = "" if self.servers else self.original.first_nick  # the one you chose the first time
+        new = ServerProfile(nick=nick) if nick else None
+        dialog = ServerDialog(self, new, self.names_except(-1), "Add server")
         if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             self.servers.append(replace(dialog.result, id=new_profile_id()))
             self.refresh_servers(len(self.servers) - 1)
@@ -1566,7 +1568,7 @@ class SettingsDialog(wx.Dialog):
             index = self.server_list.GetSelection()
             known = self.servers[index] if 0 <= index < len(self.servers) else None
             known = known or (self.servers[0] if self.servers else None)
-            nick = known.nick if known else DEFAULT_PROFILE.nick
+            nick = known.nick if known else self.original.first_nick or DEFAULT_PROFILE.nick
             profile = network.profile(nick, network.channel)
             dialog = ServerDialog(self, profile, self.names_except(-1), "Add server")
             if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:

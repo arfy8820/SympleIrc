@@ -54,8 +54,9 @@ option to keep the app running in the Dock after you close the window.
    the name is already taken on the network, you are told, and given another.
 
 3. Choose a network. A list of IRC networks comes up, each with a few words
-   about it. Libera.Chat is chosen at first, and is a good place to start.
-   Press Enter.
+   about it. Arrow down to one and press Enter. Libera.Chat is a good place to
+   start. To use a server that is not in the list, press Enter on the first
+   line, "Add your own server", and type its name and address.
 
 4. Choose a channel. A channel is a room for one subject, and its name starts
    with #. The program offers the network's own help channel, such as
@@ -1114,12 +1115,15 @@ one and press Enter. A nickname can use letters, digits and _ - [ ] \ ` ^ { } |
 and cannot start with a digit or a dash. If you press Escape, you are given a
 guest name such as Guest4821, and you can change it later.
 
-Then it offers a list of networks, each with a few words about it:
-Libera.Chat (chosen at first), OFTC, Rizon, DALnet, EsperNet and hackint.
-Arrow to one and press Enter. Next it offers that network's own channel, such
-as #libera, to start in: Enter takes it, or clear the box for none. Escape on
-the list keeps Libera.Chat, in no channel. To join a channel later, type /join
-and its name, such as:  /join #python
+Then it offers a list. The first line is "Add your own server": press Enter on
+it, and a window opens where you type the server's name and address. Your
+nickname is filled in, and Escape goes back to the list. Below it are networks,
+each with a few words about it: Libera.Chat, OFTC, Rizon, DALnet, EsperNet and
+hackint. Arrow to one and press Enter. Next it offers that network's own
+channel, such as #libera, to start in: Enter takes it, or clear the box for
+none. Escape on the list starts the program without a server; press
+Control+comma to add one when you like. To join a channel later, type /join and
+its name, such as:  /join #python
 
 Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
 `~/Library/Application Support/SimpleIRC` on macOS, so a new version keeps them.

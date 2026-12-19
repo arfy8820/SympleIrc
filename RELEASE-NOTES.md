@@ -27,6 +27,16 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.59
+
+- The first time the program runs, you can add your own server: it is at the top
+  of the list of networks, and opens a window to type its address. Thanks to
+  Storm for suggesting it.
+- No network is chosen for you any more. Libera is in the list with the others.
+  Press Escape on the list to start without a server, and add one later in
+  settings.
+- Servers you already have stay exactly as they are.
+
 ## NEW IN 9.58
 
 - On Linux, the window for adding or editing a server was too tall for smaller

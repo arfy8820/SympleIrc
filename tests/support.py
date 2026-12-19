@@ -230,8 +230,11 @@ class FakeFrame:
         return self.messages[-1]
 
 
+LIBERA = {"name": "Libera", "server": "irc.libera.chat", "channels": "##apple-test"}
+
+
 def make_profile(**changes):
-    return replace(DEFAULT_PROFILE, **{"id": "test0001", **changes})
+    return replace(DEFAULT_PROFILE, **{"id": "test0001", **LIBERA, **changes})
 
 
 class RecordingConnection(ServerConnection):

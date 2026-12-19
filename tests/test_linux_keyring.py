@@ -124,7 +124,7 @@ class LinuxSavingTests(unittest.TestCase):
 
     def saved(self, **changes):
         settings = load_settings()
-        server = replace(settings.servers[0], password="hunter2", connect_commands="/join #more")
+        server = replace(support.make_profile(), password="hunter2", connect_commands="/join #more")
         settings = replace(settings, servers=(server,), **changes)
         self.assertTrue(save_settings(settings))
         return settings, settings_path().read_text(encoding="utf-8")

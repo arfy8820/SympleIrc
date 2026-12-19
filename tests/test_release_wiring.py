@@ -80,6 +80,7 @@ class EverySettingReachableTests(unittest.TestCase):
         "recent_emoji": "/emoji",
         "auto_fixes": "/autofix",
         "send_wait": "/sendwait",
+        "first_nick": "the questions the first time the program runs",
         "last_place": "closing the program, with start where you left off ticked",
         "last_channels": "closing the program, with join every channel again ticked",
         "typed_lines": "closing the program, with remember what I typed ticked",
