@@ -69,12 +69,15 @@ def toolkit() -> Toolkit | None:
 
 
 def name_for(control: wx.Window) -> str:
-    """The name a control was made with, or else the words just before it."""
+    """The name a control was made with, or else the words just before it. If those
+    words start with its name, such as "People in #test, 2 people" before the list
+    named People, the words: Orca says the words and the name, so not twice (release 9.53)."""
     name = control.GetName()
-    if name not in PLAIN_NAMES:
-        return name
     before = control.GetPrevSibling()
-    return before.GetLabelText() if isinstance(before, wx.StaticText) else ""
+    words = before.GetLabelText() if isinstance(before, wx.StaticText) else ""
+    if name not in PLAIN_NAMES:
+        return words if name and words.lower().startswith(name.lower()) else name
+    return words
 
 
 def label(control: wx.Window, name: str) -> bool:
@@ -92,13 +95,16 @@ def aim_key(control: wx.Window) -> bool:
     """Make the Alt key of the words before a control go to the part the cursor uses.
 
     wxPython aims it at the pane around a list, where the arrow keys do not move
-    through the list (release 9.50)."""
+    through the list (release 9.50). Only those: a drop-down box gets its name for Orca
+    from the words its key belongs to, so that key is left where it is."""
     tools, before = toolkit(), control.GetPrevSibling()
     if tools is None or not isinstance(before, wx.StaticText):
         return False
     widget, words = int(control.GetGtkWidget() or 0), int(before.GetGtkWidget() or 0)
-    part = tools.focusable(widget) if widget else None
-    if part is None or part == widget or not words or not tools.is_a(words, tools.label_kind()):
+    if not widget or not tools.is_a(widget, tools.scrolled()):
+        return False
+    part = tools.focusable(widget)
+    if part is None or not words or not tools.is_a(words, tools.label_kind()):
         return False
     tools.key_goes_to(words, part)
     return True

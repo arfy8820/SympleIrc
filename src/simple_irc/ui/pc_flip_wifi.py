@@ -6,7 +6,8 @@ Wi-Fi (/wifi, release 4.17).
   /pcuptime      only how long since the computer started
   /flip          heads or tails, just for you; /flip send sends it to the
                  channel, as /roll send does
-  /wifi          the Wi-Fi network you are on, and its signal"""
+  /wifi          the Wi-Fi network you are on, and its signal (on Linux, from
+                 NetworkManager: linux_volume_wifi.py; release 9.55)"""
 
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from simple_irc.settings.paths import system_name, windows_tool
-from simple_irc.ui import linux_system, mac_system
+from simple_irc.ui import linux_system, linux_volume_wifi, mac_system
 from simple_irc.ui.lag_calc_dice import sending
 from simple_irc.ui.reminders import how_long
 
@@ -175,6 +176,12 @@ def wifi(frame: MainFrame) -> None:
             say(mac_system.wifi(), as_written=True)
         except OSError as error:
             say(f"Could not ask macOS about Wi-Fi: {error}")
+        return
+    if sys.platform == "linux":  # release 9.55
+        try:
+            say(linux_volume_wifi.wifi(), as_written=True)
+        except OSError as error:
+            say(f"Could not ask about the Wi-Fi: {error}")
         return
     if sys.platform != "win32":
         say(f"/wifi does not work on {system_name()} yet.")

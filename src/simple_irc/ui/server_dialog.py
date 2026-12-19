@@ -12,6 +12,7 @@ import wx
 
 from simple_irc.network.connection_commands import CONNECT_ALLOWED
 from simple_irc.settings.settings_store import ServerProfile, validate_profile
+from simple_irc.ui.linux_small_screen import fit_small_screen
 from simple_irc.ui.typing_box import USES_UTF16_OFFSETS, to_box
 
 
@@ -88,7 +89,7 @@ class ServerDialog(wx.Dialog):
         password_label = wx.StaticText(
             self,
             label=(
-                "&Password for signing in (not saved on Linux: type it again after a restart)"
+                "&Password for signing in (on Linux saved only with the Privacy tab's keyring box ticked)"
                 if sys.platform == "linux"
                 else "&Password for signing in (saved securely on this computer)"
             ),
@@ -191,6 +192,7 @@ class ServerDialog(wx.Dialog):
         sizer.Add(self.trust_box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        fit_small_screen(self)  # release 9.58
         if sys.platform == "darwin":
             from simple_irc.ui.mac_accessibility import label_named_fields
 

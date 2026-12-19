@@ -219,7 +219,9 @@ class ServerWindowTests(unittest.TestCase):
         try:
             self.assertEqual(dialog.certificate_box.GetValue(), GOOD)
             labels = " ".join(w.GetLabel() for w in dialog.GetChildren() if isinstance(w, wx.StaticText))
-            kept = "not saved on Linux" if sys.platform == "linux" else "saved securely on this computer"
+            kept = (
+                "on Linux saved only with" if sys.platform == "linux" else "saved securely on this computer"
+            )
             self.assertIn(kept, labels)  # since version 23
             self.assertNotIn("plain text", labels)
             dialog.on_ok(wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_OK))

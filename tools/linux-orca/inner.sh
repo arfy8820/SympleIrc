@@ -57,6 +57,7 @@ dbus-monitor --session "type='method_call',interface='org.gnome.Orca.Service',me
 python3 "$H/bot.py" > "$OUT/bot-stdout.log" 2>&1 &
 BOT=$!
 
+# The list of windows and the people list are off at first, so they are switched on here.
 # Settings saved with the program's own code: one test server, localhost:6697, #test.
 # HOME is a folder of its own for the run, so these never replace anyone's settings.
 SRC=$SRC "$VENV/bin/python" - << 'EOF' > "$OUT/seed.log" 2>&1
@@ -67,10 +68,14 @@ from dataclasses import replace
 from simple_irc.settings.settings_store import ServerProfile, read_settings, save_settings
 settings, _ = read_settings()
 server = ServerProfile(name="Test", server="localhost", port=6697, nick="Tester", channels="#test", id="test1")
-print(save_settings(replace(settings, servers=(server,))))
+print(save_settings(replace(settings, servers=(server,), buffers=True, people_list=True)))
 EOF
 
-cd "$SRC" && "$VENV/bin/python" main.py > "$OUT/app.log" 2>&1 &
+if [ -n "${PROGRAM:-}" ]; then
+    "$PROGRAM" > "$OUT/app.log" 2>&1 &  # a built copy (since 9.51)
+else
+    cd "$SRC" && "$VENV/bin/python" main.py > "$OUT/app.log" 2>&1 &
+fi
 APP=$!
 
 case "$MODE" in

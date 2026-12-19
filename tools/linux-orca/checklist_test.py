@@ -196,6 +196,16 @@ def nearby_label(acc) -> str:
     return ""
 
 
+def on_show(acc) -> bool:
+    """Whether acc and everything it is in is on show. A list inside a hidden part still
+    calls itself visible, but Orca cannot get to it."""
+    while acc is not None and acc.getRoleName() not in ("frame", "dialog", "application"):
+        if not acc.getState().contains(pyatspi.STATE_VISIBLE):
+            return False
+        acc = acc.parent
+    return True
+
+
 def unnamed_controls(acc, where: str) -> list[str]:
     found = []
     for item in every(acc):
@@ -203,7 +213,7 @@ def unnamed_controls(acc, where: str) -> list[str]:
             role = item.getRoleName()
             if role not in LABELLED_ROLES | COMBO_ROLES | TITLED_ROLES:
                 continue
-            if not item.getState().contains(pyatspi.STATE_VISIBLE):
+            if not on_show(item):
                 continue
             if not has_name(item):
                 label = nearby_label(item)
@@ -275,6 +285,8 @@ class Checklist(unittest.TestCase):
         for n in range(1, 4):
             step(f"Tab, number {n}", lambda: xdo("key", "Tab"), 1.5, self.window)
         lists = {name: list_after_label(self.window, name) for name in ("Windows", "Messages", "People")}
+        hidden = [name for name, acc in lists.items() if acc is None or not on_show(acc)]
+        self.assertEqual(hidden, [], "these lists are not on show")
         unnamed = [name for name, acc in lists.items() if not has_name(acc)]
         if unnamed:
             self.fail("Orca says only 'table' for these lists, with no name: " + ", ".join(unnamed))
@@ -312,14 +324,18 @@ class Checklist(unittest.TestCase):
         self.assertRegex(calls, r"xdg-open .*sounds")
 
     def test_6_not_on_linux(self):
-        """6. /nowplaying and the Away tab say what isn't on Linux yet"""
+        """6. /nowplaying answers, and the Away tab says where going away works on Linux"""
         step("/nowplaying", lambda: type_line("/nowplaying"), 3, self.window)
-        said = wait_for(lambda: [line for line in read_from(PRESENTED).splitlines() if "ow playing" in line])
+        said = wait_for(
+            lambda: [line for line in read_from(PRESENTED).splitlines() if "playing" in line.lower()]
+        )  # since 9.54: "Nothing is playing."
         self.assertTrue(said, "/nowplaying asked Orca to say nothing")
         note("/nowplaying said: " + said[-1][:200])
         away = self.open_settings_tab("Away")
         self.assertIsNotNone(away, "no Away tab in settings")
-        self.assertIn("not on Linux yet", "\n".join(walk(away, most=40)))
+        tab = "\n".join(walk(away, most=40))
+        self.assertIn("on Linux, GNOME or an X11 desktop", tab)  # release 9.53: it works there now
+        self.assertNotIn("not on Linux yet", tab)
 
     def test_7_speak_with(self):
         """7. Speech details offers Automatic, Orca and Speech Dispatcher"""

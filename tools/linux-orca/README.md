@@ -13,7 +13,7 @@ They are in checklist_test.py, and they run in order:
 3. A sound plays when a message comes in.
 4. It connects to a server, joins #test, and sends a message.
 5. /soundsfolder opens the sounds folder.
-6. /nowplaying, and the Away tab, say what isn't on Linux yet.
+6. /nowplaying answers, and the Away tab says where going away works on Linux (since 9.53).
 7. Speech details offers Automatic, Orca and Speech Dispatcher.
 8. Every control Orca can reach has a name, in the main window and on every settings tab. This one finds new unnamed controls without anyone having to think of them.
 
@@ -57,6 +57,8 @@ From the project folder:
     wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh
 
 Or, with Docker, `bash tools/linux-orca/run.sh`. In WSL with Docker installed (`wsl -d Ubuntu -u root -- apt-get install -y docker.io`, then `wsl -d Ubuntu -u root -- usermod -aG docker <her user name>`, then `wsl --shutdown`), use `wsl -d Ubuntu -- bash tools/linux-orca/run.sh`.
+
+To test a built copy instead of the source code, such as the program in an unpacked Linux download (since 9.51), name it after an empty option: `wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh "" /path/to/SimpleIRC/SimpleIRC`. With Docker, `bash tools/linux-orca/run.sh --program=/path/to/SimpleIRC/SimpleIRC`. The settings and the test server are the same.
 
 When it ends, read tools/linux-orca/out/summary.txt first. It has one line for each test: PASS, FAIL, or CHECK, where CHECK means a person must listen. Only open out/report.txt for a test that failed, and then Grep it for that step's heading (lines starting with ===). It has what Orca said at every step.
 

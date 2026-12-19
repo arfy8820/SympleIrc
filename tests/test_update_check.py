@@ -556,6 +556,44 @@ class OfferDownloadTests(PretendAddressCase):
             self.quit.assert_called_once_with(asked=True)
             self.assertFalse(self.frame.updates.install_timer.IsRunning())
 
+    def test_linux_download_uses_its_architecture_and_runs_install_sh(self):
+        # Release 9.56.
+        with (
+            mock.patch.object(update_check.sys, "platform", "linux"),
+            mock.patch.object(update_check.linux_update.platform, "machine", return_value="aarch64"),
+            mock.patch.object(update_check.linux_update, "installed_place", return_value=Path("simple-irc")),
+            mock.patch.object(update_check.linux_update, "start_update") as install,
+        ):
+            name = "SimpleIRC-99.1-linux-aarch64.tar.gz"
+            checksum = hashlib.sha256(self.INSTALLER).hexdigest().upper()
+            self.files["SimpleIRC-99.1-checksums.txt"] = f"{checksum}  {name}\n".encode()
+            self.files[name] = self.INSTALLER
+            self.frame.commands.handle("/update")
+            settle()
+            self.assertEqual((self.folder / name).read_bytes(), self.INSTALLER)
+            self.assertIn("MessageBox: Download the new version", self.shown)
+            install.assert_called_once_with(self.folder / name, checksum, "99.1")
+            self.assertEqual(self.started, [])
+            self.quit.assert_called_once_with(asked=True)
+
+    def test_linux_copy_not_installed_is_only_downloaded(self):
+        with (
+            mock.patch.object(update_check.sys, "platform", "linux"),
+            mock.patch.object(update_check.linux_update.platform, "machine", return_value="x86_64"),
+            mock.patch.object(update_check.linux_update, "installed_place", return_value=None),
+            mock.patch.object(update_check.linux_update, "start_update") as install,
+        ):
+            name = "SimpleIRC-99.1-linux-x86_64.tar.gz"
+            checksum = hashlib.sha256(self.INSTALLER).hexdigest().upper()
+            self.files["SimpleIRC-99.1-checksums.txt"] = f"{checksum}  {name}\n".encode()
+            self.files[name] = self.INSTALLER
+            self.frame.commands.handle("/update")
+            settle()
+            self.assertTrue((self.folder / name).is_file())
+            self.assertNotIn("MessageBox: Update now", self.shown)
+            install.assert_not_called()
+            self.quit.assert_not_called()
+
     def test_only_mac_copies_ask_arfys_page(self):
         for system, owner in (("win32", "liseo21"), ("linux", "liseo21"), ("darwin", "arfy8820")):
             with mock.patch.object(sys, "platform", system):

@@ -8,7 +8,8 @@ release 4.13), asked of Windows straight away, with nothing installed.
   /volume mute      sound off, or back on
 
 The volume is the whole computer's, for its main speakers or headphones: not
-this program's own sounds (/soundvolume)."""
+this program's own sounds (/soundvolume). On Linux it is asked of PipeWire or
+PulseAudio (linux_volume_wifi.py; release 9.55)."""
 
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from ctypes import POINTER, byref, c_float, c_int, c_void_p
 from typing import TYPE_CHECKING
 
 from simple_irc.settings.paths import system_name
-from simple_irc.ui import linux_system, mac_system
+from simple_irc.ui import linux_system, linux_volume_wifi, mac_system
 from simple_irc.ui.reminders import how_long
 
 if TYPE_CHECKING:
@@ -138,9 +139,11 @@ class Volume:
         self.opened: list[c_void_p] = []
         self.initialised = False
 
-    def __enter__(self) -> Volume | mac_system.Volume:
+    def __enter__(self) -> Volume | mac_system.Volume | linux_volume_wifi.Volume:
         if sys.platform == "darwin":
             return mac_system.Volume()
+        if sys.platform == "linux":
+            return linux_volume_wifi.Volume()  # release 9.55
         if sys.platform != "win32":
             raise OSError(f"this does not work on {system_name()} yet")
         # Done already for the window's thread; again only counts up, so count down after.

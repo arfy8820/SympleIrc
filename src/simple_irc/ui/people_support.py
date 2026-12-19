@@ -4,7 +4,8 @@ are in, kept beside the messages and up to date (Alt+P goes to it).
 Each person reads as "alice, operator", like the Control+N window. Enter puts
 their name in the typing box. Control+Q talks privately with them, and
 Control+P starts a private message to them in the typing box, without leaving
-where you are. Double-clicking a name talks privately with them too, and so
+where you are. Talking privately takes you to the typing box, ready to
+write. Double-clicking a name talks privately with them too, and so
 can Enter, if you choose that in settings (Window tab). The
 Applications key (or Shift+F10) gives a menu of what you
 can do with them: those, ask who they are (in the messages, or in a window
@@ -139,6 +140,10 @@ class PeopleList:
             self.where = (conn.profile.id, channel.lower())
         if frame.people_label.GetLabel() != label:
             frame.people_label.SetLabel(label)
+            if sys.platform == "linux":  # the list's name for Orca follows its words (release 9.53)
+                from simple_irc.ui import linux_accessibility
+
+                linux_accessibility.label(listbox, frame.people_label.GetLabelText())
         # "away" after someone who is, when the server says (IRCv3 away-notify).
         members = found[0].members if found else None
         # "bot" after a bot, if you chose that (release 3.19).
@@ -204,6 +209,12 @@ class PeopleList:
             self.insert(nick)
         elif command.startswith("/msg "):
             self.message(nick)
+        elif command.startswith("/query "):
+            # Release 9.53: go to the typing box, so Enter sends to them; left in
+            # the people list (empty for a private chat), Enter said "Choose
+            # someone in the people list first".
+            self.frame.commands.handle(command.format(nick=nick, channel=channel), connection=conn)
+            self.frame.input_box.SetFocus()
         elif "{reason}" in command:
             reason = self.ask_reason(nick, channel)
             if reason is not None:

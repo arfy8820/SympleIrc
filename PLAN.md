@@ -590,9 +590,77 @@ Plans for versions 1.4 to 8.9, and the order they were made in, are in PLAN-ARCH
 
 ---
 
+## Version 9.51: an easier way to install on Linux
+
+**Made**, 18 December 2026, not yet confirmed. You asked for the first of four Linux ideas: an easier way to install. A download with everything inside, installed by `sh install.sh` with no administrator password, into the applications menu and as the command simple-irc. build_linux.py builds it inside Debian 12, in Docker.
+
+**Left for later, if Linux users ask:** saving server passwords, now playing and media keys, going away when idle, and /update installing on Linux.
+
+**Your checklist:** in the CHANGELOG, version 9.51.
+
+---
+
+## Version 9.52: saving server passwords on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026; checked here with a real GNOME Keyring on Linux. The first of six Linux versions you asked for ("all of them"): 9.52 passwords, 9.53 going away when idle or locked, 9.54 now playing and media keys, 9.55 /volume and /wifi, 9.56 /update installing, 9.57 a download for ARM computers. The system tray is left out.
+
+A Privacy tab box, Linux only and off at first, saves server passwords locked with a key kept in the desktop's keyring, through libsecret and ctypes: nothing new to install.
+
+**Your checklist:** in the CHANGELOG, version 9.52.
+
+---
+
+## Version 9.53: going away by yourself on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The second of the six Linux versions. linux_idle.py asks the desktop over D-Bus, through GLib with ctypes: GNOME's idle monitor, or the X screen saver extension on X11, for how long the computer has been unused; logind's LockedHint or the screen saver for locked. KDE on Wayland has no reliable idle time, so only locking works there. Tested here in Docker with a pretend X11 screen and a real D-Bus; not yet with GNOME itself. Also from jextern on issue 25: Orca said "People" twice for the People list; now once.
+
+**Your checklist:** in the CHANGELOG, version 9.53.
+
+---
+
+## Version 9.54: now playing and media keys on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The third of the six Linux versions. linux_media.py asks players over MPRIS, through the D-Bus helper in linux_idle.py (which now reads lists, dictionaries and text, and sends numbers and variants), and writes the answers as the same lines the Windows script prints, so now_playing.py reads them on every system. /nowplaying, /media, the sleep timer and "Tell me when the song playing changes" all work. Tested with a pretend player on a real D-Bus in Docker; not yet with a real player.
+
+**Your checklist:** in the CHANGELOG, version 9.54.
+
+---
+
+## Version 9.55: /volume and /wifi on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The fourth of the six Linux versions. linux_volume_wifi.py asks wpctl (PipeWire) or pactl (PulseAudio) for /volume, and nmcli (NetworkManager) for /wifi, in English, and says plainly when one is missing or the sound system is not running. battery_volume.py and pc_flip_wifi.py use it on Linux. Tested with pretend tools everywhere, and on Linux in Docker for the messages; not yet with real PipeWire or NetworkManager.
+
+**Your checklist:** in the CHANGELOG, version 9.55.
+
+---
+
+## Version 9.56: /update installs on Linux
+
+**Done**, and confirmed by you with NVDA on Windows on 18 December 2026. The fifth of the six Linux versions. With the download offer ticked, /update downloads this computer's .tar.gz, checks it, and linux_update.py unpacks it beside the program and runs its install.sh once the program has closed, then starts it again. Only copies installed with install.sh are updated. Tested on Linux in Docker with the real install.sh; the first real test is updating from 9.56 to the next release.
+
+**Your checklist:** in the CHANGELOG, version 9.56.
+
+---
+
+## Version 9.57: a Linux download for ARM computers
+
+**Done**, and confirmed by you on 18 December 2026. The last of the six Linux versions. build_linux.py --arm builds SimpleIRC-<version>-linux-aarch64.tar.gz in the ARM copy of Debian 12 (image simpleirc-linux-build-aarch64). Built with Docker imitating ARM: --check passed, and install.sh installed it and it ran. To release it, build both downloads before publishing, so both are in the checksums file. Not yet tried on a real ARM computer.
+
+**Your checklist:** in the CHANGELOG, version 9.57.
+
+---
+
+## Version 9.58: windows too tall for a small Linux screen
+
+**Done**, and confirmed by you with NVDA on Windows on 19 December 2026. Made after Storm asked for Linux fixes. On a screen 768 dots high the Add server window lost OK and Cancel off the bottom, and some settings tabs lost their last boxes. Both windows now scroll on Linux when they do not fit (linux_small_screen.py). Also, the program itself now asks for TLS 1.2 or newer (tls.py), as some Linuxes' own Python sets no limit.
+
+**Your checklist:** in the CHANGELOG, version 9.58.
+
+---
+
 ## Alongside: the tests on GitHub
 
-Written 17 December 2026, not yet run. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. It can first run once it is pushed. Not covered: how anything sounds with NVDA, VoiceOver or Orca.
+Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.
 
 ---
 

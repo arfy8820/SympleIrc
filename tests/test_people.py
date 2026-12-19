@@ -79,6 +79,21 @@ class PeopleTests(PeopleTestCase):
         self.assertEqual(conn.channel, "carol")
         self.assertEqual(self.frame.input_box.GetValue(), "", "the name is not typed")
 
+    def test_talking_privately_goes_to_the_typing_box(self):
+        # Release 9.53: left in the people list, the next Enter said "Choose
+        # someone in the people list first" instead of sending to them.
+        conn = self.sign_in()
+        self.frame.settings = replace(self.frame.settings, people_enter_query=True)
+        self.choose("carol, voice")
+        key = wx.KeyEvent(wx.wxEVT_KEY_DOWN)
+        key.SetKeyCode(wx.WXK_RETURN)
+        key.SetEventObject(self.frame.people_list)
+        with mock.patch.object(self.frame.input_box, "SetFocus") as focus:
+            self.frame.people_list.GetEventHandler().ProcessEvent(key)
+            settle()
+        self.assertEqual(conn.channel, "carol")
+        focus.assert_called()
+
     def test_enter_shows_their_window(self):
         # With separate windows on, Enter (when chosen) opens the conversation's window.
         conn = self.sign_in()

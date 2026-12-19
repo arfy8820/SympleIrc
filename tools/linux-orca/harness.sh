@@ -50,5 +50,5 @@ if [ "${WATCH:-0}" = 1 ]; then
 fi
 chown -R tester:tester /out
 mode=check; [ "${WATCH:-0}" = 1 ] && mode=watch
-exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester MODE=$mode OUT=/out H=/h SRC=/src VENV=/opt/venv PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
+exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester MODE=$mode OUT=/out H=/h SRC=/src VENV=/opt/venv PROGRAM=${PROGRAM:-} PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
     dbus-run-session -- bash /h/inner.sh

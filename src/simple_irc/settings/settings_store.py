@@ -4,9 +4,10 @@ Settings are kept as settings.json in the SimpleIRC folder. The file looks the
 same as it did before these were data classes, so settings from any earlier
 version still load.
 
-Server passwords are locked by Windows before they are saved (see secret.py),
-as "password_locked". A plain "password" from an earlier version still loads,
-and is locked the next time the settings are saved.
+Server passwords are locked before they are saved (see secret.py), as
+"password_locked". On Linux, only with linux_keyring on (release 9.52). A plain
+"password" from an earlier version still loads, and is locked the next time the
+settings are saved.
 
 Release 3.3: with "Lock commands sent after connecting, and channel passwords"
 ticked (lock_more, off at first), those are locked too. A server's commands are
@@ -260,6 +261,9 @@ class Settings:
     # Release 3.3, Privacy tab: lock each server's commands sent after connecting, and
     # channel passwords, the way server passwords are (a backup then leaves them out).
     lock_more: bool = False
+    # Release 9.52, Privacy tab on Linux: save server passwords, locked with a key kept in the
+    # desktop's keyring (linux_keyring.py). Off: they are not saved there, as before.
+    linux_keyring: bool = False
     # Release 3.4, Window tab: long and pasted messages as one message (multiline.py, IRCv3).
     multiline: bool = False
     # Releases 3.5 to 3.7, Window tab (message_actions.py, IRCv3): replies, deleting your
@@ -590,12 +594,12 @@ def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] 
     return text
 
 
-def lock_more(server: dict[str, Any]) -> bool:
+def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
     """Lock one server's commands, and its channels if any has a password (release 3.3).
-    Return False if macOS could not protect a secret."""
+    Return False if macOS could not protect a secret. keyring: the Linux setting."""
     commands = server.get("connect_commands", "")
     if commands:
-        locked = secret.lock(commands)
+        locked = secret.lock(commands, keyring)
         if locked is None and sys.platform == "darwin":
             return False
         if locked is not None:
@@ -604,7 +608,7 @@ def lock_more(server: dict[str, Any]) -> bool:
     channels = server.get("channels", "")
     keys = parse_channel_keys(channels)
     if any(key for _channel, key in keys):
-        locked = secret.lock(channels)
+        locked = secret.lock(channels, keyring)
         if locked is None and sys.platform == "darwin":
             return False
         if locked is not None:
@@ -1364,14 +1368,14 @@ def save_settings(settings: Settings) -> bool:
     for server in data["servers"]:
         password = server.pop("password")
         if password:
-            locked = secret.lock(password)
+            locked = secret.lock(password, settings.linux_keyring)
             if locked is not None:
                 server["password_locked"] = locked
             elif sys.platform == "darwin":
                 return False
             elif sys.platform != "linux":
                 server["password"] = password  # Windows fallback if DPAPI fails
-        if settings.lock_more and not lock_more(server):
+        if settings.lock_more and not lock_more(server, settings.linux_keyring):
             return False
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))

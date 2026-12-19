@@ -4,6 +4,7 @@ pretend to be each system, so they run on any of them."""
 
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,7 @@ from unittest import mock
 import support  # noqa: F401  (finds the program)
 
 from simple_irc.ui import linux_system, speech
+from simple_irc.ui.orca_queue import OrcaQueue
 from test_window import WindowTestCase, settle
 
 
@@ -30,10 +32,33 @@ class Failing:
     output = speak
 
 
+class Listening:
+    """An Orca that is slow to say it stopped, as it is just after a key press."""
+
+    name = "Orca"
+
+    def __init__(self):
+        self.heard = []
+        self.threads = set()
+
+    def stop(self):
+        self.heard.append("stop")
+        raise PrismSpeakError("Speak failure")
+
+    def speak(self, text, interrupt=False):
+        self.threads.add(threading.current_thread())
+        if interrupt:
+            raise PrismSpeakError("Speak failure")
+        self.heard.append(text)
+
+
 class OrcaErrorTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(mock.patch.object(speech, "FALSE_FAILURE_LOGGED", False))
         self.enterContext(mock.patch.object(speech, "LAST_SAID", ""))
+        self.enterContext(mock.patch.object(speech, "ORCA", OrcaQueue()))
+        self.problems = []
+        speech.ORCA.report = self.problems.append
 
     def say(self, platform="linux", running=True, braille=False, **backend):
         with (
@@ -42,6 +67,7 @@ class OrcaErrorTests(unittest.TestCase):
             mock.patch.object(speech, "SPEAKER", Failing(**backend)),
         ):
             speech.say("hello", interrupt=False, braille=braille)
+            speech.ORCA.waiting.join()
 
     def test_the_false_one_is_logged_once(self):
         with self.assertLogs("simple_irc", "INFO") as log:
@@ -52,15 +78,44 @@ class OrcaErrorTests(unittest.TestCase):
 
     def test_real_ones_are_still_raised(self):
         wrongs: tuple[dict[str, Any], ...] = (
-            {"running": False},  # Orca has stopped
             {"platform": "win32"},
             {"platform": "darwin"},
             {"name": "Speech Dispatcher"},
-            {"error": RuntimeError("no service")},
         )
         for wrong in wrongs:
-            with self.subTest(wrong), self.assertRaises((PrismSpeakError, RuntimeError)):
+            with self.subTest(wrong), self.assertRaises(PrismSpeakError):
                 self.say(**wrong)
+        self.assertEqual(self.problems, [])
+
+    def test_real_ones_from_orca_are_reported(self):
+        self.say(running=False)  # Orca has stopped
+        self.say(error=RuntimeError("no service"))
+        self.assertEqual(self.problems, ["Speak failure", "no service"])
+
+    def test_an_answer_is_said_even_if_orca_is_slow_to_stop(self):
+        orca = Listening()
+        with mock.patch.object(sys, "platform", "linux"), mock.patch.object(speech, "SPEAKER", orca):
+            speech.say("the answer", interrupt=True)
+            speech.ORCA.waiting.join()
+        self.assertEqual(orca.heard, ["stop", "the answer"])
+        self.assertNotIn(threading.current_thread(), orca.threads)  # the window is never held up
+
+    def test_in_order_until_interrupted(self):
+        heard, first, go_on = [], threading.Event(), threading.Event()
+
+        def slow():
+            first.set()
+            go_on.wait(5)
+            heard.append("one")
+
+        speech.ORCA.add(slow, interrupt=False)
+        self.assertTrue(first.wait(5))
+        speech.ORCA.add(lambda: heard.append("not said"), interrupt=False)
+        speech.ORCA.add(lambda: heard.append("two"), interrupt=True)
+        speech.ORCA.add(lambda: heard.append("three"), interrupt=False)
+        go_on.set()
+        speech.ORCA.waiting.join()
+        self.assertEqual(heard, ["one", "two", "three"])
 
     def test_prism_still_calls_it_that(self):
         from prism.common import PrismSpeakError as real
@@ -87,8 +142,17 @@ class MessageListTests(WindowTestCase):
             mock.patch.object(speech, "SPEAKER", Failing()),
         ):
             self.frame.add_message("Friend: hello", speak=True)
+            settle()  # the window shows it, and has it said
+            speech.ORCA.waiting.join()  # on Linux that is from a thread of its own
             settle()
         return [line for line in self.frame.messages.GetStrings() if "Speech error" in line]
+
+    def test_an_error_from_orcas_thread_gets_a_line(self):
+        thread = threading.Thread(target=self.frame.speech_problem, args=("no service",))
+        thread.start()
+        thread.join()
+        settle()
+        self.assertIn("Speech error: no service", "\n".join(self.frame.messages.GetStrings()))
 
     def test_only_a_real_error_gets_a_line(self):
         self.assertEqual(self.errors_with(True), [])

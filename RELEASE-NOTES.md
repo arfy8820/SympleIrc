@@ -27,6 +27,84 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.58
+
+- On Linux, the window for adding or editing a server was too tall for smaller
+  screens, such as many laptops have, so OK and Cancel could not be seen or
+  clicked. Now the window scrolls, following the keys, and both buttons stay on
+  show. Settings does the same: the last boxes of some tabs were cut off.
+  Thanks to Storm for asking for Linux fixes.
+- Running from the source code on Linux, secure connections always need TLS 1.2
+  or newer. The downloads already did.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.57
+
+- New: a Linux download for ARM computers, such as a Raspberry Pi 4 or 5 with
+  64-bit Linux: SimpleIRC-9.57-linux-aarch64.tar.gz. It installs the same way,
+  with sh install.sh, and /update picks the right download by itself.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.56
+
+- New on Linux: /update can update the program for you, as on Windows and
+  macOS. Tick "When /update finds a new version, offer to download and install
+  it" on the Privacy tab of settings (off at first). /update asks before it
+  downloads, and again before it updates. Your settings are kept, and the
+  program starts again by itself. This works for a copy installed with
+  install.sh.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.55
+
+- New on Linux: /volume says and changes the computer's volume, as on Windows,
+  and /wifi says the Wi-Fi network you are on and its signal. They use
+  PipeWire or PulseAudio, and NetworkManager, which most Linux desktops have,
+  so nothing has to be installed. If one is missing, you are told which.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.54
+
+- New on Linux: /nowplaying, /np, Alt+Shift+N, Alt+comma and /media work, with
+  players that tell the desktop what they play (MPRIS), which most do: Firefox,
+  Chrome, Chromium, Spotify, VLC, Rhythmbox, Elisa and others. Play and pause,
+  skip, shuffle, repeat, jumping and the sleep timer all work, and so does "Tell
+  me when the song playing changes". Nothing has to be installed.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.53
+
+- New on Linux: going away by yourself, on the Away tab of settings, both off
+  at first. "Mark me away after this many minutes" works on GNOME and on other
+  desktops running X11. "Mark me away when I lock the computer" works on most
+  desktops, and also counts the screen saver coming on.
+- On Linux, Orca says the People list's name once, not "People" twice. Thanks
+  to jextern for reporting this, and for testing 9.51 with Orca (issue 25).
+- Talking privately with someone from the People list now takes you to the
+  typing box, so Enter sends to them, not "Choose someone in the people list
+  first". This one is on every system.
+
+## NEW IN 9.52
+
+- New on Linux: server passwords can be saved, if you want. Tick "Save server
+  passwords, locked with a key kept in the desktop's keyring" on the Privacy
+  tab of settings (Alt+S). The keyring, such as GNOME Keyring or KDE Wallet,
+  keeps one key, and your passwords are locked with it. Off at first, so
+  passwords are not saved until you choose to, as before.
+- On Linux, with that ticked, "Lock each server's commands sent after
+  connecting, and channel passwords" works too.
+- Nothing changes on Windows or macOS.
+
+## NEW IN 9.51
+
+- New: a Linux download, SimpleIRC-9.51-linux-x86_64.tar.gz, with
+  everything the program needs inside, Python included. Unpack it, then type
+  sh install.sh in the folder it makes. No administrator password is needed.
+  Simple IRC Client is then in your applications menu, and the command
+  simple-irc starts it. A newer version's install.sh updates it, and
+  simple-irc-uninstall removes it. Your settings are always kept.
+- Nothing changes on Windows or macOS.
+
 ## NEW IN 9.50
 
 - New: Alt+comma, or /nowplaying link, says in the channel what you are
@@ -36,6 +114,8 @@ CHANGELOG-ARCHIVE.md, with the source code.
   windows and people.
 - Fixed, on Linux: Alt+M and Alt+N put you beside the list, where the arrow
   keys did not move through it.
+- Fixed, on Linux: Orca sometimes did not say the answer to a command, such as
+  /nowplaying, and the program stopped for a moment.
 
 ## NEW IN 9.49.5
 

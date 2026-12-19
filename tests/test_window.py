@@ -743,6 +743,8 @@ class DialogTests(unittest.TestCase):
         switches = {f.name for f in fields(Settings) if isinstance(getattr(DEFAULT_SETTINGS, f.name), bool)}
         if sys.platform != "win32":
             switches.remove("fastplay_window")
+        if sys.platform != "linux":
+            switches.remove("linux_keyring")  # release 9.52: only Linux has the box
         # Release 9.26: some pairs of switches are set by one choice box instead.
         for choice, options, _ in dialog.switch_choices:
             in_choice = {name for sets in options for name in sets}

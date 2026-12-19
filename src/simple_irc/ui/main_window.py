@@ -15,6 +15,11 @@ each in its own file:
   notify_support.py   /notify, the friends list
   alerts.py           Windows notifications, the taskbar button and the system tray
   auto_away.py        marking you away when you have not used the computer for a while
+  linux_idle.py       how long it has been unused, and whether it is locked, on Linux
+  linux_media.py      now playing and /media on Linux (MPRIS)
+  linux_volume_wifi.py  /volume and /wifi on Linux (wpctl or pactl, and nmcli)
+  linux_small_screen.py  windows too tall for a small screen scroll, on Linux
+  linux_update.py     /update putting a Linux download in place, with its install.sh
   log_reader.py       Control+O: reading and searching the chat logs
   spelling.py         Control+D: the misspelt words in the typing box
   update_check.py     once a day, whether a new version is out"""
@@ -368,7 +373,13 @@ class MainFrame(wx.Frame):
         self.reminders.load_kept()  # if you chose to keep them (release 3.25)
         self.birthdays.check()  # release 9.42.2
 
+    def speech_problem(self, problem: str) -> None:
+        """Orca could not speak. Called from its own thread (release 9.50)."""
+        if self:
+            wx.CallAfter(lambda: self.append_line("Speech error: " + problem) if self else None)
+
     def start_speech(self, settings_problem: str) -> None:
+        speech.ORCA.report = self.speech_problem
         if sys.platform == "darwin":
             speech.initialise()
         if self.chose_speech(self.settings):

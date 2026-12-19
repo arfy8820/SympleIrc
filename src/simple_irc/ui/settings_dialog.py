@@ -70,6 +70,7 @@ from simple_irc.settings.sound_choices import (
     with_pack_volume,
 )
 from simple_irc.ui import fonts, sounds, speech
+from simple_irc.ui.linux_small_screen import fit_small_screen
 from simple_irc.ui.network_choice import choose_network
 from simple_irc.ui.reading_buffers import READING_KEYS, everything_printed
 from simple_irc.ui.server_dialog import ServerDialog
@@ -1012,8 +1013,8 @@ class SettingsDialog(wx.Dialog):
             page,
             label=(
                 "Mark me &away after this many minutes without using the computer (0 for never; "
-                "not on Linux yet)"
-                if sys.platform == "linux"  # release 9.19: idle and lock are not known there yet
+                "on Linux, GNOME or an X11 desktop)"
+                if sys.platform == "linux"  # release 9.53: KDE on Wayland does not say
                 else "Mark me &away after this many minutes without using the computer (0 for never)"
             ),
         )
@@ -1028,8 +1029,7 @@ class SettingsDialog(wx.Dialog):
         self.away_message_box = wx.TextCtrl(page, value=settings.away_message, name="Away message")
         self.away_on_lock_box = self.check(  # release 8.4
             page,
-            "Mark me away when I &lock the computer, and back when I unlock it"
-            + (" (not on Linux yet)" if sys.platform == "linux" else ""),
+            "Mark me away when I &lock the computer, and back when I unlock it",
             settings.away_on_lock,
         )
         self.missed_box = self.check(
@@ -1158,12 +1158,22 @@ class SettingsDialog(wx.Dialog):
             "Say the title of &web pages people link to (this asks each site for the page)",
             settings.link_titles,
         )
+        # Release 9.52: Linux only, as Windows and macOS always lock them.
+        self.keyring_box: wx.CheckBox | None = None
+        if sys.platform == "linux":
+            self.keyring_box = self.check(
+                page,
+                "&Save server passwords, locked with a key kept in the desktop's keyring "
+                "(GNOME Keyring or KDE Wallet). Off, they are not saved",
+                settings.linux_keyring,
+            )
+            self.keyring_box.Bind(wx.EVT_CHECKBOX, self.on_keyring_toggle)
         self.lock_more_box = self.check(
             page,
             "L&ock each server's commands sent after connecting, and channel passwords, "
             "like its password (a backup then leaves them out)"
-            # Release 9.49.2: nothing locks passwords there yet, so it says so.
-            + (" (not on Linux yet: they stay readable there)" if sys.platform == "linux" else ""),
+            # Release 9.52: on Linux only the keyring locks them.
+            + (" (on Linux, only with the keyring box above ticked)" if sys.platform == "linux" else ""),
             settings.lock_more,
         )
         # Only offered where there is somewhere to ask (app_info.UPDATE_ADDRESS).
@@ -1173,8 +1183,10 @@ class SettingsDialog(wx.Dialog):
         privacy = [self.ctcp_box, self.share_typing_box, self.read_markers_box, self.logs_box]
         privacy.append(self.claude_usage_box)
         privacy.append(self.plain_link_box)
+        privacy.append(self.link_titles_box)  # shown in the order Tab reaches them (release 9.52)
+        if self.keyring_box:
+            privacy.append(self.keyring_box)
         privacy.append(self.lock_more_box)
-        privacy.append(self.link_titles_box)
         if app_info.UPDATE_ADDRESS:
             self.updates_box = self.check(
                 page, "Tell me when a &new version is out (asks once a day)", settings.check_updates
@@ -1236,6 +1248,7 @@ class SettingsDialog(wx.Dialog):
         sizer.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 10)
         sizer.Add(self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 10)
         self.SetSizerAndFit(sizer)
+        fit_small_screen(self)  # release 9.58
         if sys.platform == "darwin":
             from simple_irc.ui.mac_accessibility import label_named_fields
 
@@ -1344,6 +1357,25 @@ class SettingsDialog(wx.Dialog):
         on = self.dcc_box.GetValue()
         for control in (self.folder_box, self.folder_button, self.ports_box, self.address_box):
             control.Enable(on)
+
+    def on_keyring_toggle(self, event: wx.CommandEvent | None) -> None:
+        """Ticking it tries the keyring at once, so you know now if it cannot be used."""
+        if not self.keyring_box or not self.keyring_box.GetValue():
+            return
+        from simple_irc.settings import linux_keyring
+
+        linux_keyring.forget()
+        with wx.BusyCursor():
+            found = linux_keyring.key(create=True)
+        if found is None:
+            self.keyring_box.SetValue(False)
+            wx.MessageBox(
+                "The desktop's keyring could not be used, so passwords still will not be saved. "
+                "It needs GNOME Keyring, KDE Wallet or another keyring running, and libsecret installed.",
+                "Keyring",
+                wx.OK | wx.ICON_WARNING,
+                self,
+            )
 
     def on_browse_folder(self, event: wx.CommandEvent) -> None:
         with wx.DirDialog(
@@ -1747,6 +1779,7 @@ class SettingsDialog(wx.Dialog):
             share_typing=self.share_typing_box.GetValue(),
             read_markers=self.read_markers_box.GetValue(),
             lock_more=self.lock_more_box.GetValue(),
+            linux_keyring=(self.keyring_box.GetValue() if self.keyring_box else self.original.linux_keyring),
             check_updates=(self.updates_box.GetValue() if self.updates_box else self.original.check_updates),
             offer_download=(
                 self.offer_download_box.GetValue()

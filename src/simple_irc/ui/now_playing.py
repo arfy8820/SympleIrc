@@ -1,7 +1,8 @@
 """Report local playback from desktop players and supported browser tabs.
 
 Windows reads system media sessions through PowerShell. macOS uses Apple
-Events for scriptable players and browser tabs. FastPlay also exposes playback
+Events for scriptable players and browser tabs. Linux asks players over MPRIS
+(linux_media.py; release 9.54). FastPlay also exposes playback
 state in its accessible status bar. Only /nowplaying without "me" shares playback in IRC.
 
   /nowplaying, /np     says what is playing in the channel you are in, as an
@@ -15,7 +16,7 @@ state in its accessible status bar. Only /nowplaying without "me" shares playbac
                        goes back
   /media pause, next, back
                        plays or pauses, skips, or goes back, in the player
-                       Windows says is in use (Alt+Shift+K, Alt+Shift+PageDown,
+                       in use (Alt+Shift+K, Alt+Shift+PageDown,
                        Alt+Shift+PageUp; release 4.2)
 
   /media shuffle, /media repeat
@@ -59,7 +60,7 @@ import wx
 
 from simple_irc.settings.paths import windows_tool
 from simple_irc.settings.settings_store import save_settings
-from simple_irc.ui import fastplay_media, mac_system, speech
+from simple_irc.ui import fastplay_media, linux_media, mac_system, speech
 from simple_irc.ui.reminders import MAX_SECONDS, TIME_HELP, how_long, parse_time
 from simple_irc.ui.song_links import song_link, with_link
 
@@ -67,6 +68,7 @@ if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 WAIT_SECONDS = 15
+PLATFORMS = ("win32", "darwin", "linux")  # where players can be asked (Linux since release 9.54)
 DEFAULT_WORDS = "is listening to"
 WORDS_LONGEST = 100
 WATCH_MS = 5000  # how often to look for a new song, with the setting on
@@ -358,12 +360,13 @@ APPS = (
     ("safari", "Safari"),
     ("msedge", "Edge"),
     ("chrome", "Chrome"),
+    ("chromium", "Chromium"),  # release 9.54, on Linux
     ("firefox", "Firefox"),
     ("opera", "Opera"),
     ("brave", "Brave"),
     ("vivaldi", "Vivaldi"),
 )
-BROWSERS = {"Safari", "Edge", "Chrome", "Firefox", "Opera", "Brave", "Vivaldi"}
+BROWSERS = {"Safari", "Edge", "Chrome", "Chromium", "Firefox", "Opera", "Brave", "Vivaldi"}
 # Sites a browser window's title can name. YouTube Music before YouTube.
 SITES = (
     "YouTube Music",
@@ -540,6 +543,8 @@ def in_background(
         try:
             if sys.platform == "darwin":
                 output, problem = ask_mac(mac_action, delta)
+            elif sys.platform == "linux":
+                output, problem = linux_media.answer(mac_action, delta), ""
             else:
                 output, problem = ask_windows(script), ""
         except (OSError, subprocess.SubprocessError) as error:
@@ -617,7 +622,7 @@ def now_playing(frame: MainFrame, argument: str) -> None:
             "/nowplaying me just tells you; /nowplaying words changes what it says."
         )
         return
-    if sys.platform not in ("win32", "darwin"):
+    if sys.platform not in PLATFORMS:
         say("Now playing is unavailable on this platform.")
         return
     conn = frame.servers.active
@@ -654,6 +659,8 @@ def media_answer(output: str) -> str:
     if not lines or lines[0].strip() == "NONE":
         if sys.platform == "darwin":
             return "No player is open, or Music and Spotify are unavailable to control."
+        if sys.platform == "linux":
+            return "No player is open, or none that lets the desktop control it (MPRIS)."
         return "No player is open, or none that Windows can control."
     if lines[0].startswith("F\t"):
         return f"{app_name(lines[0][2:].strip())} did not do that."
@@ -745,7 +752,7 @@ def media(frame: MainFrame, argument: str) -> None:
             return
     else:
         seconds = 0
-    if sys.platform not in ("win32", "darwin"):
+    if sys.platform not in PLATFORMS:
         say("/media is unavailable on this platform.")
         return
     delta = -seconds if word == "rewind" else seconds
@@ -771,7 +778,7 @@ def media(frame: MainFrame, argument: str) -> None:
             frame.add_message(said)  # in the message list too (releases 9.46.1 and 9.47.1)
         say(said)
 
-    if sys.platform == "darwin":
+    if sys.platform != "win32":
         in_background(script, then, mac_action=f"{word} {shuffle_to}".strip(), delta=delta)
     else:
         in_background(script, then)
@@ -795,7 +802,7 @@ class SongWatch:
 
     def apply_setting(self) -> None:
         """Start or stop looking, to follow the setting."""
-        wanted = not self.stopped and self.frame.settings.song_changes and sys.platform in ("win32", "darwin")
+        wanted = not self.stopped and self.frame.settings.song_changes and sys.platform in PLATFORMS
         if wanted and not self.timer.IsRunning():
             self.started = False
             self.timer.Start(WATCH_MS)
@@ -883,7 +890,7 @@ def sleep_timer(frame: MainFrame, word: str) -> None:
     if seconds is None:
         say("Usage: /media sleep and how long, such as 30m or 1h; /media sleep off stops it. " + TIME_HELP)
         return
-    if sys.platform not in ("win32", "darwin"):
+    if sys.platform not in PLATFORMS:
         say("/media is unavailable on this platform.")
         return
     if running and watch.sleep is not None:
@@ -912,7 +919,7 @@ def fall_asleep(frame: MainFrame) -> None:
             told = f"The sleep timer is up: {app} is paused."
         frame.add_message(told, speak=True)
 
-    if sys.platform == "darwin":
+    if sys.platform != "win32":
         in_background(script, then, mac_action="sleep")
     else:
         in_background(script, then)
