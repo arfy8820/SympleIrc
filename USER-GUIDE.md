@@ -391,6 +391,13 @@ Alt+F1 and F2, or /mineback and /minenext, step through the messages you
 sent, to check how you worded something. Your own messages are kept among
 all the printed lines, so Control+Up and Down go on from there.
 
+On Linux with GNOME, some keys above belong to the desktop. Use /keys to hear
+the current keys, or /keyhelp to try them safely. The Linux defaults are:
+Control+Alt+M for the later message you sent; Control+Alt+A for the later
+action; Control+Alt+B and Control+Alt+N for earlier and later long messages;
+Control+Alt+Q for the later question; Control+Alt+U for /unignore. These
+replacements only affect Linux. Windows and Mac keep the keys described above.
+
 Alt+F11 and F12, or /gapback and /gapnext, step through the messages that
 came after 10 minutes or more of quiet in their channel or conversation,
 where a new conversation often starts.
@@ -1248,6 +1255,9 @@ message to the channel or person you are talking to.
 New messages are spoken as they arrive. Alt+S turns that on and off, and it
 is remembered next time (it is also in settings, on the Speech tab).
 F1, or /help, says the most useful keys. /keys lists every key.
+
+On Linux, /keys and /keyhelp list the GNOME-safe keys for this computer; the
+Windows and Mac key examples below keep their usual defaults.
 
 Key help: Control+Shift+6, or /keyhelp, turns it on. Then each key you press
 says what it does, such as "Control+Shift+4: Put the name of whoever last

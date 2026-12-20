@@ -1433,6 +1433,20 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.64: keys that GNOME lets through
+
+Thanks to jextern for testing 9.62 on real GNOME and reporting the keys that
+GNOME and Unicode entry take first. On Linux, six affected defaults now use
+Ctrl+Alt keys. Windows and Mac keep their existing defaults. Your own saved
+key choices are kept. /keys and /keyhelp say the keys this computer uses.
+
+**Your checklist**
+
+- [ ] On Linux, type /keys and check that the six keys begin with Control+Alt.
+- [ ] Try /minenext, /actionnext, /longback, /longnext, /questionnext and
+  /unignore from the typing box. Their new keys should reach Simple IRC in GNOME.
+- [ ] On Windows, Alt+F2 still moves to your next message.
+
 ## Version 9.63: a neutral default nickname
 
 New server profiles now start with Guest instead of Apple. Your saved nicknames
@@ -1480,7 +1494,7 @@ show what Linux screen reader support needed.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.59 you have, braille included.
 
-## Quick reference for version 9.63
+## Quick reference for version 9.64
 
 ### Keys
 

@@ -235,6 +235,26 @@ DEFAULT_KEYS: tuple[tuple[str, str, str], ...] = (
     *((f"Alt+{n}", f"/window {n}", "window") for n in range(1, 10)),
 )
 
+# GNOME takes these shortcuts before an app can see them, or Ctrl+Shift+U starts
+# Unicode entry instead of reaching the app. Only Linux defaults change; keys
+# saved by the person using the program continue to take precedence.
+LINUX_REPLACEMENTS = {
+    "Alt+F2": "Ctrl+Alt+M",
+    "Alt+F6": "Ctrl+Alt+A",
+    "Alt+F7": "Ctrl+Alt+B",
+    "Alt+F8": "Ctrl+Alt+N",
+    "Alt+Shift+F6": "Ctrl+Alt+Q",
+    "Ctrl+Shift+U": "Ctrl+Alt+U",
+}
+
+
+def defaults_for_system(platform: str | None = None) -> tuple[tuple[str, str, str], ...]:
+    """Default shortcuts that can reach the app on this system."""
+    if (platform or sys.platform) != "linux":
+        return DEFAULT_KEYS
+    return tuple((LINUX_REPLACEMENTS.get(key, key), command, group) for key, command, group in DEFAULT_KEYS)
+
+
 # Keys the window already uses for something else.
 MENU_KEYS = ("Ctrl+,",)
 
@@ -314,6 +334,8 @@ def refused(key: str) -> str | None:
     *mods, name = key.split("+")
     function_key = name.startswith("F") and name[1:].isdecimal()
     if "Ctrl" in mods and "Alt" in mods:
+        if sys.platform == "linux" and key in LINUX_REPLACEMENTS.values():
+            return None
         if sys.platform == "darwin":
             return "Use Command and Option for Mac shortcuts."
         if sys.platform == "linux":
@@ -349,11 +371,14 @@ def refused(key: str) -> str | None:
     return None
 
 
-def key_table(bindings: tuple[tuple[str, str], ...]) -> list[tuple[str, str, str]]:
+def key_table(
+    bindings: tuple[tuple[str, str], ...], platform: str | None = None
+) -> list[tuple[str, str, str]]:
     """Every key and its command: the defaults, with your own choices on top.
     Your own keys are always on, whatever the settings say about groups."""
     yours = dict(bindings)
-    table = [(key, command, group) for key, command, group in DEFAULT_KEYS if key not in yours]
+    defaults = defaults_for_system(platform)
+    table = [(key, command, group) for key, command, group in defaults if key not in yours]
     table += [(key, command, "") for key, command in yours.items() if command]
     return table
 
@@ -364,7 +389,7 @@ def with_binding(
     """bindings with key given command ("" for nothing). A key put back as it
     came is not kept, so the defaults can still change in later versions."""
     kept = tuple(item for item in bindings if item[0] != key)
-    default = next((c for k, c, _ in DEFAULT_KEYS if k == key), "")
+    default = next((c for k, c, _ in defaults_for_system() if k == key), "")
     if command == default:
         return kept
     return (*kept, (key, command))[-MAX_BINDINGS:]

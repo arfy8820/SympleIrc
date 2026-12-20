@@ -717,6 +717,18 @@ Existing saved nicknames are kept, and first-run setup still asks for a nickname
 
 ---
 
+## Version 9.64: Linux shortcuts that GNOME lets through
+
+**Made.** The six defaults jextern found are replaced on Linux with the keys
+Lisa chose. Windows and Mac defaults stay the same; saved custom keys remain
+in place. /keys and /keyhelp read the actual platform bindings. Other GNOME
+global shortcuts were checked against the current defaults; no other clashes
+were found. Thanks to jextern for the real GNOME test.
+
+**Your checklist:** in CHANGELOG, version 9.64.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

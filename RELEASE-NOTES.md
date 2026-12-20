@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.64
+
+- On Linux, six shortcut keys now avoid GNOME window controls and Unicode entry.
+  /keys and /keyhelp say the working keys. Windows and Mac shortcuts stay as
+  before, and your own saved keys are kept. Thanks to jextern for testing on
+  real GNOME and finding the conflicts.
+
 ## NEW IN 9.63
 
 - New server profiles now start with the neutral nickname Guest instead of
