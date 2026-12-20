@@ -708,6 +708,15 @@ Thanks to jextern for reporting the freeze and spelling out how to reproduce it.
 
 ---
 
+## Version 9.63: a neutral default nickname
+
+**Made.** New and incomplete server profiles now use Guest instead of Apple.
+Existing saved nicknames are kept, and first-run setup still asks for a nickname.
+
+**Your checklist:** in CHANGELOG, version 9.63.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.63
+
+- New server profiles now start with the neutral nickname Guest instead of
+  Apple. Your saved nicknames stay as they are, and first-run setup still asks
+  you to choose your own.
+
 ## NEW IN 9.62
 
 - On Linux, Alt+N focuses the visible Windows list or tabs, and Alt+T returns to

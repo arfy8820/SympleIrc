@@ -234,7 +234,9 @@ LIBERA = {"name": "Libera", "server": "irc.libera.chat", "channels": "##apple-te
 
 
 def make_profile(**changes):
-    return replace(DEFAULT_PROFILE, **{"id": "test0001", **LIBERA, **changes})
+    # Release 9.63 changed the real new-profile default to Guest. Most old
+    # protocol transcripts in these tests use Apple as their pretend nickname.
+    return replace(DEFAULT_PROFILE, **{"id": "test0001", **LIBERA, "nick": "Apple", **changes})
 
 
 class RecordingConnection(ServerConnection):

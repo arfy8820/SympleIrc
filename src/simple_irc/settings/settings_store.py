@@ -47,7 +47,7 @@ class ServerProfile:
     name: str = ""  # what it is called when you hear it, and in /server
     server: str = ""  # the address
     port: int = 6697
-    nick: str = "Apple"
+    nick: str = "Guest"
     # Channels to join, separated by commas; one with a password is written "#secret password".
     channels: str = ""
     autoconnect: bool = True  # connect when the program starts

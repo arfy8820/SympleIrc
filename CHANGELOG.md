@@ -1433,6 +1433,17 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.63: a neutral default nickname
+
+New server profiles now start with Guest instead of Apple. Your saved nicknames
+are kept. The first time setup still asks you to choose your own nickname.
+
+**Your checklist**
+
+- [ ] Press Control+comma, then Alt+D. NVDA should read Guest in the nickname
+  box for a new server. Your existing server nicknames should stay the same.
+- [ ] Close the window with Escape.
+
 ## Version 9.62: Alt+N works with tabs on Linux
 
 Thanks to jextern for reporting the freeze when windows are shown as tabs, and
@@ -1469,7 +1480,7 @@ show what Linux screen reader support needed.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.59 you have, braille included.
 
-## Quick reference for version 9.62
+## Quick reference for version 9.63
 
 ### Keys
 

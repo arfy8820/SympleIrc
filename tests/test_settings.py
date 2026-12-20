@@ -15,6 +15,7 @@ from simple_irc.settings import secret
 from simple_irc.settings.log import MAX_BYTES, setup_logging
 from simple_irc.settings.settings_store import (
     BROKEN_FILE,
+    ServerProfile,
     default_name,
     load_settings,
     read_settings,
@@ -48,6 +49,13 @@ class PathTests(SettingsTestCase):
 
 
 class LoadTests(SettingsTestCase):
+    def test_new_server_profiles_do_not_default_to_apple(self):
+        self.assertEqual(ServerProfile().nick, "Guest")
+
+    def test_saved_nickname_is_kept(self):
+        write_settings({"servers": [{"name": "Mine", "server": "irc.example.org", "nick": "Apple"}]})
+        self.assertEqual(load_settings().servers[0].nick, "Apple")
+
     def test_first_run_has_no_server(self):
         settings = load_settings()
         self.assertEqual(settings.servers, ())
@@ -154,7 +162,7 @@ class DamagedFileTests(SettingsTestCase):
         self.assertTrue(settings.quiet_mode)
         server = settings.servers[0]
         self.assertEqual(server.port, 6697)  # a string is not accepted
-        self.assertEqual(server.nick, "Apple")  # spaces are not allowed
+        self.assertEqual(server.nick, "Guest")  # spaces are not allowed
         self.assertTrue(server.autoconnect)  # 1 is not a bool, so the default
 
     def test_bad_port_number(self):
