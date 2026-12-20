@@ -354,8 +354,8 @@ class WindowTabsTests(BuffersTestCase):
         ):
             self.frame.shortcuts.apply()
         keys = {(entry.GetFlags(), entry.GetKeyCode()) for entry in table.call_args.args[0]}
-        self.assertIn(wx_key("Alt+N"), keys)
-        self.assertIn(wx_key("Alt+T"), keys)
+        self.assertIn((wx.ACCEL_ALT, ord("N")), keys)
+        self.assertIn((wx.ACCEL_ALT, ord("T")), keys)
 
     def test_tabs_instead_of_the_list(self):
         self.sign_in()
