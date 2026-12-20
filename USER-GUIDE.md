@@ -1544,6 +1544,10 @@ typing box, so what you type next goes to them. "The people list says my note ab
 someone after their name" (Window tab, Alt+1), off at first, reads "bob,
 note: met at the meetup" for people you have a /personnote about.
 
+In a private chat, the People list shows you and the person you are messaging.
+Choose their name and press Control+P to start another message to them. The
+channel-only operator actions do not appear in that chat's menu.
+
 "Ask before closing when something is not sent yet" (Window tab, Alt+2), off
 at first: closing the program while there are words in the typing box, lines
 kept with Control+Enter, a message waiting to be sent, or a file still being

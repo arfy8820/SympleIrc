@@ -1433,6 +1433,19 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.65: people in a private chat
+
+When the People list is on, a private chat now shows you and the person you are
+messaging. You can use the list's private-message shortcuts there, and
+channel-only operator actions are hidden.
+
+**Your checklist**
+
+- [ ] Turn on the People list in Settings, then open a private chat. NVDA should
+  read you and the other person's name in the list.
+- [ ] Choose the other person and press Control+P. The typing box should offer
+  `/msg` and their name. Channel operator actions should not appear in the list's menu.
+
 ## Version 9.64: keys that GNOME lets through
 
 Thanks to jextern for testing 9.62 on real GNOME and reporting the keys that

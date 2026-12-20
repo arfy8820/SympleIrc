@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.65
+
+- When the People list is on, a private chat now lists you and the person you
+  are messaging. You can use its private-message shortcuts there too. Channel
+  operator actions are hidden in private chats.
+
 ## NEW IN 9.64
 
 - On Linux, six shortcut keys now avoid GNOME window controls and Unicode entry.

@@ -717,6 +717,16 @@ Existing saved nicknames are kept, and first-run setup still asks for a nickname
 
 ---
 
+## Version 9.65: people in a private chat
+
+**Made.** The People list now shows both people in a private conversation, so
+the other person's message shortcuts work there. Channel-only operator actions
+are hidden in private chats.
+
+**Your checklist:** in CHANGELOG, version 9.65.
+
+---
+
 ## Version 9.64: Linux shortcuts that GNOME lets through
 
 **Made.** The six defaults jextern found are replaced on Linux with the keys
