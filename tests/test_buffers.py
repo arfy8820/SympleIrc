@@ -4,6 +4,7 @@ channel and each conversation has its own window, with All messages first."""
 
 import unittest
 from dataclasses import replace
+from datetime import datetime
 from unittest import mock
 
 import wx
@@ -166,6 +167,29 @@ class WindowsTests(BuffersTestCase):
         settle()
         self.assertEqual(self.frame.buffers.shown, ALL)
 
+    def test_switching_servers_shows_that_servers_channel_buffer(self):
+        self.sign_in()
+        other = self.frame.servers.connections[1]
+        other.channel = "#room"
+        key = (other.profile.id, "#room")
+        buffer = self.frame.buffers.buffer(key, "#room")
+        buffer.add("A message from Other", datetime.now())
+
+        self.frame.servers.set_active(other)
+
+        self.assertEqual(self.frame.buffers.shown, key)
+        self.assertEqual(self.lines()[0], "A message from Other")
+
+    def test_switching_to_server_with_no_channel_shows_its_status_buffer(self):
+        other = self.frame.servers.connections[1]
+        key = (other.profile.id, "")
+        self.frame.buffers.buffer(key).add("Status from Other", datetime.now())
+
+        self.frame.servers.set_active(other)
+
+        self.assertEqual(self.frame.buffers.shown, key)
+        self.assertEqual(self.lines()[0], "Status from Other")
+
     def test_closing_windows(self):
         conn = self.sign_in()
         self.frame.commands.handle("/query carol")
@@ -321,6 +345,17 @@ class WindowTabsTests(BuffersTestCase):
     def tabs(self):
         tabs = self.frame.window_tabs
         return [tabs.GetPageText(i) for i in range(tabs.GetPageCount())]
+
+    def test_linux_alt_n_and_alt_t_focus_the_visible_panes(self):
+        self.sign_in()
+        with (
+            mock.patch("simple_irc.ui.shortcuts.sys.platform", "linux"),
+            mock.patch.object(wx, "AcceleratorTable", wraps=wx.AcceleratorTable) as table,
+        ):
+            self.frame.shortcuts.apply()
+        keys = {(entry.GetFlags(), entry.GetKeyCode()) for entry in table.call_args.args[0]}
+        self.assertIn(wx_key("Alt+N"), keys)
+        self.assertIn(wx_key("Alt+T"), keys)
 
     def test_tabs_instead_of_the_list(self):
         self.sign_in()

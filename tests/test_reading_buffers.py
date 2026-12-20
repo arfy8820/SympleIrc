@@ -252,6 +252,23 @@ class RepeatTests(BufferTestCase):
         self.typed("/repeat paste 1")
         self.assertEqual(self.frame.input_box.GetValue(), "newest one")
 
+    def test_number_and_mention_repeats_follow_the_server_switch(self):
+        other = self.frame.servers.connections[1]
+        other.channel = "#room"
+        self.frame.review.record(
+            "Other: target mention", True, True, who="Other", where=(other, "#room"), kind="channel"
+        )
+        self.frame.review.record(
+            "Local: old mention", True, True, who="Local", where=(self.conn, "#test"), kind="channel"
+        )
+        self.frame.review.open_buffer("mentions")
+
+        self.frame.servers.set_active(other)
+
+        self.assertEqual(self.frame.review.buffer, "chat")
+        self.assertEqual(self.typed("/repeat 1"), "Other: target mention")
+        self.assertEqual(self.typed("/repeat mention"), "Other: target mention")
+
     def test_off_at_first(self):
         self.assertFalse(DEFAULT_SETTINGS.repeat_copies)
         self.press("/repeat 1", 10.0, 10.2, 10.4)

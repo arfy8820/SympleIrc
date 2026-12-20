@@ -1,6 +1,6 @@
 # The Linux checklist, with Orca, as tests
 
-This folder tests Simple IRC on Linux with the Orca screen reader, from a Windows or Mac computer. Nobody needs a Linux computer for it. It starts Simple IRC from this folder's code with Orca running, then runs tests that press keys the way a person would and check what Orca is given to say.
+This folder tests Simple IRC on Linux with Orca, or with Cthulhu when it is available in the test container. Nobody needs a Linux computer for it. The tests press keys the way a person would and check the screen reader's speech requests and the GTK accessibility tree.
 
 It began as the Linux checklist from version 9.19. Issue 25 has the first results, from 16 December 2026, on version 9.49.1.
 
@@ -8,14 +8,14 @@ It began as the Linux checklist from version 9.19. Issue 25 has the first result
 
 They are in checklist_test.py, and they run in order:
 
-1. The program starts, and Orca can read the typing box and the Windows, Messages and People lists.
-2. Messages are spoken by Orca, with no "Speech error" lines.
+1. The program starts, and the screen reader can read the typing box and the Windows, Messages and People lists.
+2. Messages are spoken by the chosen reader, with no "Speech error" lines.
 3. A sound plays when a message comes in.
 4. It connects to a server, joins #test, and sends a message.
 5. /soundsfolder opens the sounds folder.
 6. /nowplaying answers, and the Away tab says where going away works on Linux (since 9.53).
-7. Speech details offers Automatic, Orca and Speech Dispatcher.
-8. Every control Orca can reach has a name, in the main window and on every settings tab. This one finds new unnamed controls without anyone having to think of them.
+7. Speech details offers Automatic, Orca, Cthulhu and Speech Dispatcher.
+8. Every control the screen reader can reach has a name, in the main window and on every settings tab. This one finds new unnamed controls without anyone having to think of them.
 
 On version 9.49.5, tests 2 to 7 pass. Tests 1 and 8 fail, for the reason in issue 25: on Linux, Orca says only "table" for seven lists. Three are in the main window: Windows, Messages and People. Four are in settings: Servers, the words to always hide, sound events, and Friends.
 
@@ -27,7 +27,7 @@ To add a test, add a method to the Checklist class, named test_ followed by the 
 
 All of it is local:
 
-- Orca and Speech Dispatcher
+- Orca, Cthulhu through AT-SPI, and Speech Dispatcher
 - a small IRC server on 127.0.0.1, with a test certificate
 - a friend bot in #test
 - Simple IRC, with settings in a folder of their own, so nobody's real settings are touched
@@ -62,7 +62,7 @@ To test a built copy instead of the source code, such as the program in an unpac
 
 When it ends, read tools/linux-orca/out/summary.txt first. It has one line for each test: PASS, FAIL, or CHECK, where CHECK means a person must listen. Only open out/report.txt for a test that failed, and then Grep it for that step's heading (lines starting with ===). It has what Orca said at every step.
 
-out/orca.log is Orca's whole debug log and is very large: Grep it, never read it whole. out/presented.log has everything the program asked Orca to say.
+out/reader.log is the chosen reader's debug log and is very large: Grep it, never read it whole. out/presented.log has the speech calls sent to the chosen reader.
 
 Then tell Lisa the summary, in plain words.
 
@@ -79,6 +79,6 @@ With the container, `--sound` plays Orca and the sounds on the speakers, and `--
 - checklist_test.py: the tests.
 - run-wsl.sh: setup (--setup), the tests, or listening (--listen), straight in WSL.
 - run.sh, Dockerfile, harness.sh: the same in a container.
-- inner.sh: the session both use. It starts the accessibility bus, Speech Dispatcher, Orca, a record of what Orca is asked to say, the friend bot and Simple IRC, then the tests.
+- inner.sh: the session both use. It starts the accessibility bus, Speech Dispatcher, the chosen screen reader, a record of speech requests, the friend bot and Simple IRC, then the tests.
 - bot.py: the friend in #test.
 - fakebin/record: stands in for paplay, aplay and xdg-open during the tests, writing down what the program asked them to do.

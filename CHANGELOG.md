@@ -1398,6 +1398,19 @@ On Windows, only that nothing changed:
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The Linux fixes were checked here on small pretend screens, with Orca; not yet on a real Linux laptop.
 
+## Version 9.60: server and buffer switch together
+
+When separate windows are on, switching servers now shows that server's
+current channel or status window. The Control+1 to 9 repeat keys now read that
+channel, and Control+0 repeats its latest mention. Thanks to Lisa for asking
+for this.
+
+**Your checklist**
+
+- [ ] Switch to one server's channel, then press Control+Page Down. NVDA should
+  read the other server's current channel or status window, and its messages.
+  Press Control+Page Up and check that you return to the first server's buffer.
+
 ## Version 9.59: your own server the first time
 
 Storm suggested this, thank you.
@@ -1420,6 +1433,32 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.62: Alt+N works with tabs on Linux
+
+Thanks to jextern for reporting the freeze when windows are shown as tabs, and
+for giving us the exact keys that caused it. On Linux, Alt+N and Alt+T now
+directly focus the visible Windows pane and typing box. The same keys still work
+with the Windows pane shown as a list.
+
+- [ ] With Separate windows set to Yes, as tabs, press Alt+N, then Alt+T. Type
+  hello and press Enter. The text should go to the current channel.
+- [ ] Try the same keys with Separate windows set to Yes, as a list.
+
+## Version 9.61: GTK accessibility for Orca and Cthulhu
+
+GTK on Linux passes the names of lists and boxes to screen readers through AT-SPI.
+Cthulhu already read the program in our Linux test; now Simple IRC sends its speech,
+stop and braille requests through Cthulhu's own D-Bus service. Automatic uses that
+native service when it is running. Orca still uses Prism, and Speech Dispatcher
+remains available. Thanks to Storm for testing Cthulhu and helping
+show what Linux screen reader support needed.
+
+- [ ] On Linux with Cthulhu running, open Settings, choose Cthulhu on the Speech
+  tab, and press Test voice. Cthulhu should say the test text through its own
+  D-Bus interface, and the program should announce that it is speaking with Cthulhu.
+- [ ] With Orca, check that Settings, the People list and the message list still
+  have readable names.
+
 ## Where things stand
 
 - **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.59, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
@@ -1430,13 +1469,15 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.59 you have, braille included.
 
-## Quick reference for version 9.59
+## Quick reference for version 9.62
 
 ### Keys
 
 - Alt+M: message list. Alt+T: typing box. Alt+S: speak new messages on or off.
 - Alt+W: speak your own messages on or off.
-- Control+1 to 9: repeat the latest messages in the buffer you are in. Control+0: repeat the last mention. If you choose, twice copies and three times puts it in the typing box.
+- Control+1 to 9: repeat the latest messages in the buffer you are in. Control+0:
+  repeat the latest mention in the active server's channel. If you choose, twice
+  copies and three times puts it in the typing box.
 - Control+Up and Control+Down: step through everything printed, or the buffer you are in if you choose.
 - Alt+Shift+Left and Alt+Shift+Right: step through messages in the buffer you are in (Control+Left and Right jump by word).
 - Alt+Shift+Home and End: the oldest or newest message. Control+Shift+Page Up and Down: messages that name you. Alt+Shift+F1 and F2: messages with links. Control+Shift+F1 and F2: messages from friends. Control+Shift+F3: since you last spoke. Control+Shift+F4 and F5: operators' messages. Shift+F5 and F6: 10 back or on. Shift+F7 and F8: first messages. Alt+F1 and F2: your own. Alt+F5 and F6: actions. Alt+F7 and F8: long messages. Alt+F11 and F12: after a quiet. Control+F1 and F3: messages to the sender. Alt+F9: join the channel it names. Control+F9: its words to the typing box. Shift+F9: their name. Shift+F4: what it answers. Control+Shift+F11: the answer to it. Control+Shift+1 and 2: two people's conversation. Control+Shift+3: its link to the typing box. Control+Shift+4: the last talker's name. Control+Shift+5: a message about this program. Control+Shift+6: key help. Control+Shift+7: the emoji list. Alt+F3 and Alt+Shift+F3: questions to you. Control+F5: those not answered. Shift+F1: who spoke since here. Shift+F12: your note for the sender. Alt+Shift+0: what time it is for the sender. Alt+Shift+F5 and F6: questions. Alt+Shift+F7 and F8: back or on to where someone else starts talking. Alt+Shift+H: where you are reading.

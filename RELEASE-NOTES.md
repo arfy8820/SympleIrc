@@ -27,6 +27,26 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.62
+
+- On Linux, Alt+N focuses the visible Windows list or tabs, and Alt+T returns to
+  the typing box. This fixes a keyboard freeze when windows are shown as tabs.
+  Thanks to jextern for reporting it and giving us the exact steps to reproduce.
+
+## NEW IN 9.61
+
+- On Linux, GTK controls pass their names through AT-SPI to Orca and Cthulhu.
+  Simple IRC sends Cthulhu its speech, stop and braille requests through Cthulhu's
+  native D-Bus service, not Orca's interface. Automatic finds Cthulhu when it is
+  running; Orca and Speech Dispatcher remain available. Thanks to Storm for
+  testing Cthulhu and helping us improve Linux screen reader support.
+
+## NEW IN 9.60
+
+- With separate windows on, switching servers now switches to that server's
+  current channel or status window. Control+1 to 9 and Control+0 also follow
+  the new server and channel. Thanks to Lisa for asking for this.
+
 ## NEW IN 9.59
 
 - The first time the program runs, you can add your own server: it is at the top

@@ -62,7 +62,7 @@ def main() -> None:
     if sys.platform == "linux":
         from simple_irc.ui import linux_accessibility
 
-        linux_accessibility.start(app)  # names for Orca, before any window is made
+        linux_accessibility.start(app)  # GTK/AT-SPI names for Linux screen readers
     if sys.platform != "darwin":
         speech.initialise()
     if is_first_run():

@@ -60,10 +60,11 @@ class OrcaErrorTests(unittest.TestCase):
         self.problems = []
         speech.ORCA.report = self.problems.append
 
-    def say(self, platform="linux", running=True, braille=False, **backend):
+    def say(self, platform="linux", running=True, cthulhu=False, braille=False, **backend):
         with (
             mock.patch.object(sys, "platform", platform),
             mock.patch.object(linux_system, "orca_running", return_value=running),
+            mock.patch.object(linux_system, "cthulhu_running", return_value=cthulhu),
             mock.patch.object(speech, "SPEAKER", Failing(**backend)),
         ):
             speech.say("hello", interrupt=False, braille=braille)
@@ -86,6 +87,12 @@ class OrcaErrorTests(unittest.TestCase):
             with self.subTest(wrong), self.assertRaises(PrismSpeakError):
                 self.say(**wrong)
         self.assertEqual(self.problems, [])
+
+    def test_prism_false_failure_can_come_from_cthulhu_compatibility_service(self):
+        with self.assertLogs("simple_irc", "INFO") as log:
+            self.say(running=False, cthulhu=True)
+        self.assertIn("screen reader could not speak", log.output[0])
+        self.assertNotIn("hello", log.output[0])
 
     def test_real_ones_from_orca_are_reported(self):
         self.say(running=False)  # Orca has stopped
@@ -125,10 +132,12 @@ class OrcaErrorTests(unittest.TestCase):
     def test_finding_orca(self):
         with tempfile.TemporaryDirectory() as folder:
             with mock.patch.object(linux_system, "PROC", Path(folder)):
-                for number, name in (("12", "bash"), ("self", "orca")):
+                for number, name in (("12", "bash"), ("self", "orca"), ("14", "cthulhu")):
                     (Path(folder) / number).mkdir()
                     (Path(folder) / number / "comm").write_text(name + "\n", encoding="utf-8")
                 self.assertFalse(linux_system.orca_running())
+                self.assertTrue(linux_system.cthulhu_running())
+                self.assertTrue(linux_system.screen_reader_running())
                 (Path(folder) / "12" / "comm").write_text("orca\n", encoding="utf-8")
                 self.assertTrue(linux_system.orca_running())
             with mock.patch.object(linux_system, "PROC", Path(folder) / "missing"):

@@ -1,9 +1,9 @@
-"""Speaking with Orca without holding up the program (release 9.50, Linux only).
+"""Speaking with Linux screen readers without holding up the program (release 9.50, Linux only).
 
-Orca asks this program questions while it answers it: after a key press, what has the
-cursor now. If the program waited for Orca at that moment, each waited for the other for
-two and a half seconds, and what was to be said could be lost. So the words go to Orca
-from a thread of their own, one at a time and in order."""
+The screen reader asks this program questions while it answers it: after a key press,
+where is the cursor now? If the program waited for the reader at that moment, each
+waited for the other for two and a half seconds, and what was to be said could be lost.
+So the words go to the screen reader from a thread of their own, one at a time and in order."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class OrcaQueue:
             self.waiting.task_done()
         self.waiting.put(speak)
         if self.thread is None:
-            self.thread = threading.Thread(target=self.run, name="Orca speech", daemon=True)
+            self.thread = threading.Thread(target=self.run, name="Linux screen reader speech", daemon=True)
             self.thread.start()
 
     def run(self) -> None:

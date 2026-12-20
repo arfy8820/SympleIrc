@@ -1266,6 +1266,7 @@ SPEAK_WITH = (
     "voiceover",
     "avspeech",
     "orca",
+    "cthulhu",
     "speechd",
 )
 MAX_VOICE_NAME = 200

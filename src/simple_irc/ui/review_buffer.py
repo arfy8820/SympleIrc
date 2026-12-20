@@ -189,6 +189,13 @@ class ReviewBuffer:
         self._chat_pos = kept.place if kept else None
         self.since = kept.since if kept else self.newest_number
 
+    def server_changed(self) -> None:
+        """Control+number keys follow the newly selected server's current chat."""
+        self.sync_place()
+        self.buffer = "chat"
+        self.sync_place()
+        self.tap = None
+
     def key_of(self, buffer: str) -> tuple[str, str, str]:
         conn = self.frame.servers.active
         if buffer != "chat" or conn is None or not conn.channel:
@@ -1533,11 +1540,32 @@ class ReviewBuffer:
                 return
         self.tap = None
         if choice == "mention":
-            if not self.mentions:
-                self.speak_now("No mentions yet.")
-                return
-            text = self.mentions[-1]
-            words = self.words_in(text, self.mentions_who[-1])
+            conn = self.frame.servers.active
+            if conn is None:
+                if not self.mentions:
+                    self.speak_now("No mentions yet.")
+                    return
+                text = self.mentions[-1]
+                who = self.mentions_who[-1]
+            else:
+                channel = irc_lower(conn.channel) if conn.channel else ""
+                places = [
+                    place
+                    for place, mention in enumerate(self.history_mention)
+                    if mention
+                    and (where := self.history_where[place]) is not None
+                    and where[0] is conn
+                    and (not channel or irc_lower(where[1]) == channel)
+                ]
+                if not places:
+                    if channel:
+                        self.speak_now("No mentions in this channel yet.")
+                    else:
+                        self.speak_now("No mentions on this server yet.")
+                    return
+                place = places[-1]
+                text, who = self.history[place], self.history_who[place]
+            words = self.words_in(text, who)
         else:
             shown = self.places_in(self.buffer)  # yours too, if you chose to have them in it (9.49.5)
             if int(choice) > len(shown):

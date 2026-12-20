@@ -323,8 +323,9 @@ ui: the window, and what you hear
     battery_volume.py    /battery, and /volume: the computer's own volume.
     slap.py              /slap: the large trout, or your own words.
     pc_flip_wifi.py      /pc, /pcuptime, /flip and /wifi.
-    linux_system.py      What Linux says for /battery, /pc and /pcuptime, and whether Orca is running.
-    linux_accessibility.py  names of lists and boxes for Orca, the Linux screen reader.
+    linux_system.py      Linux power details and whether Orca or Cthulhu is running.
+    linux_accessibility.py  names of GTK controls for Orca and Cthulhu through AT-SPI.
+    cthulhu_speech.py    native Cthulhu speech, interruption and braille over D-Bus.
     typing_box.py        the box you type in, keeping your place as you go to it.
     time_tools.py        the time every hour, /days, and /pomodoro.
     breathe.py           /breathe: a calm breathing guide.

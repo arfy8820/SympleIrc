@@ -1129,11 +1129,12 @@ Your settings are kept in `%APPDATA%\SimpleIRC` on Windows and
 `~/Library/Application Support/SimpleIRC` on macOS, so a new version keeps them.
 
 
-### ON LINUX, WITH ORCA
+### ON LINUX, WITH ORCA OR CTHULHU
 
-Since 9.19 there is a first try at running Simple IRC on Linux, with the Orca
-screen reader. Version 9.50 has been tried with Orca 50 on Ubuntu: messages are
-spoken, and the lists and settings are read with their names. Expect a few rough edges still, and say what you find.
+Simple IRC runs on Linux desktops with GTK 3 and AT-SPI. Orca and Cthulhu use
+that accessibility interface to read buttons, boxes, lists and messages. Orca 50
+was tried on Ubuntu, and the Linux accessibility checklist also passed with
+Cthulhu 2026.12.01. Expect a few rough edges still, and say what you find.
 
 Installing (9.51): download SimpleIRC-9.51-linux-x86_64.tar.gz from the
 release page on GitHub. It has Python and everything else the program needs,
@@ -1186,22 +1187,24 @@ a long time; it needs your Linux's GTK 3 development packages first.
 
 What works on Linux:
 
-- Speech. "Speak with" on the Speech tab of settings offers Automatic (Orca if
-  it is running, otherwise Speech Dispatcher), Orca (version 49 or later), and
-  Speech Dispatcher, whose voice and speed can be chosen.
-- If Orca speaks but the speech library says it failed, that is written once in
-  connection.log, not in your messages (9.49.5).
+- Speech. "Speak with" on the Speech tab offers Automatic (Orca or Cthulhu if
+  running, otherwise Speech Dispatcher), Orca (version 49 or later), Cthulhu,
+  and Speech Dispatcher, whose voice and speed can be chosen. Select Cthulhu
+  when it is running; Simple IRC uses Cthulhu's own D-Bus speech interface.
+- If Orca speaks but Prism says it failed after Orca did speak, that false alarm
+  is written once in connection.log, not in your messages (9.49.5).
 - Sounds, played with paplay or aplay, whichever the computer has.
 - The folder commands, such as /soundsfolder, open the folder in your file
   manager with xdg-open.
 - Your settings are kept in the SimpleIRC folder inside the .config folder in
   your home folder, which only you can open.
-- Orca is told the name of every list and box (put right in 9.50).
+- GTK gives Orca and Cthulhu the name of each list and box through AT-SPI
+  (9.50 and 9.61).
 - If the screen is too small for Settings, or the window for adding a server,
   the window scrolls to the box you are in, and OK and Cancel stay on show
   (9.58).
-- Control+K always shows its actions as one long list, as Orca cannot read the
-  sections.
+- Control+K always shows its actions as one long list, so the sections are
+  easy to read with Orca or Cthulhu.
 - Saving server passwords (9.52), if you want: tick "Save server passwords,
   locked with a key kept in the desktop's keyring" on the Privacy tab of
   settings (Alt+S). Off at first: then passwords are not saved, and you type
@@ -1265,6 +1268,9 @@ The commands for the older keys, to type instead (release 5.1):
   (Control+Tab and Control+Shift+Tab), /window and a number (Alt+1 to 9) and
   /windows (Alt+0) for separate windows; /nextserver and /previousserver
   (Control+Page Down and Page Up), and /server and a name, for servers.
+  With separate windows on, switching servers also switches to that server's
+  current channel or status window. Control+1 to 9 and Control+0 follow the
+  active server and channel too.
 - Links: /links (Control+L) lists them, /copylink (Control+Shift+C) copies the
   newest, and /openlink (Control+Shift+O) opens it. Written with a space,
   /open link and /copy link do the same, as do /open and /copy on their own.
@@ -2245,7 +2251,8 @@ own window instead.
 Since 9.26 "Separate windows" is a choice box: no, yes, or yes as tabs. As
 tabs, the same windows are a row of tabs, which NVDA reads as tabs, such as
 "Local, #test, tab, 3 of 4". Alt+N goes to them, Left and Right choose a
-window, and Enter goes to the typing box.
+window, and Enter goes to the typing box. On Linux, Alt+N and Alt+T directly
+focus the visible tabs and typing box, so both keys work when you use tabs.
 
 All messages is the first window: every message from everywhere, the one list
 the program has always had. "With separate windows, leave out All messages"

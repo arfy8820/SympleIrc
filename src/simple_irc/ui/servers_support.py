@@ -8,6 +8,7 @@ import concurrent.futures
 from typing import TYPE_CHECKING
 
 from simple_irc.network.server_connection import GOODBYE_WAIT, ServerConnection
+from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui import start_place
 
 if TYPE_CHECKING:
@@ -79,9 +80,14 @@ class ServerList:
         self.say(f"Now on {conn.name}, {conn.status_text()}.")
 
     def set_active(self, conn: ServerConnection) -> None:
+        if self.active is not conn:
+            self.frame.review.server_changed()
         self.active = conn
         if conn.channel:
             conn.switch_to(conn.channel)  # you are looking there now, so its messages are read
+        if self.frame.buffers.enabled:
+            key = (conn.profile.id, irc_lower(conn.channel) if conn.channel else "")
+            self.frame.buffers.show(key, take_typing=False)
         self.announce_active()
 
     def switch(self, step: int) -> None:

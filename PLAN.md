@@ -666,9 +666,45 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ---
 
+## Version 9.60: server and buffer switch together
+
+**Made.** With separate windows on, changing the active server now shows its
+current channel or its status window. Control+1 to 9 and Control+0 now follow
+the new server and channel. Lisa asked for this so server changes also change
+the buffer being read.
+
+**Your checklist:** in CHANGELOG, version 9.60.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.
+
+---
+
+## Version 9.61: GTK accessibility for Orca and Cthulhu
+
+**Made.** The Linux controls use GTK 3 and AT-SPI names so Orca and Cthulhu can
+read them. Cthulhu is now a separate Speech choice, and Automatic calls it by
+name when it is running. Cthulhu now receives speech, interruption and braille
+through its native D-Bus service. Orca continues through Prism. Both run through
+the queue that keeps speech away from the window thread. The Cthulhu checklist
+passes, including the GTK names and native speech calls.
+
+**Your checklist:** in CHANGELOG, version 9.61.
+
+---
+
+## Version 9.62: Alt+N and Alt+T when windows are tabs on Linux
+
+**Made.** On Linux, Alt+N and Alt+T now focus the visible Windows pane and
+typing box directly. This avoids GTK sending the Windows mnemonic to the hidden
+list when tabs are on. A Cthulhu 2026.12.01 Linux checklist with tabs enabled
+passed 8/8, including Alt+N, Alt+T and sending a message. Orca passed 8/8 too.
+Thanks to jextern for reporting the freeze and spelling out how to reproduce it.
+
+**Your checklist:** in CHANGELOG, version 9.62.
 
 ---
 

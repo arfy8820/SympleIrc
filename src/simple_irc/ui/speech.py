@@ -13,7 +13,7 @@ Braille: with "Also show what is said on the braille display" ticked, what
 is said goes through the screen reader's output, which speaks it and shows
 it on the braille display. A Windows voice has no braille, so it only speaks.
 
-Linux (release 9.19): the choices are automatic, Orca, and Speech Dispatcher,
+Linux (release 9.19): the choices are automatic, Orca, Cthulhu, and Speech Dispatcher,
 whose voice and speed can be chosen like a Windows voice's."""
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import logging
 import sys
 from typing import TYPE_CHECKING
 
-from simple_irc.ui import linux_system
+from simple_irc.ui import cthulhu_speech, linux_system
 from simple_irc.ui.orca_queue import OrcaQueue
 
 if TYPE_CHECKING:
@@ -50,8 +50,9 @@ MAC_CHOICES: tuple[tuple[str, str, str | None], ...] = (
     ("avspeech", "A macOS voice", "AVSpeech"),
 )
 LINUX_CHOICES: tuple[tuple[str, str, str | None], ...] = (
-    ("auto", "Automatic: Orca if it is running, otherwise Speech Dispatcher", None),
+    ("auto", "Automatic: Orca or Cthulhu if running, otherwise Speech Dispatcher", None),
     ("orca", "Orca", "Orca"),
+    ("cthulhu", "Cthulhu", None),
     ("speechd", "Speech Dispatcher", "Speech Dispatcher"),
 )
 if sys.platform == "darwin":
@@ -64,7 +65,7 @@ CHOICE_KEYS = tuple(key for key, _, _ in CHOICES)
 DEFAULT_RATE = 50  # 0 to 100; 50 is the voice's own speed
 
 PRISM_CONTEXT: Context | None = None
-SPEAKER: Backend | None = None
+SPEAKER: Backend | cthulhu_speech.CthulhuSpeaker | None = None
 SPEAK_ERROR = ""
 ORCA = OrcaQueue()  # Orca is spoken to from a thread of its own (release 9.50)
 
@@ -94,35 +95,46 @@ def label_of(choice: str) -> str:
     return next((label for key, label, _ in CHOICES if key == choice), choice)
 
 
-def create(choice: str) -> Backend:
+def create(choice: str) -> Backend | cthulhu_speech.CthulhuSpeaker:
     """A new speaker of the chosen kind. Raises if it cannot be used."""
-    if PRISM_CONTEXT is None:
-        raise RuntimeError(SPEAK_ERROR or "the speech library did not load")
     if choice not in CHOICE_KEYS:
         raise ValueError("this speech backend is unavailable on this platform")
+    if choice == "cthulhu":
+        return cthulhu_speech.CthulhuSpeaker()
+    if choice == "auto" and sys.platform == "linux":
+        if cthulhu_speech.available():
+            return cthulhu_speech.CthulhuSpeaker()
+        if linux_system.cthulhu_running():
+            raise OSError("Cthulhu is running, but its native speech service is not available")
+    if PRISM_CONTEXT is None:
+        raise RuntimeError(SPEAK_ERROR or "the speech library did not load")
     name = next((name for key, _, name in CHOICES if key == choice), None)
     if name is None:
         return PRISM_CONTEXT.create_best()
     return PRISM_CONTEXT.create(PRISM_CONTEXT.id_of(name))
 
 
-def is_engine(backend: Backend) -> bool:
+def is_engine(backend: Backend | cthulhu_speech.CthulhuSpeaker) -> bool:
+    if isinstance(backend, cthulhu_speech.CthulhuSpeaker):
+        return False
     try:
         return bool(backend.features.is_speech_engine)
     except Exception:
         return False
 
 
-def voices_of(backend: Backend) -> list[str]:
+def voices_of(backend: Backend | cthulhu_speech.CthulhuSpeaker) -> list[str]:
+    if isinstance(backend, cthulhu_speech.CthulhuSpeaker):
+        return []
     try:
         return [backend.get_voice_name(index) for index in range(backend.voices_count)]
     except Exception:
         return []
 
 
-def set_voice(backend: Backend, voice: str, rate: int) -> None:
+def set_voice(backend: Backend | cthulhu_speech.CthulhuSpeaker, voice: str, rate: int) -> None:
     """A Windows voice's own voice and speed. A screen reader keeps its own settings."""
-    if not is_engine(backend):
+    if isinstance(backend, cthulhu_speech.CthulhuSpeaker) or not is_engine(backend):
         return
     names = voices_of(backend)
     if voice in names:
@@ -136,9 +148,13 @@ def use(settings: Settings) -> str:
     """Speak with what settings choose, from now on. Returns what you are told:
     which is speaking, or why the chosen one could not be used."""
     global SPEAKER
-    if PRISM_CONTEXT is None:
-        return "Speech is not available: " + SPEAK_ERROR
     choice = settings.speak_with
+    if (
+        PRISM_CONTEXT is None
+        and choice != "cthulhu"
+        and not (choice == "auto" and sys.platform == "linux" and cthulhu_speech.available())
+    ):
+        return "Speech is not available: " + SPEAK_ERROR
     try:
         backend = create(choice)
         told = f"Speaking with {backend.name}."
@@ -176,31 +192,54 @@ def preview(choice: str, voice: str, rate: int, text: str) -> str:
     return ""
 
 
-def is_orca(backend: Backend) -> bool:
-    return sys.platform == "linux" and backend.name == "Orca"
+def is_screen_reader(backend: Backend | cthulhu_speech.CthulhuSpeaker) -> bool:
+    """Whether this is a Linux screen-reader speech backend."""
+    return sys.platform == "linux" and (
+        isinstance(backend, cthulhu_speech.CthulhuSpeaker) or backend.name == "Orca"
+    )
 
 
-def false_failure(backend: Backend, error: Exception) -> bool:
-    """Release 9.49.5, issue 25: on Linux, Prism 0.18.4 can say that Orca failed to speak
-    when it did speak. It says the same when Orca has stopped, which you do need to hear
-    about, so Orca must still be running. Written once in the connection log."""
+def is_orca_backend(backend: Backend | cthulhu_speech.CthulhuSpeaker) -> bool:
+    """Whether Prism is using Orca's own compatibility interface."""
+    return (
+        sys.platform == "linux"
+        and not isinstance(backend, cthulhu_speech.CthulhuSpeaker)
+        and backend.name == "Orca"
+    )
+
+
+def false_failure(backend: Backend | cthulhu_speech.CthulhuSpeaker, error: Exception) -> bool:
+    """Release 9.49.5, issue 25: Prism can report a false speech failure with an
+    Orca-compatible reader. Ignore it only while Orca or Cthulhu is still running, and
+    write one note to the connection log."""
     global FALSE_FAILURE_LOGGED
-    if not is_orca(backend) or type(error).__name__ != "PrismSpeakError":
+    if not is_orca_backend(backend) or type(error).__name__ != "PrismSpeakError":
         return False
-    if not linux_system.orca_running():
+    if not linux_system.screen_reader_running():
         return False
     if not FALSE_FAILURE_LOGGED:
         FALSE_FAILURE_LOGGED = True
-        logger.info("Prism says Orca could not speak (%s), but Orca is running: not shown again.", error)
+        logger.info(
+            "Prism says the Linux screen reader could not speak (%s), but it is running: not shown again.",
+            error,
+        )
     return True
 
 
-def send(backend: Backend, text: str, interrupt: bool, braille: bool = False) -> None:
+def send(
+    backend: Backend | cthulhu_speech.CthulhuSpeaker, text: str, interrupt: bool, braille: bool = False
+) -> None:
     """Have backend say text. Raises on a speech error, unless it is a false one.
 
-    Orca is asked to stop and to speak separately: Prism gives up before it has passed
-    on the words if Orca is slow to say that it stopped (release 9.50)."""
-    if interrupt and is_orca(backend):
+    Cthulhu uses its own D-Bus speech commands; Orca still uses Prism.
+    """
+    if isinstance(backend, cthulhu_speech.CthulhuSpeaker):
+        if braille:
+            backend.output(text, interrupt=interrupt)
+        else:
+            backend.speak(text, interrupt=interrupt)
+        return
+    if interrupt and is_orca_backend(backend):
         with contextlib.suppress(Exception):
             backend.stop()
         interrupt = False
@@ -237,6 +276,8 @@ def say_with(voice: str, rate: int, text: str) -> None:
     if backend is None:
         for choice in ENGINES:
             made = create(choice)
+            if isinstance(made, cthulhu_speech.CthulhuSpeaker):
+                continue
             if voice in voices_of(made):
                 set_voice(made, voice, rate)
                 backend = CHANNEL_VOICES[(voice, rate)] = made
@@ -251,13 +292,14 @@ LAST_SAID = ""  # the last thing said, for /sayagain (release 3.95)
 
 def say(text: str, interrupt: bool, braille: bool = False) -> None:
     """Say text, and show it on the braille display too if asked. Raises on a
-    speech error, except that with Orca ORCA.report is told; does nothing if nothing can speak."""
+    speech error, except that with a Linux screen reader ORCA.report is told; does
+    nothing if nothing can speak."""
     global LAST_SAID
     speaker = SPEAKER
     if speaker is None:
         return
     LAST_SAID = text
-    if is_orca(speaker):
+    if is_screen_reader(speaker):
         ORCA.add(lambda: send(speaker, text, interrupt, braille), interrupt)
     else:
         send(speaker, text, interrupt, braille)

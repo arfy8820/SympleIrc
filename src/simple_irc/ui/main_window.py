@@ -16,6 +16,7 @@ each in its own file:
   alerts.py           Windows notifications, the taskbar button and the system tray
   auto_away.py        marking you away when you have not used the computer for a while
   linux_idle.py       how long it has been unused, and whether it is locked, on Linux
+  cthulhu_speech.py   speech, interruption and braille through Cthulhu's native D-Bus service
   linux_media.py      now playing and /media on Linux (MPRIS)
   linux_volume_wifi.py  /volume and /wifi on Linux (wpctl or pactl, and nmcli)
   linux_small_screen.py  windows too tall for a small screen scroll, on Linux
@@ -374,7 +375,7 @@ class MainFrame(wx.Frame):
         self.birthdays.check()  # release 9.42.2
 
     def speech_problem(self, problem: str) -> None:
-        """Orca could not speak. Called from its own thread (release 9.50)."""
+        """A Linux screen reader could not speak. Called from its own thread (release 9.50)."""
         if self:
             wx.CallAfter(lambda: self.append_line("Speech error: " + problem) if self else None)
 

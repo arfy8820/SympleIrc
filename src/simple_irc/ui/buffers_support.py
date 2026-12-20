@@ -211,6 +211,8 @@ class Buffers:
         if take_typing and key != ALL:
             conn = self.connection(key[0])
             if conn is not None:
+                if frame.servers.active is not conn:
+                    frame.review.server_changed()
                 frame.servers.active = conn
                 found = conn.find_place(buffer.place) if buffer.place else None
                 if found:

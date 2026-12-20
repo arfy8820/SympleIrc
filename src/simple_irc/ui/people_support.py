@@ -140,7 +140,7 @@ class PeopleList:
             self.where = (conn.profile.id, channel.lower())
         if frame.people_label.GetLabel() != label:
             frame.people_label.SetLabel(label)
-            if sys.platform == "linux":  # the list's name for Orca follows its words (release 9.53)
+            if sys.platform == "linux":  # the list's GTK name follows its words (release 9.53)
                 from simple_irc.ui import linux_accessibility
 
                 linux_accessibility.label(listbox, frame.people_label.GetLabelText())

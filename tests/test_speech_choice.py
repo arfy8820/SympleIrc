@@ -13,7 +13,7 @@ import wx
 import support  # noqa: F401  (finds the program)
 
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, SPEAK_WITH, clean_speech_choice
-from simple_irc.ui import speech
+from simple_irc.ui import cthulhu_speech, speech
 from simple_irc.ui.settings_dialog import SettingsDialog
 from test_window import WindowTestCase, press, settle
 
@@ -104,6 +104,54 @@ class ChoiceTests(unittest.TestCase):
             told,
         )
         self.assertEqual(getattr(speech.SPEAKER, "name", None), "NVDA")
+
+    def test_cthulhu_choice_uses_its_native_dbus_service(self):
+        self.assertIn(("cthulhu", "Cthulhu", None), speech.LINUX_CHOICES)
+        calls = []
+
+        def ask(system, service, path, interface, method, arguments):
+            calls.append((service, path, interface, method, tuple(arguments)))
+            return "2026.12.01" if method == "GetVersion" else True
+
+        with (
+            mock.patch.object(cthulhu_speech, "bus_ask", side_effect=ask),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(speech, "CHOICES", speech.LINUX_CHOICES),
+            mock.patch.object(speech, "CHOICE_KEYS", tuple(key for key, _, _ in speech.LINUX_CHOICES)),
+        ):
+            told = speech.use(replace(DEFAULT_SETTINGS, speak_with="cthulhu"))
+        self.assertEqual(told, "Speaking with Cthulhu.")
+        self.assertEqual(calls[0][1:], (cthulhu_speech.PATH, cthulhu_speech.SERVICE, "GetVersion", ()))
+        self.assertIsInstance(speech.SPEAKER, cthulhu_speech.CthulhuSpeaker)
+
+    def test_auto_uses_native_cthulhu_when_its_service_is_running(self):
+        calls = []
+
+        def ask(system, service, path, interface, method, arguments):
+            calls.append(method)
+            return "2026.12.01" if method == "GetVersion" else True
+
+        with (
+            mock.patch.object(cthulhu_speech, "bus_ask", side_effect=ask),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(speech, "CHOICES", speech.LINUX_CHOICES),
+            mock.patch.object(speech, "CHOICE_KEYS", tuple(key for key, _, _ in speech.LINUX_CHOICES)),
+        ):
+            told = speech.use(DEFAULT_SETTINGS)
+        self.assertEqual(told, "Speaking with Cthulhu.")
+        self.assertEqual(calls, ["GetVersion", "GetVersion"])
+
+    def test_missing_cthulhu_falls_back_with_a_clear_message(self):
+        with (
+            mock.patch.object(cthulhu_speech, "bus_ask", side_effect=OSError("no service")),
+            mock.patch.object(speech.linux_system, "cthulhu_running", return_value=False),
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(speech, "CHOICES", speech.LINUX_CHOICES),
+            mock.patch.object(speech, "CHOICE_KEYS", tuple(key for key, _, _ in speech.LINUX_CHOICES)),
+        ):
+            told = speech.use(replace(DEFAULT_SETTINGS, speak_with="cthulhu"))
+        self.assertIn("Cthulhu could not be used (no service)", told)
+        self.assertTrue(told.endswith("speaking with NVDA."))
 
     def test_a_screen_reader_keeps_its_own_voice(self):
         speech.use(replace(DEFAULT_SETTINGS, speak_with="nvda", voice_name="David", voice_rate=90))
