@@ -10,7 +10,7 @@ from unittest import mock
 
 import support
 
-from simple_irc.settings.key_bindings import DEFAULT_KEYS, key_table
+from simple_irc.settings.key_bindings import defaults_for_system, key_table
 from simple_irc.settings.settings_store import (
     DEFAULT_SETTINGS,
     ServerProfile,
@@ -50,7 +50,7 @@ class FirstRunTests(FolderTestCase):
         for name in ("buffers", "speak_shown_only", "people_list", "chat_logs", "show_times", "speak_own"):
             with self.subTest(name):
                 self.assertFalse(getattr(DEFAULT_SETTINGS, name))
-        self.assertEqual(key_table(DEFAULT_SETTINGS.key_bindings), list(DEFAULT_KEYS))
+        self.assertEqual(key_table(DEFAULT_SETTINGS.key_bindings), list(defaults_for_system()))
 
     def test_first_save_and_read_back(self):
         settings, _ = read_settings()
