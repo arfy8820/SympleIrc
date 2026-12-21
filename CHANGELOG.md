@@ -1407,9 +1407,11 @@ for this.
 
 **Your checklist**
 
-- [ ] Switch to one server's channel, then press Control+Page Down. NVDA should
+- [x] Switch to one server's channel, then press Control+Page Down. NVDA should
   read the other server's current channel or status window, and its messages.
   Press Control+Page Up and check that you return to the first server's buffer.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Version 9.59: your own server the first time
 
@@ -1441,10 +1443,12 @@ channel-only operator actions are hidden.
 
 **Your checklist**
 
-- [ ] Turn on the People list in Settings, then open a private chat. NVDA should
+- [x] Turn on the People list in Settings, then open a private chat. NVDA should
   read you and the other person's name in the list.
-- [ ] Choose the other person and press Control+P. The typing box should offer
+- [x] Choose the other person and press Control+P. The typing box should offer
   `/msg` and their name. Channel operator actions should not appear in the list's menu.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Version 9.64: keys that GNOME lets through
 
@@ -1458,7 +1462,9 @@ key choices are kept. /keys and /keyhelp say the keys this computer uses.
 - [ ] On Linux, type /keys and check that the six keys begin with Control+Alt.
 - [ ] Try /minenext, /actionnext, /longback, /longnext, /questionnext and
   /unignore from the typing box. Their new keys should reach Simple IRC in GNOME.
-- [ ] On Windows, Alt+F2 still moves to your next message.
+- [x] On Windows, Alt+F2 still moves to your next message.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026. The Linux keys are not yet tried on a real GNOME desktop.
 
 ## Version 9.63: a neutral default nickname
 
@@ -1467,9 +1473,11 @@ are kept. The first time setup still asks you to choose your own nickname.
 
 **Your checklist**
 
-- [ ] Press Control+comma, then Alt+D. NVDA should read Guest in the nickname
+- [x] Press Control+comma, then Alt+D. NVDA should read Guest in the nickname
   box for a new server. Your existing server nicknames should stay the same.
-- [ ] Close the window with Escape.
+- [x] Close the window with Escape.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Version 9.62: Alt+N works with tabs on Linux
 
@@ -1481,6 +1489,8 @@ with the Windows pane shown as a list.
 - [ ] With Separate windows set to Yes, as tabs, press Alt+N, then Alt+T. Type
   hello and press Enter. The text should go to the current channel.
 - [ ] Try the same keys with Separate windows set to Yes, as a list.
+
+- Status: Linux only, so nothing for you to try on Windows. Confirmed by jextern with Orca 50.3 on Linux, 20 December 2026, with windows as a list and as tabs. Not yet tried by a person with Cthulhu.
 
 ## Version 9.61: GTK accessibility for Orca and Cthulhu
 
@@ -1497,15 +1507,17 @@ show what Linux screen reader support needed.
 - [ ] With Orca, check that Settings, the People list and the message list still
   have readable names.
 
+- Status: Linux only, so nothing for you to try on Windows. The checks passed here with Cthulhu 2026.12.01 and Orca 50.3; not yet confirmed by a person.
+
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.59, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.65, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.59 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.65 you have, braille included.
 
 ## Quick reference for version 9.65
 

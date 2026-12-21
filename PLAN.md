@@ -668,7 +668,7 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ## Version 9.60: server and buffer switch together
 
-**Made.** With separate windows on, changing the active server now shows its
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. With separate windows on, changing the active server now shows its
 current channel or its status window. Control+1 to 9 and Control+0 now follow
 the new server and channel. Lisa asked for this so server changes also change
 the buffer being read.
@@ -685,7 +685,7 @@ Written 17 December 2026. You asked for this. For every pull request and every p
 
 ## Version 9.61: GTK accessibility for Orca and Cthulhu
 
-**Made.** The Linux controls use GTK 3 and AT-SPI names so Orca and Cthulhu can
+**Done.** Linux only; not yet confirmed by a person. The Linux controls use GTK 3 and AT-SPI names so Orca and Cthulhu can
 read them. Cthulhu is now a separate Speech choice, and Automatic calls it by
 name when it is running. Cthulhu now receives speech, interruption and braille
 through its native D-Bus service. Orca continues through Prism. Both run through
@@ -698,7 +698,7 @@ passes, including the GTK names and native speech calls.
 
 ## Version 9.62: Alt+N and Alt+T when windows are tabs on Linux
 
-**Made.** On Linux, Alt+N and Alt+T now focus the visible Windows pane and
+**Done**, and confirmed by jextern with Orca 50.3 on Linux on 20 December 2026. Linux only. On Linux, Alt+N and Alt+T now focus the visible Windows pane and
 typing box directly. This avoids GTK sending the Windows mnemonic to the hidden
 list when tabs are on. A Cthulhu 2026.12.01 Linux checklist with tabs enabled
 passed 8/8, including Alt+N, Alt+T and sending a message. Orca passed 8/8 too.
@@ -710,7 +710,7 @@ Thanks to jextern for reporting the freeze and spelling out how to reproduce it.
 
 ## Version 9.63: a neutral default nickname
 
-**Made.** New and incomplete server profiles now use Guest instead of Apple.
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. New and incomplete server profiles now use Guest instead of Apple.
 Existing saved nicknames are kept, and first-run setup still asks for a nickname.
 
 **Your checklist:** in CHANGELOG, version 9.63.
@@ -719,7 +719,7 @@ Existing saved nicknames are kept, and first-run setup still asks for a nickname
 
 ## Version 9.65: people in a private chat
 
-**Made.** The People list now shows both people in a private conversation, so
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. The People list now shows both people in a private conversation, so
 the other person's message shortcuts work there. Channel-only operator actions
 are hidden in private chats.
 
@@ -729,7 +729,7 @@ are hidden in private chats.
 
 ## Version 9.64: Linux shortcuts that GNOME lets through
 
-**Made.** The six defaults jextern found are replaced on Linux with the keys
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. The Linux keys are not yet tried on a real GNOME desktop. The six defaults jextern found are replaced on Linux with the keys
 Lisa chose. Windows and Mac defaults stay the same; saved custom keys remain
 in place. /keys and /keyhelp read the actual platform bindings. Other GNOME
 global shortcuts were checked against the current defaults; no other clashes
