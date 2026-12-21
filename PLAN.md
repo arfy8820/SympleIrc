@@ -739,6 +739,19 @@ were found. Thanks to jextern for the real GNOME test.
 
 ---
 
+## Version 9.66: one list of Windows device names, and tidier message commands
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. From the private proposal on duplicate code,
+which you approved. Received files and chat logs now share one list of names Windows keeps
+for devices (paths.py); the chat log list had drifted and missed CONIN$, CONOUT$, COM and LPT
+with a raised 1 to 3, and "CON .txt". Six person commands and the two link commands in
+review_buffer.py now share small helpers (sender_here, server_of, links_here). Nothing you hear
+or press changes.
+
+**Your checklist:** in CHANGELOG, version 9.66.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

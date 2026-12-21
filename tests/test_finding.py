@@ -10,6 +10,7 @@ from support import MAC, FakeFrame, make_connection, registered
 
 from simple_irc.settings import chat_logs
 from simple_irc.settings.chat_logs import log_path, logs_folder, safe_name
+from simple_irc.settings.paths import is_device_name
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, settings_from_data
 from simple_irc.ui.finding_support import find_index, how_long_ago
 from simple_irc.ui.review_buffer import MAX_LINES, ReviewBuffer
@@ -106,6 +107,17 @@ class FileNameTests(unittest.TestCase):
         self.assertEqual(safe_name(""), "_")
         self.assertEqual(safe_name("tab\there"), "tab_here")
         self.assertEqual(len(safe_name("x" * 300)), chat_logs.MAX_NAME)
+
+    def test_every_windows_device_name(self):
+        # Release 9.66: chat logs use the same list as received files, so these are caught too.
+        for name in ("CONIN$", "conout$", "COM\u00b9", "LPT\u00b3.txt", "CON .txt"):
+            with self.subTest(name=name):
+                self.assertEqual(safe_name(name), "_" + name)
+                self.assertTrue(is_device_name(name))
+        for name in ("CONINx", "COM10", "LPT", "#con"):
+            with self.subTest(name=name):
+                self.assertEqual(safe_name(name), name)
+                self.assertFalse(is_device_name(name))
 
     def test_one_file_per_place_per_day(self):
         when = datetime(2026, 12, 5, 9, 0)

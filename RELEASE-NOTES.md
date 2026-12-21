@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.66
+
+- Chat logs now avoid every name Windows keeps for devices, the same list used for
+  files people send you, so a log can always be saved. Some message commands were
+  tidied inside; nothing you hear or press changes.
+
 ## NEW IN 9.65
 
 - When the People list is on, a private chat now lists you and the person you

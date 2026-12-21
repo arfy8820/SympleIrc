@@ -114,6 +114,19 @@ def linux_downloads() -> str:
     return ""
 
 
+# Names Windows keeps for devices, even with an ending or a space before it: CON.txt and
+# "CON .txt" are still CON. One list for received files and chat logs (release 9.66).
+DEVICE_NAMES = frozenset(
+    ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+    + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
+)
+
+
+def is_device_name(name: str) -> bool:
+    """Whether Windows would take a file called name for a device, such as CON or COM1.txt."""
+    return name.split(".")[0].rstrip(" ").upper() in DEVICE_NAMES
+
+
 def cut_to_bytes(name: str, most: int) -> str:
     """The start of name that fits in this many bytes (release 9.49.4). Linux and macOS count
     a file name's length that way, 255 at most: a Chinese letter is 3 bytes, an emoji 4."""

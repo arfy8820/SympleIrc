@@ -49,7 +49,7 @@ from simple_irc.network import proxy
 from simple_irc.network.event_loop import network
 from simple_irc.protocol.irc_protocol import decode_line, irc_lower, server_number
 from simple_irc.settings.dcc_choices import parse_ports
-from simple_irc.settings.paths import cut_to_bytes, your_downloads
+from simple_irc.settings.paths import cut_to_bytes, is_device_name, your_downloads
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -166,10 +166,6 @@ RISKY = frozenset(
 ARCHIVES = frozenset(
     {".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".tbz2", ".xz", ".txz", ".zst"}  # since 9.49.2
 )
-RESERVED = frozenset(
-    ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-    + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
-)
 FORBIDDEN = set('<>:"/\\|?*')
 
 GET, SEND, CHAT = "get", "send", "chat"
@@ -220,7 +216,7 @@ def safe_name(name: str) -> str:
     stem, dot, extension = name.rpartition(".")
     if not dot:
         stem, extension = name, ""
-    if stem.split(".")[0].rstrip(" ").upper() in RESERVED:  # "CON .txt" too (release 9.1)
+    if is_device_name(stem):  # "CON .txt" too (release 9.1)
         name = "_" + name
     if len(name) > MAX_NAME or len(name.encode("utf-8", "replace")) > MAX_NAME_BYTES:
         extension = cut_to_bytes(("." + extension)[: MAX_NAME // 2], MAX_NAME_BYTES // 2) if dot else ""
