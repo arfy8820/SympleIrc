@@ -752,6 +752,18 @@ or press changes.
 
 ---
 
+## Version 9.67: safer backup restore, and one loop for channel settings
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. From the private proposal on the fresh eyes
+audit, which you approved. Restoring a backup turns down file names Windows keeps for
+devices (backup.py, allowed), so a changed backup cannot stop a restore partway. The four
+per-channel settings cleaners in settings_store.py share one loop (clean_place_table).
+Nothing you hear or press changes.
+
+**Your checklist:** in CHANGELOG, version 9.67.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

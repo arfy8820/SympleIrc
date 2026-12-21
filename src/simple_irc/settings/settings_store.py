@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
 from pathlib import Path
@@ -1010,38 +1011,34 @@ def clean_mention_words(raw: object) -> tuple[str, ...]:
     return tuple(words[:MAX_MENTION_WORDS])
 
 
+def clean_place_table(raw: object, value_of: Callable[[str], str]) -> tuple[tuple[str, str, str], ...]:
+    """Per-place choices from the settings file: [server id, place, value] each, with
+    value_of making each value tidy, or blank to leave it out. The newest choice for a
+    place wins, as they are added at the end, and at most MAX_PLACE_SPEECH are kept.
+    One loop for /speak, /channelwords, /channelnote and /channelvoice (release 9.67)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(part, str) for part in item):
+            value = value_of(item[2]) if item[0] and item[1] else ""
+            if value:
+                kept[(item[0], irc_lower(item[1]))] = value
+    return tuple((server, place, value) for (server, place), value in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
 def clean_place_speech(
     raw: object, modes: tuple[str, ...] = SPEECH_MODES
 ) -> tuple[tuple[str, str, str], ...]:
     """The /speak choices from the settings file: [server id, place, mode] each.
     Also the /channelnoise choices, with modes NOISE_MODES. The first mode, the
     default, is never kept."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if (
-            isinstance(item, list | tuple)
-            and len(item) == 3
-            and all(isinstance(part, str) and part for part in item)
-            and item[2] in modes[1:]
-        ):
-            kept[(item[0], irc_lower(item[1]))] = item[2]
-    # The newest choices are kept, as they are added at the end.
-    return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda mode: mode if mode in modes[1:] else "")
 
 
 def clean_place_mentions(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelwords from the settings file: [server id, channel, words] each (release 3.24)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(part, str) for part in item):
-            words = clean_mention_words(item[2])
-            if item[0] and item[1] and words:
-                kept[(item[0], irc_lower(item[1]))] = ", ".join(words)
-    return tuple((server, place, words) for (server, place), words in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda words: ", ".join(clean_mention_words(words)))
 
 
 def place_words(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, ...]:
@@ -1064,15 +1061,7 @@ MAX_PLACE_NOTE = 300
 
 def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelnote from the settings file: [server id, place, note] each (release 3.45)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(p, str) for p in item):
-            note = " ".join(item[2].split())[:MAX_PLACE_NOTE]
-            if item[0] and item[1] and note:
-                kept[(item[0], irc_lower(item[1]))] = note
-    return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda note: " ".join(note.split())[:MAX_PLACE_NOTE])
 
 
 MAX_BIRTHDAYS = 200
@@ -1223,19 +1212,12 @@ def parse_voice(value: str) -> tuple[str, int] | None:
 
 def clean_place_voices(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelvoice from the settings file: [server id, place, "speed|voice"] each (release 3.29)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if (
-            isinstance(item, list | tuple)
-            and len(item) == 3
-            and all(isinstance(part, str) and part for part in item)
-        ):
-            found = parse_voice(item[2])
-            if found:
-                kept[(item[0], irc_lower(item[1]))] = voice_value(*found)
-    return tuple((server, place, value) for (server, place), value in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+    def tidy(value: str) -> str:
+        found = parse_voice(value) if value else None
+        return voice_value(*found) if found else ""
+
+    return clean_place_table(raw, tidy)
 
 
 def place_voice(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, int] | None:

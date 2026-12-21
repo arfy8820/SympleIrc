@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
 from simple_irc.settings.chat_logs import LOGS
 from simple_irc.settings.damaged_zip import DAMAGED_ZIP
-from simple_irc.settings.paths import data_folder, read_patiently, write_safely
+from simple_irc.settings.paths import data_folder, is_device_name, read_patiently, write_safely
 
 SETTINGS = "settings.json"
 FILES = (SETTINGS, "script_vars.json", "spelling_words.txt", "saved_messages.json")  # kept as they are
@@ -110,6 +110,8 @@ def allowed(name: str) -> bool:
     path = PurePosixPath(name)
     if path.is_absolute() or ".." in path.parts or "\\" in name or ":" in name or name.endswith("/"):
         return False
+    if any(is_device_name(part) for part in path.parts):
+        return False  # logs/CON.txt would stop a restore partway on Windows (release 9.67)
     if name in FILES:
         return True
     return len(path.parts) > 1 and path.parts[0] in (*FOLDERS, LOGS)

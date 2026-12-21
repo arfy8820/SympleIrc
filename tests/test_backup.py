@@ -93,6 +93,9 @@ class BackupTests(FolderTestCase):
             ("settings.json", "C:/evil.txt"),
             ("settings.json", "sounds/../../evil.txt"),
             ("settings.json", "program.exe"),
+            ("settings.json", "logs/CON.txt"),  # release 9.67
+            ("settings.json", "scripts/aux.mrc"),
+            ("settings.json", "logs/com1/#a.log"),
         ):
             with self.subTest(names=names):
                 self.assertIn("never has", self.bad_zip(*names))

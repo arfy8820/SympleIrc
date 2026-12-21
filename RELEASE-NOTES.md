@@ -27,6 +27,13 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.67
+
+- Restoring a backup now turns down a damaged or changed backup holding file names
+  Windows keeps for devices, before anything is written, so a restore never stops
+  halfway. Channel settings are read in a tidier way inside; nothing you hear or press
+  changes.
+
 ## NEW IN 9.66
 
 - Chat logs now avoid every name Windows keeps for devices, the same list used for

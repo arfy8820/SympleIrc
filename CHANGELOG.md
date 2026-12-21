@@ -1435,6 +1435,26 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.67: safer backup restore, and one loop for channel settings
+
+From a fresh eyes audit of security, duplicate code and packages. No security holes were
+found, and no new packages are needed. Two small things:
+
+- Restoring a backup now turns down a backup holding a file named like a Windows device,
+  such as logs/CON.txt, before anything is written. Before, such a changed backup could
+  stop a restore partway on Windows. Real backups never hold such names.
+- The four per-channel settings (/speak and /channelnoise, /channelwords, /channelnote and
+  /channelvoice) are now read from the settings file by one shared loop. Nothing you hear
+  or press changes.
+
+**Your checklist**
+
+- [x] In a channel, type  /channelnote test note  and press Enter. Then type  /channelnote  and press Enter. NVDA reads "test note".
+- [x] Close Simple IRC and open it again. Go to that channel, type  /channelnote  and press Enter. NVDA still reads "test note". Type  /channelnote off  and press Enter to take it away.
+- [x] Type  /backup  and press Enter, and save the backup where you like. Then type  /restore  and press Enter, and choose that backup. NVDA says it was restored, and your servers and settings are all still there.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
+
 ## Version 9.66: one list of Windows device names, and tidier message commands
 
 From the audit for dead and duplicate code. No dead code was found. Two things were
@@ -1539,15 +1559,15 @@ show what Linux screen reader support needed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.66, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.67, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.66 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.67 you have, braille included.
 
-## Quick reference for version 9.66
+## Quick reference for version 9.67
 
 ### Keys
 
