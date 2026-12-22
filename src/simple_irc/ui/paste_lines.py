@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sending several lines (release 2.7).
 
 Pasting: with "Ask before sending several pasted lines" ticked in settings

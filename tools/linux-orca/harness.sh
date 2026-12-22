@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Runs as root in the container. /src is Simple IRC's code (read only), /h is this
 # folder, /out collects the results.
 set -u

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Closing every private conversation (/closeall, release 3.89), the words
 used most in a channel (/topwords, release 3.90), and emptying the message
 list (/clear, release 3.91).

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The Linux checklist from release 9.19, as tests, run against the real program with
 the chosen screen reader running. inner.sh starts the program, reader, and friend bot.
 It then runs this file

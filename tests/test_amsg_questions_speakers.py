@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.52 to 4.54: /amsg to every channel you are in, stepping through
 questions (Alt+Shift+F5 and F6), and on to the next person speaking (Alt+Shift+F7
 and F8)."""

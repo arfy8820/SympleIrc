@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The conversation window (release 3.10, Control+F2 or /thread): a message, and
 every reply to it and to its replies that the program remembers, oldest first,
 so a run of replies can be read in order. Enter, or Reply (Alt+R), replies to

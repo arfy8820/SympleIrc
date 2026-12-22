@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Runs the Linux checklist from release 9.19 in a Linux container, with Orca.
 # From the project folder:  bash tools/linux-orca/run.sh [--watch] [--sound] [--program=PATH]
 #

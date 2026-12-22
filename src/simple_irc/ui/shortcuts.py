@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window's keyboard shortcuts.
 
 Action shortcuts run a slash command, exactly as if you had typed it, so anything

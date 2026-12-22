@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The old IRC joke (/slap, release 4.14).
 
 /slap bob              in the channel you are in, as an action:

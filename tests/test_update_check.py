@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The update check (release 2.0): ui/update_check.py, /update and the Privacy tab,
 with a pretend web address, so nothing is ever asked of the internet. Also the
 installer script, installer.iss."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.45 to 4.47: Tab finishing channel names (tab_channels), Escape
 emptying the typing box (escape_clears), and a warning when you address someone
 who is not in the channel (warn_not_here). All are off at first."""

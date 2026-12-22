@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What you missed (release 2.5): Control+M, or /missed.
 
 Every mention and private message since the program started is kept (the

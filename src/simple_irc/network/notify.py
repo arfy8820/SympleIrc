@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The friends list (release 1.5): /notify add bob, and you hear "bob is online"
 and "bob went offline" on that server. F4, or /notify on its own, says who is
 online now.

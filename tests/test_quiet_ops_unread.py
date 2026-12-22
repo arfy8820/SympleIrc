@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.64 to 4.66: no new messages spoken while you read back (quiet_reading),
 stepping through operators' messages (Control+Shift+F4 and F5), and Control+J going
 to the first unread message (jump_first_unread). The two choices are off at first."""

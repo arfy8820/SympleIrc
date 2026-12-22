@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Which key runs which slash command (shortcuts.py makes the keys).
 
 Keys are written as text, such as "Ctrl+Shift+J", so they can be saved in the

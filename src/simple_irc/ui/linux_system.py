@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What Linux says about the computer, for /battery, /pc and /pcuptime (release 9.49.2).
 
 Read straight from the files Linux keeps about itself, in /proc and /sys: nothing

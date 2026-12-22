@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The spell checker built into Windows 8 and later (ISpellCheckerFactory), reached
 through ctypes, so no dictionary is shipped and nothing new is installed. It
 uses your Windows language. Nothing is ever added to Windows' own word list:

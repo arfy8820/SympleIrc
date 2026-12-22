@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """When your nickname is taken, channel passwords, and commands on connecting
 (release 2.3)."""
 

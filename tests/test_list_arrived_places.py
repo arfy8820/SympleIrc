@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.42 to 4.44: the message list following the reading keys
 (list_follows), how many messages came while you read back (say_arrived), and a
 reading place for each channel (always so since 9.49). The rest are off at first."""

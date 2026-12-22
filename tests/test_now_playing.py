@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 3.99: what is playing (/nowplaying, /np, Alt+Shift+N), in now_playing.py.
 Windows is never really asked: what its script prints is made up here."""
 

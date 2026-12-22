@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # What a release build installs. Change a version here, then make the lock file again:
 #   .venv\Scripts\python -m piptools compile --strip-extras --generate-hashes --allow-unsafe -o requirements-build.txt requirements-build.in
 wxPython==4.3.2

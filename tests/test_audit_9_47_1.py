@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Faults found by the audit of the older code (release 9.47.1): numbers no server or person
 should send, files another program is holding, damaged backups, and /channel with no name."""
 

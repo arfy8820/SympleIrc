@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Moving between the six reading buffers (release 9.49).
 
 Every message people, bots and services send, and every line about someone coming or

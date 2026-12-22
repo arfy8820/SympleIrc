@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Which sound plays for each event (version 41). Pure Python, no wx.
 
 A sound pack is a folder inside the sounds folder, holding WAV files named

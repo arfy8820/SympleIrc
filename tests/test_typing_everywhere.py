@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 5.2: the typing click for every channel you are in, not only the one in
 front, with the channel's name (typing_everywhere, off at first)."""
 

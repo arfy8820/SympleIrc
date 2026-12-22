@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Is the server slow (/lag, release 3.57), a quick calculator (/calc, release
 3.58), and dice and picking at random (/roll and /pick, release 3.59).
 

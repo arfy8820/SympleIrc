@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.12 to 3.14: the server's warnings and notes (server_notes.py), following
 a channel the server renames (channel_rename.py), and saved messages
 (saved_messages.py, saved_window.py)."""

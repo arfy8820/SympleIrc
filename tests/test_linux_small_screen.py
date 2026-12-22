@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.58: windows too tall for a small screen scroll, on Linux. What they look like
 is checked on a real Linux with a small pretend screen; here, that the right windows ask."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Long and pasted messages as one message (release 3.4, IRCv3 draft/multiline).
 
 An IRC line can only hold about 400 characters of a message, so a longer one

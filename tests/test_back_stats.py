@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 4.91: coming back can say why and how long you were away (back_stats, off at
 first), and the back wording can use {reason} and {time}."""
 

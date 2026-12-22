@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Converting units (/convert, release 4.11), with no internet.
 
   /convert 5 km to miles     length, weight, volume, speed and temperature:

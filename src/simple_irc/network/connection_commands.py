@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The slash commands that act on one server: joining and leaving channels,
 nicknames, messages and kicks. The main window handles everything else."""
 

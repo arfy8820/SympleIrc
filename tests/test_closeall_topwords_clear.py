@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.89 to 3.91: /closeall, /topwords and /clear."""
 
 import support  # noqa: F401  (a throwaway settings folder)

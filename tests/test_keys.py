@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Shortcut keys for just about everything, and choosing your own
 (settings/key_bindings.py, shortcuts.py, /keys, /bind and /unbind)."""
 

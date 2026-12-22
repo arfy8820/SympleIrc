@@ -1,6 +1,9 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 [project]
 name = "simple-irc"
-version = "1.1"
+dynamic = ["version"]  # read from src/simple_irc/app_info.py (release 9.76)
 description = "An accessible IRC client for Windows, macOS, and Linux."
 readme = "README.md"
 requires-python = ">=3.13"  # tested on 3.13, 3.14 and 3.15
@@ -28,6 +31,15 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/simple_irc/app_info.py"
+
+# Release 9.76: only these go into a source package. Without this list it takes everything in
+# the folder that .gitignore does not name, private notes included. pyproject.toml, .gitignore,
+# README.md and the licences are always added.
+[tool.hatch.build.targets.sdist]
+only-include = ["src/simple_irc", "main.py", "USER-GUIDE.md", "RELEASE-NOTES.md"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/simple_irc"]

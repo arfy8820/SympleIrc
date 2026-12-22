@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The computer's volume (/volume) and Wi-Fi (/wifi) on Linux (release 9.55).
 
 Both ask the tools the desktop already has, so nothing has to be installed:

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who set the topic (/topicwho, release 3.81), how often a word came up
 (/count, release 3.82), and a stopwatch (/stopwatch, release 3.83).
 

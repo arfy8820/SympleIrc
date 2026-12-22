@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The network side, end to end, against a fake IRC server on this computer
 (server_connection.py, event_loop.py).
 

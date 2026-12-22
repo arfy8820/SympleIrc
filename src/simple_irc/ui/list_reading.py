@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading and copying the line you are on in a window's list (release 9.12):
 What you missed, the conversation window and the chat log lists.
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.66 to 3.68: spelling a name (/letters), ignoring someone for a
 while (/ignore bob 1h) and who came and went (/joined)."""
 

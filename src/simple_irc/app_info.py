@@ -1,8 +1,11 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The version number and window title. Change the version in one place only."""
 
 import sys
 
-VERSION = "9.75"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
+VERSION = "9.76"  # release 1.0 came after the 44 test versions (see CHANGELOG.md)
 TITLE = f"Simple IRC Client version {VERSION}"
 
 # The update check (ui/update_check.py). UPDATE_ADDRESS is an https address whose

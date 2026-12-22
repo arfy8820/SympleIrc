@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.72 to 4.74: 10 messages at a time (Shift+F5 and F6), each person's first
 message (Shift+F7 and F8), and asking before sending the same message twice
 (ask_repeat, off at first)."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Going away by yourself (release 1.8): ui/auto_away.py and the Away tab of settings."""
 
 import unittest

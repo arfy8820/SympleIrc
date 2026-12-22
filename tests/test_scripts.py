@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The mIRC-style script engine (mirc_parser.py, mirc_engine.py,
 mirc_commands.py, mirc_functions.py, mirc_common.py).
 

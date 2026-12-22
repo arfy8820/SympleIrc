@@ -942,6 +942,16 @@ asked, and so is the copyright holder in the licence. The downloads carry the li
 
 ---
 
+## Version 9.76: tidier Python packaging, and licence headers
+
+**Done**, 23 December 2026, and confirmed by you. Numbers 63 and 64 of the packaging audit, as you asked: a
+Python source package cannot take private files, and the Python package has the program's version number. Numbers 65
+to 72 are still open. Every code file also starts with a licence header, as you asked.
+
+**Your checklist:** in CHANGELOG, version 9.76.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

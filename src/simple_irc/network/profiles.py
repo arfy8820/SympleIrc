@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """People's profiles (release 3.18): a few lines each person can set about
 themselves, such as their pronouns or a status, kept by servers that offer IRCv3
 metadata (draft/metadata-2).

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The documents: USER-GUIDE.md is what docs/guide makes, the change log has one
 section for each version, and no link between the documents leads nowhere."""
 

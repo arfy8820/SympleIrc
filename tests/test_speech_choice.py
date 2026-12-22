@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Other screen readers, and braille (release 2.11): ui/speech.py's choices,
 the Speech tab's Speak with, voice and speed, and braille. A pretend speech
 library stands in for the real one, so nothing here really speaks."""

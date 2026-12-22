@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Tools for channel operators (release 2.8): network/channel_settings.py, the
 channel settings window (Control+R, /channelsettings), /ban, and the people
 list's Ban and Kick with a reason."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Make USER-GUIDE.md from the files in docs/guide, from the project folder:
 
     python join_guide.py          write USER-GUIDE.md

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """A friend on the test IRC server: joins #test, says a few lines once Tester is
 there, and records every message it receives in bot.log, in the results folder."""
 

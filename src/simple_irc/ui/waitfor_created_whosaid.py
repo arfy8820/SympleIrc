@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Waiting for someone to speak (/waitfor, release 3.92), when a channel was
 made (/created, release 3.93), and who last said a word (/whosaid, release
 3.94).

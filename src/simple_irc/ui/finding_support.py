@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Finding things again in the message list: Control+F (or /find) searches it,
 F3 finds the next older match and Shift+F3 the next newer one, and Control+T
 says when the line you are on arrived. /logs opens the chat logs folder."""

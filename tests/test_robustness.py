@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Awkward and hostile input, thrown at everything that reads outside data:
 lines from the server, the commands you type, scripts and the settings file.
 

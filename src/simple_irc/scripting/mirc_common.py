@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Shared pieces of the mIRC-style script engine: the error and control-flow
 exceptions, the limits that keep scripts from running wild, and small helpers
 for brackets, wildcards, numbers and sums."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Half-typed text kept for each channel (release 3.27).
 
 If you chose it (Window tab), what is in the typing box when you move to

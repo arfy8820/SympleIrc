@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.15 to 3.18: registering the server's own way (account_registration.py),
 /setname, people signing in and out and invites to others, and profiles
 (profiles.py). Every one is off at first."""

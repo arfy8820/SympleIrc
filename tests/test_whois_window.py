@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who someone is, in a window (release 2.4): network/whois_info.py,
 ui/whois_window.py, Control+I and /info."""
 

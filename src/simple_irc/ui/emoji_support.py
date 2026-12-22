@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Emoji (releases 7.1 to 7.4). The names come from Python's own Unicode list, so
 nothing is downloaded.
 

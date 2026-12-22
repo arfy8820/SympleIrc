@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The main window. It puts the pieces together: the window itself, showing
 messages, the menu, and the settings. The rest of its work is done by helpers,
 each in its own file:

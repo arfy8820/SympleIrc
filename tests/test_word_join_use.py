@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.81 to 4.83: Control+Backspace deletes a word (ctrl_backspace, off at
 first), joining the channel named in a message (Alt+F9), and taking a message's
 words into the typing box (Control+F9)."""

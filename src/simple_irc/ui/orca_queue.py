@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Speaking with Linux screen readers without holding up the program (release 9.50, Linux only).
 
 The screen reader asks this program questions while it answers it: after a key press,

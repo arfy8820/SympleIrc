@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.55: /volume and /wifi on Linux (linux_volume_wifi.py), with pretend
 wpctl, pactl and nmcli, so it is tested on every system."""
 

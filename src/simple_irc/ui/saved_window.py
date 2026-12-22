@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Saved messages (release 3.14).
 
 Control+F11, or /savemessage, saves the line you are on in the message list

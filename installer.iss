@@ -1,3 +1,6 @@
+; Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+; SPDX-License-Identifier: MIT
+
 ; The installer (since release 2.0), built by build_exe.py with Inno Setup 6:
 ;
 ;     ISCC.exe /DAppVersion=9.13 /DSourceDir=dist\SimpleIRC-9.13 /DOutputDir=dist installer.iss

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.36: /makecertificate makes your own certificate, for signing in without
 a password, and sets the server you are on to use it. Made with the cryptography
 package since release 9.68."""

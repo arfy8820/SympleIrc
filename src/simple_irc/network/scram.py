@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Signing in without sending your password (SCRAM, release 3.2).
 
 With SCRAM, the program proves to the server that it knows your password, and

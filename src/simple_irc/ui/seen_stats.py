@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """When someone was last around (/seen, release 3.46), and how busy a channel has
 been (/stats, release 3.47). Both from when the program started.
 

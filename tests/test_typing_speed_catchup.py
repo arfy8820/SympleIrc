@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.60 to 3.62: who is typing (/typing), a faster or slower voice
 (/faster and /slower) and catching up (/catchup), in typing_speed_catchup.py."""
 

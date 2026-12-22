@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 3.75: stepping through chat moved to Alt+Shift+Left and Right, so
 Control+Left and Right jump by word again; and a sound for /me actions."""
 

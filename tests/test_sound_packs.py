@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sound packs, and choosing the sound for each event (version 41):
 settings/sound_choices.py, the pack lookup in sounds.py, /soundpack, /sound,
 /soundsfolder, F6, F7 and F8, and the settings window."""

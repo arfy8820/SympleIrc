@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The list of well-known networks (release 2.2), offered the first time the
 program runs and by "Add from the list of networks" on the Servers tab.
 

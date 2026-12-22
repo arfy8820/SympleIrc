@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.75 to 4.77: step through your own messages (Alt+F1 and F2), actions
 (Alt+F5 and F6) and long messages (Alt+F7 and F8)."""
 

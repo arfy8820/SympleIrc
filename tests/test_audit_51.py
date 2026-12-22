@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 5.1: fixes from the audit of 4.69 to 5.0. The typing click keeps quiet
 in a channel set to speak nothing or only mentions, and for hushed people; the
 answer keys stay in the message's own channel; /msg and /me count as answering."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49.5, from issue 25: on Linux, Prism can say Orca failed to speak when it did.
 That is not put in the message list, but every real speech error still is. These tests
 pretend to be each system, so they run on any of them."""

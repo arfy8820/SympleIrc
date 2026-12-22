@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """A sound for one person (release 3.41).
 
   /personsound bob join      bob's channel messages play the join sound, so you

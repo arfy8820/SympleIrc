@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Backing up and restoring your settings (release 2.10).
 
 A backup is one zip file of your settings, sounds, scripts, script variables,

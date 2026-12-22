@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.57 to 3.59: /lag, /calc, /roll and /pick (lag_calc_dice.py)."""
 
 import unittest

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Asking before closing (release 8.3): with "Ask before closing when something is not sent
 yet" ticked on the Window tab, closing the program while there are words in the typing box,
 lines kept with Control+Enter, a message waiting to be sent (release 8.0), a message for later

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.73: numbers 20, 23, 24, 25 and 26 of the spot audit and 40, 44 and 45 of the
 high audit of 22 December 2026, each tried the way it went wrong."""
 

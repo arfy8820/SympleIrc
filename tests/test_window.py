@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The real window, built hidden, with every typed command, keyboard shortcut,
 menu item and box pushed through the path you would use. This is what the
 real-window audits did by hand.

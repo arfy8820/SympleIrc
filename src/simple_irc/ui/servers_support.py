@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Managing several servers: the list of connections, which one you are typing
 to, switching between them, and the /servers, /server, /connect and
 /disconnect commands."""

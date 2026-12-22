@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # PyInstaller uses this file when build_linux.py builds the Linux release (release 9.51).
 # It makes a folder, SimpleIRC, with the program and everything it needs, Python included.
 from importlib.util import find_spec

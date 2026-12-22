@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Runs the tests on GitHub's own computers, on Windows, macOS and Linux: for every
 # pull request, after every push to main, and when you choose Run workflow.
 # It only tests. It may read the code and nothing else: it cannot change, build or

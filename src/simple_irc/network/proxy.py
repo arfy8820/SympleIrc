@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Connecting to a server through a proxy, such as Tor, if you set one for it
 in its settings. The proxy box takes one of:
     tor                       Tor running on this computer (port 9050)

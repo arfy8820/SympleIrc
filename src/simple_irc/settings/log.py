@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The connection log (connection.log in the SimpleIRC folder). It records every
 connection attempt, error and disconnect, so problems can be looked into later.
 

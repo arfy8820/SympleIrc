@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Which message is which (releases 3.5 to 3.7, IRCv3 message IDs).
 
 A server with message-tags gives each message an ID (the msgid tag). Replying

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Choosing a network and registering your nickname (release 2.2):
 settings/networks.py, the Servers tab's "Add from the list of networks",
 and /register."""

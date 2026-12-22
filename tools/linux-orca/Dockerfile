@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # A Linux desktop without a screen, for running Simple IRC's Orca checklist:
 # a virtual display (Xvfb), the accessibility bus (AT-SPI), Orca, Speech
 # Dispatcher, a local IRC server (ngircd), and wxPython 4.3.2 built from source,

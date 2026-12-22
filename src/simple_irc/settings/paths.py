@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Where the program keeps your files: the SimpleIRC folder inside AppData, or on
 Linux (release 9.19) inside the .config folder in your home folder.
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49.2: the same program on Windows, macOS and Linux. Each system is
 pretended in turn, so these run on any of them: what you hear names the right
 system, and Linux answers /battery, /pc and /morse for itself."""

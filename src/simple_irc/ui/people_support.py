@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The people list, if you switch it on in settings: who is in the channel you
 are in, kept beside the messages and up to date (Alt+P goes to it).
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.43 to 3.45: what someone last said (last_said.py), hiding messages
 with some words (/hidewords), and a note of your own for a channel (channel_notes.py)."""
 

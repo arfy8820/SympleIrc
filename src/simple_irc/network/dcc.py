@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """DCC (release 1.2): sending files to people, receiving files from them, and
 talking to them directly, without the server in between.
 

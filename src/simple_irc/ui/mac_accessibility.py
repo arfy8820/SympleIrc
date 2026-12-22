@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Small AppKit bridge for native accessibility labels and spell checking."""
 
 from __future__ import annotations

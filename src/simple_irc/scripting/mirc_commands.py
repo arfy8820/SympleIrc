@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The commands a script can use, such as msg, echo, set, inc and timer. Each
 one is a method called cmd_NAME. Scripts can only do what is listed here."""
 

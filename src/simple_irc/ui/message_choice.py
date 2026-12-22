@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Choosing a message to reply to, react to or delete (releases 3.5 to 3.7).
 
 The message is the line you are on in the message list (Alt+M), if you are

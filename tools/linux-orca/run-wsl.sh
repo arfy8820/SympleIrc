@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # The Linux checklist with Orca, straight in WSL (or any Ubuntu), without Docker.
 # From the project folder, in Windows:
 #

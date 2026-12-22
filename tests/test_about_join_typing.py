@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.97 to 5.0: /aboutthis says your note and their voice, your note
 when someone joins (note_on_join), /personnote here, and a click and the name
 when someone starts typing (typing_click). The choices are off at first."""

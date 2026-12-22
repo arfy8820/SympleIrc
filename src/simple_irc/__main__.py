@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Start the client with python main.py from the project folder.
 The standalone Windows and Mac builds use this entry point too.
 

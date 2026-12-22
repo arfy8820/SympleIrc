@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sounds as words (release 9.23): with "Show each sound as words in the status bar" ticked on
 the Sounds tab, every sound the program would play is also written in a status bar at the
 bottom of the window, such as "Sound: a mention of you, #python, 14:02", for people who

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.37 to 3.39: hushing someone, hearing how many people are in a channel
 when you join, and hearing a channel's topic when you go to it (topic_on_move.py)."""
 

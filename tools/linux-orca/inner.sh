@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # The desktop session, run inside dbus-run-session by harness.sh (in the container) or
 # run-wsl.sh (in WSL): the accessibility bus, Speech Dispatcher, Orca with its debug
 # log, the friend bot and Simple IRC, then the checklist tests.

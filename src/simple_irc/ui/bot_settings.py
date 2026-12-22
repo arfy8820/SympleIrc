@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What counts as a bot, and what is done with messages from bots and services (/bots).
 
 They always have reading buffers of their own (reading_buffers.py, release 9.49). If you

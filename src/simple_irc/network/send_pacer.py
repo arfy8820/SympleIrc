@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The flood guard: pacing the lines sent to a server.
 
 Servers cut off anyone who sends too many lines too fast. A big paste, or a

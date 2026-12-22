@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Saying what a link is (release 3.42).
 
 If you chose it (Privacy tab, off at first), when someone posts a web address

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who is typing (/typing, release 3.60), a faster or slower voice (/faster and
 /slower, release 3.61), and catching up on a channel (/catchup, release 3.62).
 

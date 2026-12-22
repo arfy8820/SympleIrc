@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Separate windows (buffers_support.py), in the real window, built hidden.
 Off, the program works as it always has; on, each server's status, each
 channel and each conversation has its own window, with All messages first."""

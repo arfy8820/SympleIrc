@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The first time the program runs (no settings saved yet), it asks for your
 nickname before anything connects. Cancel, or leave it blank, and you are
 Guest followed by four digits, which you can change later in settings or with

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Choosing sounds (version 41): /soundpack, /sound and /soundsfolder.
 
 F6 goes to the next sound pack, F7 to the next join sound and F8 to the next

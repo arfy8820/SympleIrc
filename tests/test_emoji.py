@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 7.1 to 7.4: the emoji list (Control+Shift+7, /emoji), /emoji and a
 word, :smile: codes in what you send (emoji_codes, off at first), and emoji said
 by name (emoji_names, off at first)."""

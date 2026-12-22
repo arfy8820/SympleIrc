@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Busy channels made calm (release 2.6): network/channel_noise.py, Control+E
 and /channelnoise."""
 

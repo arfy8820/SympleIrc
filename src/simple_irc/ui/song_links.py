@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.50: the link /nowplaying link (Alt+comma) sends for a song or video.
 
 A browser's address is only used when it is the page of a song or video on one of a

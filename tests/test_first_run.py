@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 1.0: the first run asks for your nickname (first_run.py), the nickname
 check, and the USER line made from the nickname. Release 9.59: adding your own
 server the first time, and starting with none."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The busiest channels (/busiest, release 3.69), who you are (/whoami,
 release 3.70), and someone's other nicknames (/nicks, release 3.71).
 

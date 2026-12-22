@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 9.42.1 to 9.42.3: someone's time (/theirtime, Alt+Shift+0), birthdays
 (/birthday, Control+Shift+Enter) and counting votes (/poll, Control+S)."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release security check (version 40): each guard the program relies on
 to keep you safe, tested so it cannot quietly stop working. Other guards have
 their own tests: test_robustness.py (nothing sent is more than one line, junk

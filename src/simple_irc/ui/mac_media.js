@@ -1,3 +1,6 @@
+// Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+// SPDX-License-Identifier: MIT
+
 // JavaScript for Automation. Only contact players that are already running.
 ObjC.import("AppKit");
 

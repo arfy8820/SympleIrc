@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """A system voice for one channel's messages (release 3.29).
 
 New messages in that channel or conversation are spoken by a system voice of

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Following a channel the server renames (release 3.13).
 
 Some servers can give a channel a new name (IRCv3 channel-rename):

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """IRCv3 (version 42): asking the server what it can do (capabilities.py), and
 using it: server times, ranks, away, address changes, your messages echoed back,
 history, typing notices and read markers."""

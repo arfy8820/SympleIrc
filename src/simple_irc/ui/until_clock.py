@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How long until a time (/until, release 4.5).
 
 /until 17:00     how long until 5:00 PM: today, or tomorrow if it has passed;

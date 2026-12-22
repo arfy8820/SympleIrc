@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.25 to 3.27: keeping reminders when the program closes, reminders at a
 time of day and repeating ones (reminders.py), and half-typed text kept for each
 channel (drafts.py)."""

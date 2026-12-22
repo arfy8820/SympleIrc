@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Saying web addresses as just their site (version 44): links.short_links, and
 the setting on the Speech tab. Only speech changes; the list keeps the whole address."""
 

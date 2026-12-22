@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Hearing another channel without going there (release 3.32).
 
   /peek #python      says the last 3 messages in #python, on the server you are

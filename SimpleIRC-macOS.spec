@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # PyInstaller uses this file when build_macos.py is run.
 from importlib.util import find_spec
 from pathlib import Path

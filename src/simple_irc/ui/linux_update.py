@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Install a checked Linux download after the running copy quits (release 9.56).
 
 Like mac_update.py for macOS. /update has already downloaded the .tar.gz and checked

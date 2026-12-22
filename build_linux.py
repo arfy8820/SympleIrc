@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Build the Linux release (release 9.51): a folder with SimpleIRC, a program that runs
 without Python installed, and install.sh, packed into one .tar.gz. From this folder, on
 Windows, macOS or Linux, with Docker running, type:

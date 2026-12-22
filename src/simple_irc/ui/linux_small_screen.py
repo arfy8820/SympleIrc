@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Windows too tall for a small screen, on Linux (release 9.58).
 
 On a screen 768 dots high, such as many laptops have, the window for adding a server lost

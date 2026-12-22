@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading IRC text: formatting codes, mentions, splitting long messages, tidying
 channel names, and the plain-English reasons a join can fail. Whole lines from
 the server are read by message.py."""

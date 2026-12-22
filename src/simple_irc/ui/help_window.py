@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The help in a window, to read line by line (release 9.6).
 
 /help reads the whole help aloud in one go, which is long. /help window, or F1 and /help

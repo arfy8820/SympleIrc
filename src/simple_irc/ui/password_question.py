@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Asking before your password is sent (release 9.71): a server with "Sign in without
 sending my password" ticked does not offer that, or it did not work, or NickServ would be
 sent it to get your nickname back.

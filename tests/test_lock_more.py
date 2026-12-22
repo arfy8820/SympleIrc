@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 3.3: locking commands sent after connecting and channel passwords
 (settings_store.lock_more), /servercertificate, and the release's checksums file."""
 

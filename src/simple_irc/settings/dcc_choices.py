@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The choices on the DCC tab of the settings window (release 1.2): where received
 files go, the ports people connect to, and the address to give them.
 

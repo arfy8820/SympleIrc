@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The hidden review buffer: Ctrl+1 to 9 and Ctrl+0 repeat recent messages, and
 Ctrl with the arrow keys steps through history.
 

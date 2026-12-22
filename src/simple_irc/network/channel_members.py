@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who is in each channel, for one server: the names list (Control+N and
 /names), and finishing names with Tab.
 

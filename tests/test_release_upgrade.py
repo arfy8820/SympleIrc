@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release install checks (version 40): the program's first run on a new
 computer, and settings files left by older versions, and by newer ones."""
 

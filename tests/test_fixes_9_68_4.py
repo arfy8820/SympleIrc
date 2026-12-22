@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.68.4: numbers 18, 19 and 32 of the spot audit. /history finds older
 messages, clock times are right when the clocks change, and a saved file is on
 the disk before it takes the old one's place."""

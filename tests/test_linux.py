@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.19: the first steps on Linux, with Orca. These tests pretend
 to be Linux or Windows where the program asks which system it is on, so they run on
 any of them and check the parts are joined up; whether they speak and sound right on a real Linux

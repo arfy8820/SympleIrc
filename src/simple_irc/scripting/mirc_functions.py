@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The $identifiers that take values in brackets, such as $len(), $left(),
 $replace(), $calc() and $gettok(). Each one is a function called fn_NAME, listed in
 FUNCTIONS at the end."""

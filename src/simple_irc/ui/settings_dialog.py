@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The settings window, in tabs (version 43, grouped by what they are about in
 1.5). Control+Tab and Control+Shift+Tab, or Control+Page Down and Page Up, go
 from one tab to the next:

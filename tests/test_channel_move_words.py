@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 5.8 to 6.0: /channel with part of a name, how many new messages when
 you move (move_counts, off at first), and Tab finishing words people used in the
 channel (tab_words, off at first)."""

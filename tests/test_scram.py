@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Signing in without sending your password (release 3.2): scram.py, and its
 place in signing in (sasl_login.py). The numbers are RFC 7677's own example."""
 

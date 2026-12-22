@@ -1,4 +1,7 @@
 #!/bin/sh
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Installs Simple IRC Client for you alone, with no administrator password (release 9.51).
 # In the folder you unpacked, type:
 #

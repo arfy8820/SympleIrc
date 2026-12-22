@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 8.4 to 8.6: marked away while the computer is locked (away_on_lock), starting in
 the channel you were in when you closed (start_where_left, last_place), and choosing how
 long a message waits before it is sent (/sendwait). Release 9.17: joining again every channel

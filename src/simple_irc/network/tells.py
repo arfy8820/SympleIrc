@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """A message for someone, sent when they are next seen (release 3.28).
 
   /tell bob see you at 8     waits until bob is next seen on this server, then

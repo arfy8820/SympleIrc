@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.34 to 3.36: answering private messages while away, saved phrases
 (phrases.py), and quiet hours (quiet_hours.py)."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 5.3 and 5.4: /lastgo goes to where someone last spoke, with your
 reading place on that message; /aboutthis says when they are marked away."""
 

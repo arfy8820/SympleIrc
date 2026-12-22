@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Your settings: what they hold, their defaults, and loading and saving them.
 
 Settings are kept as settings.json in the SimpleIRC folder. The file looks the

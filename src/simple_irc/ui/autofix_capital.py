@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Changing what you send before it goes: your own word fixes, with /autofix teh = the
 (release 8.1), and a capital letter to start each message, if you ticked "Start the messages
 I send with a capital letter" on the Keys tab (release 8.2)."""

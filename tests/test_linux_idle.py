@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.53: how long the computer has been unused, and whether it is locked, on
 Linux (linux_idle.py), with a pretend desktop so it is tested on every system."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What you missed (release 2.5): ui/missed.py, Control+M, /missed, and the
 summary when you come back."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """check.py runs the tests again only when the processor fault broke them (see
 "the rare test crash" in PLAN.md), never for a real failure."""
 

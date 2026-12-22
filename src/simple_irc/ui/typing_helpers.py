@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Help with typing in the typing box: Up and Down bring back what you typed
 before, and Tab finishes a name of someone in the channel.
 

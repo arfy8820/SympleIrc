@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Send speech straight to Cthulhu's own D-Bus service (release 9.61).
 
 No Prism Orca compatibility backend or extra package is needed. The Cthulhu service

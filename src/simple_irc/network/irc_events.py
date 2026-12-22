@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What happens when the server says something: messages, joins, parts, kicks,
 invites, nickname changes and errors.
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window opens as big as you left it (release 9.68.2), or filling the screen if it did
 then. Only its size is kept, never where it was, so it can never open off the screen."""
 

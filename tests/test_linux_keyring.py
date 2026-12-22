@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.52: saving server passwords on Linux, locked with a key kept in the
 desktop's keyring (linux_keyring.py), only with the Privacy tab's box ticked.
 Release 9.69: the locking is AES-GCM, and what 9.52 to 9.68.6 locked still opens."""

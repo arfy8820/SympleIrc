@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Chat logs, if you switch them on in settings: one text file for each channel
 or private conversation each day, in the logs folder inside the SimpleIRC folder:
     logs\\Libera\\#python 2026-12-05.txt

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sounds. The short tones are made by this program and saved as WAV files, so
 nothing needs downloading. winsound comes with Python on Windows.
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Asking before the password is sent (release 9.71): signing in (sasl_login.py) with
 "Sign in without sending my password" ticked, and the question itself (password_question.py)."""
 

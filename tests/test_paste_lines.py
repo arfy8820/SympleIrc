@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sending safely (release 2.7): saying how many parts a long message took,
 asking before sending pasted lines, and Control+Enter (/addline)."""
 

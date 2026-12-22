@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Version 33: privacy extras. Connecting through a proxy such as Tor (proxy.py),
 and scripts asking before they send raw lines (script_host.py)."""
 

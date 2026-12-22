@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Report local playback from desktop players and supported browser tabs.
 
 Windows reads system media sessions through PowerShell. macOS uses Apple

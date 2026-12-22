@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Separate windows (buffers), if you switch them on in settings: one for each
 server's status, one for each channel and one for each private conversation,
 with "All messages" first, which is the single list the program has always had.

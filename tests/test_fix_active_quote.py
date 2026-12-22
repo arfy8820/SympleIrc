@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.51 to 3.53: fixing a typo (/fix), who is talking now (/active) and
 quoting a message (/cite), in fix_quote_active.py."""
 

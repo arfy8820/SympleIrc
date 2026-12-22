@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.55 to 4.57: talking privately with whoever sent the message you are on
 (Alt+Shift+F9, /privatethis), the reading keys skipping very short messages
 (skip_short, off at first), and passing on the message you are on (/forwardthis)."""

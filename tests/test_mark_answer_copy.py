@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.31 to 4.33: mark your place (Alt+Shift+X and J), answer the message
 you are on (Alt+Shift+Y) and copy it (Alt+Shift+E)."""
 

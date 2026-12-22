@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What kind of message each one is, so it goes in the right reading buffer (release 9.49).
 
 The window asks before it shows a message (ui/review_buffer.py), and the server's

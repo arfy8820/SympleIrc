@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Locking saved passwords on Linux with the desktop's keyring (release 9.52).
 
 Only when "Save server passwords in the desktop's keyring" is ticked on the Privacy

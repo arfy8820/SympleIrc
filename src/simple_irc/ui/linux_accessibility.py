@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Names for Linux screen readers through GTK 3, ATK and AT-SPI (release 9.49.2).
 
 NVDA is told the name a list or box was made with. On Linux wxPython keeps that name

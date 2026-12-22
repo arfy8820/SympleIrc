@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The server's warnings and notes (release 3.12).
 
 Newer servers can answer with a short line of its own kind (IRCv3 "standard

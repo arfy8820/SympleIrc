@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """/countdown (release 4.22), /moon (release 4.23) and /morse (release 4.24).
 
 /countdown 10    counts down out loud, a number a second, then a sound and "Go!"

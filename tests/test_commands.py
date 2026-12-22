@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Commands for one server, and settings changes made while connected
 (connection_commands.py, server_connection.py apply_connection_changes)."""
 

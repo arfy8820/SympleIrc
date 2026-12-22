@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sharing a server with a friend (release 9.46.2).
 
 /sharelink copies an IRC link to the server you are on and the channel you are in.

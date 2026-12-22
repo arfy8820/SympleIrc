@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The who-is window (release 2.4): Control+I, or /info name.
 
 Control+I on a name in the people list asks the server who they are; anywhere

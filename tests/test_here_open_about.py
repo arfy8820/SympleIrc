@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.34 to 4.36: the reading keys staying in the channel you are in (always
 so since 9.49), opening the link in the message you are on (Alt+Shift+U),
 and hearing about whoever sent it (Alt+Shift+V)."""

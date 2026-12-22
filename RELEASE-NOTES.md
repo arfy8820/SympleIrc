@@ -27,6 +27,11 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.76
+
+- Only for people who run the source code: the Python package now has the program's
+  version number. The program works as before.
+
 ## NEW IN 9.75
 
 - In Windows' list of installed apps, the publisher is now SympleIRC. Installing over

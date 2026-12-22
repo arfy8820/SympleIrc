@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The time now (/clock, Alt+Shift+T, release 3.84), leaving and joining a
 channel again (/rejoin, release 3.85), and who runs a channel (/ops,
 release 3.86).

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release check: start the real program the way main.py does, against a
 pretend IRC server on this computer, then run every command and press every
 shortcut through the window's own handlers, and check what reached the server,

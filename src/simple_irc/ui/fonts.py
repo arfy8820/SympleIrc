@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Fonts for parts of the window (release 9.21): /fonts, or Fonts in the File menu, opens a
 window listing the message list, the people list, the typing box and the windows list. Choose
 one, then "Choose font" picks its font and size with the system's font window, and "Default"

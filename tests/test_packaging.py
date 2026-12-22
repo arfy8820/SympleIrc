@@ -1,14 +1,20 @@
-"""Release 9.75: the licences in the downloads (number 62 of the packaging audit of
-23 December 2026)."""
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
+"""The packaging audit of 23 December 2026: the licences in the downloads (number 62, release
+9.75), and what a source package may hold and its version (63 and 64, release 9.76)."""
 
 import importlib
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
 
 import support
+
+from simple_irc.app_info import VERSION
 
 build_exe = importlib.import_module("build_exe")
 build_linux = importlib.import_module("build_linux")
@@ -121,6 +127,23 @@ class DebianLicenceTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as stopped:
             self.copy()
         self.assertIn("libgnutls30", str(stopped.exception))
+
+
+class PackageTests(unittest.TestCase):
+    def setUp(self):
+        self.project = tomllib.loads((support.ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+    def test_version_comes_from_app_info(self):
+        self.assertNotIn("version", self.project["project"])
+        self.assertIn("version", self.project["project"]["dynamic"])
+        path = support.ROOT / self.project["tool"]["hatch"]["version"]["path"]
+        self.assertIn(f'\nVERSION = "{VERSION}"', path.read_text(encoding="utf-8"))
+
+    def test_source_package_holds_only_what_is_named(self):
+        sdist = self.project["tool"]["hatch"]["build"]["targets"]["sdist"]
+        self.assertEqual(
+            sdist["only-include"], ["src/simple_irc", "main.py", "USER-GUIDE.md", "RELEASE-NOTES.md"]
+        )
 
 
 if __name__ == "__main__":

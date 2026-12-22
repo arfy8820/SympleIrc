@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Choosing a network from the list (release 2.2): on the first start, and
 "Add from the list of networks" on the Servers tab. On the first start the list
 begins with adding your own server (release 9.59)."""

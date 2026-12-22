@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The channel settings window (release 2.8): Control+R, or /channelsettings.
 
 For the channel you are in: the topic, in a box you can change if you are

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Registering through the server itself (release 3.15): IRCv3 account
 registration (draft/account-registration).
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Version 28's everyday basics: who is in each channel (channel_members.py),
 the new commands, private conversations, unread messages (places_support.py),
 and typing help (typing_helpers.py)."""

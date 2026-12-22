@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Telling you when a new version is out (release 2.0). In settings, on the
 Privacy tab: "Tell me when a new version is out", off at first.
 

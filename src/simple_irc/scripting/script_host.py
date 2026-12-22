@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What scripts are allowed to do to the client. There is deliberately no way
 to run programs or touch files. Also the scripts folder and the sample script."""
 

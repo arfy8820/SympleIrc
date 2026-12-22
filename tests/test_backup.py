@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Take your settings with you (release 2.10): settings/backup.py, /backup and
 /restore, the Servers tab's buttons, and portable mode (settings/paths.py)."""
 

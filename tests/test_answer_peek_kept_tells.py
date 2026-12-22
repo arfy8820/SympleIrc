@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.31 to 3.33: answering your last private message (answer.py), hearing
 another channel (peek.py), and /tell kept when the program closes (tells.py)."""
 

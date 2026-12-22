@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Version 30: signing in with a certificate instead of a password (SASL
 EXTERNAL), the certificate file in a server's settings, and /fingerprint.
 The certificates used are throwaway ones in tests/certificates."""

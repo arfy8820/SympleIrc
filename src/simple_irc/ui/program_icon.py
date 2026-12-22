@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The program's own icon (release 9.68.2): a dark blue speech bubble with a yellow # in it and
 a white edge, so it shows on a dark or a light taskbar. It is only a picture: no screen reader
 says it, and the window and the tray keep the same names. build_exe.py gives the same file to

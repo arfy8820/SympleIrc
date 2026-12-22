@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.28 to 4.30: the oldest and newest message (Alt+Shift+Home and End),
 stepping through messages that name you (Control+Shift+Page Up and Down), and
 where you are reading (Alt+Shift+H, /position)."""

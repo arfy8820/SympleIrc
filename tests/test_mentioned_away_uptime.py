@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.72 to 3.74: answering whoever mentioned you (/mentioned), who is
 away (/awaylist) and how long things have run (/uptime)."""
 

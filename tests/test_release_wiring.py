@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release wiring check (version 40), in the real window built hidden:
 every program command with every kind of junk after it, every setting reachable
 from the settings window or a command, and every command in /help."""

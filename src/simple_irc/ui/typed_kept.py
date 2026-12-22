@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Keeping what you typed between runs (release 8.7): with "Remember what I typed after the
 program closes" ticked on the Keys tab, the lines Up and Down bring back are saved when the
 program closes and are there again at the next start.

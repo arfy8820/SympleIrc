@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The channel list window (release 1.4): F11, or /list.
 
 It asks the server for its channels and shows them busiest first, each read as

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.58 to 4.60: stepping through messages with links (Alt+Shift+F1 and
 F2), a refused message put back in the typing box (refused_back), and asking before
 a message goes in several parts (ask_split). The two choices are off at first."""

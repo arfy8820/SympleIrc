@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.40 to 3.42: saying less of a long message (/speakwords), a sound for
 one person (person_sounds.py), and saying what a link is (link_titles.py)."""
 

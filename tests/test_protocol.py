@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading IRC lines, channel names and text decoding (message.py, irc_protocol.py)."""
 
 import unittest

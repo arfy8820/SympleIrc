@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Collecting the links people post, and bringing them up, copying them and
 opening them. Copying is the safe default. Opening a link is always your choice."""
 

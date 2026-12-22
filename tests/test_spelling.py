@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Spelling in the typing box (release 1.10): ui/spelling.py, Control+D and /spell,
 with a pretend spell checker, and the real Windows one where there is one."""
 

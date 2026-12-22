@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The time every hour (release 4.18), days until a date (/days, release 4.19),
 and a focus timer (/pomodoro, release 4.20).
 

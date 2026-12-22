@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.49 to 4.51: asking before "join #python" goes out without its slash
 (forgot_slash), bots having their own buffer (9.49), and saying how long
 ago each message came (say_ago). All are off at first."""

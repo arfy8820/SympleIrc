@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Starting where you left off (release 8.5): with "When the program starts, go back to the
 channel or private chat I was in when I closed it" ticked on the Window tab, closing the
 program keeps the server and channel, or private conversation (release 8.9), you were in,

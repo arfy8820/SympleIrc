@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.0: the made-up channels some servers list to a new connection, to confuse spam
 bots, are left out of the channel list, and you are told to refresh later."""
 

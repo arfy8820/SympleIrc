@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Someone picked by chance (/random, release 3.87), and sounds off for a
 while (/soundsoff, Alt+Shift+O, release 3.88).
 

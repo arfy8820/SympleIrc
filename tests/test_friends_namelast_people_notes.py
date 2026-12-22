@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 6.4 to 6.6: /speak friends, the last talker's name to the typing box
 (/namelast, Control+Shift+4), and your notes in the people list (people_notes,
 off at first)."""

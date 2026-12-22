@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Hearing a channel's topic when you go to it (release 3.39), and your own note
 for it (release 3.45, channel_notes.py).
 

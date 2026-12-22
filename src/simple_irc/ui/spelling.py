@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Spelling in the typing box (release 1.10): Control+D, or /spell.
 
 With "Check spelling of what I type" on (Typing tab, off at first), Control+D

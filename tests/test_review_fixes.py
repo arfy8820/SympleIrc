@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What the fresh review before release 3.0 found, each kept fixed: restoring a
 backup, mode letters from the server, the topic in Control+R, lists others can
 make grow, sound packs, and file names Windows keeps for itself."""

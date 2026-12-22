@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The Linux release (release 9.51): build_linux.py's packing, the shared checksums file,
 install.sh, and the built program giving programs it starts their own libraries back."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Your own certificate, for signing in without a password (SASL EXTERNAL,
 often called CertFP).
 

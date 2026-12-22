@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Accepting a server's own certificate (release 3.2): known_certificates.py,
 open_stream's second try, the check after connecting, and /forgetcertificate."""
 

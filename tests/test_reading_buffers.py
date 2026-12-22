@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49: the six reading buffers (/buffer), what is done with bots and services
 (/bots), and copying and pasting with Control+1 to 0 (/repeat copy, /repeat paste)."""
 

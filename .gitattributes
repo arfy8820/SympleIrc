@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # The hooks are shell scripts: Windows line endings would stop them running.
 hooks/* text eol=lf
 

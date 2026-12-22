@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 5.5 to 5.7: following two people's conversation (/betweenback and
 /betweennext, Control+Shift+1 and 2), "#test wakes up" after a quiet (channel_wakes,
 off at first), and the link to the typing box (/linkthis, Control+Shift+3)."""

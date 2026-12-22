@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What happens when you press Enter in the typing box, and the slash commands
 that belong to the whole program. Commands that act on one server (join, part,
 nick ...) are in connection_commands.py."""

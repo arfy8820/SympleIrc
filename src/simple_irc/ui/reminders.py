@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reminders, and sending a message later (releases 3.23, 3.25 and 3.26).
 
   /remind 10m check the oven     in 10 minutes, says "Reminder: check the oven",

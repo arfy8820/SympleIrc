@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Checks that the program's pieces are joined up: every module loads, every
 table points at real code, the stand-ins (protocols) match the real classes,
 and every command in /help reaches something. No window opens."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How a chat line reads: who said it, any notes after their name, and their words.
 
 "bob: hi" and "* bob waves" are the plain ones. After the name there can be "(bot)", which

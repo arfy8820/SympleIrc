@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The message list follows the chat on the screen (release 9.68.2). Before, new messages went
 below the bottom of the list, out of sight, until you scrolled down with the mouse.
 

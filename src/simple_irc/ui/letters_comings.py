@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Spelling a name (/letters, release 3.66), and who came and went (/joined,
 release 3.68). Ignoring someone for a while (release 3.67) is in
 typed_commands.py, with /ignore.

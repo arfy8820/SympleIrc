@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The actions window (release 2.1): Control+K, or /actions.
 
 A search box first, then every action the program can do (actions.py), each

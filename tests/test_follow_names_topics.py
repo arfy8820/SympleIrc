@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.25 to 4.27: one person's messages (Alt+Shift+Up and Down, /follow), a
 name said only once in a row (the name_once setting), and /topics."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Build the release: SimpleIRC.exe, a single file that runs without Python
 installed, in a folder with the guide, the licences and the release notes, a
 zip of that folder, and an installer. From this folder, type:

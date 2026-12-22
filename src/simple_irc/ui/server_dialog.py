@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window for adding or changing one server.
 
 Release 2.3 added second-choice nicknames, asking NickServ for your nickname
