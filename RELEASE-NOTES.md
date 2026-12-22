@@ -27,6 +27,18 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.72
+
+- Long times are said in days, months or years, not in hundreds of hours.
+- Notifications and Control+M name the person when their message is a reply.
+- /hush also quietens someone's notices in a channel.
+- A message for a channel's operators says so, and says which channel.
+- The question about sending the same message twice also comes when a capital
+  or a fix changed what you typed.
+- Shift+Enter after lines kept with Control+Enter sends the last one as an action.
+- /part in a private conversation tells you about /close, and sends nothing.
+- Someone who changes to a name you already have a conversation with is listed once.
+
 ## NEW IN 9.71
 
 - With "Sign in without sending my password" ticked, the program now asks before it

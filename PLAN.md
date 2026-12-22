@@ -895,6 +895,20 @@ asks too before NickServ is sent the password to get your nickname back. The ans
 
 ---
 
+## Version 9.72: eight small faults from the audits
+
+**Done**, and confirmed by you with NVDA on Windows on 23 December 2026. The first batch of the small faults still open from the audits
+of 22 December 2026, which you said yes to on 23 December 2026: numbers 11, 12, 13, 14, 17, 22, 42
+and 43. A chat line is now taken apart in one place, network/said_lines.py. The tests are in
+tests/test_fixes_9_72.py.
+
+Still open from the audits: 15, 20, 23 to 31, 40 and 44 to 48, and a file transfer left out of
+reach when its server is removed.
+
+**Your checklist:** in CHANGELOG, version 9.72.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

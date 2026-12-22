@@ -46,7 +46,7 @@ only for a while, add a time: /ignore bob 1h ignores bob for an hour, then
 stops by itself (closing the program stops it too). If you only want
 them quiet, /hush bob still shows bob's messages but does not speak them or
 play their sound, unless bob mentions you; private messages from bob are
-still spoken. /hush on its own says who is hushed, and /unhush bob undoes it.
+still spoken. That goes for bob's notices in a channel too (9.72). /hush on its own says who is hushed, and /unhush bob undoes it.
 To hush them only for a while, add a time: /hush bob 30m hushes bob for 30
 minutes, then they are spoken again by themselves (closing the program stops
 it too).

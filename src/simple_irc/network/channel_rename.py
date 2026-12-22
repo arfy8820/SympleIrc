@@ -65,6 +65,7 @@ def rename_channel(conn: ServerConnection, old: str, new: str) -> None:
         conn.comings,
         conn.earliest,
         conn.last_sent,
+        conn.last_typed,
         conn.refusable,
         conn.snoozed,
         conn.heard_at,

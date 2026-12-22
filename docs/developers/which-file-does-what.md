@@ -59,6 +59,8 @@ network: one server
     known_certificates.py Servers' own certificates you accepted, remembered.
     ctcp.py              Answering CTCP requests, such as "which client are you using?"
     whois_info.py        A /whois answer gathered into one record, and read as lines.
+    said_lines.py        How a chat line reads: who said it, notes such as "replying to you",
+                         and their words (9.72).
     channel_noise.py     Control+E: which joins and leaves a channel shows, and netsplits.
     channel_settings.py  Control+R: a channel's topic, modes and bans, and the lines to change them.
     bouncer.py           ZNC and soju: quiet playback, *status, and soju's list of networks.

@@ -18,7 +18,7 @@ class TopicWhoTests(WindowTestCase):
         conn.handle_line(f":irc.test 333 {conn.nick} #test alice!a@host {stamp}")
         settle()
         self.frame.commands.handle("/topicwho")
-        self.assertRegex(self.speaker.spoken[-1], r"^The topic of #test was set by alice, 72 hours.* ago\.$")
+        self.assertRegex(self.speaker.spoken[-1], r"^The topic of #test was set by alice, 3 days ago\.$")
         conn.handle_line(":carol!c@h TOPIC #test :new things")
         settle()
         self.frame.commands.handle("/topicwho")

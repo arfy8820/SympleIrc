@@ -674,9 +674,9 @@ class MainFrame(wx.Frame):
         if chat and not bot:
             self.peek.record(source, place, text)
         if chat and mention:
-            self.alerts.message(text, source, place)
+            self.alerts.message(text, source, place, sender)
             if not bot:
-                self.missed.record(text, when, source, place)
+                self.missed.record(text, when, source, place, sender)
         if sound and not (skippable and self.quiet_now()):
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)

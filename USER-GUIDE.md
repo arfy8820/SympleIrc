@@ -199,7 +199,7 @@ only for a while, add a time: /ignore bob 1h ignores bob for an hour, then
 stops by itself (closing the program stops it too). If you only want
 them quiet, /hush bob still shows bob's messages but does not speak them or
 play their sound, unless bob mentions you; private messages from bob are
-still spoken. /hush on its own says who is hushed, and /unhush bob undoes it.
+still spoken. That goes for bob's notices in a channel too (9.72). /hush on its own says who is hushed, and /unhush bob undoes it.
 To hush them only for a while, add a time: /hush bob 30m hushes bob for 30
 minutes, then they are spoken again by themselves (closing the program stops
 it too).
@@ -697,7 +697,8 @@ can read on with one key without leaving the typing box.
 
 "Shift+Enter sends what I typed as an action, as /me does" (Keys tab,
 Alt+I), off at first: type "waves" and press Shift+Enter, and it goes out
-as "* Apple waves". A line starting with / is left alone.
+as "* Apple waves". A line starting with / is left alone. Lines you kept with
+Control+Enter go first, as messages (9.72).
 
 "Wait before sending a message (3 seconds, or /sendwait), so Escape can take
 it back" (Keys tab, Alt+9), off at first: Enter says "Sending. Escape takes
@@ -1533,6 +1534,7 @@ left it. None of this changes what a screen reader says.
     F11                     find channels: the server's list, to search and join (/list)
     /part                   leave the channel you are in; /part #channel reason
                             leaves that one, and says why
+                            (/close ends a private conversation)
     /channel name           talk in another channel you are in
     /msg name text          a private message
     /query name             talk privately with someone

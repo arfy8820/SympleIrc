@@ -4,6 +4,7 @@
     F11                     find channels: the server's list, to search and join (/list)
     /part                   leave the channel you are in; /part #channel reason
                             leaves that one, and says why
+                            (/close ends a private conversation)
     /channel name           talk in another channel you are in
     /msg name text          a private message
     /query name             talk privately with someone

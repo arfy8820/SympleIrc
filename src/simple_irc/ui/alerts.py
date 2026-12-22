@@ -25,6 +25,7 @@ import wx
 import wx.adv
 
 from simple_irc.app_info import TITLE
+from simple_irc.network.said_lines import before_words
 from simple_irc.network.server_connection import is_direct
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui import program_icon
@@ -55,10 +56,14 @@ class Alert:
     place: str | None  # the channel or conversation, to go there
 
 
-def who_said(text: str) -> tuple[str, str]:
+def who_said(text: str, who: str = "") -> tuple[str, str]:
     """The nickname and words in a chat line as shown: "Libera, python, bob: hi"
     gives ("bob", "hi"), and "* bob waves" gives ("bob", "waves"). Server and
-    channel names in front are passed over; ("", text) if there is no nickname."""
+    channel names in front are passed over; ("", text) if there is no nickname. who is
+    who sent it, if known: then notes after the name, such as ", replying to you", are
+    passed over too (release 9.72)."""
+    if found := before_words(text, who):
+        return who, text[found.end() :]
     while ", " in text:
         first, rest = text.split(", ", 1)
         if ":" in first or " " in first:
@@ -76,9 +81,9 @@ def who_said(text: str) -> tuple[str, str]:
     return "", text
 
 
-def describe(text: str, place: str | None, server_name: str, several: bool) -> tuple[str, str]:
+def describe(text: str, place: str | None, server_name: str, several: bool, who: str = "") -> tuple[str, str]:
     """A notification's title and the words said, for a line shown in place."""
-    nick, words = who_said(text)
+    nick, words = who_said(text, who)
     on = f" on {server_name}" if several else ""
     if place and place[:1] in "#&!+":
         title = f"{nick} mentioned you in {place}{on}" if nick else f"Mention in {place}{on}"
@@ -136,7 +141,7 @@ class Alerts:
     def in_front(self) -> bool:
         return self.frame.IsShown() and self.frame.IsActive()
 
-    def message(self, text: str, source: ServerConnection | None, place: str | None) -> None:
+    def message(self, text: str, source: ServerConnection | None, place: str | None, who: str = "") -> None:
         """Called for each mention and private message, as it is shown."""
         settings = self.frame.settings
         if not (settings.toasts or settings.flash_taskbar) or self.in_front():
@@ -146,7 +151,7 @@ class Alerts:
         if not settings.toasts or source is None:
             return
         several = len(self.frame.connections) > 1
-        title, words = describe(text, place, source.name, several)
+        title, words = describe(text, place, source.name, several, who)
         body = words if settings.toast_message else "Choose this to go there."
         self.queue(Alert(title, body, source.profile.id, place))
 

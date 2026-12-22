@@ -107,12 +107,23 @@ def seconds_until(hour: int, minute: int, now: datetime) -> int:
 
 
 def how_long(seconds: float) -> str:
-    """ "10 minutes", "1 hour and 30 minutes", "45 seconds"."""
+    """ "10 minutes", "1 hour and 30 minutes", "45 seconds", "3 days and 4 hours", or for
+    longer "5 months" or "3 years" (release 9.72: before, any number of hours)."""
     seconds = max(1, round(seconds))
-    hours, rest = divmod(seconds, 3600)
+    days = seconds // 86400
+    if days >= 730:
+        return f"{days // 365} years"
+    if days >= 60:
+        return f"{days // 30} months"
+    hours, rest = divmod(seconds % 86400, 3600)
     minutes, secs = divmod(rest, 60)
     parts = []
-    for count, name in ((hours, "hour"), (minutes, "minute"), (secs if not hours else 0, "second")):
+    for count, name in (
+        (days, "day"),
+        (hours, "hour"),
+        (0 if days else minutes, "minute"),
+        (0 if days or hours else secs, "second"),
+    ):
         if count:
             parts.append(f"{count} {name}{'' if count == 1 else 's'}")
     return " and ".join(parts) if parts else "1 second"

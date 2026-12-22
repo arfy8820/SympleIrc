@@ -56,7 +56,8 @@ can read on with one key without leaving the typing box.
 
 "Shift+Enter sends what I typed as an action, as /me does" (Keys tab,
 Alt+I), off at first: type "waves" and press Shift+Enter, and it goes out
-as "* Apple waves". A line starting with / is left alone.
+as "* Apple waves". A line starting with / is left alone. Lines you kept with
+Control+Enter go first, as messages (9.72).
 
 "Wait before sending a message (3 seconds, or /sendwait), so Escape can take
 it back" (Keys tab, Alt+9), off at first: Enter says "Sending. Escape takes

@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from simple_irc.network.message_kinds import kept_apart
+from simple_irc.network.said_lines import YOURS, before_words
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
@@ -41,12 +42,10 @@ LONG = 200  # messages longer than this are found by Alt+F7 and F8 (release 4.77
 GAP = 600  # seconds of quiet in a place before a message starts a new conversation (release 4.78)
 # "* bob waves", at the start or after where it was (release 4.76).
 ACTION = re.compile(r"(^|, )\* (?=\S)")
-# "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
 # "bob: yes" or "bob, yes": the name a message starts with, the one it answers (release 4.85).
 LEADING_NAME = re.compile(r"^([^\s:,]+)[:,]\s")
 # "#python-help" in a message, not "C#" or "#1" on its own; a full stop after it is left off (release 4.82).
 CHANNEL_NAME = re.compile(r"(?<![\w#&])[#&][^\s,:;!?'\"()<>\x07]*[^\s,:;!?'\"()<>\x07.]")
-YOURS = re.compile(r"(^|, )You( to [^:]+)?: ")
 MAX_HISTORY = 1000  # messages kept of each kind: channel, private, services, bots, members, own
 CHAT = ("channel", "private")  # the kinds that are people talking
 BUFFERS = {
@@ -728,7 +727,8 @@ class ReviewBuffer:
         match = ACTION.search(text)
         if conn is None or not conn.nick or not match:
             return False
-        return irc_lower(text[match.end() :]).startswith(irc_lower(conn.nick) + " ")
+        found = before_words(text, conn.nick)
+        return found is not None and found.start("star") == match.end() - 2
 
     def step_mine(self, direction: int) -> None:
         """Alt+F1 and F2, or /mineback and /minenext: the line before (-1) or after (+1)
@@ -824,10 +824,8 @@ class ReviewBuffer:
 
     @staticmethod
     def words_in(text: str, who: str) -> str:
-        match = ACTION.search(text)
-        if match and who and text[match.end() :].startswith(who + " "):
-            return text[match.end() + len(who) + 1 :]
-        return text.split(f"{who}: ", 1)[1] if who and f"{who}: " in text else text
+        found = before_words(text, who)
+        return text[found.end() :] if found else text
 
     def join_this(self) -> None:
         """Alt+F9, or /jointhis: join the channel named in the message you are on, on its
@@ -1279,9 +1277,8 @@ class ReviewBuffer:
         who = self.history_who[place]
         if self.history_kind[place] == "own" and (match := YOURS.search(text)):
             return text[match.end() :]
-        if who and f"{who}: " in text:
-            return text.split(f"{who}: ", 1)[1]
-        return text
+        found = before_words(text, who)
+        return text[found.end() :] if found and not found["star"] else text
 
     def private_this(self) -> None:
         """Alt+Shift+F9, or /privatethis: talk privately with whoever sent the message

@@ -906,6 +906,8 @@ class EventHandler:
             if not is_ctcp_request(text) or text.startswith("\x01ACTION "):
                 conn.show_echo("PRIVMSG", target, text, message)
             return  # your own message, back from the server
+        # "@#test": a message for only the channel's operators (release 9.72).
+        target, group = conn.group_target(target)
         if is_ctcp_request(text):
             # CTCP requests are answered quietly. They are not chat. Old ones in history are not.
             if not conn.replaying:
@@ -928,6 +930,8 @@ class EventHandler:
         note = conn.message_actions.reply_note(message)  # release 3.5
         if private:
             note = self.context(message) + note  # release 3.20
+        elif group:
+            note = f", to {group}{note}"
         shown = self.who(nick)  # release 3.19
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
@@ -938,7 +942,7 @@ class EventHandler:
         # The line without the name, to say when the same person goes on (release 4.26).
         bare = (
             line[: len(line) - len(short)] + text
-            if not private and not is_action and line.endswith(short)
+            if not private and not is_action and not group and line.endswith(short)
             else ""
         )
         if private:
@@ -964,7 +968,8 @@ class EventHandler:
                     conn.answer_away(nick)  # release 3.34
         elif channel:
             place = target
-        ref = conn.message_actions.ref(message, nick, place, text) if place else None
+        # No ref for a group's message: a reply to it would go to everyone in the channel.
+        ref = conn.message_actions.ref(message, nick, place, text) if place and not group else None
         if place and not conn.replaying and not hidden:
             conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
             conn.said_lines.setdefault(irc_lower(place), deque(maxlen=SAID_KEPT)).append(
@@ -1008,6 +1013,7 @@ class EventHandler:
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
+        everyone = channel and not group  # to a script, a group's message is a private one, as it was
         if not is_action and not self.is_me(nick):
             claude_usage.heard(conn, nick, text)  # !usage (release 9.44.1) and !plainusage (9.45.1)
         if conn.frame.settings.link_titles and not hushed and not hidden:
@@ -1017,8 +1023,8 @@ class EventHandler:
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
             nick=nick,
-            chan=target if channel else "",
-            target=target if channel else nick,
+            chan=target if everyone else "",
+            target=target if everyone else nick,
             text=text,
         )
 
@@ -1045,28 +1051,32 @@ class EventHandler:
         # irc.libera.chat) go in the list but stay quiet.
         who = nick if nick else "server"
         is_server = "." in who
+        target, group = conn.group_target(target)  # "@#test", for its operators (release 9.72)
+        channel = in_channel(target)
+        # /hush covers a channel's notices as it does its messages (release 9.72).
+        hushed = channel and conn.is_hushed(who) and not conn.is_mention(text, target)
+        note = f", to {group} in {target}" if group else ""
         conn.add_message(
-            "Notice from " + self.who(who) + ": " + text,
-            speak=not is_server,
+            "Notice from " + self.who(who) + note + ": " + text,
+            speak=not is_server and not hushed,
             chat=not is_server,
-            sound=None if is_server else "notice",
-            place=target if in_channel(target) else None,
+            sound=None if is_server or hushed else "notice",
+            place=target if channel else None,
             who=None if is_server else (who, ""),
             kind="" if is_server else "notice",
         )
         if not is_server:
-            channel = in_channel(target)
             if channel:
                 conn.note_time(target)
-                conn.log_chat(target, f"Notice from {who}: {text}")
+                conn.log_chat(target, f"Notice from {who}{note}: {text}")
             conn.note_links(text, nick, target if channel else "private message")
             if conn.replaying:
                 return
             conn.fire_script_event(
                 "NOTICE",
                 nick=nick,
-                chan=target if channel else "",
-                target=target if channel else nick,
+                chan=target if channel and not group else "",
+                target=target if channel and not group else nick,
                 text=text,
             )
 

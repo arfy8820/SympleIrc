@@ -10,13 +10,59 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.71, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.72, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.71 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.72 you have, braille included.
+
+## Added in 9.72: eight small faults from the audits
+
+The first batch of the small faults still open from the audits of 22 December 2026: the ones you
+are most likely to meet. The numbers are the ones in the audits.
+
+**What you hear**
+
+- **Long times (11).** A topic set three years ago was "26280 hours ago". Now it is "3 years ago",
+  and shorter times are said as "3 days and 4 hours" or "5 months". This is everywhere the
+  program says how long, such as /seen, /last, /topicwho and /uptime.
+- **Replies (12).** When someone replied to you, "bob, replying to you: yes", the notification and
+  Control+M said "Mention in #python" or "Someone" in place of bob. Now they name bob. /answered,
+  /usethis and /mineback work on replies too, and on messages from someone marked as a bot.
+- **/hush and notices (13).** Hushing someone did not quieten their notices in a channel, which
+  many bots use. Now it does. A notice that names you, and a private one, are still spoken.
+- **Messages for a channel's operators (14).** These did not say which channel they were for. Now
+  you hear "test, bob, to operators: hello", and they go in that channel's window. So does one you
+  send, with /msg @#test hello. They follow what you chose with /speak for that channel. F2 cannot
+  reply to one, as the reply would go to everyone in the channel.
+
+**What you type**
+
+- **The same message twice (17).** "Ask before sending the same message twice in a row" did not
+  ask if the program had changed what you typed, such as by adding a capital. Now it does.
+- **Shift+Enter after Control+Enter (22).** With lines kept, "waves" went out as the words
+  "/me waves". Now the kept lines go first, as messages, and then the action.
+- **/part in a private conversation (42)** asked the server to leave a channel called bob. Now
+  nothing is sent, and it tells you that /close ends the conversation.
+
+**The list of conversations**
+
+- **Someone listed twice (43).** If bob became bobby while you had conversations with both, bobby
+  was in the list twice. Now they become one, with the unread messages of both.
+
+**Your checklist**
+
+- [x] Type /topicwho in a channel whose topic is old. It says days, months or years, not hundreds of hours.
+- [x] Open a private conversation, such as /query and your own nickname, and type /part. It says you are talking privately, and that /close ends it. Then type /close.
+- [x] In settings, on the Keys tab, tick Alt+1 (start with a capital letter) and Alt+2 (ask before sending the same message twice). In a test channel, send hello, then send hello again. You are asked before the second one goes.
+- [x] Tick Alt+I on the Keys tab (Shift+Enter sends an action). Type one, press Control+Enter, type waves, and press Shift+Enter. "one" goes as a message, then your name and "waves" as an action.
+- [ ] If a bot sends notices in one of your channels, /hush its name. Its notices are shown but not spoken. /unhush undoes it.
+- [ ] If someone replies to you with a program that marks replies, and you have replies shown, Control+M names them.
+- Numbers 14 and 43 need other people, so they are only tested here unless you happen to meet them.
+
+- Status: confirmed by you with NVDA on Windows, 23 December 2026. The two unticked lines need other people.
 
 ## Added in 9.71: asking before your password is sent
 

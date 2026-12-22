@@ -45,10 +45,11 @@ class MissedLine:
     server: str  # the server's id
     server_name: str
     place: str | None  # the channel, or the person for a private message
+    who: str = ""  # who sent it, if known
 
     def describe(self, now: datetime, several: bool) -> str:
         """ "bob in #python, 3 minutes ago: Apple, are you there?"."""
-        nick, words = who_said(self.shown)
+        nick, words = who_said(self.shown, self.who)
         seconds = int((now - self.when).total_seconds())
         ago = "just now" if seconds < 60 else how_long(seconds) + " ago"
         on = f" on {self.server_name}" if several else ""
@@ -141,11 +142,13 @@ class Missed:
         self.lines: list[MissedLine] = []
         self.away_since: dict[str, int] = {}  # server id: how many lines there were when you went away
 
-    def record(self, shown: str, when: datetime, source: ServerConnection | None, place: str | None) -> None:
+    def record(
+        self, shown: str, when: datetime, source: ServerConnection | None, place: str | None, who: str = ""
+    ) -> None:
         """A mention or private message was shown."""
         if source is None:
             return
-        self.lines.append(MissedLine(shown, when, source.profile.id, source.name, place))
+        self.lines.append(MissedLine(shown, when, source.profile.id, source.name, place, who))
         if len(self.lines) > MAX_KEPT:
             drop = len(self.lines) - MAX_KEPT
             del self.lines[:drop]

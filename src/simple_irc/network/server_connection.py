@@ -49,6 +49,7 @@ from simple_irc.network.message_kinds import is_services, kept_apart, kind_of
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.profiles import Profiles
+from simple_irc.network.said_lines import GROUPS
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.network.tells import Tells
@@ -463,6 +464,7 @@ class ServerConnection:
         self.lag_asked: tuple[str, float] | None = None  # /lag (release 3.57): token, when asked
         self.connected_at = 0.0  # when the server welcomed you, for /lag
         self.last_sent: dict[str, str] = {}  # place (irc_lower) -> your last message there, for /fix
+        self.last_typed: dict[str, str] = {}  # the same, as you typed it (release 9.72)
         # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
         self.spoken: dict[str, deque[tuple[float, str]]] = {}
         self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
@@ -761,10 +763,13 @@ class ServerConnection:
         action = text.startswith("\x01ACTION ")
         if action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
+        target, group = self.group_target(target)
+        note = (f", to {group}" if group else "") + note
         channel = target[:1] in ("#", "&")
         place = target if channel else self.open_query(target)
         if kind == "NOTICE":
-            shown, logged = f"Notice to {target}: {text}", f"Notice from {self.nick}: {text}"
+            shown = f"Notice to {group + ' in ' if group else ''}{target}: {text}"
+            logged = f"Notice from {self.nick}: {text}"
         elif action:
             shown = logged = f"* {self.nick}{note} {text}"
             shown = self.channel_label(target, shown) if channel else shown
@@ -772,7 +777,11 @@ class ServerConnection:
             shown, logged = self.channel_label(target, f"You{note}: {text}"), f"{self.nick}{note}: {text}"
         else:
             shown, logged = f"You to {target}{note}: {text}", f"{self.nick}{note}: {text}"
-        ref = self.message_actions.ref(message, self.nick, place, text, own=True) if message else None
+        ref = (
+            self.message_actions.ref(message, self.nick, place, text, own=True)
+            if message and not group
+            else None
+        )
         self.add_message(
             shown,
             speak=own.speak_own,
@@ -846,6 +855,19 @@ class ServerConnection:
             if irc_lower(name) == key:
                 return name
         return None
+
+    def group_target(self, target: str) -> tuple[str, str]:
+        """Where a message to only some of a channel's people belongs, and who they are:
+        ("#test", "operators") for "@#test". Anything else as it is, with "" (release 9.72)."""
+        channel = target.lstrip(self.members.marks)
+        marks = target[: len(target) - len(channel)]
+        while marks and channel[:1] not in ("#", "&"):  # & is a mark, and starts a channel's name too
+            channel, marks = marks[-1] + channel, marks[:-1]
+        joined = {irc_lower(name): name for name in self.joined}
+        if not marks or irc_lower(target) in joined or irc_lower(channel) not in joined:
+            return target, ""
+        lowest = max(marks, key=self.members.marks.index)
+        return joined[irc_lower(channel)], GROUPS.get(lowest, "some of the people")
 
     def switch_to(self, name: str, quiet: bool = False) -> None:
         """Type to this channel or conversation from now on. Its messages are read.
@@ -970,14 +992,20 @@ class ServerConnection:
         return irc_lower(self.asked_nick).startswith(key) or key == irc_lower(self.profile.nick)
 
     def rename_place(self, old: str, new: str) -> None:
-        """Someone you have a conversation with changed their nickname."""
-        key = irc_lower(old)
-        self.queries = [new if irc_lower(q) == key else q for q in self.queries]
+        """Someone you have a conversation with changed their nickname. If you have one with
+        the new name too, they become one (release 9.72: before, it was listed twice)."""
+        key, new_key = irc_lower(old), irc_lower(new)
+        if any(irc_lower(q) == key for q in self.queries):
+            names = {irc_lower(q): q for q in self.queries}
+            names = {new_key if k == key else k: new if k == key else q for k, q in names.items()}
+            self.queries = list(names.values())
         if key in self.unread:
             count, mentioned, _ = self.unread.pop(key)
-            self.unread[irc_lower(new)] = (count, mentioned, new)
+            more, more_mentioned, _ = self.unread.get(new_key, (0, 0, new))
+            self.unread[new_key] = (count + more, mentioned + more_mentioned, new)
         if key in self.unread_lines:
-            self.unread_lines[irc_lower(new)] = self.unread_lines.pop(key)
+            lines = self.unread_lines.pop(key)
+            self.unread_lines[new_key] = [*lines, *self.unread_lines.get(new_key, [])][-UNREAD_KEPT:]
         if self.channel and irc_lower(self.channel) == key:
             self.channel = new
 

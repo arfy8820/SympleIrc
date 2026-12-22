@@ -241,11 +241,19 @@ class TypingHelpers:
 
     def send_as_action(self) -> bool:
         """Shift+Enter sends what you typed as /me, if you chose that (release 4.67).
-        True if it did. A command, starting with /, is left alone."""
+        True if it did. A command, starting with /, is left alone. Lines kept with
+        Control+Enter go first, as messages (release 9.72: before, this one went with them,
+        as the words "/me waves")."""
         box = self.frame.input_box
         text = box.GetValue().strip()
         if not self.frame.settings.shift_enter_action or not text or text.startswith("/"):
             return False
+        if kept := self.frame.several.take():
+            for line in kept:
+                typed_kept.add_to_history(self.frame, line)
+            self.frame.commands.send_lines(kept)
+            if self.frame.several.kept:
+                return True  # a server's status window: all of it stays, and it said so
         box.SetValue("/me " + text)
         self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
         return True

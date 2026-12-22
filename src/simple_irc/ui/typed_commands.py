@@ -875,6 +875,7 @@ class TypedCommands:
             )
             return
         private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
+        typed = text
         text = autofix_capital.fixed(frame.settings, text)  # releases 8.1 and 8.2
         if frame.settings.emoji_codes:  # release 7.3
             text = emoji_support.from_codes(text)
@@ -901,6 +902,7 @@ class TypedCommands:
             if not parts:
                 return  # a direct chat that has ended, which it said
             conn.last_sent[irc_lower(conn.channel)] = text  # for /fix (release 3.51)
+            conn.last_typed[irc_lower(conn.channel)] = typed  # before a capital or a fix (release 9.72)
             text = text.replace("\n", LINE_BREAK)  # pasted lines sent as one (release 3.4)
             logged = f"{conn.nick}{note}: {text}"
             if private:
@@ -949,7 +951,8 @@ class TypedCommands:
         conn = self.frame.servers.active
         if not self.frame.settings.ask_repeat or "repeat" in self.asked or conn is None or not conn.channel:
             return False
-        if text.startswith("/") or conn.last_sent.get(irc_lower(conn.channel)) != text:
+        key = irc_lower(conn.channel)
+        if text.startswith("/") or text not in (conn.last_sent.get(key), conn.last_typed.get(key)):
             return False
         self.asked.add("repeat")
         self.say("You just sent that. Press Enter again to send it again.")

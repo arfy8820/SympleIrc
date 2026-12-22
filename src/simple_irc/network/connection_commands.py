@@ -273,6 +273,12 @@ class ConnectionCommands:
             if not conn.channel:
                 self.usage("You are not in a channel.")
                 return
+            if conn.channel[0] not in "#&":  # a private conversation (release 9.72)
+                self.usage(
+                    f"You are talking privately with {self.partner()}, not in a channel. "
+                    "/close ends the conversation."
+                )
+                return
             conn.send_raw("PART " + conn.channel)
             return
         channels = [words.pop(0)]
@@ -309,8 +315,9 @@ class ConnectionCommands:
         conn = self.conn
         if not conn.send_chat(target, message.strip()):
             return  # it said why (release 9.68.1)
-        conn.show_own("You to " + target + ": " + message.strip(), target, f"{conn.nick}: {message.strip()}")
-        conn.frame.spoke(conn, target)  # an answer, for Control+F5 and /sincemine (release 5.1)
+        place, _ = conn.group_target(target)  # /msg @#test: it belongs in #test (release 9.72)
+        conn.show_own("You to " + target + ": " + message.strip(), place, f"{conn.nick}: {message.strip()}")
+        conn.frame.spoke(conn, place)  # an answer, for Control+F5 and /sincemine (release 5.1)
 
     def amsg(self, argument: str) -> None:
         """/amsg back in 5 minutes: the message in every channel you are in on this server
@@ -527,7 +534,9 @@ class ConnectionCommands:
         if not conn.send_chat(target, text.strip(), kind="NOTICE"):
             return
         conn.show_own(
-            "Notice to " + target + ": " + text.strip(), target, f"Notice from {conn.nick}: {text.strip()}"
+            "Notice to " + target + ": " + text.strip(),
+            conn.group_target(target)[0],
+            f"Notice from {conn.nick}: {text.strip()}",
         )
 
     def query(self, argument: str) -> None:
