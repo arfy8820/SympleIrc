@@ -807,6 +807,17 @@ tabs in settings.
 
 ---
 
+## Version 9.68.3: the first five faults of the high audit
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You approved it the same day: numbers 33 to 37 of
+the high audit (channels lost on a shaky connection, /register and a saved password, Control+J
+and /hidewords, restoring locked channels, and file transfers after /disconnect). The tests are
+in tests/test_fixes_9_68_3.py. 9.69 and 9.70 are still next, as above. Numbers 38 to 48 are open.
+
+**Your checklist:** in CHANGELOG, version 9.68.3.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

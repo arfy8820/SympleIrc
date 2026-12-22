@@ -10,13 +10,46 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.3, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.2 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.3 you have, braille included.
+
+## Added in 9.68.3: the first five faults of the high audit
+
+A longer audit on 22 December 2026 found these, its numbers 33 to 37. You approved fixing
+them the same day. Each is fixed with tests that fail without the fix. No new packages and
+no new settings.
+
+- **A shaky connection no longer loses channels.** Before, if the connection dropped again
+  before every channel was joined again, the rest were forgotten without a word. Now each is
+  tried again until you are in it, the server refuses it, or you leave it. The channel you
+  were typing to comes back too.
+- **/register asks before replacing a saved password.** Before, the new password was saved at
+  once, so if your nickname was registered already, the right password was lost. The answer
+  starts on No, which still sends the registering and keeps the old password. With no password
+  saved yet, nothing is asked.
+- **Control+J leaves out messages /hidewords hides.** They no longer count as unread, and are
+  not read. The other reading keys are as before: "The reading keys skip messages /hidewords
+  hides" still decides for those.
+- **Restoring a backup** brings back all its channels when channel passwords are locked. Before,
+  a server with a channel password kept only the channels it had now. Any other channel with a
+  password saved now is kept as well.
+- **File transfers and direct chats** go with you after /disconnect and /connect: /dcc says them
+  and stops them, and closing the program asks about them.
+
+**Your checklist**
+
+- [x] Type  /hidewords spoiler  and press Enter. Go to another channel, and have someone say a line with spoiler in the first one. Press Control+J. NVDA does not read that line. Type  /hidewords off  and press Enter.
+- [x] On a server with a password saved, type  /register  and press Enter, and fill it in with a different password. NVDA asks whether to replace the saved password, with No chosen. Press Enter, and hear that the old password is kept. This really asks the server to register you, so use a test nickname or a nickname that is registered already.
+- [x] Join two or three channels, switch your Wi-Fi off and on, and again as soon as you hear "Connected". You end up in all of them.
+- [x] Type  /backup  and press Enter, then  /restore  and press Enter, and choose it. Your channels are all still there in the server's settings.
+- [ ] If you have a friend to try it with: start a big file with /dcc send, type  /disconnect  and then  /connect.  /dcc still says the file, and  /dcc close  stops it.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Added in 9.68.2: easier to see
 

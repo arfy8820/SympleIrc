@@ -385,6 +385,7 @@ class EventHandler:
             conn.own_host = message.prefix.rpartition("@")[2] if "@" in message.prefix else conn.own_host
             if where.lower() not in [c.lower() for c in conn.joined]:
                 conn.joined.append(where)
+            conn.join_settled(where)
             if where.lower() == conn.pending_switch:
                 # The channel you asked for, or were typing to before a reconnect.
                 conn.channel = where
@@ -508,6 +509,7 @@ class EventHandler:
             return
         conn = self.conn
         channel = message.params[1]
+        conn.join_settled(channel)  # not tried again after a drop
         if conn.pending_switch == channel.lower():
             conn.pending_switch = None
         conn.add_message(
@@ -994,7 +996,7 @@ class EventHandler:
         if place:
             conn.note_time(place)
             if not conn.replaying:
-                conn.note_unread(place, mention, short, nick)  # Control+J says the place first
+                conn.note_unread(place, mention, short, nick, hidden)  # Control+J says the place first
             conn.log_chat(place, short)
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
@@ -1257,4 +1259,6 @@ class EventHandler:
     def on_server_error(self, message: Message) -> None:
         """Server error replies, for example "no such nick" or "cannot join"."""
         if len(message.params) >= 2:
+            if message.command in ("403", "470", "489"):  # no such channel, sent elsewhere, TLS only
+                self.conn.join_settled(message.params[1])
             self.conn.add_message("Server message: " + message.params[-1], speak=True)

@@ -22,8 +22,10 @@ import contextlib
 import json
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import Any
 
-from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
+from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
+from simple_irc.settings import secret
 from simple_irc.settings.chat_logs import LOGS
 from simple_irc.settings.damaged_zip import DAMAGED_ZIP
 from simple_irc.settings.paths import data_folder, is_device_name, read_patiently, write_safely
@@ -186,6 +188,28 @@ def script_count(infos: list[zipfile.ZipInfo]) -> int:
     )
 
 
+def restored_channels(server: dict[str, Any], saved: str, keyring: bool) -> None:
+    """Channels locked with their passwords, and in the backup too: put back every channel of
+    the backup, with the passwords saved now, and keep any other channel that has one
+    (release 9.68.3; before, the backup's channels were left out without a word). If they
+    cannot be unlocked, they are kept as they are, and the backup's names are used."""
+    text = secret.unlock(saved)
+    if text is None or "\0" in text:
+        server["channels_locked"] = saved
+        return
+    names = server.get("channels")
+    listed = parse_channel_keys(names) if isinstance(names, str) else []
+    now = {irc_lower(name): (name, key) for name, key in parse_channel_keys(text) if key}
+    channels = [(name, now.pop(irc_lower(name), ("", ""))[1]) for name, _key in listed]
+    channels += now.values()
+    server["channels"] = ", ".join(name for name, _key in channels)
+    if any(key for _name, key in channels):
+        locked = secret.lock(channels_text(channels), keyring)
+        # If it cannot be locked again, the names are kept: a password is never saved in the open.
+        if locked is not None:
+            server["channels_locked"] = locked
+
+
 def merged_settings(text: str, current: Path) -> str:
     """The backup's settings, each server keeping the password saved now, if it is
     in both with the same address and account. Which scripts may send raw lines
@@ -219,6 +243,9 @@ def merged_settings(text: str, current: Path) -> str:
             for key in LOCKED:
                 if key in match:
                     server[key] = match[key]
+            locked = server.pop("channels_locked", None)
+            if isinstance(locked, str) and locked:
+                restored_channels(server, locked, now.get("linux_keyring") is True)
     return json.dumps(data, indent=2)
 
 

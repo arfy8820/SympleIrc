@@ -55,7 +55,7 @@ def remember_channels(frame: MainFrame) -> None:
         if not server:
             continue
         if conn.registered:
-            channels = list(conn.joined)
+            channels = conn.places_to_keep()
         elif conn.last_joined:
             channels = list(conn.last_joined)  # closed while reconnecting after a drop
         else:

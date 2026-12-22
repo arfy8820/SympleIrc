@@ -27,6 +27,14 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.3
+
+- A connection that drops again and again no longer makes you lose channels.
+- /register asks before it replaces a password already saved for the server.
+- Control+J leaves out messages /hidewords hides.
+- Restoring a backup brings back all its channels when channel passwords are locked.
+- File transfers and direct chats stay in /dcc after /disconnect and /connect.
+
 ## NEW IN 9.68.2
 
 - Easier to see, for sighted people and people with low vision. New messages stay in sight,

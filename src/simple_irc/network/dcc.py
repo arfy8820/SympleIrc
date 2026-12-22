@@ -1252,10 +1252,11 @@ class Dcc:
     async def chat(
         self, transfer: Transfer, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        conn = self.conn
+        """Talk until one of you ends it. self.conn is asked for each time, as /disconnect and
+        /connect give a chat that is going to the new connection (release 9.68.3)."""
         transfer.writer = writer
         transfer.state, transfer.started = GOING, time.time()
-        place = conn.open_query(transfer.place())
+        place = self.conn.open_query(transfer.place())
         self.say(f"Direct chat with {transfer.nick} started. It is called {place}; type there to talk.")
         second, count, said_too_fast = 0, 0, False
         spoken_second, spoken, last_mention, quiet = 0, 0, 0.0, [0]
@@ -1307,7 +1308,7 @@ class Dcc:
                 for handle in summary:
                     handle.cancel()
                 summary[:] = [loop.call_later(CHAT_QUIET_SUMMARY, say_quiet)]
-            conn.add_message(
+            self.conn.add_message(
                 "Direct chat from " + short,
                 speak=loud,
                 chat=True,
@@ -1315,9 +1316,9 @@ class Dcc:
                 sound="private" if loud else None,
                 place=place,
             )
-            conn.note_unread(place, True, short)  # every line counts as unread
-            conn.log_chat(place, short)
-            conn.note_links(text, transfer.nick, "direct chat")
+            self.conn.note_unread(place, True, short)  # every line counts as unread
+            self.conn.log_chat(place, short)
+            self.conn.note_links(text, transfer.nick, "direct chat")
         for handle in summary:
             handle.cancel()
         say_quiet()

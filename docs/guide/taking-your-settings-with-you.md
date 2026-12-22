@@ -13,6 +13,8 @@ backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
 the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
+If channel passwords are locked, such a server gets the backup's channels, with
+the channel passwords saved now (9.68.3).
 A damaged backup is checked first, and puts nothing back.
 Whether scripts run, and whether they must ask before sending anything straight to the
 server, stay as they are on this computer (9.68.1): if you use scripts, switch them on in

@@ -25,6 +25,7 @@ from simple_irc.network import account_registration
 from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
+    from simple_irc.settings.settings_store import ServerProfile
     from simple_irc.ui.main_window import MainFrame
 
 MIN_PASSWORD = 6
@@ -115,6 +116,23 @@ class RegisterDialog(wx.Dialog):
         self.EndModal(wx.ID_OK)
 
 
+def may_replace_password(frame: MainFrame, profile: ServerProfile, password: str) -> bool:
+    """Whether to save the new password. If another is saved for this server already, you are
+    asked first (release 9.68.3): NickServ may refuse, and then the old one is still right."""
+    locked = any(key == "password_locked" for key, _saved, _before in profile.still_locked)
+    if profile.password == password or not (profile.password or locked):
+        return True
+    answer = wx.MessageBox(
+        f"A password is already saved for {profile.name}. Replace it with this new one?\n\n"
+        "Choose No if your nickname may be registered already: the registering is still sent, "
+        "and the password saved now is kept.",
+        "Replace the saved password",
+        wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        frame,
+    )
+    return answer == wx.YES
+
+
 def open_register(frame: MainFrame) -> None:
     """/register: register the nickname you have on the server you are in."""
     conn = frame.servers.active
@@ -129,6 +147,11 @@ def open_register(frame: MainFrame) -> None:
     finally:
         dialog.Destroy()
         frame.input_box.SetFocus()
+    replacing = may_replace_password(frame, conn.profile, password)
+    frame.input_box.SetFocus()
+    if not conn.connected:  # it dropped while you were typing or being asked
+        frame.add_message(NOT_CONNECTED, speak=True)
+        return
     nick = conn.nick
     own_way = account_registration.offered(conn)
     if own_way:
@@ -139,14 +162,16 @@ def open_register(frame: MainFrame) -> None:
     account = profile.account
     if not account and irc_lower(nick) != irc_lower(profile.nick):
         account = nick
-    saved = frame.set_server_profile(replace(profile, account=account, password=password))
+    if not replacing:
+        after = (
+            "The password saved before is kept. If the new one is accepted, put it in this server's settings."
+        )
+    elif frame.set_server_profile(replace(profile, account=account, password=password)):
+        after = "Your password is saved, so you are signed in by yourself from the next time you connect."
+    else:
+        after = "Your password could not be saved: put it in this server's settings to sign in by yourself."
     frame.add_message(
         f"Asked {'the server' if own_way else 'NickServ'} to register {nick}, with {email}. "
-        "Its answer comes next. "
-        + (
-            "Your password is saved, so you are signed in by yourself from the next time you connect."
-            if saved
-            else "Your password could not be saved: put it in this server's settings to sign in by yourself."
-        ),
+        "Its answer comes next. " + after,
         speak=True,
     )

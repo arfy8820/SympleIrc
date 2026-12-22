@@ -207,7 +207,8 @@ it too).
 To keep out a subject instead of a person, /hidewords spoiler, crypto hides
 channel messages with any of those words, matched whole, in any case: they
 are not shown or spoken. A message that mentions you, and a private message,
-still are. /hidewords says the words, and /hidewords off stops.
+still are. Control+J leaves them out too (9.68.3). /hidewords says the words, and
+/hidewords off stops.
 "The reading keys skip messages /hidewords hides" (Keys tab, Alt+6), off at
 first: without it, the reading keys still read them.
 
@@ -2009,6 +2010,8 @@ backup, then asks before putting it back. Your settings, sounds, scripts,
 spelling words and saved messages become the backup's, at once. A server that is in both keeps
 the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
+If channel passwords are locked, such a server gets the backup's channels, with
+the channel passwords saved now (9.68.3).
 A damaged backup is checked first, and puts nothing back.
 Whether scripts run, and whether they must ask before sending anything straight to the
 server, stay as they are on this computer (9.68.1): if you use scripts, switch them on in
@@ -2272,7 +2275,8 @@ On networks such as Libera.Chat you can register your nickname, so nobody else
 can use it. Type /register while connected (or File, Register your nickname):
 a window explains it, then asks for your email address and a password, typed
 twice. They are sent to NickServ for you, and the password is saved with the
-server. NickServ's answer comes next; usually it sends a code to your email,
+server. If one is saved there already, you are asked before it is replaced
+(9.68.3); No keeps it, and still sends the registering. NickServ's answer comes next; usually it sends a code to your email,
 and says what to type.
 
 Some servers can register you themselves, without NickServ. Tick "Register

@@ -343,6 +343,9 @@ class ServerConnection:
         self.attempts = 0
         self.failures = 0
         self.rejoin: list[str] = []
+        # Those of them neither joined, refused nor left yet, to try again if the connection
+        # drops first (release 9.68.3).
+        self.still_to_join: list[str] = []
         self.last_joined: list[str] = []  # where you were when the last good connection ended
         self.last_channel: str | None = None
         self.last_reason = ""
@@ -734,7 +737,8 @@ class ServerConnection:
     def keep_promises(self, old: ServerConnection) -> None:
         """/connect after /disconnect makes a new connection: take over what you were told
         would last (release 9.68.1). That is waiting /tell messages, and ignoring, hushing,
-        snoozing and /waitfor. The old connection has none of them after this."""
+        snoozing and /waitfor, and file transfers and direct chats. The old connection has none
+        of them after this."""
         with old.tells.lock, self.tells.lock:
             self.tells.waiting, old.tells.waiting = [*old.tells.waiting, *self.tells.waiting], []
         self.ignored_until, old.ignored_until = old.ignored_until, {}
@@ -742,6 +746,13 @@ class ServerConnection:
         self.snoozed, old.snoozed = old.snoozed, {}
         self.all_snoozed, old.all_snoozed = old.all_snoozed, 0.0
         self.waiting_for, old.waiting_for = old.waiting_for, set()
+        # File transfers and direct chats go on by themselves, so /dcc still says and stops
+        # them (release 9.68.3).
+        self.dcc, old.dcc = old.dcc, Dcc(old)
+        self.dcc.conn = self
+        for place in old.queries:
+            if is_direct(place) and self.dcc.chat_with(place):
+                self.open_query(place)
 
     def log_chat(self, place: str, text: str) -> None:
         """Add a line to place's chat log, if you chose to keep logs in settings.
@@ -894,11 +905,16 @@ class ServerConnection:
         if self.channel and irc_lower(self.channel) == key:
             self.channel = new
 
-    def note_unread(self, where: str, mention: bool, line: str = "", nick: str = "") -> None:
-        """A message arrived in where. Counted unless you are typing there now.
+    def note_unread(
+        self, where: str, mention: bool, line: str = "", nick: str = "", hidden: bool = False
+    ) -> None:
+        """A message arrived in where. Counted unless you are typing there now, or it is
+        hidden by /hidewords (release 9.68.3).
         line is how it reads, kept so Control+J can read the latest ones."""
         if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
             self.mark_read(where)  # you are there, so it is read
+            return
+        if hidden:
             return
         if kept_apart(self.frame.settings, kind_of(self.frame.settings, self, where, nick)):
             return  # it is only in its own buffer, so Control+J leaves it out (release 9.48.2)
@@ -1100,6 +1116,8 @@ class ServerConnection:
             if channel.lower() not in old_lower:
                 self.send_raw(self.join_line(channel))
         for channel in old_channels:
+            if channel.lower() not in new_lower:
+                self.join_settled(channel)
             if channel.lower() not in new_lower and channel.lower() in [c.lower() for c in self.joined]:
                 self.send_raw("PART " + channel)
 
@@ -1346,6 +1364,17 @@ class ServerConnection:
         self.start_channels = []
         return channels
 
+    def places_to_keep(self) -> list[str]:
+        """Every channel to go back to after a drop: those you are in, and those a reconnect
+        had not got to yet (release 9.68.3; before, a second drop forgot them)."""
+        joined = [irc_lower(c) for c in self.joined]
+        return [*self.joined, *(c for c in self.still_to_join if irc_lower(c) not in joined)]
+
+    def join_settled(self, channel: str) -> None:
+        """You joined channel, were refused, or left it: no longer one still to join."""
+        key = irc_lower(channel)
+        self.still_to_join = [c for c in self.still_to_join if irc_lower(c) != key]
+
     async def run_connection(self) -> bool:
         """One connection from start to finish.
         Returns True if the server welcomed us before the connection ended."""
@@ -1366,6 +1395,7 @@ class ServerConnection:
         self.fresh_start = False
         self.channel_keys |= self.saved_keys()
         self.rejoin = channels
+        self.still_to_join = list(channels)
         self.joined = []
         self.members.clear()
         self.channel_settings.stop()
@@ -1411,8 +1441,11 @@ class ServerConnection:
         self.last_reason = self.server_said or reason
         self.log("Connection ended: " + reason + (" (was connected)" if self.registered else ""))
         if self.registered:
-            self.last_joined = list(self.joined)
-            self.last_channel = self.channel
+            self.last_joined = self.places_to_keep()
+            waiting = self.pending_switch  # the channel you were typing to, if not joined again yet
+            self.last_channel = (
+                next((c for c in self.still_to_join if c.lower() == waiting), None) or self.channel
+            )
         return self.registered
 
     async def open(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:

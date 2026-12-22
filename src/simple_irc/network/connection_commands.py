@@ -290,6 +290,8 @@ class ConnectionCommands:
                     "such as /part #test bye for now."
                 )
                 return
+        for name in names:
+            conn.join_settled(name)  # one a reconnect had not got to yet is not joined later either
         conn.send_raw("PART " + ",".join(names) + (" :" + " ".join(words) if words else ""))
 
     def nick(self, argument: str) -> None:

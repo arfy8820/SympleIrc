@@ -4,7 +4,8 @@ On networks such as Libera.Chat you can register your nickname, so nobody else
 can use it. Type /register while connected (or File, Register your nickname):
 a window explains it, then asks for your email address and a password, typed
 twice. They are sent to NickServ for you, and the password is saved with the
-server. NickServ's answer comes next; usually it sends a code to your email,
+server. If one is saved there already, you are asked before it is replaced
+(9.68.3); No keeps it, and still sends the registering. NickServ's answer comes next; usually it sends a code to your email,
 and says what to type.
 
 Some servers can register you themselves, without NickServ. Tick "Register

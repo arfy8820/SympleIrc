@@ -615,6 +615,7 @@ class ReviewBuffer:
             if self.same_place(self.history_where[spot], (conn, place))
             and self.history_kind[spot] not in ("members", "own")
             and not kept_apart(self.frame.settings, self.history_kind[spot])
+            and not self.hidden_by_words(spot)  # not counted as unread either (release 9.68.3)
         ]
         # Some of them may be a bot's, and read in the bots buffer.
         newest = (spot for spot in counted[-count:] if self.history_kind[spot] in CHAT and self.wanted(spot))

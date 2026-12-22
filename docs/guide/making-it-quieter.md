@@ -54,7 +54,8 @@ it too).
 To keep out a subject instead of a person, /hidewords spoiler, crypto hides
 channel messages with any of those words, matched whole, in any case: they
 are not shown or spoken. A message that mentions you, and a private message,
-still are. /hidewords says the words, and /hidewords off stops.
+still are. Control+J leaves them out too (9.68.3). /hidewords says the words, and
+/hidewords off stops.
 "The reading keys skip messages /hidewords hides" (Keys tab, Alt+6), off at
 first: without it, the reading keys still read them.
 
