@@ -18,6 +18,20 @@ The keys, commands and files of the newest version are in the [quick reference](
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.74 you have, braille included.
 
+## Added in 9.75: the publisher name in the installer
+
+- **The Windows installer's publisher is now SympleIRC**, as you asked. Windows shows it in its list
+  of installed apps. Nothing in the program itself changes.
+- **Updating from an older version is not affected.** Windows knows the program by its AppId, which
+  has not changed, so the new version replaces the old one and there is still one entry in the list.
+  A test now checks both the publisher and the AppId.
+
+**Your checklist**
+
+- [ ] Run the new installer over the version you have. In Windows Settings, Apps, Installed apps, there is one Simple IRC Client, its publisher is SympleIRC, and your settings are still there.
+
+- Status: not yet confirmed.
+
 ## Added in 9.74: the last small faults from the audits
 
 The third and last batch of the small faults from the audits of 22 December 2026. The numbers are

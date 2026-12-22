@@ -27,6 +27,11 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.75
+
+- In Windows' list of installed apps, the publisher is now SympleIRC. Installing over
+  an older version works as before, and keeps your settings.
+
 ## NEW IN 9.74
 
 - Scripts: $rand(1,6) works, a space after a comma no longer matters, and files

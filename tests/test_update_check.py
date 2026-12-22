@@ -366,6 +366,12 @@ class InstallerScriptTests(unittest.TestCase):
             self.assertIn(f'Source: "{{#SourceDir}}\\{name}"', self.script, name)
         self.assertIn('Source: "{#SourceDir}\\licenses\\*"', self.script)
 
+    def test_the_publisher_and_the_id_windows_knows_it_by(self):
+        lines = self.script.splitlines()
+        self.assertIn("AppPublisher=SympleIRC", lines)
+        # A different AppId would install beside the old version, not over it (release 9.75).
+        self.assertIn("AppId={{6F3C1E52-8B0A-4D7E-9C41-2A5B7E9D0F13}", lines)
+
     def test_settings_are_kept_unless_you_say(self):
         self.assertIn("MB_YESNO or MB_DEFBUTTON2", self.script, "No is the answer at first")
         self.assertIn("not UninstallSilent", self.script)

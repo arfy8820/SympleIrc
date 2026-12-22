@@ -933,6 +933,15 @@ That was the last of the small faults. Still open from the reviews: updates are 
 
 ---
 
+## Version 9.75: the publisher name in the installer
+
+**Done**, 23 December 2026, and not yet confirmed by you. The Windows installer's publisher is SympleIRC, as you
+asked. It is meant to be the next stable release, the first since 9.65.
+
+**Your checklist:** in CHANGELOG, version 9.75.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
