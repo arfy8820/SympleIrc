@@ -27,6 +27,12 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.69
+
+- On Linux, saved passwords are now locked by cryptography, the standard, expert-checked
+  package for this, in place of our own code. Passwords saved before still open.
+  Versions before 9.69 cannot open passwords saved by this one.
+
 ## NEW IN 9.68.6
 
 - /motd typed while disconnected no longer stops the friends list.

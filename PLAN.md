@@ -855,6 +855,21 @@ threading faults and five smaller ones). The tests are in tests/test_fixes_9_68_
 
 ---
 
+## Version 9.69: saved passwords on Linux locked by the cryptography package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 1 of the private proposal on well-known packages, which
+you approved on 22 December 2026 with no setting. linux_keyring.py now locks with AES-GCM from
+cryptography in place of our own HMAC-SHA256 way. The key in the desktop's keyring is the same
+one. What 9.52 to 9.68.6 locked still opens, and the next save locks it the new way. Windows and
+Mac are as they were. The built program's --check now locks and opens a test password too. The
+tests are in tests/test_linux_keyring.py.
+
+Next, from the same proposal: 9.70, proxies by python-socks.
+
+**Your checklist:** in CHANGELOG, version 9.69.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

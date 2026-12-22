@@ -30,7 +30,8 @@ prismatoid 0.18.4 (the Prism speech library)
 
 cryptography 51.0.1
 
-    Making your own certificate (/makecertificate), since release 9.68.
+    Making your own certificate (/makecertificate), since release 9.68, and
+    locking saved passwords on Linux, since release 9.69.
     Apache License 2.0 or BSD 3-Clause licence, whichever you choose.
     https://cryptography.io/
 

@@ -192,6 +192,7 @@ settings
     say_as.py            Words and names said another way (/sayas, the Speech tab).
     secret.py            Locking saved passwords: Windows Data Protection, the Mac Keychain, or on Linux:
     linux_keyring.py     a key kept in the desktop's keyring, reached through libsecret with ctypes (9.52).
+                         The locking is AES-GCM, by the cryptography package (9.69).
     networks.py          The list of well-known networks: the one place to update them.
     server_links.py      Writing and reading IRC links, such as ircs://irc.libera.chat:6697/#python.
     sound_choices.py     Which sound each event plays, as kept in your settings.

@@ -13,6 +13,7 @@ import wx
 
 from simple_irc.network import certificate_maker
 from simple_irc.network.tls import client_context
+from simple_irc.settings import linux_keyring
 from simple_irc.settings.log import setup_logging
 from simple_irc.settings.paths import keep_to_yourself
 from simple_irc.settings.settings_store import is_first_run
@@ -22,7 +23,7 @@ from simple_irc.ui.main_window import MainFrame
 
 def self_check() -> int:
     """0 if wxPython, the speech library, secure connections and the cryptography
-    package (release 9.68) all load; else 1."""
+    package (certificates since release 9.68, Linux passwords since 9.69) all load; else 1."""
     _app = wx.App()
     speech.initialise()
     if speech.PRISM_CONTEXT is None:
@@ -31,6 +32,9 @@ def self_check() -> int:
         return 1
     client_context()
     certificate_maker.make_certificate("check", certificate_maker.new_key(1024))
+    key = bytes(linux_keyring.KEY_SIZE)
+    if linux_keyring.open_sealed(linux_keyring.seal(b"check", key), key) != b"check":
+        return 1
     return 0
 
 

@@ -11,7 +11,7 @@ dependencies = [
     # always a choice you make, never a change underneath you).
     "wxPython==4.3.2",       # the window, so NVDA can read its controls
     "prismatoid==0.18.4",    # speaking through NVDA
-    "cryptography==51.0.1",  # certificates, by experts not by us (release 9.68)
+    "cryptography==51.0.1",  # certificates, and passwords on Linux (releases 9.68, 9.69)
 ]
 
 [project.gui-scripts]

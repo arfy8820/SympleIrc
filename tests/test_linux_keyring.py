@@ -1,5 +1,6 @@
 """Release 9.52: saving server passwords on Linux, locked with a key kept in the
-desktop's keyring (linux_keyring.py), only with the Privacy tab's box ticked."""
+desktop's keyring (linux_keyring.py), only with the Privacy tab's box ticked.
+Release 9.69: the locking is AES-GCM, and what 9.52 to 9.68.6 locked still opens."""
 
 import base64
 import contextlib
@@ -9,12 +10,25 @@ from dataclasses import replace
 from types import SimpleNamespace
 from unittest import mock
 
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
 import support  # noqa: F401 (throwaway settings folder)
 
 from simple_irc.settings import linux_keyring, secret, settings_store
 from simple_irc.settings.settings_store import DEFAULT_SETTINGS, load_settings, save_settings, settings_path
 
 KEY = bytes(range(32))
+# Made by 9.68.6 itself, with KEY: "hunter2", eight times "pässwörd " (longer than one block), and "".
+OLD = {
+    b"hunter2": "ZGVmZ2hpamtsbW5vcHFyc4PwTWobS0Hw9Ltyqo49FYMDkg5TkfAb9gfWpigobqTGg6i7Bh9Alg==",
+    "pässwörd ".encode() * 8: (
+        "ZGVmZ2hpamtsbW5vcHFyc5tGh20NTrDAtbIrm5XW2c7MBq3bkAr46IhOD1ON8j/AQ79As31+m3MnL00M1mKPEeSr7yW2/CBG"
+        "B8/bxO95RrnwOv8dhEF3PKF8mI4A4gVIS7i2G6+DTbPITmizfewZv+VGgidMLaaP5p97M6pVWyzpOAN/mmc6Ow=="
+    ),
+    b"": "ZGVmZ2hpamtsbW5vcHFyc8q3uAwXW9Yvwykz7Cvkcpa3qlqKrtn6ijeucdKO2dRh",
+}
 LINUX = SimpleNamespace(platform="linux")
 
 
@@ -59,13 +73,39 @@ class SealTests(unittest.TestCase):
 
     def test_a_changed_byte_is_noticed(self):
         sealed = bytearray(linux_keyring.seal(b"hunter2", KEY))
-        for place in (0, linux_keyring.NONCE_SIZE, len(sealed) - 1):
+        for place in range(len(sealed)):
             changed = bytearray(sealed)
             changed[place] ^= 1
-            self.assertIsNone(linux_keyring.open_sealed(bytes(changed), KEY))
+            self.assertIsNone(linux_keyring.open_sealed(bytes(changed), KEY), place)
 
     def test_too_short_is_refused(self):
+        sealed = linux_keyring.seal(b"hunter2", KEY)
+        for size in range(len(sealed)):
+            self.assertIsNone(linux_keyring.open_sealed(sealed[:size], KEY), size)
         self.assertIsNone(linux_keyring.open_sealed(b"short", KEY))
+
+    def test_it_is_standard_aes_gcm(self):
+        """Opened here with the package alone, so the way it is saved cannot change unnoticed."""
+        sealed = linux_keyring.seal(b"hunter2", KEY)
+        self.assertEqual(sealed[:8], b"AES-GCM:")
+        made = HKDF(algorithm=SHA256(), length=32, salt=None, info=b"SimpleIRC AES-GCM").derive(KEY)
+        self.assertEqual(AESGCM(made).decrypt(sealed[8:20], sealed[20:], b"AES-GCM:"), b"hunter2")
+
+
+class OldWayTests(unittest.TestCase):
+    """What 9.52 to 9.68.6 locked."""
+
+    def test_it_still_opens(self):
+        for text, saved in OLD.items():
+            self.assertEqual(linux_keyring.open_sealed(base64.b64decode(saved), KEY), text)
+
+    def test_another_key_or_a_changed_byte_is_noticed(self):
+        sealed = base64.b64decode(OLD[b"hunter2"])
+        self.assertIsNone(linux_keyring.open_sealed(sealed, bytes(32)))
+        for place in range(len(sealed)):
+            changed = bytearray(sealed)
+            changed[place] ^= 1
+            self.assertIsNone(linux_keyring.open_sealed(bytes(changed), KEY), place)
 
 
 class KeyTests(unittest.TestCase):
@@ -153,6 +193,31 @@ class LinuxSavingTests(unittest.TestCase):
     def test_lock_more_without_it_stays_readable(self):
         _settings, text = self.saved(lock_more=True)
         self.assertIn("#more", text)
+
+    def test_locked_the_old_way_it_loads_and_the_next_save_locks_it_the_new_way(self):
+        _settings, text = self.saved(linux_keyring=True)
+        data = json.loads(text)
+        old = "keyring:" + OLD[b"hunter2"]
+        data["servers"][0]["password_locked"] = old
+        settings_path().write_text(json.dumps(data), encoding="utf-8")
+        settings, problem = settings_store.read_settings()
+        self.assertEqual((settings.servers[0].password, problem), ("hunter2", ""))
+        self.assertTrue(save_settings(settings))
+        now = json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]["password_locked"]
+        self.assertTrue(base64.b64decode(now.removeprefix("keyring:")).startswith(linux_keyring.MARK))
+        self.assertEqual(load_settings(), settings)
+
+    def test_locked_the_old_way_and_the_keyring_closed_it_is_kept(self):
+        _settings, text = self.saved(linux_keyring=True)
+        data = json.loads(text)
+        old = data["servers"][0]["password_locked"] = "keyring:" + OLD[b"hunter2"]
+        settings_path().write_text(json.dumps(data), encoding="utf-8")
+        self.ring.value = None
+        settings, problem = settings_store.read_settings()
+        self.assertIn("could not be unlocked", problem)
+        self.assertTrue(save_settings(settings))
+        now = json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]["password_locked"]
+        self.assertEqual(now, old)
 
     def test_keyring_gone_you_are_told(self):
         self.saved(linux_keyring=True)

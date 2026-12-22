@@ -81,7 +81,9 @@ What works on Linux:
   you if it cannot be used. It needs GNOME Keyring, KDE Wallet or another
   keyring, which most desktops have. The keyring keeps one key, named "Simple
   IRC Client: key for saved passwords"; the passwords are locked with it in
-  your settings file. Untick it and the next save forgets them.
+  your settings file. Untick it and the next save forgets them. Since 9.69
+  they are locked with a standard method (AES-GCM). Passwords saved before
+  still open, but versions before 9.69 cannot open ones saved by this one.
 - Going away by yourself (9.53), on the Away tab of settings, both off at
   first as on Windows. "Mark me away after this many minutes" works on GNOME,
   and on other desktops running X11; KDE on Wayland does not say how long the
