@@ -651,7 +651,10 @@ def put_back_locked(server: dict[str, Any], still_locked: tuple[tuple[str, str, 
 
 def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
     """Lock one server's commands, and its channels if any has a password (release 3.3).
-    Return False if macOS could not protect a secret. keyring: the Linux setting."""
+    Return False if macOS could not protect a secret. On Linux with keyring, the setting for
+    using the desktop's keyring, one that could not be locked is left out, never saved in the
+    open (release 9.68.6); without it nothing is locked, as the settings window says."""
+    must = sys.platform == "linux" and keyring
     commands = server.get("connect_commands", "")
     if commands:
         locked = secret.lock(commands, keyring)
@@ -660,6 +663,9 @@ def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
         if locked is not None:
             server["connect_commands_locked"] = locked
             server["connect_commands"] = ""
+        elif must:
+            server["connect_commands"] = ""
+            keep_saved(server, "connect_commands_locked")
     channels = server.get("channels", "")
     keys = parse_channel_keys(channels)
     if any(key for _channel, key in keys):
@@ -668,7 +674,10 @@ def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
             return False
         if locked is not None:
             server["channels_locked"] = locked
+        if locked is not None or must:
             server["channels"] = ", ".join(channel for channel, _key in keys)
+        if locked is None and must:
+            keep_saved(server, "channels_locked")
 
     return True
 
@@ -1416,8 +1425,37 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
     )
 
 
+_not_locked: list[str] = []  # servers with something that could not be locked, at the last save
+
+
+def keep_saved(server: dict[str, Any], key: str) -> None:
+    """Something of this server could not be locked: keep what the settings file has for it
+    now, so nothing saved before is lost, and remember to say so (release 9.68.6)."""
+    if server["name"] not in _not_locked:
+        _not_locked.append(server["name"])
+    try:
+        saved = json.loads(read_patiently(settings_path(), "utf-8-sig"))
+        old = next(s for s in saved["servers"] if s.get("id") == server["id"])
+        if isinstance(old.get(key), str):
+            server[key] = old[key]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration):
+        pass  # nothing saved before
+
+
+def not_locked_note() -> str:
+    """After save_settings: what could not be locked, to be said, or "" (release 9.68.6)."""
+    if not _not_locked:
+        return ""
+    return (
+        " But the desktop's keyring could not lock the password, commands or channel passwords of "
+        f"{', '.join(_not_locked)}, so they are as they were saved before. Type them again if they are "
+        "missing next time."
+    )
+
+
 def save_settings(settings: Settings) -> bool:
     """Save settings, with passwords locked. Returns True if it worked."""
+    _not_locked.clear()
     data = asdict(settings)
     for server in data["servers"]:
         password = server.pop("password")
@@ -1430,6 +1468,8 @@ def save_settings(settings: Settings) -> bool:
                 return False
             elif sys.platform != "linux":
                 server["password"] = password  # Windows fallback if DPAPI fails
+            elif settings.linux_keyring:
+                keep_saved(server, "password_locked")
         if settings.lock_more and not lock_more(server, settings.linux_keyring):
             return False
         if sys.platform != "linux" or settings.linux_keyring:  # keyring switched off: none are kept

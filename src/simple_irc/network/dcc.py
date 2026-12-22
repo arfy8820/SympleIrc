@@ -1153,7 +1153,10 @@ class Dcc:
                     writer.write(struct.pack("!I", transfer.done & 0xFFFFFFFF))  # how much has arrived
             if transfer.done < transfer.size:
                 raise OSError(f"{transfer.nick} stopped sending at {transfer.percent()} percent")
-            os.replace(part, transfer.path)
+            final = transfer.path
+            if final.exists():  # yours, put there meanwhile: never over it (release 9.68.6)
+                final = free_path(final.parent, transfer.name)
+            os.replace(part, final)
         except BaseException:
             with contextlib.suppress(OSError):
                 transfer.done = part.stat().st_size  # perhaps the part you had before
@@ -1164,6 +1167,7 @@ class Dcc:
             raise
         with contextlib.suppress(OSError):
             note_of(transfer.path).unlink()
+        transfer.path = final
         marked = mark_from_internet(transfer.path)
         transfer.state = DONE
         unmarked = (

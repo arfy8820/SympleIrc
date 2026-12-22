@@ -1130,10 +1130,10 @@ in the channel I am in" (Alt+T) keeps a list for each channel instead.
 "Remember what I typed after the program closes, for Up and Down" (Keys
 tab, Alt+0), off at first, keeps the last 100 lines for next time.
 Commands that can carry a password or a private message, such as /msg,
-/nickserv, /identify, /join, /mode and /quote, are never kept, nor is any
-line with the word password in it, nor anything typed in a conversation
-with NickServ or another service whose name ends in serv, however it was
-sent or cleared. Untick it and the kept lines are forgotten
+/tell, /reply, /nickserv, /identify, /join, /mode and /quote, are never
+kept, nor is any line with the word password in it, nor anything typed in a
+private conversation, a direct chat, or a conversation with NickServ or
+another service (9.68.6), however it was sent or cleared. Untick it and the kept lines are forgotten
 when you close the program.
 
 That is all you need to start. Part two explains each of these in more
@@ -1664,7 +1664,8 @@ line, unless you tick "Ask before sending several pasted lines" on the
 Window tab (Alt+K there). Then it asks "Send 12 lines to #python?", with
 the lines to arrow through, and Send (Alt+S), Send as one line (Alt+O) and
 Cancel. At most 100 lines go at once; if there are more, the window says so
-(9.68.5). Pasted lines are always sent as messages, even one starting with a
+(9.68.5). In a server's status window nothing is sent: the lines are kept for
+Enter, as with Control+Enter, until you are in a channel (9.68.6). Pasted lines are always sent as messages, even one starting with a
 slash, and at a pace that does not get you thrown off for flooding.
 
 "Send long and pasted messages as one message, on servers that offer it"
@@ -2016,6 +2017,8 @@ the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
 If channel passwords are locked, such a server gets the backup's channels, with
 the channel passwords saved now (9.68.3).
+If the backup has chat logs, they are put back too, but a log that has
+messages here that the backup does not have is left as it is (9.68.6).
 A damaged backup is checked first, and puts nothing back.
 Whether scripts run, and whether they must ask before sending anything straight to the
 server, stay as they are on this computer (9.68.1): if you use scripts, switch them on in

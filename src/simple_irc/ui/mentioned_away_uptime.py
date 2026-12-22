@@ -84,7 +84,9 @@ def uptime(frame: MainFrame) -> None:
     for conn in frame.connections:
         if conn.connected and conn.connected_at:
             parts.append(f"{conn.name} connected {how_long(max(now - conn.connected_at, 1))}.")
-    channel = sum(sum(counts.values()) for conn in frame.connections for counts in conn.stats.values())
+    channel = sum(
+        sum(counts.copy().values()) for conn in frame.connections for counts in list(conn.stats.values())
+    )
     private = sum(conn.private_count for conn in frame.connections)
     parts.append(f"{channel} channel messages and {private} private messages since it opened.")
     frame.review.speak_now(" ".join(parts))

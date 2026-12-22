@@ -843,6 +843,18 @@ next, as above.
 
 ---
 
+## Version 9.68.6: the fresh eyes audit
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You said "fix them
+all" the same day: numbers 49 to 61 of the fresh eyes audit (/motd and the friends list, chat logs in a restore,
+lines sent from a status window, what is kept of what you typed, a keyring that fails, three
+threading faults and five smaller ones). The tests are in tests/test_fixes_9_68_6.py. 9.69 and
+9.70 are still next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.6.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

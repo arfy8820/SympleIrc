@@ -889,7 +889,7 @@ class ReviewBuffer:
         conn = self.frame.servers.active
         if conn is None or not conn.channel:
             return ""
-        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        said = list(conn.said_lines.get(irc_lower(conn.channel), ()))
         return next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
 
     def name_last(self) -> None:
@@ -900,7 +900,7 @@ class ReviewBuffer:
         if conn is None or not conn.channel:
             self.speak_now("Go to a channel or conversation first.")
             return
-        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        said = list(conn.said_lines.get(irc_lower(conn.channel), ()))
         who = next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
         if not who:
             self.speak_now(f"No one has spoken in {conn.channel} since the program started.")
@@ -1368,7 +1368,7 @@ class ReviewBuffer:
             if where and where[1][:1] in ("#", "&"):  # release 6.2: when they joined, if seen
                 joins = [
                     seen
-                    for seen, nick, what in conn.comings.get(irc_lower(where[1]), ())
+                    for seen, nick, what in list(conn.comings.get(irc_lower(where[1]), ()))
                     if what == "joined" and irc_lower(nick) == irc_lower(who)
                 ]
                 if joins:

@@ -99,10 +99,10 @@ in the channel I am in" (Alt+T) keeps a list for each channel instead.
 "Remember what I typed after the program closes, for Up and Down" (Keys
 tab, Alt+0), off at first, keeps the last 100 lines for next time.
 Commands that can carry a password or a private message, such as /msg,
-/nickserv, /identify, /join, /mode and /quote, are never kept, nor is any
-line with the word password in it, nor anything typed in a conversation
-with NickServ or another service whose name ends in serv, however it was
-sent or cleared. Untick it and the kept lines are forgotten
+/tell, /reply, /nickserv, /identify, /join, /mode and /quote, are never
+kept, nor is any line with the word password in it, nor anything typed in a
+private conversation, a direct chat, or a conversation with NickServ or
+another service (9.68.6), however it was sent or cleared. Untick it and the kept lines are forgotten
 when you close the program.
 
 That is all you need to start. Part two explains each of these in more

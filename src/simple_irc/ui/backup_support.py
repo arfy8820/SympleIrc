@@ -97,11 +97,17 @@ class Backups:
             if scripts
             else ""
         )
+        logs = (
+            " Its chat logs are put back too, but a log here with messages the backup does not have is "
+            "left as it is."
+            if any(info.filename.startswith(backup.LOGS + "/") for info in infos)
+            else ""
+        )
         question = (
             f"Restore your settings from {Path(path).name}? Your settings, sounds, scripts and "
             "spelling words are replaced by the backup's. Servers in both, with the same address, port, "
             "proxy, certificate choice and account, keep the password saved now. Type it again for any "
-            "others." + warning
+            "others." + logs + warning
         )
         if not self.ask(frame, question, "Restore"):
             return

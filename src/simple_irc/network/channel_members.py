@@ -135,6 +135,7 @@ class ChannelMembers:
         """nick left the server. Returns the channels (as stored) they were in."""
         who = irc_lower(nick)
         self.away = self.away - {who}
+        self.bots = self.bots - {who}  # whoever takes the name next may not be one (release 9.68.6)
         were_in = []
         for key, people in list(self.channels.items()):
             if who in people:
@@ -148,6 +149,10 @@ class ChannelMembers:
         before, after = irc_lower(old), irc_lower(new)
         if before in self.away:
             self.away = (self.away - {before}) | {after}
+        if before in self.bots:  # release 9.68.6
+            self.bots = (self.bots - {before}) | {after}
+        elif before != after:
+            self.bots = self.bots - {after}  # someone else had that name before
         for key, people in list(self.channels.items()):
             if before in people:
                 marks, _ = people[before]

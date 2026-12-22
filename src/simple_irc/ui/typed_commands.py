@@ -848,6 +848,9 @@ class TypedCommands:
         if conn is None:
             self.say(NO_SERVER)
             return
+        if frame.buffers.in_status_window():
+            frame.several.keep(lines)  # all of them (release 9.68.6: only the last was)
+            return
         if not conn.channel or (not conn.connected and not conn.channel.startswith("=")):
             self.say("Those lines were not sent: you are not connected and in a channel or conversation.")
             return

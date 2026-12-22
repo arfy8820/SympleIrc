@@ -27,6 +27,19 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.6
+
+- /motd typed while disconnected no longer stops the friends list.
+- Restoring a backup never puts an older chat log over newer messages.
+- Several lines sent from a server's status window are all kept, not only the last.
+- "Remember what I typed" never keeps /tell, /answer, /later or /reply, nor
+  anything typed in a private conversation.
+- On Linux, you are told if the keyring could not lock a password.
+- Your own messages are no longer taken for old history while some arrives.
+- A received file never replaces one of yours, even one made meanwhile.
+- After a dropped connection you get your own nickname back, not one the
+  network gave you.
+
 ## NEW IN 9.68.5
 
 - A slow answer to /nowplaying or /media no longer reads out thousands of characters.

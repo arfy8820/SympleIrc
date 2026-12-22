@@ -207,7 +207,7 @@ class EventHandler:
     def on_motd_line(self, message: Message) -> None:
         """A line of the message of the day. Left out when connecting, as it always was;
         shown, and spoken, when you asked for it with /motd (release 9.7)."""
-        if self.conn.motd_asked:
+        if self.conn.motd_asked and self.conn.notify.started:
             text = (message.params[-1] if message.params else "").removeprefix("-").strip()
             if text:
                 self.conn.add_message(text, speak=True, skippable=True)
@@ -216,7 +216,9 @@ class EventHandler:
         """The end of the message of the day, or the server has none. When connecting, it
         means the server has welcomed you; after /motd, only that the answer is over."""
         conn = self.conn
-        if not conn.motd_asked:
+        # Until the friends list is started, this is the welcome, even if you typed /motd
+        # meanwhile (release 9.68.6: the friends list was then never started).
+        if not conn.motd_asked or not conn.notify.started:
             conn.notify.start()
             return
         conn.motd_asked = False
@@ -795,7 +797,9 @@ class EventHandler:
         conn.rename_place(nick, new_nick)
         conn.profiles.renamed(nick, new_nick)
         if self.is_me(nick):
-            conn.nick = conn.wanted_nick = new_nick  # a reconnect asks for it too
+            conn.nick = new_nick
+            if conn.chose_nick(new_nick):
+                conn.wanted_nick = new_nick  # a reconnect asks for it too
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
             hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick, "nick")

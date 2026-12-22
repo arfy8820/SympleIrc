@@ -56,7 +56,7 @@ def top_words(frame: MainFrame) -> None:
     if conn is None or not conn.channel:
         say("Go to a channel or conversation first.")
         return
-    lines = conn.said_lines.get(irc_lower(conn.channel), ())
+    lines = list(conn.said_lines.get(irc_lower(conn.channel), ()))
     people = {irc_lower(n) for n in conn.members.nicks(conn.channel)} | {irc_lower(line[0]) for line in lines}
     counted: Counter[str] = Counter()
     for _, text, _ in lines:

@@ -85,7 +85,7 @@ def who_said(frame: MainFrame, argument: str) -> None:
         say("Go to a channel or conversation first.")
         return
     pattern = re.compile(r"(?<!\w)" + re.escape(word) + r"(?!\w)", re.IGNORECASE)
-    for who, text, when in reversed(conn.said_lines.get(irc_lower(conn.channel), ())):
+    for who, text, when in reversed(list(conn.said_lines.get(irc_lower(conn.channel), ()))):
         if pattern.search(text):
             ago = how_long(max(1, time.time() - when))
             say(f"{who}, {ago} ago: {text}")

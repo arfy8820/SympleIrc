@@ -412,6 +412,7 @@ class TypingNameTests(WindowTestCase):
             for _ in range(3):
                 self.frame.typing_click(conn, "#test", "arfy")
             self.frame.typing_click(conn, "#test", "bob")
+            settle()
         return sound.call_count, [s for s in self.speaker.spoken[before:] if s in ("arfy", "bob")]
 
     def test_every_time(self):

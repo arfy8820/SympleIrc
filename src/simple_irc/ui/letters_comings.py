@@ -87,7 +87,7 @@ def joined(frame: MainFrame, argument: str) -> None:
     since = time.time() - seconds
     found = [
         f"{nick} {what}"
-        for when, nick, what in conn.comings.get(irc_lower(conn.channel), ())
+        for when, nick, what in list(conn.comings.get(irc_lower(conn.channel), ()))
         if when >= since
     ]
     span = how_long(seconds)

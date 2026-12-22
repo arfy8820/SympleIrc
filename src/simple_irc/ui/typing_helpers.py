@@ -212,7 +212,7 @@ class TypingHelpers:
             return []
         key = typed.lower()
         found: list[str] = []
-        for _, said, _ in reversed(conn.said_lines.get(irc_lower(conn.channel), ())):
+        for _, said, _ in reversed(list(conn.said_lines.get(irc_lower(conn.channel), ()))):
             for word in WORD.findall(said):
                 lowered = word.lower()
                 long_enough = len(word) >= WORD_LONGEST and lowered != key

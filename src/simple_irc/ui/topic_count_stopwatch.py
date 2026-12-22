@@ -50,7 +50,7 @@ def count(frame: MainFrame, argument: str) -> None:
         say("Go to a channel or conversation first.")
         return
     pattern = re.compile(r"(?<!\w)" + re.escape(word) + r"(?!\w)", re.IGNORECASE)
-    lines = conn.said_lines.get(irc_lower(conn.channel), ())
+    lines = list(conn.said_lines.get(irc_lower(conn.channel), ()))
     people: Counter[str] = Counter()
     names: dict[str, str] = {}
     times = 0

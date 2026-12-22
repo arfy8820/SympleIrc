@@ -10,13 +10,52 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.5, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.6, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.5 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.6 you have, braille included.
+
+## Added in 9.68.6: the fresh eyes audit
+
+Numbers 49 to 61 of the fresh eyes audit of 22 December 2026. You said "fix them all" the same
+day. Each is fixed with tests. No new packages and no new settings.
+
+- **/motd while disconnected.** The next connection read out the whole welcome message, and never
+  started your friends list. Now /motd says "Not connected right now."
+- **Restoring a backup with chat logs.** An older copy of a day's log went over newer messages.
+  Now a log here with messages the backup does not have is left as it is.
+- **Several lines sent from a server's status window.** Only the last was kept. Now all of them
+  are, and Enter sends them once you are in a channel.
+- **"Remember what I typed".** It saved /tell, /answer, /later, /reply and a few more, and what you
+  typed in private conversations. Now none of that is saved. Lines saved before this version stay
+  until you untick the box, close the program, and tick it again.
+- **Saving passwords on Linux.** If the keyring could not lock a new password, you still heard
+  "Settings saved", and commands and channel passwords could be saved in the open. Now nothing is
+  saved in the open, the ones saved before are kept, and you are told which server it was.
+- **The typing click** spoke and played its sound from the network's thread. Now the window's does it.
+- **Your own messages while history arrives** could be taken for old ones: not spoken, not logged, or
+  with an old time. Now they never are.
+- **Commands in a busy channel,** such as /topwords, /whosaid, /from and /active, could stop without a
+  word if a message arrived at that instant. Now they read a copy.
+- **Received files.** If a file with the same name appeared during a transfer, it was replaced. Now the
+  new one gets a number, such as photo (2).jpg.
+- **A nickname the network gives you,** such as Guest12345, is no longer asked for after a drop.
+- **Messages a script sends** are shown once, not twice, when the server sends yours back.
+- **A bot that changes its nickname** is still marked as a bot, and whoever takes its old name is not.
+- **A renamed channel** keeps what /stats, /from, /active, /peek and similar know.
+
+**Your checklist**
+
+- [x] Type  /disconnect  and press Enter, then  /motd  and press Enter. NVDA says "Not connected right now." Type  /connect  and press Enter. The welcome message is not read out, and any friends online are announced as usual.
+- [x] With separate windows on, go to a server's status window. Type  one  and press Control+Enter, type  two  and press Enter. NVDA says 2 lines are kept. Press Escape. NVDA says they are thrown away.
+- [x] On the Speech tab of settings, tick the typing click with the name. When someone starts typing, you hear the click and their name as before.
+- [x] Type  /topwords  and press Enter in a busy channel. It answers as before.
+- [x] Send a message in a channel. It is shown and spoken as you chose, as before.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Added in 9.68.5: six smaller faults from the audits
 

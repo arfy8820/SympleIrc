@@ -3,7 +3,8 @@ program closes" ticked on the Keys tab, the lines Up and Down bring back are sav
 program closes and are there again at the next start.
 
 Commands that can carry a password or a private message are never kept, such as /msg,
-/nickserv, /identify, /join (which can carry a channel password) and /quote."""
+/nickserv, /identify, /join (which can carry a channel password) and /quote. Nor is
+anything typed in a private conversation (release 9.68.6)."""
 
 from __future__ import annotations
 
@@ -16,6 +17,8 @@ if TYPE_CHECKING:
 
 NEVER_KEPT = {
     "amsg",
+    "answer",
+    "answerthis",
     "auth",
     "bind",
     "ghost",
@@ -26,8 +29,10 @@ NEVER_KEPT = {
     "connect",
     "cs",
     "ctcp",
+    "forwardthis",
     "identify",
     "join",
+    "later",
     "login",
     "msg",
     "nickserv",
@@ -35,13 +40,16 @@ NEVER_KEPT = {
     "ns",
     "oper",
     "pass",
+    "privatethis",
     "privmsg",
     "query",
     "quote",
     "raw",
     "register",
+    "reply",
     "sasl",
     "server",
+    "tell",
     "verify",
 }
 
@@ -71,9 +79,11 @@ def add_to_history(frame: MainFrame, line: str) -> None:
 
 
 def note_typed(frame: MainFrame, line: str) -> None:
-    """A line was typed: remember not to keep it if it was typed to a services nick."""
+    """A line was typed: remember not to keep it if it was typed in a private conversation,
+    with a services nick or, since release 9.68.6, anyone."""
     conn = frame.servers.active
-    if conn is not None and is_services(conn.channel or ""):
+    place = (conn.channel if conn is not None else None) or ""
+    if place and (place[:1] not in ("#", "&") or is_services(place)):
         frame.typing.never_kept.add(line)
 
 

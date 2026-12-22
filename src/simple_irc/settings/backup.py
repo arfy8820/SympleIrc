@@ -249,6 +249,15 @@ def merged_settings(text: str, current: Path) -> str:
     return json.dumps(data, indent=2)
 
 
+def more_here(log: Path, data: bytes) -> bool:
+    """Whether a chat log here has lines the backup's copy, data, does not. It is then left
+    as it is, so a restore never loses messages (release 9.68.6)."""
+    try:
+        return not data.startswith(log.read_bytes())
+    except FileNotFoundError:
+        return False
+
+
 def restore_backup(source: Path) -> tuple[int, str | None]:
     """Put a backup's files back. Returns how many, and what went wrong, if anything."""
     infos, problem = check_backup(source)
@@ -261,13 +270,18 @@ def restore_backup(source: Path) -> tuple[int, str | None]:
             settings = merged_settings(settings_text, folder / SETTINGS)
             if archive.testzip() is not None:  # read it all before writing any (release 9.47.1)
                 return 0, "That backup is damaged, so nothing was restored."
+            left = 0
             for info in infos:
                 if info.filename == SETTINGS:
                     continue
                 target = folder / info.filename
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(archive.read(info))
+                data = archive.read(info)
+                if info.filename.startswith(LOGS + "/") and more_here(target, data):
+                    left += 1
+                    continue
+                target.write_bytes(data)
         write_safely(folder / SETTINGS, settings)  # last, so a half restore keeps your settings
     except UNREADABLE:
         return 0, "The backup could not be restored completely."
-    return len(infos), None
+    return len(infos) - left, None

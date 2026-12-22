@@ -298,7 +298,8 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /nick newname")
             return
-        self.conn.send_raw("NICK " + argument.split()[0])
+        self.conn.asked_nick = argument.split()[0]
+        self.conn.send_raw("NICK " + self.conn.asked_nick)
 
     def msg(self, argument: str) -> None:
         target, _, message = argument.partition(" ")
@@ -594,6 +595,9 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /raw line, which sends the line to the server as it is.")
             return
+        words = argument.split()
+        if len(words) > 1 and words[0].upper() == "NICK":
+            self.conn.asked_nick = words[1].removeprefix(":")  # as /nick does (release 9.68.6)
         self.conn.send_raw(argument)
         self.conn.add_message("Sent to the server: " + argument)
 
@@ -603,6 +607,9 @@ class ConnectionCommands:
     def motd(self, argument: str) -> None:
         """/motd asks the server for its message of the day again; /motd and a server's
         address asks that one, on the same network (release 9.7)."""
+        if not self.conn.connected:  # release 9.68.6: it was remembered for the next connection
+            self.conn.add_message("Not connected right now.", speak=True)
+            return
         target = argument.split()[0] if argument.split() else ""
         self.conn.motd_asked = True
         self.conn.send_raw("MOTD " + target if target else "MOTD")

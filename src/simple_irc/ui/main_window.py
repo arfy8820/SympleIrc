@@ -50,6 +50,7 @@ from simple_irc.settings.settings_store import (
     Settings,
     clean_raw_allowed,
     load_settings,
+    not_locked_note,
     place_voice,
     read_settings,
     save_settings,
@@ -576,7 +577,11 @@ class MainFrame(wx.Frame):
     def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
         """Someone started typing in the channel you are in, or to you: a click and their
         name, with "a click and their name" ticked on the Speech tab (release 5.0). Not
-        in the message list; quiet mode and quiet hours keep it quiet."""
+        in the message list; quiet mode and quiet hours keep it quiet. Safe to call from any
+        thread: the window's own speaks and plays (release 9.68.6)."""
+        wx.CallAfter(self.typing_click_now, source, place, nick)
+
+    def typing_click_now(self, source: ServerConnection, place: str, nick: str) -> None:
         if self.settings.quiet_mode or self.quiet_now():
             return
         self.play_sound("typing", source, place)
@@ -1061,6 +1066,7 @@ class MainFrame(wx.Frame):
         if self.poll is not None and self.poll.is_in(conn, old):
             self.poll.channel = new  # release 9.42.3
         self.buffers.rename(conn.profile.id, old, new)
+        self.peek.renamed(conn.profile.id, old, new)
         changed = with_channel_renamed(self.settings, conn.profile.id, old, new)
         if changed == self.settings:
             return
@@ -1138,7 +1144,7 @@ class MainFrame(wx.Frame):
             self.settings = with_later_changes(opened, old, dialog.get_settings())
             saved = save_settings(self.settings)
             if saved:
-                self.add_message("Settings saved.", speak=True)
+                self.add_message("Settings saved." + not_locked_note(), speak=True)
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
             if self.settings.sound_pack != old.sound_pack:  # release 9.29, if you chose that

@@ -37,7 +37,7 @@ def busiest(frame: MainFrame, argument: str) -> None:
     found = []
     for conn in frame.connections:
         for name in conn.joined:
-            count = sum(1 for when, _ in conn.spoken.get(irc_lower(name), ()) if when >= since)
+            count = sum(1 for when, _ in list(conn.spoken.get(irc_lower(name), ())) if when >= since)
             if count:
                 found.append((count, f"{name} on {conn.name}" if several else name))
     span = how_long(seconds)

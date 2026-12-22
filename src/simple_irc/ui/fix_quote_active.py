@@ -63,7 +63,9 @@ def active(frame: MainFrame, argument: str) -> None:
             return
         seconds = given
     since = time.time() - seconds
-    spoke = Counter(nick for when, nick in conn.spoken.get(irc_lower(conn.channel), ()) if when >= since)
+    spoke = Counter(
+        nick for when, nick in list(conn.spoken.get(irc_lower(conn.channel), ())) if when >= since
+    )
     span = how_long(seconds)
     if not spoke:
         say(f"No one has spoken in {conn.channel} in the last {span}.")

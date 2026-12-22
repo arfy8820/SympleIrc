@@ -126,6 +126,17 @@ class SeveralLines:
             f"Line {len(self.kept)} kept. Type the next; Enter sends them all, Escape throws them away."
         )
 
+    def keep(self, lines: list[str]) -> None:
+        """Lines sent from a server's status window, which has nowhere to send them: keep them
+        for Enter, as Control+Enter does (release 9.68.6)."""
+        self.kept.extend(lines)
+        one = len(self.kept) == 1
+        self.frame.review.speak_now(
+            "This is the server's status window, so nothing was sent. "
+            f"{'1 line is' if one else f'{len(self.kept)} lines are'} kept: go to a channel or conversation, "
+            f"and Enter sends {'it' if one else 'them all'}, or Escape throws {'it' if one else 'them'} away."
+        )
+
     def take(self) -> list[str]:
         kept, self.kept = self.kept, []
         return kept

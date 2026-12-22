@@ -25,6 +25,7 @@ import concurrent.futures
 import contextlib
 import logging
 import ssl
+import threading
 import time
 from collections import Counter, deque
 from collections.abc import Sequence
@@ -321,6 +322,15 @@ class Window(Protocol):
         ...
 
 
+class LineState(threading.local):
+    """What is known about the line from the server being handled, on the thread handling it.
+    On any other thread, such as the window's, it is as it is here: nothing (release 9.68.6)."""
+
+    time: datetime | None = None
+    stamp: str = ""
+    replaying: str | None = None
+
+
 class ServerConnection:
     """One server. The main window keeps a list of these."""
 
@@ -331,6 +341,7 @@ class ServerConnection:
         # The nickname to ask for at the next reconnect: yours, or one you changed to since; not
         # one you were given because yours was taken (release 9.68.5).
         self.wanted_nick = profile.nick
+        self.asked_nick = ""  # the nickname you last asked for with /nick (release 9.68.6)
         self.channel: str | None = None  # the channel your typing goes to, on this server
         self.joined: list[str] = []  # every channel you are in, on this server
         self.pending_switch: str | None = None  # a channel to type to once it is joined
@@ -391,9 +402,7 @@ class ServerConnection:
         self.log_problem_said = False  # a chat log that cannot be written is reported once
         self.members = ChannelMembers()  # who is in each channel
         # IRCv3 (version 42). Used on the network thread, unless it says otherwise.
-        self.line_time: datetime | None = None  # when the line being handled was sent (server-time)
-        self.line_stamp = ""  # the same, as the server wrote it, for read markers and history
-        self.replaying: str | None = None  # the place whose history is being handled, if any
+        self.line = LineState()  # what line_time, line_stamp and replaying below are kept in
         self.history_limit = 0  # the most history the server gives at once, 0 if it did not say
         self.latest: dict[str, str] = {}  # place (irc_lower) -> the newest message's time tag
         self.earliest: dict[str, str] = {}  # the same, the oldest since you came, for /history
@@ -479,6 +488,36 @@ class ServerConnection:
     @property
     def name(self) -> str:
         return self.profile.name
+
+    # About the line being handled. Only the thread handling it sees them, so a message you
+    # send meanwhile is not taken for old history (release 9.68.6).
+
+    @property
+    def line_time(self) -> datetime | None:
+        """When the line being handled was sent (server-time)."""
+        return self.line.time
+
+    @line_time.setter
+    def line_time(self, when: datetime | None) -> None:
+        self.line.time = when
+
+    @property
+    def line_stamp(self) -> str:
+        """The same, as the server wrote it, for read markers and history."""
+        return self.line.stamp
+
+    @line_stamp.setter
+    def line_stamp(self, stamp: str) -> None:
+        self.line.stamp = stamp
+
+    @property
+    def replaying(self) -> str | None:
+        """The place whose history is being handled, if any."""
+        return self.line.replaying
+
+    @replaying.setter
+    def replaying(self, place: str | None) -> None:
+        self.line.replaying = place
 
     # ---- talking to the window ------------------------------------------------
 
@@ -915,6 +954,13 @@ class ServerConnection:
         if self.channel and irc_lower(self.channel) == key:
             self.channel = self.joined[-1] if self.joined else None
 
+    def chose_nick(self, nick: str) -> bool:
+        """Whether your new nickname is one you chose: asked for with /nick, though the server
+        may have cut it short, or your own from settings. Not one the network gave you, such
+        as Guest12345 (release 9.68.6)."""
+        key = irc_lower(nick)
+        return irc_lower(self.asked_nick).startswith(key) or key == irc_lower(self.profile.nick)
+
     def rename_place(self, old: str, new: str) -> None:
         """Someone you have a conversation with changed their nickname."""
         key = irc_lower(old)
@@ -1128,6 +1174,7 @@ class ServerConnection:
                 "Sign-in details changed. They are used the next time this server connects.", speak=True
             )
         if old.nick != new.nick:
+            self.asked_nick = new.nick
             self.send_raw("NICK " + new.nick)
         old_channels = parse_channels(old.channels)
         new_channels = parse_channels(new.channels)
@@ -1428,6 +1475,7 @@ class ServerConnection:
         self.pending_switch = wanted.lower() if wanted else None
         self.connected = False
         self.registered = False
+        self.motd_asked = False  # asked on the last connection, and never answered (release 9.68.6)
 
         self.server_said = ""
         self.connect_problem = ""
