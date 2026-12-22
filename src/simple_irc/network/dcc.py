@@ -160,6 +160,24 @@ RISKY = frozenset(
         ".pyw",
         ".pl",
         ".rb",
+        # release 9.73
+        ".jnlp",
+        ".rdp",
+        ".iqy",
+        ".oqy",
+        ".rqy",
+        ".slk",
+        ".dotm",
+        ".xltm",
+        ".xlsb",
+        ".potm",
+        ".ppsm",
+        ".ppam",
+        ".msu",
+        ".pyz",
+        ".pyzw",
+        ".website",
+        ".webloc",
     }
 )
 # Archives can have programs inside (release 9.1).
@@ -603,6 +621,19 @@ class Dcc:
         self.tidy()
         return transfer
 
+    def replace_offer(self, nick: str, name: str, size: int) -> None:
+        """The same file is offered again: forget the offer you had not answered, which may
+        no longer work, and held on to the part you have (release 9.73)."""
+        with self.lock:
+            self.transfers = [
+                t
+                for t in self.transfers
+                if t.kind != GET
+                or t.state != OFFERED
+                or irc_lower(t.nick) != irc_lower(nick)
+                or (t.name, t.size) != (name, size)
+            ]
+
     def tidy(self) -> None:
         """Forget old offers, and finished transfers past the newest few."""
         with self.lock:
@@ -737,6 +768,7 @@ class Dcc:
             return
         if kind == "SEND":
             folder = downloads_folder(self.conn.frame.settings.dcc_folder)
+            self.replace_offer(nick, name, size)
             part = find_part(folder, nick, name, size, self.busy_paths())
             self.new(
                 GET,

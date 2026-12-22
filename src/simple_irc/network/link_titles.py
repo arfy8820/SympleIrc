@@ -27,8 +27,11 @@ import http.client
 import ipaddress
 import re
 import socket
+import ssl
+import string
 import threading
 import time
+import urllib.parse
 import urllib.request
 from typing import TYPE_CHECKING, Any
 
@@ -61,6 +64,39 @@ TITLE_END = re.compile(r"</title[\s>]", re.IGNORECASE)
 
 # Encodings no web page uses, and which take long to read when a page is made for it (9.43.1).
 SLOW_ENCODINGS = {"idna", "punycode"}
+
+
+# <meta charset="windows-1251">, or the older way with content="text/html; charset=...".
+META_CHARSET = re.compile(rb"<meta[^>]{1,500}?charset\s*=\s*[\"']?\s*([\w.:-]{1,40})", re.IGNORECASE)
+META_WITHIN = 1024  # bytes: browsers look no further than this either
+MARKS = ((codecs.BOM_UTF8, "utf-8"), (codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16"))
+
+
+def page_charset(data: bytes, named: str | None) -> str:
+    """A page's encoding: from the mark it starts with, or what the site said, or what the
+    page says inside itself, else UTF-8 (release 9.73: before, only what the site said)."""
+    for mark, charset in MARKS:
+        if data.startswith(mark):
+            return charset
+    if named:
+        return named
+    found = META_CHARSET.search(data[:META_WITHIN])
+    charset = found[1].decode("ascii", errors="replace").lower() if found else "utf-8"
+    return "utf-8" if charset.startswith("utf-16") else charset  # or it could not have been read
+
+
+def plain_address(url: str) -> str:
+    """A web address as it is asked for, in plain letters: /schön becomes /sch%C3%B6n
+    (release 9.73: before, such a link got no title). Raises ValueError if it cannot be."""
+    if url.isascii():
+        return url
+    parts = urllib.parse.urlsplit(url)
+    host = parts.netloc
+    if not host.isascii():
+        name, colon, port = host.partition(":")
+        host = name.encode("idna").decode("ascii") + colon + port
+    path, query = (urllib.parse.quote(each, safe=string.punctuation) for each in (parts.path, parts.query))
+    return urllib.parse.urlunsplit((parts.scheme, host, path, query, ""))
 
 
 def page_text(data: bytes, charset: str) -> str:
@@ -96,10 +132,35 @@ def public(address: str) -> bool:
     return ip.is_global and not ip.is_multicast
 
 
-def checked_connection(address: tuple[str, int], *args: Any, **kwargs: Any) -> socket.socket:
+def time_left() -> float:
+    """Seconds the next step of this thread's fetch may take. Raises TimeoutError if none."""
+    stop = getattr(_sockets, "stop", None)
+    if stop is None:
+        return TIMEOUT
+    left = stop - time.monotonic()
+    if left <= 0:
+        raise TimeoutError("too slow")
+    return min(TIMEOUT, left)
+
+
+# On Windows, cutting a connection does not wake a read that is waiting on it. So each read
+# waits no longer than the time the whole fetch has left (release 9.73).
+class TimedSocket(socket.socket):
+    def recv_into(self, *args: Any, **kwargs: Any) -> int:
+        self.settimeout(time_left())
+        return super().recv_into(*args, **kwargs)
+
+
+class TimedSSLSocket(ssl.SSLSocket):
+    def recv_into(self, *args: Any, **kwargs: Any) -> int:
+        self.settimeout(time_left())
+        return super().recv_into(*args, **kwargs)
+
+
+def checked_connection(address: tuple[str, int], timeout: Any = None, *args: Any) -> socket.socket:
     """Connect as http.client does, then refuse unless the far end is a public address.
     Nothing is sent before this check."""
-    sock = socket.create_connection(address, *args, **kwargs)
+    sock = socket.create_connection(address, time_left(), *args)
     try:
         far = sock.getpeername()[0]
     except OSError:
@@ -108,19 +169,22 @@ def checked_connection(address: tuple[str, int], *args: Any, **kwargs: Any) -> s
         sock.close()
         raise OSError("not a public address")
     opened = getattr(_sockets, "open", None)
-    if opened is not None:
-        opened.append(sock)
-    return sock
+    if opened is None:
+        return sock
+    # A second handle on the same connection, as https takes the first one over, and
+    # closing that did nothing (release 9.73: https links could take 25 seconds).
+    opened.append(sock.dup())
+    timed = TimedSocket(sock.family, sock.type, sock.proto, fileno=sock.detach())
+    timed.settimeout(time_left())  # for https, this is for its whole greeting
+    return timed
 
 
 def cut(opened: list[socket.socket]) -> None:
-    """Time is up: close a fetch's connections, so a read that is waiting, even for the
+    """Time is up: end a fetch's connections, so a read that is waiting, even for the
     site's first reply, stops at once (release 9.3)."""
     for sock in list(opened):
         with contextlib.suppress(OSError):
             sock.shutdown(socket.SHUT_RDWR)
-        with contextlib.suppress(OSError):
-            sock.close()
 
 
 class CheckedHTTP(http.client.HTTPConnection):
@@ -144,7 +208,9 @@ class CheckedHTTPHandler(urllib.request.HTTPHandler):
 
 class CheckedHTTPSHandler(urllib.request.HTTPSHandler):
     def https_open(self, req: urllib.request.Request) -> Any:
-        return self.do_open(CheckedHTTPS, req, context=client_context())
+        context = client_context()
+        context.sslsocket_class = TimedSSLSocket
+        return self.do_open(CheckedHTTPS, req, context=context)
 
 
 class FewRedirects(urllib.request.HTTPRedirectHandler):
@@ -169,10 +235,11 @@ def fetch_title(url: str) -> str:
     if not url.lower().startswith(("http://", "https://")):
         raise ValueError("not a web address")
     request = urllib.request.Request(
-        url, headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}", "Accept": "text/html"}
+        plain_address(url), headers={"User-Agent": f"SimpleIRC/{app_info.VERSION}", "Accept": "text/html"}
     )
     opened: list[socket.socket] = []
     _sockets.open = opened
+    _sockets.stop = time.monotonic() + DEADLINE
     timer = threading.Timer(DEADLINE, cut, args=(opened,))
     timer.daemon = True
     timer.start()
@@ -184,7 +251,9 @@ def fetch_title(url: str) -> str:
         raise OSError("the fetch was stopped") from error
     finally:
         timer.cancel()
-        _sockets.open = None
+        _sockets.open = _sockets.stop = None
+        for sock in opened:
+            sock.close()
 
 
 def read_title(request: urllib.request.Request) -> str:
@@ -205,7 +274,7 @@ def read_title(request: urllib.request.Request) -> str:
             if not part:
                 break
             data += part
-        charset = answer.headers.get_content_charset() or "utf-8"
+        charset = page_charset(data, answer.headers.get_content_charset())
     return title_in(page_text(data, charset))
 
 

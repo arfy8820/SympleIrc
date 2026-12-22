@@ -19,6 +19,8 @@ USAGE = (
     "or /convert 70 f to c. Length, weight, volume, speed and temperature."
 )
 ASKED = re.compile(r"^(-?\d+(?:,\d{3})*(?:[.,]\d+)?)\s*(.+?)\s+(?:to|in|into)\s+(.+)$")
+# 0,125 and 1234,567 are decimals, as no thousands are written so (release 9.73).
+DECIMAL_COMMA = re.compile(r"-?(?:0+|\d{4,}),\d+")
 THOUSANDS = re.compile(r",(?=\d{3}(?:\D|$))")  # 1,000 is a thousand; 1,5 is one and a half
 
 # unit -> (kind, how many of the kind's base unit one is, singular, plural, names typed)
@@ -107,7 +109,9 @@ def convert_text(text: str) -> str:
     if asked is None:
         return USAGE
     number, typed_from, typed_to = asked.groups()
-    value = float(THOUSANDS.sub("", number).replace(",", "."))
+    if not DECIMAL_COMMA.fullmatch(number):
+        number = THOUSANDS.sub("", number)
+    value = float(number.replace(",", "."))
     unit_from, unit_to = find_unit(typed_from), find_unit(typed_to)
     if unit_from is None or unit_to is None:
         unknown = typed_from if unit_from is None else typed_to

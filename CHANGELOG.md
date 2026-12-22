@@ -10,13 +10,58 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.72, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.73, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.72 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.73 you have, braille included.
+
+## Added in 9.73: eight more small faults from the audits
+
+The second batch of the small faults from the audits of 22 December 2026. The numbers are the
+ones in the audits.
+
+**What you type**
+
+- **/convert and commas (20).** /convert 0,125 kg to g answered 125,000 grams. Now it is 125
+  grams. A comma as in 1,125 still means a thousand.
+- **/days 29 feb (44)** gave the usage message in most years. Now it counts to the next 29
+  February there is.
+- **/update during a download (26)** could start a second download. Now it says that it is
+  already checking or downloading.
+
+**Reminders**
+
+- **After the computer sleeps (40).** On some systems the timers stand still during sleep, so a
+  reminder could come hours late. Now it comes within about 20 seconds of waking. A repeating one
+  comes once, not once for each time it was missed.
+- **A /later message** that came due more than 5 minutes ago, during sleep, is not sent. You are
+  told, with its words, as already happens when it came due while the program was closed.
+
+**Links and files**
+
+- **Slow https links (23).** Saying the title of a link is meant to give up after 8 seconds. For
+  https it did not, and two slow links held up the titles of others. Now it does.
+- **Missing or garbled titles (24).** A link with letters such as ö in it got no title, and a page
+  that names its encoding only inside itself was garbled. Both are now read properly.
+- **A file offer you missed (25).** If you had part of the file, and it was offered twice before
+  you answered, the second offer started from the beginning. Now it carries on, and takes the
+  place of the first.
+- **More kinds of file are warned about (45)** when someone offers them, as they can run programs:
+  .jnlp, .rdp, .iqy, .oqy, .rqy, .slk, .dotm, .xltm, .xlsb, .potm, .ppsm, .ppam, .msu, .pyz, .pyzw,
+  .website and .webloc.
+
+**Your checklist**
+
+- [x] Type /convert 0,125 kg to g. It says 125 grams. /convert 1,125 kg to g still says 1,125,000 grams.
+- [x] Type /days 29 feb. It counts the days until Tuesday 29 February 2028.
+- [ ] Type /remind 2m wake up, and put the computer to sleep for about 5 minutes. Wake it. Within about 20 seconds you hear the reminder.
+- [ ] If you have link titles on (Privacy tab, Alt+W): from another program, or a friend, post https://de.wikipedia.org/wiki/Köln in a channel you are in. You hear its title.
+- Numbers 23, 25, 26 and 45 are only tested here, as they need a slow site, a friend or a new version.
+
+- Status: confirmed by you, 23 December 2026. The lines about sleep and link titles are left unticked, as you have not said that you tried them.
 
 ## Added in 9.72: eight small faults from the audits
 

@@ -6,7 +6,7 @@ With "Say the time every hour" ticked on the Notifications tab of settings
 
 /days 25 dec says how many days until then: "15 days until Friday 25
 December, or 2 weeks and 1 day." A date already gone this year means next
-year's. Dec 25, 25/12 (day first) and 25 december 2027 work too, and /days
+year's, and 29 feb means the next leap year's. Dec 25, 25/12 (day first) and 25 december 2027 work too, and /days
 on its own counts to the end of the year.
 
 /pomodoro start is a focus timer: 25 minutes of work, then a 5-minute

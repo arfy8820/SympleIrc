@@ -909,6 +909,18 @@ reach when its server is removed.
 
 ---
 
+## Version 9.73: eight more small faults from the audits
+
+**Done**, and confirmed by you on 23 December 2026. The second batch, which you said yes to on 23 December 2026:
+numbers 20, 23, 24, 25, 26, 40, 44 and 45. The tests are in tests/test_fixes_9_73.py.
+
+Still open from the audits: 15, 27 to 31 and 46 to 48, and a file transfer left out of reach when
+its server is removed.
+
+**Your checklist:** in CHANGELOG, version 9.73.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

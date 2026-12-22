@@ -282,6 +282,7 @@ class UpdateCheck:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.busy = False
+        self.downloading = False  # after you said yes, until it is saved (release 9.73)
         self.lock = threading.Lock()
         self.fetch: Callable[[str], str] = fetch  # tests put in a pretend one
         self.fetch_bytes: Callable[[str, int], bytes] = fetch_bytes  # and here
@@ -323,7 +324,9 @@ class UpdateCheck:
         if self.installing is not None:
             self.frame.add_message(WAITING, speak=True)
             return
-        if self.busy:  # release 9.47.1: such as the daily check, which says nothing itself
+        if (
+            self.busy or self.downloading
+        ):  # release 9.47.1: such as the daily check, which says nothing itself
             self.frame.add_message(BUSY, speak=True)
             return
         self.frame.add_message(CHECKING, speak=True)
@@ -405,6 +408,8 @@ class UpdateCheck:
 
     def offer(self, address: str, number: str) -> None:
         """After /update found a new version: ask whether to download it (release 9.37)."""
+        if self.downloading or self.installing is not None:
+            return  # yes was said to an earlier one
         answer = wx.MessageBox(
             f"Version {number} is out. Download its {package_name()} to your downloads folder now? "
             "You are asked again before it is installed.",
@@ -415,6 +420,9 @@ class UpdateCheck:
         if answer != wx.YES:
             self.frame.add_message("Not downloaded.", speak=True)
             return
+        if self.downloading:
+            return
+        self.downloading = True
         self.frame.add_message(f"Downloading version {number}.", speak=True)
         folder = installer_folder(self.frame.settings.dcc_folder)
         self.run(lambda: self.download(address, number, folder))
@@ -422,6 +430,12 @@ class UpdateCheck:
     def download(self, address: str, number: str, folder: Path) -> None:
         """Runs in the background: the installer, checked against its checksum, saved
         in folder. Never run."""
+        try:
+            self.download_now(address, number, folder)
+        finally:
+            self.downloading = False
+
+    def download_now(self, address: str, number: str, folder: Path) -> None:
         base = address.rsplit("/", 1)[0] + "/"
         name = installer_name(number)
         try:

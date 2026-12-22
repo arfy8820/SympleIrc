@@ -29,7 +29,8 @@ spoken, and then you hear how many more came.
 A file that stops part way is kept, as report.pdf.part, and /dcc says how far
 it got. If the same person offers the same file again, you hear "bob offers
 report.pdf again. You have 60 percent of it", and Control+Shift+Y carries on
-from there. /dcc close on a stopped one deletes what you had. Parts older than
+from there. If they offer it more than once before you answer, only the newest
+offer waits (9.73). /dcc close on a stopped one deletes what you had. Parts older than
 7 days are deleted when the program starts, and you are told. Files you send
 can be carried on the same way.
 

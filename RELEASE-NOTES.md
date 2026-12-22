@@ -27,6 +27,17 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.73
+
+- /convert reads 0,125 as a decimal, and /days 29 feb works in every year.
+- Reminders come soon after the computer wakes. A /later message that came due
+  more than 5 minutes ago, during sleep, is not sent, and you are told.
+- Link titles give up after 8 seconds on https too, and work for addresses with
+  letters such as ö and for pages that name their encoding only inside themselves.
+- A file offered again carries on from the part you have, even if you missed an offer.
+- More kinds of file that can run programs are named as such when offered.
+- /update during a download no longer starts a second one.
+
 ## NEW IN 9.72
 
 - Long times are said in days, months or years, not in hundreds of hours.

@@ -22,3 +22,7 @@ tab of settings, "Keep reminders, messages for later and /tell messages
 saved when the program closes" (Alt+V there). Then a reminder that came due while the
 program was closed is said when it starts. A message for later that came due
 then is not sent late: you are told instead.
+
+If the computer was asleep, a reminder comes within about 20 seconds of
+waking. A message for later that came due more than 5 minutes ago is not
+sent, and you are told (9.73).

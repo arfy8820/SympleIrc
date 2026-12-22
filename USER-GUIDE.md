@@ -784,7 +784,8 @@ It knows length (mm, cm, m, km, inches, feet, yards, miles), weight (mg, g,
 kg, tonnes, ounces, pounds, stone), volume (ml, cl, litres, teaspoons,
 tablespoons, fluid ounces, cups, pints, quarts, gallons; the US ones), speed
 (m/s, km/h, mph, knots) and temperature (c, f, k). Short or long names both
-work, and "in" as well as "to": /convert 70 f in c.
+work, and "in" as well as "to": /convert 70 f in c. For decimals use a full stop or a comma: 1.5, 1,5 and
+0,125. But 1,125 means one thousand one hundred and twenty-five.
 
 
 ### BATTERY AND THE COMPUTER'S VOLUME
@@ -840,7 +841,7 @@ With "Say the time every hour" ticked on the Notifications tab of settings
 
 /days 25 dec says how many days until then: "15 days until Friday 25
 December, or 2 weeks and 1 day." A date already gone this year means next
-year's. Dec 25, 25/12 (day first) and 25 december 2027 work too, and /days
+year's, and 29 feb means the next leap year's. Dec 25, 25/12 (day first) and 25 december 2027 work too, and /days
 on its own counts to the end of the year.
 
 /pomodoro start is a focus timer: 25 minutes of work, then a 5-minute
@@ -1892,6 +1893,10 @@ saved when the program closes" (Alt+V there). Then a reminder that came due whil
 program was closed is said when it starts. A message for later that came due
 then is not sent late: you are told instead.
 
+If the computer was asleep, a reminder comes within about 20 seconds of
+waking. A message for later that came due more than 5 minutes ago is not
+sent, and you are told (9.73).
+
 
 ### KEEPING HALF-TYPED TEXT
 
@@ -2083,7 +2088,8 @@ spoken, and then you hear how many more came.
 A file that stops part way is kept, as report.pdf.part, and /dcc says how far
 it got. If the same person offers the same file again, you hear "bob offers
 report.pdf again. You have 60 percent of it", and Control+Shift+Y carries on
-from there. /dcc close on a stopped one deletes what you had. Parts older than
+from there. If they offer it more than once before you answer, only the newest
+offer waits (9.73). /dcc close on a stopped one deletes what you had. Parts older than
 7 days are deleted when the program starts, and you are told. Files you send
 can be carried on the same way.
 

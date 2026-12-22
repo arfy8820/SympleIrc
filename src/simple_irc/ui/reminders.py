@@ -50,6 +50,8 @@ log = logging.getLogger(__name__)
 FILE_NAME = "reminders.json"
 MAX_SECONDS = 24 * 60 * 60
 MIN_EVERY = 60
+LOOK_EVERY = 20  # seconds between looks for one that came due while the computer slept
+LATE = 300  # a message for later this many seconds late is not sent
 MAX_WAITING = 50
 MAX_TEXT = 2000
 TIME = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$")
@@ -210,6 +212,10 @@ class Reminders:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.waiting: list[Waiting] = []
+        # Some systems' timers stand still while the computer sleeps, so one could come hours
+        # late: this looks at the clock as well (release 9.73).
+        self.looks = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, lambda event: self.look(), self.looks)
 
     def say(self, text: str) -> None:
         self.frame.review.speak_now(text)
@@ -311,6 +317,8 @@ class Reminders:
             self.waiting.append(item)
         delay = max(1, round(item.due - time.time()))
         item.timer = wx.CallLater(delay * 1000, self.fire, item)
+        if not self.looks.IsRunning():
+            self.looks.Start(LOOK_EVERY * 1000)
         if save:
             self.save()
 
@@ -347,18 +355,38 @@ class Reminders:
 
     # ---- when they come due ----
 
+    def look(self) -> None:
+        """Anything whose time has passed without its timer coming."""
+        if not self.waiting:
+            self.looks.Stop()
+            return
+        for item in [item for item in self.waiting if item.due < time.time() - 1]:
+            if item.timer is not None:
+                item.timer.Stop()
+            self.fire(item)
+
     def fire(self, item: Waiting) -> None:
         """A reminder or message is due."""
         if item not in self.waiting:
             return  # cancelled
+        late = time.time() - item.due
         if item.every:
-            item.due = max(item.due + item.every, time.time() + MIN_EVERY / 2)
+            # Once for all those missed in the computer's sleep, not once for each.
+            item.due += item.every * max(1, int(late // item.every) + 1)
+            item.due = max(item.due, time.time() + MIN_EVERY / 2)
             self.start(item)  # the next one
         else:
             self.waiting.remove(item)
             self.save()
         if not item.server:
             self.frame.add_message(f"Reminder: {item.text}", speak=True, mention=True, sound="mention")
+            return
+        if late > LATE:  # as when the program was closed: what you wrote may no longer fit
+            self.frame.add_message(
+                f"Your message for later to {item.place} came due while the computer was asleep, "
+                f"so it was not sent: {item.text}",
+                speak=True,
+            )
             return
         conn = next(
             (c for c in self.frame.connections if c.profile.id == item.server and c.connected),
@@ -424,4 +452,5 @@ class Reminders:
         for item in self.waiting:
             if item.timer is not None:
                 item.timer.Stop()
+        self.looks.Stop()
         self.waiting = []
