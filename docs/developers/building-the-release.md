@@ -7,6 +7,12 @@
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
 only the folder and the zip.
 
+Both the Windows and Linux builds put the licence of everything inside in the licenses
+folder, Python's included, and stop if Python's or a Debian library's is missing. A new
+package also needs its name in PACKAGES in build_exe.py, and a part in
+THIRD-PARTY-NOTICES.md. Licences of software inside other packages are kept in
+third-party-licences; its README.md says when to look at them again.
+
 Stable versions are ordinary GitHub releases. A development version is numbered
 between them, such as 9.41.3, and is a GitHub pre-release with its own tag, such as
 `v9.41.3`, holding the same files as a stable release. Always mark it as a

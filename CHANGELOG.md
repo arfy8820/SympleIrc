@@ -10,27 +10,33 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.74, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.75, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.74 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.75 you have, braille included.
 
-## Added in 9.75: the publisher name in the installer
+## Added in 9.75: the publisher name, and the missing licences
 
 - **The Windows installer's publisher is now SympleIRC**, as you asked. Windows shows it in its list
   of installed apps. Nothing in the program itself changes.
 - **Updating from an older version is not affected.** Windows knows the program by its AppId, which
   has not changed, so the new version replaces the old one and there is still one entry in the list.
   A test now checks both the publisher and the AppId.
+- **The licence of Simple IRC says SympleIRC** as the copyright holder, as you asked.
+- **The missing licences are now in the downloads** (number 62 of the packaging audit). The licenses
+  folder had none for Python, OpenSSL, or the libraries inside wxPython and cryptography. The
+  build stops if it cannot find Python's. On Linux, the libraries from Debian have theirs too, in
+  licenses/Debian.
 
 **Your checklist**
 
-- [ ] Run the new installer over the version you have. In Windows Settings, Apps, Installed apps, there is one Simple IRC Client, its publisher is SympleIRC, and your settings are still there.
+- [x] Run the new installer over the version you have. In Windows Settings, Apps, Installed apps, there is one Simple IRC Client, its publisher is SympleIRC, and your settings are still there.
+- [x] In dist, open the SimpleIRC-9.75 folder. LICENSE.md says SympleIRC, and the licenses folder has a Python folder with LICENSE.txt in it.
 
-- Status: not yet confirmed.
+- Status: confirmed by you, 23 December 2026.
 
 ## Added in 9.74: the last small faults from the audits
 

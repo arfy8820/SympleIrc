@@ -933,10 +933,10 @@ That was the last of the small faults. Still open from the reviews: updates are 
 
 ---
 
-## Version 9.75: the publisher name in the installer
+## Version 9.75: the publisher name, and the missing licences
 
-**Done**, 23 December 2026, and not yet confirmed by you. The Windows installer's publisher is SympleIRC, as you
-asked. It is meant to be the next stable release, the first since 9.65.
+**Done**, 23 December 2026, and confirmed by you. The Windows installer's publisher is SympleIRC, as you
+asked, and so is the copyright holder in the licence. The downloads carry the licences of everything inside. It is meant to be the next stable release, the first since 9.65.
 
 **Your checklist:** in CHANGELOG, version 9.75.
 

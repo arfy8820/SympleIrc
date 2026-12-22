@@ -10,6 +10,8 @@ Start here
     SimpleIRC.manifest (project folder) Tells Windows the program draws sharply at any
                               screen scale. build_exe.py puts it in SimpleIRC.exe.
     installer.iss (project folder) The installer, for Inno Setup 6.
+    third-party-licences (project folder) Licences of software inside Python, wxPython
+                              and cryptography, copied into each download (release 9.75).
     build_linux.py (project folder) Builds the Linux release, a .tar.gz, inside
                               Docker (release 9.51), in dist.
     SimpleIRC-linux.spec, tools/linux-build/  What it builds with: the Debian it

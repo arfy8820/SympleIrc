@@ -1,0 +1,127 @@
+"""Release 9.75: the licences in the downloads (number 62 of the packaging audit of
+23 December 2026)."""
+
+import importlib
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import support
+
+build_exe = importlib.import_module("build_exe")
+build_linux = importlib.import_module("build_linux")
+
+
+class LicenceTests(unittest.TestCase):
+    def test_pythons_licence_is_copied(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "LICENSE.txt"
+            source.write_text("Python's licence", encoding="utf-8")
+            with mock.patch.object(build_exe.sys, "base_prefix", folder):
+                build_exe.copy_licences(Path(folder) / "licenses")
+            copied = Path(folder) / "licenses" / "Python" / "LICENSE.txt"
+            self.assertEqual(copied.read_text(encoding="utf-8"), "Python's licence")
+
+    def test_licences_of_the_software_inside_are_copied(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "LICENSE.txt").write_text("Python's licence", encoding="utf-8")
+            with mock.patch.object(build_exe.sys, "base_prefix", folder):
+                build_exe.copy_licences(Path(folder) / "licenses")
+            for name in (
+                "OpenSSL/LICENSE.txt",
+                "Python/INCORPORATED-SOFTWARE.txt",
+                "XZ-Utils/LICENSE.txt",
+                "zlib-ng/LICENSE.txt",
+                "wxWidgets/libjpeg.txt",
+                "cryptography-Rust/LICENSES.txt",
+            ):
+                with self.subTest(name):
+                    self.assertGreater((Path(folder) / "licenses" / name).stat().st_size, 500)
+
+    def test_those_licences_are_for_the_locked_versions(self):
+        """A new wxPython or cryptography can hold other software: look at its licences again."""
+        readme = (build_exe.MORE_LICENCES / "README.md").read_text(encoding="utf-8")
+        locked = {name.lower(): version for name, version in build_exe.locked_versions().items()}
+        self.assertIn(f"- wxPython {locked['wxpython']}\n", readme)
+        self.assertIn(f"- cryptography {locked['cryptography']},", readme)
+
+    def test_build_stops_without_pythons_licence(self):
+        with (
+            tempfile.TemporaryDirectory() as empty,
+            mock.patch.object(build_exe.sys, "base_prefix", empty),
+            mock.patch.object(build_exe.sysconfig, "get_path", return_value=empty),
+            self.assertRaises(SystemExit) as stopped,
+        ):
+            build_exe.python_licence()
+        self.assertIn("LICENSE.txt", str(stopped.exception))
+
+    def test_notices_name_every_package(self):
+        notices = (support.ROOT / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8").lower()
+        for package in build_exe.PACKAGES:
+            with self.subTest(package):
+                self.assertIn(package.lower(), notices)
+
+
+class DebianLicenceTests(unittest.TestCase):
+    """The Linux build's libraries, with a pretend Debian."""
+
+    OWNERS = {
+        "*/libgnutls.so.30": "libgnutls30:amd64: /usr/lib/x86_64-linux-gnu/libgnutls.so.30\n",
+        # The renamed copy prismatoid brings is looked for by the name Debian gives it.
+        "*/libdbus-1.so.3*": "diversion by x from: /a\nlibdbus-1-3:amd64: /usr/lib/libdbus-1.so.3\n",
+    }
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.program = self.root / "SimpleIRC"
+        (self.program / "_internal").mkdir(parents=True)
+        for name in ("libgnutls.so.30", "libdbus-1-483264d9.so.3.19.13", "libwx_baseu-3.3.so.4"):
+            self.add_library(name)
+        self.documents = self.root / "doc"
+        for package in ("libgnutls30", "libdbus-1-3"):
+            (self.documents / package).mkdir(parents=True)
+            text = "See /usr/share/common-licenses/LGPL-2.1."
+            (self.documents / package / "copyright").write_text(text, encoding="utf-8")
+        common = self.root / "usr/share/common-licenses"
+        common.mkdir(parents=True)
+        (common / "LGPL-2.1").write_text("the whole licence", encoding="utf-8")
+        self.out = self.root / "licenses"
+        patch = mock.patch.object(build_linux.subprocess, "run", side_effect=self.dpkg)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def add_library(self, name):
+        (self.program / "_internal" / name).write_bytes(b"")
+
+    def dpkg(self, command, **_options):
+        return subprocess.CompletedProcess(command, 0, stdout=self.OWNERS.get(command[-1], ""), stderr="")
+
+    def copy(self):
+        build_linux.copy_debian_licences(self.program, self.out, self.documents, self.root)
+
+    def test_each_library_brings_its_licence(self):
+        self.copy()
+        found = sorted(p.relative_to(self.out).as_posix() for p in self.out.rglob("*") if p.is_file())
+        self.assertEqual(
+            found, ["common-licenses/LGPL-2.1", "libdbus-1-3/copyright", "libgnutls30/copyright"]
+        )
+
+    def test_build_stops_at_an_unknown_library(self):
+        self.add_library("libmystery.so.1")
+        with self.assertRaises(SystemExit) as stopped:
+            self.copy()
+        self.assertIn("libmystery.so.1", str(stopped.exception))
+
+    def test_build_stops_without_a_copyright_file(self):
+        (self.documents / "libgnutls30" / "copyright").unlink()
+        with self.assertRaises(SystemExit) as stopped:
+            self.copy()
+        self.assertIn("libgnutls30", str(stopped.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()

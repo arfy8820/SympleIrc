@@ -31,6 +31,8 @@ the source code.
 
 - In Windows' list of installed apps, the publisher is now SympleIRC. Installing over
   an older version works as before, and keeps your settings.
+- The licenses folder in each download now has the licences of everything inside: Python,
+  OpenSSL, and the smaller libraries. The program works as before.
 
 ## NEW IN 9.74
 

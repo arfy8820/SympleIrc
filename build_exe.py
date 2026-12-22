@@ -35,6 +35,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,7 +51,20 @@ DOCUMENTS = (
     "LICENSE.md",
     "THIRD-PARTY-NOTICES.md",
 )  # Markdown since 9.13
-PACKAGES = ("wxPython", "prismatoid", "cryptography", "python-socks", "cffi", "pycparser", "pyinstaller")
+# typing_extensions goes in only when it is installed, as on Windows (release 9.75).
+PACKAGES = (
+    "wxPython",
+    "prismatoid",
+    "cryptography",
+    "python-socks",
+    "cffi",
+    "pycparser",
+    "typing_extensions",
+    "pyinstaller",
+)
+# Licences of software inside Python, wxPython and cryptography, which their own licence files
+# leave out (release 9.75). README.md there says which versions they are from.
+MORE_LICENCES = HERE / "third-party-licences"
 INSTALLER_SCRIPT = HERE / "installer.iss"
 ICON = HERE / "src" / "simple_irc" / "ui" / "simple_irc.ico"  # release 9.68.2
 # Release 9.68.2: tells Windows the program draws its own text at the screen's scale. Without
@@ -107,8 +121,25 @@ def build() -> Path:
     return HERE / "dist" / f"{NAME}.exe"
 
 
+def python_licence() -> Path:
+    """Python's own licence, which must go wherever Python does (release 9.75). On Windows it is
+    in Python's main folder; elsewhere it is beside the standard library."""
+    places = (Path(sys.base_prefix), Path(sysconfig.get_path("stdlib")))
+    for place in places:
+        if (place / "LICENSE.txt").is_file():
+            return place / "LICENSE.txt"
+    raise SystemExit("Python's LICENSE.txt was not found in " + " or ".join(map(str, places)) + ".")
+
+
 def copy_licences(folder: Path) -> None:
-    """Each package's licence files, into licenses\\<package>."""
+    """Python's licence, into licenses\\Python, each package's, into licenses\\<package>, and
+    those of the software inside them, from MORE_LICENCES."""
+    for source in sorted(MORE_LICENCES.glob("*/*")):
+        target = folder / source.relative_to(MORE_LICENCES)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    (folder / "Python").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(python_licence(), folder / "Python" / "LICENSE.txt")
     for package in PACKAGES:
         try:
             files = importlib.metadata.files(package) or []
