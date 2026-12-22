@@ -131,7 +131,8 @@ folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
     login Keychain, tied to your account on this computer. It is never shown, spoken or
     written to the log. After moving to a new computer, type it again.
     "Sign in without sending my password" (Alt+H), off at first, uses SCRAM
-    where the server offers it, so the password is proved, never sent.
+    where the server offers it, so the password is proved, never sent. If that
+    cannot be done, you are asked before the password is sent.
     "Accept this server's own certificate" (Alt+A), off at first, lets you use
     a server whose certificate nobody vouches for: it is remembered the first
     time, and refused if it changes. /forgetcertificate forgets it.

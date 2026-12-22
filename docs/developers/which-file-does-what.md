@@ -83,6 +83,8 @@ ui: the window, and what you hear
     actions.py           Every action the program can do, said in words.
     actions_dialog.py    Control+K: finding an action by name, and doing it.
     network_choice.py    Choosing a network from the list, and a channel to start in.
+    password_question.py Asking before your password is sent, when signing in without sending it
+                         cannot be done (9.71).
     register_dialog.py   /register: registering your nickname with NickServ, or the server.
     whois_window.py      Control+I and /info: who someone is, in a window, with buttons;
                          and Control+F12 and /profile: someone's profile.

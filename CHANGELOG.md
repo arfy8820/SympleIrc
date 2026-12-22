@@ -10,13 +10,58 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.70, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.71, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.70 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.71 you have, braille included.
+
+## Added in 9.71: asking before your password is sent
+
+Number 4 of the security review. A server can have "Sign in without sending my password" ticked,
+Alt+H in its window. If the server did not offer that, or it did not work, the program sent your
+password anyway and only told you. Now it asks first.
+
+- **A window asks** whether to send your password to that server, and says why. The buttons are
+  Send my password, and Do not send it.
+- **It starts on Do not send it.** Enter and Escape mean that too, and no letter presses a button,
+  so typing when it comes up cannot send your password.
+- **If you send it,** you are signed in, and not asked again for that server until you close the
+  program. If you change the server's address, login name or password, you are asked again.
+- **If you do not,** you are connected without being signed in. It is not sent if the connection
+  drops and comes back either. /reconnect asks again.
+- **If you take longer than about 20 seconds,** the server cannot wait, so you are connected
+  without being signed in, and it says so. The question stays. Send my password then connects
+  again and signs you in.
+- **NickServ asks first too.** With "If someone has your nickname, ask NickServ to give it back"
+  ticked as well, Alt+R, your password was sent to NickServ to get your nickname back. Now a window
+  asks before that, with the same two buttons. If you do not send it, you stay signed in, with the
+  nickname you were given. If you already let that server have your password this time, NickServ is
+  sent it without another question.
+- **Several servers** ask one at a time, and never on top of another window such as settings.
+- The box in the server's window now reads "Sign in without sending my password (SCRAM); ask me
+  first if it has to be sent". Servers without it ticked sign in as before, with no question.
+
+**Your checklist**
+
+You can try this without your real password. Libera.Chat offers the safer way, so a made-up name
+makes it fail.
+
+- [x] In settings, add a server: irc.libera.chat, a made-up login name, any made-up word as the password, and Alt+H ticked. Connect. NVDA reads a question about sending your password, and you are on Do not send it.
+- [x] Press Enter. You hear that your password was not sent, and you are connected without being signed in.
+- [x] Type /reconnect. You are asked again. Press Escape. It is the same as Do not send it.
+- [x] Type /reconnect, and this time choose Send my password. You hear that it could not sign you in, as the name is made up, and it connects.
+- [x] Type /disconnect, then close the program and start it again. Connect to that server and leave the question for half a minute. You hear that the server cannot wait, and it connects. Then choose Send my password: it connects again.
+- [x] Connect to your own server as usual. Without Alt+H ticked nothing is asked. With it ticked, on a server that offers it, you are signed in without sending your password, and nothing is asked.
+- [x] The NickServ question, with your own account on Libera.Chat. In that server's settings tick Alt+H and Alt+R. Add a second server, irc.libera.chat again, with the same nickname and no password, and connect that one first, so it has your nickname. Then connect your own. You hear that someone has your nickname, and a question about NickServ. Press Enter: your password is not sent to NickServ, and you are still signed in.
+- [x] Type /reconnect in your own server, and this time choose Send my password. NickServ gives you your nickname back.
+
+If your own server asks about signing in instead, the safer way does not work for your account
+there. If you say yes to that, NickServ is not asked about.
+
+- Status: confirmed by you with NVDA on Windows, 23 December 2026.
 
 ## Added in 9.70: proxies, including Tor, by the python-socks package
 

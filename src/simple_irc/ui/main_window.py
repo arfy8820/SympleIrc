@@ -32,6 +32,7 @@ import sys
 import threading
 import time
 import weakref
+from collections.abc import Callable
 from dataclasses import fields, replace
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -100,6 +101,7 @@ from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.now_playing import SongWatch
+from simple_irc.ui.password_question import PasswordQuestions
 from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
@@ -251,6 +253,7 @@ class MainFrame(wx.Frame):
         self.birthdays = Birthdays(self)  # /birthday (release 9.42.2)
         self.poll: Poll | None = None  # /poll, while one is counted (release 9.42.3)
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
+        self.password_questions = PasswordQuestions(self)  # before a password is sent (release 9.71)
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
@@ -1090,6 +1093,13 @@ class MainFrame(wx.Frame):
         the password with the server, so the channel is joined with it each time.
         Safe to call from any thread."""
         wx.CallAfter(self.ask_channel_key, conn, channel, key)
+
+    def ask_send_password(
+        self, conn: ServerConnection, why: str, answered: Callable[[bool], None], nickserv: bool = False
+    ) -> None:
+        """Ask before sending a password you chose not to send (release 9.71). Safe to
+        call from any thread."""
+        wx.CallAfter(self.password_questions.ask, conn, why, answered, nickserv)
 
     def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
         """A channel refused your message (release 4.59). Safe to call from any thread."""

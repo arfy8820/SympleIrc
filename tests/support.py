@@ -151,6 +151,7 @@ class FakeFrame:
         self.links = []
         self.poll = None  # /poll (release 9.42.3)
         self.script_events = []
+        self.password_questions: list[str] = []  # why each was asked (release 9.71)
 
     def add_message(
         self,
@@ -218,6 +219,11 @@ class FakeFrame:
 
     def offer_channel_key(self, conn, channel, key):
         self.offered_keys = [*getattr(self, "offered_keys", []), (channel, key)]
+
+    def ask_send_password(self, conn, why, answered, nickserv=False):
+        self.password_questions.append(why)
+        self.password_answered = answered
+        self.asked_nickserv = nickserv
 
     def choose_file(self, prompt):
         self.file_prompt = prompt

@@ -884,6 +884,17 @@ That was the last approved part of the proposal.
 
 ---
 
+## Version 9.71: asking before your password is sent
+
+**Done**, and confirmed by you with NVDA on Windows on 23 December 2026. Number 4 of the security review, which you asked for on
+22 December 2026. With "Sign in without sending my password" ticked, network/sasl_login.py now asks
+before it falls back to sending the password, and ui/password_question.py shows the question. It
+asks too before NickServ is sent the password to get your nickname back. The answers are never saved. The tests are in tests/test_password_question.py and tests/test_scram.py.
+
+**Your checklist:** in CHANGELOG, version 9.71.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

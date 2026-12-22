@@ -14,17 +14,22 @@ also have a password, the password is tried next.
 Release 3.2 adds a third, SCRAM (scram.py), for a server with "Sign in without
 sending my password" ticked: the password is proved, never sent. It comes
 after the certificate and before PLAIN. If the server does not offer it, or
-it does not work, PLAIN is used as before, and you are told."""
+it does not work, you are asked before PLAIN sends the password (release 9.71).
+The server only waits so long, so with no answer in LOGIN_TIMEOUT seconds you
+are connected without signing in, and a yes after that connects again."""
 
 from __future__ import annotations
 
 import base64
 import binascii
 import time
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
+from simple_irc.network.event_loop import network
 from simple_irc.network.scram import MECHANISMS, ScramClient, ScramError
+from simple_irc.protocol.irc_protocol import irc_lower
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -40,6 +45,18 @@ class SignInStage(StrEnum):
     LISTING = "listing"  # waiting for the server's list of what it can do
     REQUESTED = "requested"  # asked to sign in
     AUTHENTICATING = "authenticating"  # sending the login name and password
+    ASKING = "asking"  # waiting for you to say whether to send the password (release 9.71)
+
+
+@dataclass
+class Asked:
+    """A question about sending the password (release 9.71), and your answer. An answer is
+    for the details it was asked with, and is kept until the program closes; a no only
+    until you connect again yourself."""
+
+    yes: tuple[object, ...] | None = None
+    no: tuple[object, ...] | None = None
+    open: bool = False  # on the screen: one at a time, however often it reconnects
 
 
 class SignIn:
@@ -55,6 +72,10 @@ class SignIn:
         self.scram_step = 0  # 1 once our first message is sent, 2 once the proof is
         self.piece = ""  # an answer from the server that comes in pieces of CHUNK
         self.signed_in = False  # the server said signing in worked, so its services are real
+        self.usual_way = Asked()  # sending the password to sign in (release 9.71)
+        self.nickserv = Asked()  # sending it to NickServ, for your nickname back (release 9.71)
+        self.asked_here = False  # asked on the current connection
+        self.why = ""  # why the password would have to be sent
 
     def wanted(self) -> bool:
         profile = self.conn.profile
@@ -102,6 +123,134 @@ class SignIn:
         profile = self.conn.profile
         return profile.account or profile.nick
 
+    def details(self) -> tuple[object, ...]:
+        """What an answer about sending the password is for: this password, to this server."""
+        profile = self.conn.profile
+        where = (profile.server.lower(), profile.port, profile.proxy, profile.trust_own_certificate)
+        return (*where, self.login_name(), profile.password)
+
+    def go_on(self, mechanism: str) -> None:
+        """Sign in this way, unless it would send a password you chose not to send: then
+        it is sent only if you say yes (release 9.71)."""
+        if mechanism != "PLAIN" or not self.conn.profile.scram:
+            self.begin(mechanism)
+            return
+        if self.mechanism in MECHANISMS:
+            self.why = "Signing in without sending your password did not work on this server"
+        else:
+            self.why = "This server does not offer signing in without sending your password (SCRAM)"
+        self.mechanism = mechanism
+        if self.usual_way.yes == self.details():
+            self.conn.add_message(
+                f"{self.why}, so it is sent the usual way, over the secure connection, as you chose.",
+                speak=True,
+            )
+            self.begin(mechanism)
+        elif self.usual_way.no == self.details():
+            self.give_up(
+                f"{self.why}. As you chose, it was not sent, so carrying on without signing in. "
+                "To be asked again, type /reconnect."
+            )
+        else:
+            self.conn.add_message(f"{self.why}. Asking you before it is sent.", speak=True)
+            self.stage = SignInStage.ASKING
+            self.started = self.conn.caps.started = time.time()  # time to answer
+            self.asked_here = True
+            self.ask()
+
+    def ask(self) -> None:
+        """Put the question on the screen, unless it is there already."""
+        if self.usual_way.open:
+            return
+        self.usual_way.open = True
+        details = self.details()
+        self.conn.frame.ask_send_password(
+            self.conn, self.why, lambda yes: network.call(self.answered, yes, details)
+        )
+
+    def answered(self, yes: bool, details: tuple[object, ...]) -> None:
+        """Your answer. The connection may have moved on since the question was asked."""
+        self.usual_way.open = False
+        if details != self.details():  # you changed the server's settings meanwhile
+            if self.stage == SignInStage.ASKING:
+                self.ask()
+            return
+        self.usual_way = Asked(yes=details) if yes else Asked(no=details)
+        if self.stage == SignInStage.ASKING:
+            if yes:
+                self.stage = SignInStage.AUTHENTICATING
+                self.started = self.conn.caps.started = time.time()
+                self.begin("PLAIN")
+            else:
+                self.give_up(
+                    "Your password was not sent. Carrying on without signing in. "
+                    "To be asked again, type /reconnect."
+                )
+        elif not yes:
+            self.conn.add_message("Your password was not sent.", speak=True)
+        elif not self.conn.running:
+            self.conn.add_message(
+                "Your password will be sent the next time this server connects.", speak=True
+            )
+        elif self.asked_here and not self.signed_in:
+            self.conn.restart("manual")  # too late for this connection, so sign in on a new one
+
+    def may_tell_nickserv(self, taken: str) -> bool:
+        """Whether NickServ may be sent the password, to get your nickname back. If you chose
+        to sign in without sending it, only once you say yes (release 9.71), or if you let
+        this server have it already. taken says who has your nickname, and yours for now."""
+        details = self.details()
+        if not self.conn.profile.scram or details in (self.usual_way.yes, self.nickserv.yes):
+            return True
+        if self.nickserv.no == details:
+            self.conn.add_message(
+                f"{taken}. As you chose, your password was not sent to NickServ to get it back. "
+                "To be asked again, type /reconnect.",
+                speak=True,
+            )
+            return False
+        self.conn.add_message(f"{taken}. Asking you before your password is sent to NickServ.", speak=True)
+        if not self.nickserv.open:
+            self.nickserv.open = True
+            self.conn.frame.ask_send_password(
+                self.conn,
+                taken,
+                lambda yes: network.call(self.answered_nickserv, yes, details),
+                nickserv=True,
+            )
+        return False
+
+    def answered_nickserv(self, yes: bool, details: tuple[object, ...]) -> None:
+        """Your answer about NickServ. You may have your nickname by now, or be disconnected."""
+        self.nickserv.open = False
+        conn = self.conn
+        if details == self.details():
+            self.nickserv = Asked(yes=details) if yes else Asked(no=details)
+            if not yes:
+                conn.add_message("Your password was not sent to NickServ.", speak=True)
+                return
+            if not conn.connected:
+                conn.add_message(
+                    "Not connected right now, so your password was not sent to NickServ. If someone "
+                    "still has your nickname when this server connects, it will be.",
+                    speak=True,
+                )
+                return
+            if irc_lower(conn.nick) == irc_lower(conn.profile.nick):
+                conn.add_message(
+                    "You have your nickname already, so your password was not sent to NickServ.", speak=True
+                )
+                return
+        if conn.connected:
+            conn.regain_nick()  # which asks again, if you changed the server's settings meanwhile
+
+    def ask_again(self) -> None:
+        """You are connecting again yourself, so a no from before is asked about again."""
+        self.usual_way.no = self.nickserv.no = None
+
+    def connection_ended(self) -> None:
+        self.stage = SignInStage.DONE
+
     def start(self) -> None:
         """Called as soon as the connection opens, before NICK and USER."""
         self.stage = SignInStage.LISTING if self.wanted() else SignInStage.DONE
@@ -112,6 +261,7 @@ class SignIn:
         self.scram_step = 0
         self.piece = ""
         self.signed_in = False
+        self.asked_here = False
 
     def finish(self) -> None:
         """Finished, so the server can welcome us once the rest is done."""
@@ -128,6 +278,13 @@ class SignIn:
         """Called now and then. If the server never finishes, carry on without it."""
         if self.stage != SignInStage.DONE and time.time() - self.started > LOGIN_TIMEOUT:
             self.conn.log("Sign in timed out in state " + self.stage)
+            if self.stage == SignInStage.ASKING:
+                self.give_up(
+                    "The server cannot wait any longer, so carrying on without signing in. Your password "
+                    "was not sent. You can still answer the question: if you choose to send it, "
+                    "this server connects again and signs in."
+                )
+                return
             self.give_up("The server did not finish signing you in, so carrying on without it.")
 
     def listed(self, offered: dict[str, str]) -> None:
@@ -151,12 +308,6 @@ class SignIn:
                     )
                 return
             self.mechanism = choices[0]
-            if self.conn.profile.scram and self.conn.profile.password and self.mechanism == "PLAIN":
-                self.conn.add_message(
-                    "This server does not offer signing in without sending your password (SCRAM), "
-                    "so your password is sent the usual way, over the secure connection.",
-                    speak=True,
-                )
             self.stage = SignInStage.REQUESTED
             self.conn.caps.request(["sasl"])
 
@@ -164,7 +315,7 @@ class SignIn:
         """The server agreed to some of what was asked for."""
         if self.stage == SignInStage.REQUESTED and "sasl" in names:
             self.stage = SignInStage.AUTHENTICATING
-            self.begin(self.mechanism)
+            self.go_on(self.mechanism)
 
     def refused(self, names: list[str]) -> None:
         """The server refused some of what was asked for."""
@@ -263,14 +414,10 @@ class SignIn:
             # account the server cannot check with SCRAM. Try the next way.
             following = self.next_choice()
             if self.mechanism == "EXTERNAL":
-                said = "Your certificate was not accepted, so signing in with your password instead."
-            else:
-                said = (
-                    "Signing in without sending your password did not work on this server, "
-                    "so sending it the usual way, over the secure connection."
-                )
-            self.conn.add_message(said, speak=True)
-            self.begin(following)
+                asks = following == "PLAIN" and self.conn.profile.scram
+                then = "." if asks else ", so signing in with your password instead."
+                self.conn.add_message("Your certificate was not accepted" + then, speak=True)
+            self.go_on(following)
         elif command in ("904", "905", "906"):
             reason = params[-1] if params else "the server refused"
             hint = ""

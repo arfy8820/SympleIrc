@@ -132,7 +132,7 @@ class ServerDialog(wx.Dialog):
         self.regain_box.SetValue(profile.regain)
         self.scram_box = wx.CheckBox(
             self,
-            label="Sign in wit&hout sending my password (SCRAM), where the server offers it",
+            label="Sign in wit&hout sending my password (SCRAM); ask me first if it has to be sent",
         )
         self.scram_box.SetValue(profile.scram)
         self.trust_box = wx.CheckBox(

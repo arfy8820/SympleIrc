@@ -27,6 +27,13 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.71
+
+- With "Sign in without sending my password" ticked, the program now asks before it
+  sends your password, if the server cannot sign you in without it. Before, it sent
+  it and told you. It also asks before sending your password to NickServ to get your
+  nickname back.
+
 ## NEW IN 9.70
 
 - Connecting through a proxy, such as Tor, is now done by python-socks, a maintained

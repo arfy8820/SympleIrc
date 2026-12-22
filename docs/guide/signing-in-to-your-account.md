@@ -37,7 +37,29 @@ IdleRPG's do not know about certificates, so they still need their own login.
 first, uses SCRAM where the server offers it: the program proves it knows your
 password, and the server proves it knows it too, but the password itself is
 never sent, not even to the server. It says "Signed in as ..., without sending
-your password". If the server does not offer SCRAM, or it does not work for
-your account, your password is sent the usual way, over the secure connection,
-and the program says so. If the server cannot prove it knows your password,
+your password".
+
+If the server does not offer SCRAM, or it does not work for your account, a
+window asks before your password is sent (9.71):
+
+- Send my password signs you in the usual way, over the secure connection. You
+  are not asked again for that server until you close the program.
+- Do not send it connects you without signing in. Enter and Escape do this too,
+  so nothing is sent by accident if the window comes up while you are typing.
+  If the connection drops and comes back, it is not sent then either. To be
+  asked again, type /reconnect.
+
+The server only waits about 20 seconds. With no answer by then, you are
+connected without being signed in, and nothing is sent. The window stays open,
+and Send my password then connects again to sign you in. If a server never
+offers SCRAM and you are happy to send it your password, untick the box in
+that server's settings, and it stops asking.
+
+With "If someone has your nickname, ask NickServ to give it back" (Alt+R)
+ticked too, a window like that one asks before NickServ is sent your password.
+Do not send it leaves you signed in, with the nickname you were given. If you
+already chose to send that server your password, NickServ is sent it without
+asking again.
+
+If the server cannot prove it knows your password,
 the program stops signing in and sends nothing.

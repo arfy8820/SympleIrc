@@ -28,7 +28,7 @@ import ssl
 import threading
 import time
 from collections import Counter, deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
@@ -287,6 +287,14 @@ class Window(Protocol):
 
     def offer_channel_key(self, conn: ServerConnection, channel: str, key: str) -> None:
         """You joined channel with a password: ask whether to save it (release 2.3)."""
+        ...
+
+    def ask_send_password(
+        self, conn: ServerConnection, why: str, answered: Callable[[bool], None], nickserv: bool = False
+    ) -> None:
+        """Ask whether to send the password when signing in without sending it cannot be
+        done, or to NickServ to get your nickname back, and give answered the answer
+        (release 9.71)."""
         ...
 
     def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
@@ -1090,7 +1098,7 @@ class ServerConnection:
         """With REGAIN switched on and a password, and someone else has your nickname:
         ask NickServ to give it back. Only once the server has signed you in, so the
         password never goes to someone on a network without services who took the
-        name NickServ."""
+        name NickServ. If you chose to sign in without sending it, you are asked first."""
         wanted = self.profile.nick
         if not (self.profile.regain and self.profile.password) or irc_lower(self.nick) == irc_lower(wanted):
             return
@@ -1100,6 +1108,10 @@ class ServerConnection:
                 "NickServ for it back, as this server did not sign you in.",
                 speak=True,
             )
+            return
+        if not self.sign_in.may_tell_nickserv(
+            f"Someone has your nickname {wanted}, so you are {self.nick} for now"
+        ):
             return
         self.send_raw(f"PRIVMSG NickServ :REGAIN {wanted} {self.profile.password}")
         self.add_message(
@@ -1119,6 +1131,7 @@ class ServerConnection:
         if self.running:
             return
         self.running = True
+        self.sign_in.ask_again()
         self.fresh_start = True
         self.restart_requested = False
         self.attempts = 0
@@ -1336,6 +1349,7 @@ class ServerConnection:
             self.restart_note = "Reconnecting with your new settings."
         else:
             self.restart_note = "Reconnecting."
+        self.sign_in.ask_again()
         self.restart_requested = True
         self.log("Reconnect requested: " + reason)
         self.say_goodbye("Reconnecting")
@@ -1503,6 +1517,7 @@ class ServerConnection:
             reason = await self.read_lines(reader)
         finally:
             self.writer = None
+            self.sign_in.connection_ended()
             self.channel_list.stopped()
             self.notify.stop()
             self.away_by_hand = self.auto_away = self.auto_back = self.marked_away = False
