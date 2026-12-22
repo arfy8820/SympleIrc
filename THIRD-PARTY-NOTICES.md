@@ -28,9 +28,15 @@ prismatoid 0.18.4 (the Prism speech library)
     see its NOTICE file and LICENSES folder.
     https://pypi.org/project/prismatoid/
 
+cryptography 51.0.1
+
+    Making your own certificate (/makecertificate), since release 9.68.
+    Apache License 2.0 or BSD 3-Clause licence, whichever you choose.
+    https://cryptography.io/
+
 cffi
 
-    Used by prismatoid to reach the Prism library.
+    Used by prismatoid to reach the Prism library, and by cryptography.
     MIT No Attribution (MIT-0).
 
 pycparser

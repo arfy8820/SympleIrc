@@ -50,7 +50,7 @@ DOCUMENTS = (
     "LICENSE.md",
     "THIRD-PARTY-NOTICES.md",
 )  # Markdown since 9.13
-PACKAGES = ("wxPython", "prismatoid", "cffi", "pycparser", "pyinstaller")
+PACKAGES = ("wxPython", "prismatoid", "cryptography", "cffi", "pycparser", "pyinstaller")
 INSTALLER_SCRIPT = HERE / "installer.iss"
 
 

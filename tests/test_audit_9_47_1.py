@@ -273,7 +273,7 @@ class CertificateFileTests(unittest.TestCase):
             self.assertEqual(made[0].stat().st_mode & 0o777, 0o600, "only you may read the key")
 
     def test_made_on_the_29th_of_february(self):
-        key = certificate_maker.RsaKey(1024)
+        key = certificate_maker.new_key(1024)
         text = certificate_maker.make_certificate("Lisa", key, datetime(2028, 2, 29, 12, tzinfo=UTC))
         self.assertIn(b"380228120000Z", base64.b64decode("".join(text.split("-----")[2].split())))
 

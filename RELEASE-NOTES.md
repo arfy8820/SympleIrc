@@ -27,6 +27,12 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68
+
+- /makecertificate now uses cryptography, the standard, expert-checked package for
+  this, in place of our own code. It works and sounds the same, and certificates you
+  made before keep working.
+
 ## NEW IN 9.67
 
 - Restoring a backup now turns down a damaged or changed backup holding file names

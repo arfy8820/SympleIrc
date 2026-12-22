@@ -128,9 +128,13 @@ def checks(fix: bool) -> list[tuple[str, list[str]]]:
     return [
         ("layout (ruff format)", [python, "-m", *layout]),
         ("style (ruff check)", [python, "-m", *style]),
-        ("types (pyright)", [python, "-m", "pyright"]),
+        # release 9.68: with this Python's packages, not whichever Python is first on the path
+        ("types (pyright)", [python, "-m", "pyright", "--pythonpath", python]),
         # release 9.19: the Linux parts too, checked as if on Linux
-        ("types on Linux (pyright)", [python, "-m", "pyright", "--pythonplatform", "Linux"]),
+        (
+            "types on Linux (pyright)",
+            [python, "-m", "pyright", "--pythonpath", python, "--pythonplatform", "Linux"],
+        ),
         # faulthandler: if the tests ever crash, it says which test and where
         (TESTS, [python, "-X", "faulthandler", "-m", "unittest", "discover", "-s", "tests"]),
     ]

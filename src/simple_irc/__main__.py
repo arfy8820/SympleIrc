@@ -11,6 +11,7 @@ from collections.abc import MutableMapping
 
 import wx
 
+from simple_irc.network import certificate_maker
 from simple_irc.network.tls import client_context
 from simple_irc.settings.log import setup_logging
 from simple_irc.settings.paths import keep_to_yourself
@@ -20,7 +21,8 @@ from simple_irc.ui.main_window import MainFrame
 
 
 def self_check() -> int:
-    """0 if wxPython, the speech library and secure connections all load; else 1."""
+    """0 if wxPython, the speech library, secure connections and the cryptography
+    package (release 9.68) all load; else 1."""
     _app = wx.App()
     speech.initialise()
     if speech.PRISM_CONTEXT is None:
@@ -28,6 +30,7 @@ def self_check() -> int:
             print("The speech library did not load: " + speech.SPEAK_ERROR, file=sys.stderr)
         return 1
     client_context()
+    certificate_maker.make_certificate("check", certificate_maker.new_key(1024))
     return 0
 
 

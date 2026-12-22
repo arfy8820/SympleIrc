@@ -1,5 +1,6 @@
-"""Release 9.36: /makecertificate makes your own certificate, in plain Python, for
-signing in without a password, and sets the server you are on to use it."""
+"""Release 9.36: /makecertificate makes your own certificate, for signing in without
+a password, and sets the server you are on to use it. Made with the cryptography
+package since release 9.68."""
 
 import socket
 import ssl
@@ -15,7 +16,7 @@ import support  # noqa: F401
 from simple_irc.network import certificate_maker, client_certificate
 from simple_irc.settings.settings_store import ServerProfile
 
-KEY = certificate_maker.RsaKey()  # made once, so the tests stay quick
+KEY = certificate_maker.new_key()  # made once, so the tests stay quick
 
 
 class MakerTests(unittest.TestCase):
@@ -23,7 +24,7 @@ class MakerTests(unittest.TestCase):
         self.folder = Path(tempfile.mkdtemp())
 
     def made(self, server="Libera", nick="Lisa"):
-        with mock.patch.object(certificate_maker, "RsaKey", return_value=KEY):
+        with mock.patch.object(certificate_maker, "new_key", return_value=KEY):
             return certificate_maker.save_new(server, nick, self.folder)
 
     def test_the_program_can_use_it(self):
@@ -68,10 +69,17 @@ class MakerTests(unittest.TestCase):
         self.assertEqual(certificate_maker.file_name("irc.x.net", "a/b\\c:"), "irc.x.net-a_b_c.pem")
         self.assertEqual(certificate_maker.file_name("", ""), "certificate.pem")
 
-    def test_primes(self):
-        self.assertTrue(certificate_maker.probably_prime(2**127 - 1))
-        self.assertFalse(certificate_maker.probably_prime(561))  # a Carmichael number
-        self.assertEqual(KEY.n.bit_length(), 2048)
+    def test_the_key_and_the_file(self):
+        self.assertEqual(KEY.key_size, 2048)
+        text = self.made().read_text(encoding="ascii")
+        # The same two blocks as certificates made before release 9.68.
+        self.assertTrue(text.startswith("-----BEGIN CERTIFICATE-----\n"))
+        self.assertIn("-----BEGIN RSA PRIVATE KEY-----\n", text)
+        self.assertTrue(text.endswith("-----END RSA PRIVATE KEY-----\n"))
+
+    def test_a_very_long_nick(self):
+        text = certificate_maker.make_certificate("n" * 100, KEY)
+        self.assertIn("BEGIN CERTIFICATE", text)
 
 
 class CommandTests(unittest.TestCase):

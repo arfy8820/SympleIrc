@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # wxPython has no Linux ARM wheel, so pip builds it: the long step.
 RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
-    && /opt/venv/bin/pip install --no-cache-dir wxPython==4.3.2 prismatoid==0.18.4
+    && /opt/venv/bin/pip install --no-cache-dir wxPython==4.3.2 prismatoid==0.18.4 cryptography==51.0.1
 
 RUN useradd -m tester
 

@@ -764,6 +764,22 @@ Nothing you hear or press changes.
 
 ---
 
+## Version 9.68: /makecertificate made by the cryptography package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 2 of the private proposal on
+well-known packages, which you approved on 22 December 2026 with no setting.
+certificate_maker.py now uses cryptography (51.0.1, pinned in pyproject.toml and locked
+with checksums in requirements-build.txt) in place of our own prime finding and DER
+writing. The file is the same: a CERTIFICATE block and an RSA PRIVATE KEY block. The
+built program's --check now makes a small certificate too.
+
+Next, from the same proposal: 9.69, saved passwords on Linux locked by cryptography
+(AES-GCM), still reading the old way; 9.70, proxies by python-socks.
+
+**Your checklist:** in CHANGELOG, version 9.68.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.
