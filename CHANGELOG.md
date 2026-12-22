@@ -339,8 +339,7 @@ show what Linux screen reader support needed.
 
 When separate windows are on, switching servers now shows that server's
 current channel or status window. The Control+1 to 9 repeat keys now read that
-channel, and Control+0 repeats its latest mention. Thanks to Lisa for asking
-for this.
+channel, and Control+0 repeats its latest mention.
 
 **Your checklist**
 
@@ -477,7 +476,7 @@ The second of the Linux ideas.
 - The desktop is asked over D-Bus, through GLib, which every Linux desktop has, so nothing new is installed. It only asks; it never starts anything on the desktop.
 - The Away tab no longer says "not on Linux yet".
 - **Orca says the People list's name once** (thanks to jextern, who reported it on issue 25 after testing 9.51 with Orca): it said "People in #test, 2 people", then "People" again. Now a list whose words before it already start with its name is given those words as its name, and the People list's name follows its words as you move between channels. The eight Orca tests all pass, with test 6 now checking that the Away tab says where going away works.
-- **Talking privately from the People list goes to the typing box** (a bug Lisa found): Enter (when chosen on the Window tab), Control+Q or a double-click opened the private chat but left you in the People list, which is empty for a private chat, so the next Enter said "Choose someone in the people list first". Now you land in the typing box, as Control+P already did. This is on every system.
+- **Talking privately from the People list goes to the typing box** (a bug fix): Enter (when chosen on the Window tab), Control+Q or a double-click opened the private chat but left you in the People list, which is empty for a private chat, so the next Enter said "Choose someone in the people list first". Now you land in the typing box, as Control+P already did. This is on every system.
 
 **Your checklist**
 
@@ -4421,8 +4420,8 @@ You asked for all three of the next ideas. They are built together, as one relea
 
 **Your checklist**
 
-- [x] Control+comma, Window tab: "Let me change my real name" (Alt+N) is there and off. Type /setname Lisa: you hear it is off, and where to switch it on.
-- [x] Tick it, OK. On irc.ergo.chat, type /setname Lisa: you hear "Your real name is now: Lisa". Control+Shift+W and your own nickname: the who-is answer shows the new real name.
+- [x] Control+comma, Window tab: "Let me change my real name" (Alt+N) is there and off. Type /setname Sam: you hear it is off, and where to switch it on.
+- [x] Tick it, OK. On irc.ergo.chat, type /setname Sam: you hear "Your real name is now: Sam". Control+Shift+W and your own nickname: the who-is answer shows the new real name.
 
 - Status: you confirmed it worked. You tested the checklist above with NVDA on 9 December 2026, and every item passed.
 
@@ -5260,7 +5259,7 @@ The first release, after the 44 test versions. It is about being ready for other
 - **A security review of versions 41 to 44.** A server could make the program remember ever more: the newest message time and read marker for every place, everyone said to be typing, and everyone away. Each now keeps at most 1000 places or people (forgetting the longest unchanged), the away list stops at 20,000, and someone who quits is forgotten as away. Sound packs and short links were already safe: sound files are only ever looked for inside the sounds folder, and short links only change what is spoken.
 - **The occasional failed check.** The commit check once failed for no clear reason. Running every test 64 times found one run that crashed inside wxPython itself, with no failed test and no message, then 40 more runs with no crash at all. That is too rare to track down by guessing, so check.py now runs the tests with Python's fault handler on: if it ever happens again, it names the test and the line.
 - **Python versions:** every test passes on Python 3.13, 3.14 and 3.15. Python 3.12 was never tried, so 3.13 is now the oldest the source code says it supports.
-- **MIT licence** (LICENSE.txt, Copyright 2026 Lisa), and THIRD-PARTY-NOTICES.txt for Python, wxPython, the Prism speech library and the rest. The exe comes with each one's full licence in a licenses folder.
+- **MIT licence** (LICENSE.txt), and THIRD-PARTY-NOTICES.txt for Python, wxPython, the Prism speech library and the rest. The exe comes with each one's full licence in a licenses folder.
 - **USER-GUIDE.txt**, written for NVDA: headings in capitals, every common key, and what to do when something goes wrong. **RELEASE-NOTES.txt**, one page on what the program does and what is new.
 - The version is now 1.0: the window title, the CTCP version reply and pyproject.toml.
 - 637 automatic tests, 14 of them new.

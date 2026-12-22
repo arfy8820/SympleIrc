@@ -38,16 +38,16 @@ wxPython, prismatoid and cryptography are installed at the versions pyproject.to
 
 ## Two ways to run it
 
-- **In WSL, straight on Ubuntu (run-wsl.sh).** Simplest to set up, with no Docker. The test certificate is trusted only by the run, never by the system. Everything else for a run lives in a temporary folder that is deleted afterwards. It also lets Lisa listen to Orca herself (see "Listening").
+- **In WSL, straight on Ubuntu (run-wsl.sh).** Simplest to set up, with no Docker. The test certificate is trusted only by the run, never by the system. Everything else for a run lives in a temporary folder that is deleted afterwards. It also lets the owner listen to Orca directly (see "Listening").
 - **In a container (run.sh).** It needs Docker, and leaves nothing behind but the container, which can be deleted. This is the way it was first run and checked, on a Mac.
 
 Either way, the first run builds wxPython from source. That takes 20 to 40 minutes with every processor core busy. Later runs take about two minutes. While this computer's processor still reports errors (PLAN.md, "the rare test crash"), a failed build is probably the processor: run it again.
 
 ## For Claude: setting up WSL, once
 
-Show Lisa each step and ask before running it, since these change her computer. They need no password: the commands that install things run as root with `-u root`. Don't use sudo, which asks for a password you can't type.
+Show the owner each step and ask before running it, since these change their computer. They need no password: the commands that install things run as root with `-u root`. Don't use sudo, which asks for a password you can't type.
 
-1. In an administrator terminal: `wsl --install -d Ubuntu`. Restart the computer. Ubuntu then asks Lisa for a user name and password, once.
+1. In an administrator terminal: `wsl --install -d Ubuntu`. Restart the computer. Ubuntu then asks the owner for a user name and password, once.
 2. From the project folder: `wsl -d Ubuntu -u root -- bash tools/linux-orca/run-wsl.sh --setup`. This installs Orca, the test tools, and what wxPython needs to build.
 
 ## For Claude: running the tests
@@ -56,7 +56,7 @@ From the project folder:
 
     wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh
 
-Or, with Docker, `bash tools/linux-orca/run.sh`. In WSL with Docker installed (`wsl -d Ubuntu -u root -- apt-get install -y docker.io`, then `wsl -d Ubuntu -u root -- usermod -aG docker <her user name>`, then `wsl --shutdown`), use `wsl -d Ubuntu -- bash tools/linux-orca/run.sh`.
+Or, with Docker, `bash tools/linux-orca/run.sh`. In WSL with Docker installed (`wsl -d Ubuntu -u root -- apt-get install -y docker.io`, then `wsl -d Ubuntu -u root -- usermod -aG docker <their user name>`, then `wsl --shutdown`), use `wsl -d Ubuntu -- bash tools/linux-orca/run.sh`.
 
 To test a built copy instead of the source code, such as the program in an unpacked Linux download (since 9.51), name it after an empty option: `wsl -d Ubuntu -- bash tools/linux-orca/run-wsl.sh "" /path/to/SimpleIRC/SimpleIRC`. With Docker, `bash tools/linux-orca/run.sh --program=/path/to/SimpleIRC/SimpleIRC`. The settings and the test server are the same.
 
@@ -64,7 +64,7 @@ When it ends, read tools/linux-orca/out/summary.txt first. It has one line for e
 
 out/reader.log is the chosen reader's debug log and is very large: Grep it, never read it whole. out/presented.log has the speech calls sent to the chosen reader.
 
-Then tell Lisa the summary, in plain words.
+Then tell the owner the summary, in plain words.
 
 ## Listening
 

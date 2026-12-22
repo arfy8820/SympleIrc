@@ -129,7 +129,7 @@ the source code.
 
 - With separate windows on, switching servers now switches to that server's
   current channel or status window. Control+1 to 9 and Control+0 also follow
-  the new server and channel. Thanks to Lisa for asking for this.
+  the new server and channel.
 
 ## NEW IN 9.59
 

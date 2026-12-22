@@ -670,7 +670,7 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 **Done**, and confirmed by you with NVDA on Windows on 22 December 2026. With separate windows on, changing the active server now shows its
 current channel or its status window. Control+1 to 9 and Control+0 now follow
-the new server and channel. Lisa asked for this so server changes also change
+the new server and channel. You asked for this so server changes also change
 the buffer being read.
 
 **Your checklist:** in CHANGELOG, version 9.60.
@@ -730,7 +730,7 @@ are hidden in private chats.
 ## Version 9.64: Linux shortcuts that GNOME lets through
 
 **Done**, and confirmed by you with NVDA on Windows on 22 December 2026. The Linux keys are not yet tried on a real GNOME desktop. The six defaults jextern found are replaced on Linux with the keys
-Lisa chose. Windows and Mac defaults stay the same; saved custom keys remain
+you chose. Windows and Mac defaults stay the same; saved custom keys remain
 in place. /keys and /keyhelp read the actual platform bindings. Other GNOME
 global shortcuts were checked against the current defaults; no other clashes
 were found. Thanks to jextern for the real GNOME test.
