@@ -66,9 +66,16 @@ class Backups:
             why = problem.strerror if isinstance(problem, OSError) and problem.strerror else problem
             self.say(f"The backup could not be made: {why}")
             return
+        missing = backup.left_out(logs)
+        note = (
+            f" {missing} file{'s were' if missing != 1 else ' was'} left out, as the name would not work "
+            "on every computer."
+            if missing
+            else ""
+        )
         self.say(
             f"Backed up {count} file{'s' if count != 1 else ''} to {path}. Saved passwords are not in it, "
-            "as they only work on this computer and user account."
+            f"as they only work on this computer and user account.{note}"
         )
 
     # ---- restoring ----------------------------------------------------------------------
@@ -86,7 +93,7 @@ class Backups:
         scripts = backup.script_count(infos)
         warning = (
             f" It has {scripts} script{'s' if scripts != 1 else ''}, which will run if scripts are on in "
-            "the backup. Only restore a backup you made yourself or trust."
+            "your settings here. Only restore a backup you made yourself or trust."
             if scripts
             else ""
         )

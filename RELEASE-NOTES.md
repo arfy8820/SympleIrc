@@ -27,6 +27,21 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.1
+
+- /disconnect and then /connect keeps your waiting /tell messages and timed choices.
+- Nothing is shown as sent when you are not connected, and a file is only "Sent" once the
+  other person's program confirms it.
+- /invite, /kick, /join and /part understand a channel name and a reason properly.
+- Closing a window with Control+F4 never moves you out of another one.
+- Script conditions in several parts work, and so do isop, ishop, isvoice and ison. If you use
+  scripts, check them: one the program cannot read now says so instead of running.
+- Saved passwords on Linux and Mac are kept if the keyring is not open at the start.
+- A backup that could not be restored is refused when it is made, and restoring one never
+  switches scripts on.
+- Chat logs leave out services at an address, such as NickServ@services.dal.net. If you
+  signed in that way with chat logs on, delete those logs and change the password.
+
 ## NEW IN 9.68
 
 - /makecertificate now uses cryptography, the standard, expert-checked package for

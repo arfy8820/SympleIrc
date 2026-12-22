@@ -32,9 +32,9 @@ All of it is local:
 - a friend bot in #test
 - Simple IRC, with settings in a folder of their own, so nobody's real settings are touched
 
-Nothing connects to a real IRC server. Ubuntu's packages, wxPython and prismatoid are downloaded once.
+Nothing connects to a real IRC server. Ubuntu's packages, wxPython, prismatoid and cryptography are downloaded once.
 
-wxPython and prismatoid are installed at the versions pyproject.toml pins: wxPython 4.3.2 and prismatoid 0.18.4. When pyproject.toml changes either version, change the Dockerfile and run-wsl.sh to match.
+wxPython, prismatoid and cryptography are installed at the versions pyproject.toml pins: wxPython 4.3.2, prismatoid 0.18.4 and cryptography 51.0.1. When pyproject.toml changes a version, change the Dockerfile and run-wsl.sh to match.
 
 ## Two ways to run it
 

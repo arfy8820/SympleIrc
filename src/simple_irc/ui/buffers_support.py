@@ -384,7 +384,12 @@ class Buffers:
         self.refresh_list()
 
     def forget(self, key: Key) -> None:
-        """Close a window, and go to the one before it in the list."""
+        """Close a window. If it is the one you are in, go to the one before it in the list;
+        if you have moved on already, stay where you are (release 9.68.1)."""
+        if key != self.shown:
+            self.others.pop(key, None)
+            self.refresh_list()
+            return
         keys = [b.key for b in self.ordered()]
         others = [k for k in keys if k != key]
         if key in keys and keys.index(key) > 0:

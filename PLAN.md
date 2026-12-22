@@ -780,6 +780,17 @@ Next, from the same proposal: 9.69, saved passwords on Linux locked by cryptogra
 
 ---
 
+## Version 9.68.1: the most serious faults two audits found
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You approved it on 22 December 2026: numbers
+1 to 9 of the spot audit, and findings 2 and 3 of the security review (passwords in chat
+logs, and restored backups switching scripts on). The tests are in
+tests/test_fixes_9_68_1.py. 9.69 and 9.70 are still next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.1.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

@@ -70,6 +70,10 @@ class ServerProfile:
     trust_own_certificate: bool = False
     # Release 9.42, off at first: a channel joined by connect_commands does not become the one in front.
     stay_in_front: bool = False
+    # Release 9.68.1: what was saved locked and could not be unlocked this time, such as when the
+    # Linux keyring is not open yet: (its name in the file, the locked text, the box then).
+    # It is saved again as it was, so it still works once it can be unlocked. Never shown.
+    still_locked: tuple[tuple[str, str, str], ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True)
@@ -539,16 +543,18 @@ def clean_profile(
         ident = new_profile_id()
         while ident in taken_ids:
             ident = new_profile_id()
+    still_locked: list[tuple[str, str, str]] = []
+    channels = tidy_channels(read_locked(raw, "channels", name, locked_out, still_locked) or pick("channels"))
     return ServerProfile(
         id=ident,
         name=name,
         server=server,
         port=port,
         nick=nick,
-        channels=tidy_channels(read_locked(raw, "channels", name, locked_out) or pick("channels")),
+        channels=channels,
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
-        password=read_password(raw, name, locked_out),
+        password=read_password(raw, name, locked_out, still_locked),
         certificate=pick("certificate").strip(),  # not checked here: a missing file is said when connecting
         proxy=pick("proxy").strip(),  # checked when connecting, which says what is wrong
         alt_nicks=", ".join([n for n in nick_list(pick("alt_nicks")) if not nick_problem(n)][:MAX_ALT_NICKS]),
@@ -557,7 +563,8 @@ def clean_profile(
             [
                 line
                 for line in command_lines(
-                    read_locked(raw, "connect_commands", name, locked_out) or pick("connect_commands")
+                    read_locked(raw, "connect_commands", name, locked_out, still_locked)
+                    or pick("connect_commands")
                 )
                 if line.startswith("/")
             ][:MAX_CONNECT_COMMANDS]
@@ -566,35 +573,78 @@ def clean_profile(
         scram=pick("scram"),
         trust_own_certificate=pick("trust_own_certificate"),
         stay_in_front=pick("stay_in_front"),
+        still_locked=tuple(  # last, once everything above was tried
+            (key, saved, channels if key == "channels_locked" else "") for key, saved, _ in still_locked
+        ),
     )
 
 
-def read_password(raw: dict[str, Any], name: str, locked_out: list[str] | None) -> str:
-    """The password saved for one server: unlocked, or plain from an earlier version."""
+def read_password(
+    raw: dict[str, Any],
+    name: str,
+    locked_out: list[str] | None,
+    still_locked: list[tuple[str, str, str]],
+) -> str:
+    """The password saved for one server: unlocked, or plain from an earlier version.
+    One that cannot be unlocked is added to still_locked, to be saved again as it is."""
     saved = raw.get("password_locked")
     if isinstance(saved, str) and saved:
         password = secret.unlock(saved)
         if password is not None and not any(c in password for c in "\r\n\0"):
             return password
-        if locked_out is not None:
+        if password is None:
+            still_locked.append(("password_locked", saved, ""))
+        if locked_out is not None and name not in locked_out:
             locked_out.append(name)
         return ""
     plain = raw.get("password", "")
     return plain if isinstance(plain, str) else ""
 
 
-def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] | None) -> str:
+def read_locked(
+    raw: dict[str, Any],
+    key: str,
+    name: str,
+    locked_out: list[str] | None,
+    still_locked: list[tuple[str, str, str]],
+) -> str:
     """A server's channels or commands saved locked (release 3.3), unlocked; blank
     if there are none, or they cannot be unlocked, which is said like a password."""
     saved = raw.get(key + "_locked")
     if not isinstance(saved, str) or not saved:
         return ""
     text = secret.unlock(saved)
+    if text is None:
+        still_locked.append((key + "_locked", saved, ""))
     if text is None or "\0" in text:
         if locked_out is not None and name not in locked_out:
             locked_out.append(name)
         return ""
     return text
+
+
+def carry_locked(old: ServerProfile, new: ServerProfile) -> ServerProfile:
+    """new, a server changed in its window, with what is still locked for it (release 9.68.1).
+    Not if it is now another server or account: a password never goes to a different one."""
+
+    def same(profile: ServerProfile) -> tuple[object, ...]:
+        account = (profile.account or profile.nick).lower()
+        return (profile.server.lower(), profile.port, account, profile.proxy, profile.trust_own_certificate)
+
+    return replace(new, still_locked=old.still_locked) if same(old) == same(new) else new
+
+
+def put_back_locked(server: dict[str, Any], still_locked: tuple[tuple[str, str, str], ...]) -> None:
+    """Save again what could not be unlocked when the program started (release 9.68.1),
+    unless you have typed something new in its place since."""
+    now = {
+        "password_locked": server.get("password") or server.get("password_locked") or "",
+        "connect_commands_locked": server["connect_commands"] or server.get("connect_commands_locked") or "",
+        "channels_locked": server["channels"],
+    }
+    for key, saved, before in still_locked:
+        if key not in server and now.get(key) == before:
+            server[key] = saved
 
 
 def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
@@ -653,8 +703,9 @@ def read_settings() -> tuple[Settings, str]:
     if locked_out:
         return settings, (
             f"The saved password for {', '.join(locked_out)} could not be unlocked. "
-            "It was probably saved on another computer or by another user account. "
-            "Type it again in the settings window to sign in."
+            "Your computer's keyring may not be open yet, or it was saved on another computer or "
+            "by another user account. It is kept, in case it can be unlocked next time. "
+            "To sign in now, type it again in the settings window."
         )
     return settings, ""
 
@@ -1357,6 +1408,7 @@ def save_settings(settings: Settings) -> bool:
     data = asdict(settings)
     for server in data["servers"]:
         password = server.pop("password")
+        still_locked = server.pop("still_locked")
         if password:
             locked = secret.lock(password, settings.linux_keyring)
             if locked is not None:
@@ -1367,6 +1419,8 @@ def save_settings(settings: Settings) -> bool:
                 server["password"] = password  # Windows fallback if DPAPI fails
         if settings.lock_more and not lock_more(server, settings.linux_keyring):
             return False
+        if sys.platform != "linux" or settings.linux_keyring:  # keyring switched off: none are kept
+            put_back_locked(server, still_locked)
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))
         return True

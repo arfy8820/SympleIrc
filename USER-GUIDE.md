@@ -1476,7 +1476,8 @@ Windows' own contrast themes work too, without this.
 
     /join #channel          join a channel (Control+Shift+J starts it for you)
     F11                     find channels: the server's list, to search and join (/list)
-    /part                   leave the channel you are in
+    /part                   leave the channel you are in; /part #channel reason
+                            leaves that one, and says why
     /channel name           talk in another channel you are in
     /msg name text          a private message
     /query name             talk privately with someone
@@ -1485,8 +1486,10 @@ Windows' own contrast themes work too, without this.
     /notice name text       a notice, to someone or a channel
     /topic                  say the channel's topic; /topic and words changes it
     /names                  say who is in the channel
-    /invite name            invite someone to the channel you are in
-    /kick name reason       remove someone, if you are an operator
+    /invite name            invite someone to the channel you are in, or
+                            /invite name channel to another one
+    /kick name reason       remove someone, if you are an operator, or
+                            /kick #channel name reason in another channel
     /channels               the channels you are in (Control+Shift+L)
     /servers                your servers (Control+Shift+S)
     /sharelink              copy a link to this server and channel, for a friend
@@ -1955,6 +1958,9 @@ spelling words and saved messages become the backup's, at once. A server that is
 the password saved now, if its address, port, proxy, certificate choice and
 account are the same in the backup. For any other, type the password again.
 A damaged backup is checked first, and puts nothing back.
+Whether scripts run, and whether they must ask before sending anything straight to the
+server, stay as they are on this computer (9.68.1): if you use scripts, switch them on in
+settings after restoring on a new one.
 /backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
@@ -2407,7 +2413,9 @@ scripts folder (/scriptsfolder opens it). They are off until you switch them on
 in settings (since 9.35; if you used them before, your choice is kept). A script must ask you before sending anything straight to the
 server. See example.txt in the scripts folder. /load only loads scripts from
 the scripts folder, never from another folder or a network path. A script's
-error is cleaned and cut short, and each script's errors are spoken at most
+conditions can ask isop, ishop, isvoice and ison, as in if ($nick isop $chan), and join
+parts with && or || (9.68.1); one this program does not know is an error, never taken as
+true. A script's error is cleaned and cut short, and each script's errors are spoken at most
 once every 10 seconds. A script can ask people things
 with ctcp nick request, and hear the answers with on *:CTCPREPLY.
 

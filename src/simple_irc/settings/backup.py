@@ -10,7 +10,9 @@ Restoring puts every file of a backup back in your SimpleIRC folder, over
 the ones there. Files the backup does not have are left alone. A server that
 is in both, with the same address, port, proxy, certificate choice and account,
 keeps the password saved now.
-Which scripts may send raw lines is never restored: each asks again. Only
+Which scripts may send raw lines is never restored: each asks again. Nor is whether
+scripts run at all, or whether they must ask first (release 9.68.1): this computer's own
+choices are kept, so nobody else's backup can switch scripts on. Only
 the files a backup can hold are taken from it, and never outside the folder,
 so a zip made to harm cannot write anywhere else."""
 
@@ -39,8 +41,10 @@ ABOUT_TEXT = (
 )
 # Taken out of each server (release 9.1: the commands and channel keys even when not locked).
 LOCKED = ("password", "password_locked", "connect_commands", "connect_commands_locked", "channels_locked")
+# Whether scripts run, and whether they ask before a raw line: how each starts out.
+SCRIPT_CHOICES = {"scripts": False, "scripts_ask_raw": True}
 USUAL_PORT = "6697"  # for a server saved without one
-MAX_FILES = 20000
+MAX_FILES = 200000  # chat logs are a file for each channel and day (20000 before release 9.68.1)
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
 UNREADABLE = DAMAGED_ZIP
 
@@ -77,6 +81,22 @@ def backup_files(include_logs: bool) -> list[tuple[Path, str]]:
     return found
 
 
+def left_out(include_logs: bool) -> int:
+    """How many files a backup leaves out, as their names could not be restored: names with
+    : or a backslash, or that Windows keeps for devices (release 9.68.1)."""
+    return sum(1 for _, name in backup_files(include_logs) if not allowed(name))
+
+
+def cannot_restore(files: list[tuple[Path, str]]) -> str:
+    """Why a backup of these files could not be restored, or "" if it could: the same limits
+    as check_backup, looked at before the backup is made (release 9.68.1)."""
+    if len(files) <= MAX_FILES and sum(path.stat().st_size for path, _ in files) <= MAX_BYTES:
+        return ""
+    if any(name.startswith(LOGS + "/") for _, name in files):
+        return "there are too many chat logs, or they are too big. Make it without the chat logs"
+    return "there are too many sounds and scripts, or they are too big"
+
+
 def has_logs() -> bool:
     logs = data_folder() / LOGS
     return logs.is_dir() and any(path.is_file() for path in logs.rglob("*"))
@@ -85,9 +105,11 @@ def has_logs() -> bool:
 def make_backup(target: Path, include_logs: bool) -> int:
     """Write the backup. Returns how many files are in it. Raises OSError if it
     could not be written."""
-    files = backup_files(include_logs)
+    files = [(path, name) for path, name in backup_files(include_logs) if allowed(name)]
     if not any(name == SETTINGS for _, name in files):
         raise OSError("There are no saved settings to back up yet.")
+    if problem := cannot_restore(files):
+        raise OSError(problem)
     temporary = target.with_name(target.name + ".saving")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -167,8 +189,9 @@ def script_count(infos: list[zipfile.ZipInfo]) -> int:
 def merged_settings(text: str, current: Path) -> str:
     """The backup's settings, each server keeping the password saved now, if it is
     in both with the same address and account. Which scripts may send raw lines
-    is left out. Raises ValueError if the backup's settings cannot be read, and OSError if
-    yours are there but cannot be: your passwords would be lost."""
+    is left out, and whether scripts run, and ask first, stays as it is here. Raises
+    ValueError if the backup's settings cannot be read, and OSError if yours are there
+    but cannot be: your passwords would be lost."""
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("not settings")
@@ -177,6 +200,9 @@ def merged_settings(text: str, current: Path) -> str:
     except (FileNotFoundError, ValueError):
         now = {}
     data.pop("scripts_raw_allowed", None)  # each script asks again
+    for key, usual in SCRIPT_CHOICES.items():  # this computer's own, never the backup's
+        own = now.get(key) if isinstance(now, dict) else None
+        data[key] = own if isinstance(own, bool) else usual
     saved = [
         server
         for server in (now.get("servers", []) if isinstance(now, dict) else [])

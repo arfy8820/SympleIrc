@@ -1435,6 +1435,48 @@ This uses a pretend first time, so your own settings are not touched. Close Simp
 
 - Status: confirmed by you with NVDA on Windows, 19 December 2026. The setup was also run here with real windows on Linux, but not with Orca.
 
+## Version 9.68.1: the most serious faults two audits found
+
+Two audits of the code on 22 December 2026 found these. Each is fixed with tests that fail
+without the fix. No new packages and no new settings.
+
+- **/disconnect then /connect** no longer forgets what it promised to keep: waiting /tell
+  messages, timed /ignore and /hush, /snooze and /waitfor. Older messages in the reading
+  buffers work with the new connection too.
+- **Scripts:** a condition in several parts, such as if ($nick == bob) && ($2 == hi), is
+  read whole. isop, ishop, isvoice and ison now work. A comparison this program does not
+  know stops the script with an error, and an if without brackets does not load. Before,
+  all of these could run commands for the wrong person.
+- **Saved passwords on Linux and Mac** are no longer lost if the keyring is not open when
+  the program starts. What could not be unlocked is kept, unless you type something new or
+  change the server to a different address or account.
+- **/invite bob linux** invites to #linux. **/kick #other bob bye** kicks from #other.
+  **/join #a, #b** joins both. **/part #test bye for now** sends the whole reason.
+- **Nothing is shown as sent when you are not connected**, with /msg, /amsg, /me, /notice,
+  /query, /slap and scripts.
+- **Control+F4** closes a channel's window without moving you, if you have already gone to
+  another window.
+- **Sending a file** says "Sent" only when the other person's program confirms all of it. If it never
+  confirms anything, you hear that. If they stop early, it says how far they got.
+- **Backups:** one that could not be restored is refused when you make it, not when you
+  need it. The limit is now 200,000 files, up from 20,000.
+- **Restoring a backup** never switches scripts on, or switches off the question before
+  a script sends straight to the server. Those stay as they are on this computer.
+- **Chat logs** leave out services at an address, such as NickServ@services.dal.net,
+  Q@CServe.quakenet.org and X@channels.undernet.org, as what you send them can be a
+  password. Logs made before are not changed: delete any that hold one. Channels whose names end in serv are now logged like any other.
+- **For testing:** tools/linux-orca/run-wsl.sh installs cryptography, which 9.68 needs.
+
+**Your checklist**
+
+- [x] Connect to a server and join a channel. Type  /tell nosuchperson hello  and press Enter. Type  /disconnect  and press Enter, then  /connect  and press Enter. Type  /tell  and press Enter. NVDA says one message is waiting. Type  /tell cancel all  and press Enter.
+- [x] In a channel, type  /disconnect  and press Enter, then  /me waves  and press Enter. NVDA says "Not connected, so that was not sent." and nothing says you waved. Type  /connect  and press Enter.
+- [x] Type  /join #sirc-one, #sirc-two  and press Enter. You join both. Type  /part #sirc-one bye for now  and press Enter, then  /part #sirc-two  and press Enter. You leave each one.
+- [x] Type  /backup  and press Enter, and save it where you like. Then type  /restore  and press Enter, and choose it. NVDA says it was restored, and scripts are on or off as they were before.
+- [x] If you have a friend to try it with: send them a small file with /dcc send. NVDA says "Sent" when it has all arrived.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
+
 ## Version 9.68: /makecertificate made by the cryptography package
 
 The first part of the private proposal on well-known packages, which you approved with no
@@ -1585,15 +1627,15 @@ show what Linux screen reader support needed.
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.1 you have, braille included.
 
-## Quick reference for version 9.68
+## Quick reference for version 9.68.1
 
 ### Keys
 
@@ -1679,8 +1721,8 @@ Every key above has a command that does the same; these are the ones for keys:
 - /list
 - /notify
 
-- /join channel [password], /part, /channel name, /channels
-- /nick name, /msg name text, /me action, /kick name reason
+- /join channel [password], /part [#channel reason], /channel name, /channels
+- /nick name, /msg name text, /me action, /kick [#channel] name reason
 - /reconnect, /quit, /settings [a tab's name, such as buffers], /help, /speakown [on or off]
 - /ignore name, /unignore name, and /ignore on its own to list them
 - /names, /query name [message], /close, /unread
@@ -1696,7 +1738,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /restore [file]: put a backup back, after asking
 - /bold: start or end bold in what you type
 - /colour [name|off]: a colour for what you type next
-- /topic [text], /whois name, /away [reason], /notice name text, /invite name, /mode [changes]
+- /topic [text], /whois name, /away [reason], /notice name text, /invite name [channel], /mode [changes]
 - /version name, /ping name, /time name, /ctcp name request: ask someone, and hear the answer
 - /list [words]: the channel list, already searched for the words
 - /dcc send name [file], /dcc chat name, /dcc accept [number or name], /dcc close [number or name]

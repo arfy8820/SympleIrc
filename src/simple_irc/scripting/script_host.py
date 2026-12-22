@@ -256,6 +256,12 @@ class ScriptHost:
         conn = self.conn()
         return (conn.channel or "") if conn else ""
 
+    def channel_marks(self, nick: str, channel: str) -> str | None:
+        """nick's marks in channel, "" for none, or None if they are not there: for isop,
+        isvoice and ison (release 9.68.1)."""
+        conn = self.conn()
+        return conn.members.marks_of(channel, nick) if conn else None
+
     def schedule(self, seconds: float, function: Callable[[], None]) -> wx.CallLater:
         # A timer keeps working with the server it was set up on. It remembers
         # which server, not the connection itself, because /connect makes a new one.

@@ -99,15 +99,30 @@ class _Parser:
             return body
         raise ScriptError("expected a command or { here", line)
 
+    @staticmethod
+    def condition_end(text: str, start: int, word: str, line: int) -> int:
+        """Where the condition that opens at start ends. It may be several bracketed parts
+        joined by && or ||, as mIRC allows: if ($nick == bob) && ($2 == hi) { ... }
+        (release 9.68.1; before, only the first part was looked at)."""
+        end = matching_paren(text, start)
+        while end >= 0:
+            joined = re.match(r"\s*(?:&&|\|\|)\s*", text[end + 1 :])
+            if joined is None:
+                return end
+            following = end + 1 + joined.end()
+            opening = re.match(r"!?\(", text[following:])
+            if opening is None:
+                raise ScriptError(f"after && or ||, {word} needs another part in ( )", line)
+            end = matching_paren(text, following + opening.end() - 1)
+        raise ScriptError("missing ) in " + word, line)
+
     def parse_one(self, text: str, line: int) -> Statement:
         match = re.match(r"(if|elseif|while)\s*\(", text, re.I)
         if match:
             word = match.group(1).lower()
             start = match.end() - 1
-            end = matching_paren(text, start)
-            if end < 0:
-                raise ScriptError("missing ) in " + word, line)
-            condition = text[start + 1 : end]
+            end = self.condition_end(text, start, word, line)
+            condition = text[start : end + 1]  # its own brackets are taken off when it runs
             body = self.parse_body(text[end + 1 :].strip(), line)
             if word == "while":
                 return ("while", condition, body, line)
@@ -124,16 +139,17 @@ class _Parser:
                 if m2:
                     self.i += 1
                     s = m2.end() - 1
-                    e = matching_paren(nt, s)
-                    if e < 0:
-                        raise ScriptError("missing ) in elseif", nline)
-                    branches.append((nt[s + 1 : e], self.parse_body(nt[e + 1 :].strip(), nline)))
+                    e = self.condition_end(nt, s, "elseif", nline)
+                    branches.append((nt[s : e + 1], self.parse_body(nt[e + 1 :].strip(), nline)))
                     continue
                 if re.match(r"else\b", nt, re.I):
                     self.i += 1
                     else_body = self.parse_body(nt[4:].strip(), nline)
                 break
             return ("if", branches, else_body, line)
+        bare = re.match(r"(if|elseif|while)(?=\s|$)", text, re.I)
+        if bare:  # never taken as a command, with what follows run whatever it says (release 9.68.1)
+            raise ScriptError(f"{bare.group(1).lower()} needs its condition in ( )", line)
         if re.match(r"else\b", text, re.I):
             raise ScriptError("else without an if", line)
         return ("cmd", text, line)

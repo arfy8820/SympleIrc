@@ -52,6 +52,7 @@ from simple_irc.settings.settings_store import (
     TYPING_NAMES,
     ServerProfile,
     Settings,
+    carry_locked,
     clean_away_message,
     clean_channel_list,
     clean_mention_words,
@@ -1584,7 +1585,8 @@ class SettingsDialog(wx.Dialog):
         dialog = ServerDialog(self, self.servers[index], self.names_except(index), "Edit server")
         if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             # the same server, with new details
-            self.servers[index] = replace(dialog.result, id=self.servers[index].id)
+            changed = carry_locked(self.servers[index], dialog.result)
+            self.servers[index] = replace(changed, id=self.servers[index].id)
             self.refresh_servers(index)
         dialog.Destroy()
         self.server_list.SetFocus()

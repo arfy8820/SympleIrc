@@ -668,7 +668,7 @@ class DialogTests(unittest.TestCase):
             dialog.ProcessEvent(wx.CommandEvent(wx.wxEVT_BUTTON, wx.ID_OK))
         self.assertEqual(dialog.result, replace(profile, id=""))
         for f in fields(ServerProfile):
-            if f.name != "id":
+            if f.name not in ("id", "still_locked"):  # still_locked has no box (release 9.68.1)
                 self.assertNotEqual(getattr(profile, f.name), getattr(ServerProfile(), f.name), f.name)
 
     def test_every_problem_points_at_a_box_in_the_server_window(self):

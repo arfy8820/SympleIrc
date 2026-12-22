@@ -1183,16 +1183,26 @@ class Dcc:
         transfer.state, transfer.started = GOING, time.time()
         self.say(f"{transfer.nick} is taking {transfer.name}.", speak=False)
         expected = transfer.size & 0xFFFFFFFF
+        # After a resume, some programs count only what came this time.
+        all_of_it = {expected, (transfer.size - transfer.resume_from) & 0xFFFFFFFF}
         confirmed = asyncio.Event()
+        heard: int | None = None  # how much they last said had arrived; None if they never said
 
         async def read_confirmations() -> None:
             # They say how much has arrived, 4 bytes at a time. Read so the
             # connection does not fill up, and notice the last one.
+            nonlocal heard
+            waiting = b""
             while True:
                 data = await reader.read(4096)
                 if not data:
                     break
-                if len(data) >= 4 and struct.unpack("!I", data[-4:])[0] == expected:
+                waiting += data
+                whole = len(waiting) // 4 * 4  # a count may come in two pieces
+                if whole:
+                    heard = struct.unpack("!I", waiting[whole - 4 : whole])[0]
+                    waiting = waiting[whole:]
+                if heard == expected:
                     break
             confirmed.set()
 
@@ -1214,8 +1224,20 @@ class Dcc:
                 await asyncio.wait_for(confirmed.wait(), LAST_ACK_WAIT)
         finally:
             reading.cancel()
+        # Release 9.68.1: "Sent" only once they confirm all of it. Before, hanging up counted too.
+        if heard is not None and heard not in all_of_it:
+            small = transfer.size <= 0xFFFFFFFF  # the count starts again after 4 GB
+            much = f" {percent_of(heard, transfer.size)} percent" if small else " part of it"
+            if confirmed.is_set():  # they hung up
+                raise OSError(f"{transfer.nick} stopped after confirming{much}")
+            raise OSError(f"{transfer.nick} confirmed only{much}, so it may not all have arrived")
         transfer.state = DONE
-        self.say(f"Sent {transfer.name} to {transfer.nick}.")
+        if heard is None and transfer.size:  # some programs never confirm anything
+            self.say(
+                f"Sent {transfer.name} to {transfer.nick}, but their program did not confirm that it arrived."
+            )
+        else:
+            self.say(f"Sent {transfer.name} to {transfer.nick}.")
 
     async def serve_chat(self, transfer: Transfer) -> None:
         """A direct chat you offered: wait for them, then talk."""

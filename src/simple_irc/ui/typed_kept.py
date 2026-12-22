@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from simple_irc.network.message_kinds import is_services
+
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
@@ -59,12 +61,6 @@ def keepable(line: str) -> bool:
 
 # Words that start a line typed straight to a services nick (release 9.1).
 SERVICES_WORDS = frozenset({"identify", "ghost", "recover", "regain", "register", "release", "auth", "login"})
-
-
-def is_services(place: str) -> bool:
-    """Whether a place is a conversation with a services nick, such as NickServ: nothing
-    typed there is kept (release 9.1), as chat logs leave them out too."""
-    return bool(place) and place[:1] not in ("#", "&") and place.lower().endswith("serv")
 
 
 def add_to_history(frame: MainFrame, line: str) -> None:

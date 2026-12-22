@@ -54,6 +54,7 @@ def slap(frame: MainFrame, argument: str) -> None:
         say("You are not in a channel.")
         return
     text = slap_text(first, frame.settings.slap_words)
-    conn.send_chat(conn.channel, text, action=True)
+    if not conn.send_chat(conn.channel, text, action=True):
+        return
     own = "* " + conn.nick + " " + text
     conn.show_own(conn.channel_label(conn.channel, own), conn.channel, own)

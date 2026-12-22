@@ -195,6 +195,11 @@ class ChannelMembers:
         ranks = {mark for mode, mark in zip(self.modes, self.marks, strict=True) if mode in "qaoh"}
         return any(mark in ranks for mark in entry[0])
 
+    def marks_of(self, channel: str, nick: str) -> str | None:
+        """nick's marks in channel, such as "@" or "", or None if they are not there."""
+        entry = self.channels.get(irc_lower(channel), {}).get(irc_lower(nick))
+        return None if entry is None else entry[0]
+
     def names(self, channel: str) -> list[str]:
         """Everyone in channel, highest rank first, then in alphabetical order,
         each with their highest mark, such as ["@alice", "+bob", "carol"]."""

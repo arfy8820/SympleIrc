@@ -61,7 +61,7 @@ class RestoringPasswordsTests(unittest.TestCase):
     def test_scripts_ask_again_before_raw_lines(self):
         data = self.restored(server(), scripts_raw_allowed=["evil.mrc"], scripts=True)
         self.assertNotIn("scripts_raw_allowed", data)
-        self.assertTrue(data["scripts"])
+        self.assertFalse(data["scripts"], "a backup never switches scripts on (release 9.68.1)")
 
     def test_scripts_are_counted_for_the_question(self):
         infos = [

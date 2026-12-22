@@ -150,11 +150,14 @@ class ServerList:
         if conn.running:
             self.say(f"{conn.name} is already connected or connecting.")
             return
-        # A fresh connection object, so nothing is left over from the last time.
+        # A fresh connection object, so nothing is left over from the last time but what you
+        # were told would last, and the messages in the reading buffers (release 9.68.1).
         fresh = ServerConnection(self.frame, conn.profile)
         self.connections[self.connections.index(conn)] = fresh
         if self.active is conn:
             self.active = fresh
+        fresh.keep_promises(conn)
+        self.frame.review.connected_again(conn, fresh)
         fresh.start()
 
     def disconnect(self, conn: ServerConnection) -> None:

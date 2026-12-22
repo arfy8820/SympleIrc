@@ -41,6 +41,17 @@ SERVICES = frozenset(
 NOTICE_SERVICES = frozenset(("q", "x", "l"))
 
 
+def is_services(place: str) -> bool:
+    """Whether a place is a conversation with a network's services, such as NickServ: what is
+    typed there can be a password, so it is never kept (one rule for chat logs and for the
+    lines Up brings back, release 9.68.1). Only services are written to at an address, such as
+    NickServ@services.dal.net, Q@CServe.quakenet.org or X@channels.undernet.org."""
+    if not place or place[:1] in ("#", "&"):
+        return False
+    nick, _, address = place.partition("@")
+    return bool(nick) and (bool(address) or irc_lower(nick).endswith("serv"))
+
+
 def kind_of(
     settings: Settings, source: ServerConnection | None, place: str | None, sender: str, hint: str = ""
 ) -> Kind:

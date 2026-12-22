@@ -1380,6 +1380,14 @@ class ReviewBuffer:
         other = self.history_where[spot]
         return other is None if where is None else self.same_place(other, where)
 
+    def connected_again(self, old: ServerConnection, new: ServerConnection) -> None:
+        """/connect after /disconnect: the messages kept from that server now belong to its
+        new connection, so reading, answering and going there all work (release 9.68.1)."""
+        self.history_where[:] = [
+            (new, where[1]) if where is not None and where[0] is old else where
+            for where in self.history_where
+        ]
+
     @staticmethod
     def same_place(one: Where | None, other: Where) -> bool:
         return one is not None and one[0] is other[0] and irc_lower(one[1]) == irc_lower(other[1])

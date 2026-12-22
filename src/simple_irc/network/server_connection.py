@@ -44,7 +44,7 @@ from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.message_actions import MessageActions
-from simple_irc.network.message_kinds import kept_apart, kind_of
+from simple_irc.network.message_kinds import is_services, kept_apart, kind_of
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.profiles import Profiles
@@ -731,11 +731,23 @@ class ServerConnection:
         if not self.replaying:
             self.log_chat(place, logged)
 
+    def keep_promises(self, old: ServerConnection) -> None:
+        """/connect after /disconnect makes a new connection: take over what you were told
+        would last (release 9.68.1). That is waiting /tell messages, and ignoring, hushing,
+        snoozing and /waitfor. The old connection has none of them after this."""
+        with old.tells.lock, self.tells.lock:
+            self.tells.waiting, old.tells.waiting = [*old.tells.waiting, *self.tells.waiting], []
+        self.ignored_until, old.ignored_until = old.ignored_until, {}
+        self.hushed_until, old.hushed_until = old.hushed_until, {}
+        self.snoozed, old.snoozed = old.snoozed, {}
+        self.all_snoozed, old.all_snoozed = old.all_snoozed, 0.0
+        self.waiting_for, old.waiting_for = old.waiting_for, set()
+
     def log_chat(self, place: str, text: str) -> None:
         """Add a line to place's chat log, if you chose to keep logs in settings.
         If the log cannot be written, you hear that once. Conversations with services
         such as NickServ are never logged, as what you send them can be a password."""
-        if not self.frame.settings.chat_logs or irc_lower(place).endswith("serv"):
+        if not self.frame.settings.chat_logs or is_services(place):
             return
         if self.replaying:
             return  # history: it was logged when it first arrived, if you were here
@@ -1109,6 +1121,9 @@ class ServerConnection:
         tags (IRCv3) go on every line, such as "+draft/reply=..." on a reply (release 3.5)."""
         if is_direct(target):
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
+        if not self.connected:  # never shown as sent when it was not (release 9.68.1)
+            self.add_message("Not connected, so that was not sent.", speak=True)
+            return 0
         target = sendable(target)
         if kind == "PRIVMSG" and not action:
             if len(self.refusable) > MAX_LAST_SENT:

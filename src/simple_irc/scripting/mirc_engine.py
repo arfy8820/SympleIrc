@@ -43,9 +43,13 @@ from simple_irc.settings.paths import read_patiently, system_name, write_safely
 logger = logging.getLogger(__name__)
 
 _OP = re.compile(
-    r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter)(?=\s|$)",
+    r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter"
+    r"|!?ison|!?isop|!?ishop|!?isvoice)(?=\s|$)",
     re.I,
 )
+# Something that looks like a comparison but is not one above, such as isban. It is an error,
+# as taking it for plain text would make it always true (release 9.68.1).
+_UNKNOWN_OP = re.compile(r"(?<=\s)(!?is[a-z]+|!?=+|=[<>]|<>|//|\\\\|&|\|)(?=\s|$)", re.I)
 
 
 class ScriptEngine:
@@ -363,6 +367,9 @@ class ScriptEngine:
             right = self.substitute(cond[match.end() :].strip(), frame)
             return self.compare(match.group(1).lower(), left, right)
 
+        for match in _UNKNOWN_OP.finditer(cond):
+            if depth[match.start()] == 0:
+                raise ScriptError(f"this program does not know the comparison {match.group(1)}")
         value = self.substitute(cond, frame).strip()
         return value not in ("", "0")
 
@@ -397,6 +404,10 @@ class ScriptEngine:
                     low, high = to_number(low_high[0]), to_number(low_high[1])
                     if low is not None and high is not None:
                         result = low <= number <= high
+        elif base in ("ison", "isop", "ishop", "isvoice"):  # release 9.68.1
+            marks = self.host.channel_marks(left.strip(), right.strip())
+            wanted = {"isop": "~&@!", "ishop": "%", "isvoice": "+"}.get(base, "")
+            result = marks is not None and (base == "ison" or any(mark in wanted for mark in marks))
         elif base == "isletter":
             result = left.isalpha()
         else:
