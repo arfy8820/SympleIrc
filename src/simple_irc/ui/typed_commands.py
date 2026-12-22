@@ -792,11 +792,11 @@ class TypedCommands:
 
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
-        self.slash_warned = ""  # the text you were just asked about (release 4.49)
+        # What you were just asked about: the text, and where it was going. And which questions
+        # about it you have been asked, so none is asked twice (release 9.68.5).
+        self.asked_about: tuple[str, object, str | None] = ("", None, None)
+        self.asked: set[str] = set()
         self.speech_before: dict[tuple[str, str], str] = {}  # what /speak toggle turns back on (9.2)
-        self.split_warned = ""  # the long message you were just asked about (release 4.60)
-        self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
-        self.repeat_warned = ""  # the repeated message you were just asked about (release 4.74)
         self.waiting = send_wait.SendWait(self)  # a message that can be taken back (release 8.0)
 
     def say(self, text: str) -> None:
@@ -817,6 +817,7 @@ class TypedCommands:
             if frame.settings.enter_reads:
                 frame.review.step("chat", 1)  # release 4.89
             return
+        self.about_to_send(text)
         if self.slash_forgotten(text):
             return  # kept in the typing box: Enter again sends it (release 4.49)
         if self.split_asked(text):
@@ -825,6 +826,7 @@ class TypedCommands:
             return  # kept in the typing box: Enter again sends it (release 4.71)
         if self.repeat_asked(text):
             return  # kept in the typing box: Enter again sends it (release 4.74)
+        self.about_to_send("")  # sent: the same text later is asked about again
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -912,11 +914,18 @@ class TypedCommands:
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
+    def about_to_send(self, text: str) -> None:
+        """Enter was pressed on text. Other words, or another place, and the questions start again."""
+        conn = self.frame.servers.active
+        about = (text, conn, conn.channel if conn is not None else None)
+        if about != self.asked_about:
+            self.asked_about = about
+            self.asked = set()
+
     def slash_forgotten(self, text: str) -> bool:
         """ "join #python" without its slash, if you chose to be asked (release 4.49): say so
         and keep it in the typing box. Enter again on the same text sends it as a message."""
-        warned, self.slash_warned = self.slash_warned, ""
-        if not self.frame.settings.forgot_slash or text.startswith("/") or text == warned:
+        if not self.frame.settings.forgot_slash or text.startswith("/") or "slash" in self.asked:
             return False
         from simple_irc.ui.typing_helpers import command_names
 
@@ -927,29 +936,27 @@ class TypedCommands:
         looks = len(words) == 1 or words[1][:1] in ("#", "&") or first in LIKELY_COMMANDS
         if not looks:
             return False
-        self.slash_warned = text
+        self.asked.add("slash")
         self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
         return True
 
     def repeat_asked(self, text: str) -> bool:
         """The same message you just sent in the same place, if you chose to be asked
         (release 4.74): say so, and keep it in the typing box. Enter again sends it."""
-        warned, self.repeat_warned = self.repeat_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_repeat or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_repeat or "repeat" in self.asked or conn is None or not conn.channel:
             return False
         if text.startswith("/") or conn.last_sent.get(irc_lower(conn.channel)) != text:
             return False
-        self.repeat_warned = text
+        self.asked.add("repeat")
         self.say("You just sent that. Press Enter again to send it again.")
         return True
 
     def big_asked(self, text: str) -> bool:
         """A message for a channel of more than BIG_CHANNEL people, if you chose to be asked
         (release 4.71): say how many, and keep it in the typing box. Enter again sends it."""
-        warned, self.big_warned = self.big_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_big or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_big or "big" in self.asked or conn is None or not conn.channel:
             return False
         if conn.channel[:1] not in ("#", "&") or (
             text.startswith("/") and not text.lower().startswith("/me ")
@@ -958,16 +965,15 @@ class TypedCommands:
         people = len(conn.members.nicks(conn.channel))
         if people <= BIG_CHANNEL:
             return False
-        self.big_warned = text
+        self.asked.add("big")
         self.say(f"{conn.channel} has {people} people. Press Enter again to send it.")
         return True
 
     def split_asked(self, text: str) -> bool:
         """A message too long for one line, if you chose to be asked (release 4.60): say how
         many parts, and keep it in the typing box. Enter again on the same text sends it."""
-        warned, self.split_warned = self.split_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_split or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_split or "split" in self.asked or conn is None or not conn.channel:
             return False
         action = text.lower().startswith("/me ")
         if text.startswith("/") and not action:
@@ -978,7 +984,7 @@ class TypedCommands:
         parts = len(split_text(body, conn.room_for(conn.channel, action)))
         if parts < 2:
             return False
-        self.split_warned = text
+        self.asked.add("split")
         self.say(f"That will be sent in {parts} parts. Press Enter again to send it.")
         return True
 

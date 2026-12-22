@@ -328,6 +328,9 @@ class ServerConnection:
         self.frame = frame  # the main window, used for showing messages
         self.profile = profile  # this server's name, address, nickname and channels
         self.nick = profile.nick
+        # The nickname to ask for at the next reconnect: yours, or one you changed to since; not
+        # one you were given because yours was taken (release 9.68.5).
+        self.wanted_nick = profile.nick
         self.channel: str | None = None  # the channel your typing goes to, on this server
         self.joined: list[str] = []  # every channel you are in, on this server
         self.pending_switch: str | None = None  # a channel to type to once it is joined
@@ -1399,7 +1402,7 @@ class ServerConnection:
         Returns True if the server welcomed us before the connection ended."""
         if self.fresh_start:
             # First connection, or new settings: use the saved nickname and channels.
-            self.nick = self.profile.nick
+            self.nick = self.wanted_nick = self.profile.nick
             wanted = self.start_place  # where you left off (release 8.5)
             channels = self.first_channels()
             self.channel_keys = {}
@@ -1411,6 +1414,7 @@ class ServerConnection:
             # This remembers across failed attempts too, not just one drop.
             channels = list(self.last_joined) or parse_channels(self.profile.channels)
             wanted = self.last_channel
+            self.nick = self.wanted_nick
         self.fresh_start = False
         self.channel_keys |= self.saved_keys()
         self.rejoin = channels

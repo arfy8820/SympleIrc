@@ -10,13 +10,43 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.5, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.4 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.5 you have, braille included.
+
+## Added in 9.68.5: six smaller faults from the audits
+
+Numbers 10, 16 and 21 of the spot audit, and 38, 39 and 41 of the high audit, both of 22
+December 2026. You said "next" the same day. Each is fixed with tests that fail without the
+fix. No new packages and no new settings.
+
+- **A slow /nowplaying or /media.** If Windows took over 15 seconds, the whole hidden script was
+  read out, about 4,000 characters. Now you hear "Windows did not answer within 15 seconds".
+- **Questions before sending.** If one message brought up two questions, such as a big channel
+  and several parts, it took 4 presses of Enter, and three questions took 8. Now each is asked
+  once, so it takes 3 and 4. If you go to another channel meanwhile, they are asked again.
+- **Pasting more than 100 lines.** The rest were left out without a word. Now the window asks
+  "Send only the first 100 of 150 lines to #python?".
+- **Your nickname after a dropped connection.** If yours was taken and you became Apple_, the next
+  reconnect asked for Apple_ and could give you Apple__. Now it asks for your own again. One you
+  chose with /nick is still kept.
+- **Part-finished downloads.** If the other person did not agree to carry on, and the connection
+  then failed, the part you had was deleted. Now it is kept until something new arrives.
+- **Closing with /later messages waiting.** "Ask before closing when something is not sent yet"
+  now mentions them, unless you chose to keep them for next time.
+
+**Your checklist**
+
+- [x] On the Window tab of settings, tick "Ask before sending several pasted lines" and "Ask before closing when something is not sent yet", and press OK. Copy a text of more than 100 lines, and paste it in a channel. NVDA says "Send only the first 100 of" and how many lines. Press Escape, and nothing is sent.
+- [x] Type  /later 30m test  and press Enter, then close the program. NVDA mentions a message for later. Press Enter for No. Type  /reminders cancel all  and press Enter.
+- [x] Type  /nowplaying  and press Enter with something playing. It is said as before.
+- [x] Type  /nick  and another nickname, and press Enter. Switch your Wi-Fi off and on. You come back with that nickname.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Added in 9.68.4: history, clock changes and safer saving
 

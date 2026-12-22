@@ -482,13 +482,16 @@ POWERSHELL = windows_tool("WindowsPowerShell", "v1.0", "powershell.exe")
 def ask_windows(script: str = SCRIPT) -> str:
     """Run a script and return what it printed. Raises OSError or subprocess errors."""
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
-    done = subprocess.run(
-        [POWERSHELL, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-        capture_output=True,
-        timeout=WAIT_SECONDS,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        check=False,
-    )
+    try:
+        done = subprocess.run(
+            [POWERSHELL, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+            capture_output=True,
+            timeout=WAIT_SECONDS,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            check=False,
+        )
+    except subprocess.TimeoutExpired:  # its own words hold the whole script (release 9.68.5)
+        raise OSError(f"Windows did not answer within {WAIT_SECONDS} seconds") from None
     if done.returncode != 0:
         raise OSError(error_text(done.stderr.decode("utf-8", "replace")))
     return done.stdout.decode("utf-8", "replace")

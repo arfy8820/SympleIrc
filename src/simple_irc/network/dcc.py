@@ -1133,9 +1133,10 @@ class Dcc:
             reader, writer = await self.reach(transfer)
             transfer.writer = writer
             transfer.state, transfer.started = GOING, time.time()
-            with open(part, "r+b" if transfer.done else "wb") as file:
-                file.truncate(transfer.done)
+            # A part you had is kept until something arrives to take its place (release 9.68.5).
+            with open(part, "r+b" if part.exists() else "wb") as file:
                 file.seek(transfer.done)
+                begun = False
                 while transfer.done < transfer.size:
                     try:
                         data = await asyncio.wait_for(reader.read(CHUNK), IDLE_TIMEOUT)
@@ -1144,6 +1145,9 @@ class Dcc:
                     if not data:
                         break
                     data = data[: transfer.size - transfer.done]
+                    if not begun:
+                        file.truncate(transfer.done)
+                        begun = True
                     file.write(data)
                     transfer.done += len(data)
                     writer.write(struct.pack("!I", transfer.done & 0xFFFFFFFF))  # how much has arrived
@@ -1151,6 +1155,8 @@ class Dcc:
                 raise OSError(f"{transfer.nick} stopped sending at {transfer.percent()} percent")
             os.replace(part, transfer.path)
         except BaseException:
+            with contextlib.suppress(OSError):
+                transfer.done = part.stat().st_size  # perhaps the part you had before
             if transfer.done > 0:
                 transfer.kept = True  # to carry on, if they offer it again
             else:

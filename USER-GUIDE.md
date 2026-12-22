@@ -1607,8 +1607,9 @@ channel-only operator actions do not appear in that chat's menu.
 
 "Ask before closing when something is not sent yet" (Window tab, Alt+2), off
 at first: closing the program while there are words in the typing box, lines
-kept with Control+Enter, a message waiting to be sent, or a file still being
-sent or received asks "Close anyway?" first. No, the first choice, keeps the
+kept with Control+Enter, a message waiting to be sent, a /later message that
+would be lost (9.68.5), or a file still being sent or received asks "Close
+anyway?" first. No, the first choice, keeps the
 program open.
 
 "When the program starts, go back to the channel or private chat I was in
@@ -1662,7 +1663,8 @@ Pasting text of several lines into the typing box puts in only the first
 line, unless you tick "Ask before sending several pasted lines" on the
 Window tab (Alt+K there). Then it asks "Send 12 lines to #python?", with
 the lines to arrow through, and Send (Alt+S), Send as one line (Alt+O) and
-Cancel. Pasted lines are always sent as messages, even one starting with a
+Cancel. At most 100 lines go at once; if there are more, the window says so
+(9.68.5). Pasted lines are always sent as messages, even one starting with a
 slash, and at a pace that does not get you thrown off for flooding.
 
 "Send long and pasted messages as one message, on servers that offer it"

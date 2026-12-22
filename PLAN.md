@@ -830,6 +830,19 @@ are still next, as above.
 
 ---
 
+## Version 9.68.5: six smaller faults from the audits
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You said "next" the
+same day: numbers 10, 16 and 21
+of the spot audit, and 38, 39 and 41 of the high audit (a slow /nowplaying, questions before
+sending, long pastes, your nickname after a drop, part-finished downloads, and closing with
+/later messages waiting). The tests are in tests/test_fixes_9_68_5.py. 9.69 and 9.70 are still
+next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.5.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

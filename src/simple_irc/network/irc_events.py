@@ -795,7 +795,7 @@ class EventHandler:
         conn.rename_place(nick, new_nick)
         conn.profiles.renamed(nick, new_nick)
         if self.is_me(nick):
-            conn.nick = new_nick
+            conn.nick = conn.wanted_nick = new_nick  # a reconnect asks for it too
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
             hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick, "nick")

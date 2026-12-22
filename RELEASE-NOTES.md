@@ -27,6 +27,15 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.5
+
+- A slow answer to /nowplaying or /media no longer reads out thousands of characters.
+- Each question before sending takes one press of Enter, and is asked once.
+- Pasting more than 100 lines says that only the first 100 go.
+- After a dropped connection the program asks for your own nickname again.
+- A part-finished download is no longer lost if carrying on with it fails.
+- "Ask before closing" mentions /later messages that would be lost.
+
 ## NEW IN 9.68.4
 
 - /history, or F9, finds older messages, and goes further back each time.
