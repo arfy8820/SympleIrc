@@ -69,7 +69,7 @@ class SavedDialog(wx.Dialog):
         self.problem = False  # a change could not be saved
 
         label = wx.StaticText(self, label="&Saved messages, newest first")
-        self.saved_list = wx.ListBox(self, name="Saved messages", size=(520, 300))
+        self.saved_list = wx.ListBox(self, name="Saved messages", size=self.FromDIP(wx.Size(520, 300)))
         find_label = wx.StaticText(self, label="&Find in them")
         self.find_box = wx.TextCtrl(self, name="Find in them")
         self.copy_button = wx.Button(self, label="&Copy")

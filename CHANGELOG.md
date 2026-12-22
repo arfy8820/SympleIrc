@@ -18,6 +18,42 @@ The keys, commands and files of the newest version are in the [quick reference](
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
 - **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.1 you have, braille included.
 
+## Added in 9.68.2: easier to see
+
+You asked on 22 December 2026 for fixes that help sighted people and people with low
+vision, as long as they do not get in the way of the screen readers already supported.
+What a screen reader reads, and what each key does, is meant to be just as before.
+
+- **New messages stay in sight.** The message list now scrolls down by itself. Before, new
+  messages went below the bottom of the list. Only the picture moves: never the cursor, or
+  the line you are on. It does not scroll while the cursor is in the list, or while you
+  have scrolled up to read. Scrolling back down, sending a message or going to another
+  window starts it again.
+- **Sharper text on Windows** screens set larger than 100%. Before, Windows stretched the
+  window, which made it blurry.
+- **An icon:** a dark blue speech bubble with a yellow number sign, on the window, the taskbar,
+  the system tray and SimpleIRC.exe. The names stay the same.
+- **The window opens as big as you left it.**
+- **Bigger text and strong colours reach further.** The words above each part grow too, the
+  tabs and the people list make room, and the background around the parts takes the colour.
+- **Wording:** the choice is called "separate windows or tabs" everywhere.
+- Left out, as they could change what a screen reader reads or how it moves: a sideways
+  scroll bar for long messages, as on Windows it changes what Left, Right and Page Down do
+  in the message list; colours for names and mentions; Windows dark mode; the numbers after
+  some settings; and two rows of tabs in settings.
+- No new packages. Two things are kept by themselves as you close the window: its size, and
+  whether it filled the screen.
+
+**Your checklist**
+
+- [ ] Press Alt+M, then Down, Up, Home and End. NVDA reads each message as it did before.
+- [ ] Press Alt+T and wait for a few new messages. NVDA speaks them, and stays in the typing box.
+- [ ] Press Control+Shift+Up twice, then press Alt+M and Alt+T. NVDA says the same names as before. Type  /textsize normal  and press Enter.
+- [ ] Press Control+comma, and go through a few tabs and boxes. NVDA reads them as before.
+- [ ] If a sighted person can help: new messages stay in sight, and the text looks sharp.
+
+- Status: not yet confirmed.
+
 ## Added in 9.68.1: the most serious faults two audits found
 
 Two audits of the code on 22 December 2026 found these. Each is fixed with tests that fail

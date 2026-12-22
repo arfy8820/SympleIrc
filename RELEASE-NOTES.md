@@ -27,6 +27,14 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.2
+
+- Easier to see, for sighted people and people with low vision. New messages stay in sight,
+  and text is sharper on Windows screens set larger than 100%.
+- The program has its own icon, and the window opens as big as you left it.
+- Bigger text and strong colours now reach the words and the background around the lists.
+- What screen readers read, and what the keys do, is meant to be the same as before.
+
 ## NEW IN 9.68.1
 
 - /disconnect and then /connect keeps your waiting /tell messages and timed choices.

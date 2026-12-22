@@ -70,6 +70,7 @@ from simple_irc.ui import (
     emoji_support,
     fonts,
     list_keys,
+    program_icon,
     quiet_hours,
     sound_words,
     sounds,
@@ -77,6 +78,7 @@ from simple_irc.ui import (
     start_place,
     typed_kept,
     whois_window,
+    window_size,
 )
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
@@ -91,6 +93,7 @@ from simple_irc.ui.drafts import Drafts
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.formatting import Formatting
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.list_follow import ListFollow
 from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
@@ -209,9 +212,12 @@ class MainFrame(wx.Frame):
     """The Simple IRC Client window."""
 
     def __init__(self) -> None:
-        super().__init__(None, title=TITLE, size=(700, 500))
+        super().__init__(None, title=TITLE)
+        self.SetSize(self.FromDIP(wx.Size(*window_size.USUAL)))
+        program_icon.give(self)  # release 9.68.2
 
         self.settings, settings_problem = read_settings()
+        window_size.restore(self)  # as big as you left it (release 9.68.2)
         self.typing_names_said: dict[str, float] = {}  # person -> when the typing click said them
         self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
@@ -270,13 +276,13 @@ class MainFrame(wx.Frame):
 
         # Alt+N jumps to the list of windows, shown only if separate windows are on.
         self.windows_label = wx.StaticText(panel, label="Wi&ndows")
-        self.windows_list = wx.ListBox(panel, name="Windows", size=(-1, 90))
+        self.windows_list = wx.ListBox(panel, name="Windows", size=self.FromDIP(wx.Size(-1, 90)))
         self.windows_list.Bind(wx.EVT_LISTBOX, self.on_window_chosen)
         self.windows_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.input_box.SetFocus())
         self.windows_list.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
         # Release 9.8: the same windows as tabs, if you chose that. Each tab's page is
         # empty: the tabs only choose what the message list shows.
-        self.window_tabs = wx.Notebook(panel, name="Windows", size=(-1, 32))
+        self.window_tabs = wx.Notebook(panel, name="Windows", size=self.FromDIP(wx.Size(-1, 32)))
         self.window_tabs.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.on_window_tab)
         self.window_tabs.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
         self.window_tabs_syncing = False
@@ -285,21 +291,22 @@ class MainFrame(wx.Frame):
             list_keys.ask_for_enter(control)  # release 9.41
 
         # Alt+M jumps to the message list.
-        messages_label = wx.StaticText(panel, label="&Messages")
+        self.messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
+        self.follow = ListFollow(self.messages)  # new messages stay in sight (release 9.68.2)
         self.messages.Bind(wx.EVT_CONTEXT_MENU, self.message_choice.on_menu)
         self.messages.Bind(wx.EVT_KEY_DOWN, self.message_choice.on_key)  # release 9.42
 
         # Alt+P jumps to the people list, shown only if you switched it on.
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")
-        self.people_list = wx.ListBox(panel, name="People", size=(200, -1))
+        self.people_list = wx.ListBox(panel, name="People", size=self.FromDIP(wx.Size(200, -1)))
         list_keys.ask_for_enter(self.people_list)  # release 9.41
         self.people_list.Bind(wx.EVT_KEY_DOWN, self.people.on_key)
         self.people_list.Bind(wx.EVT_LISTBOX_DCLICK, self.people.on_double_click)
         self.people_list.Bind(wx.EVT_CONTEXT_MENU, self.people.on_menu)
 
         # Alt+T jumps to the typing box.
-        input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
+        self.input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
         # The box sees Tab itself, to finish names (typing_helpers.py), and moves on when there is none.
         self.input_box = TypingBox(
             panel, style=wx.TE_PROCESS_ENTER | wx.TE_PROCESS_TAB, name="Type a message"
@@ -311,7 +318,7 @@ class MainFrame(wx.Frame):
         # The messages, with the people list to their right.
         row = wx.BoxSizer(wx.HORIZONTAL)
         messages_column = wx.BoxSizer(wx.VERTICAL)
-        messages_column.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
+        messages_column.Add(self.messages_label, 0, wx.LEFT | wx.TOP, 8)
         messages_column.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
         self.people_column = wx.BoxSizer(wx.VERTICAL)
         self.people_column.Add(self.people_label, 0, wx.LEFT | wx.TOP, 8)
@@ -319,7 +326,7 @@ class MainFrame(wx.Frame):
         row.Add(messages_column, 1, wx.EXPAND)
         row.Add(self.people_column, 0, wx.EXPAND)
         sizer.Add(row, 1, wx.EXPAND)
-        sizer.Add(input_label, 0, wx.LEFT, 8)
+        sizer.Add(self.input_label, 0, wx.LEFT, 8)
         sizer.Add(self.input_box, 0, wx.EXPAND | wx.ALL, 8)
         # Speaking new messages (Alt+S) and your own (Alt+W) are in settings, on the
         # Speech tab, and the keys switch them (key_bindings.py).
@@ -639,6 +646,8 @@ class MainFrame(wx.Frame):
         key = self.buffers.key_for(source, place)
         if not bot:
             self.append_line(text, when, key, place, chat, mention, ref)
+            if kind == "own":
+                self.follow.to_end()  # you sent something, so you are done reading back
         # Say a name only once in a row (release 4.26): the same person, in the same place.
         talker = (key, irc_lower(sender)) if chat and sender else None
         said = text
@@ -698,10 +707,13 @@ class MainFrame(wx.Frame):
         when = when or datetime.now()
         shown = self.with_time(text, when)
         if self.buffers.add(key or self.buffers.shown, place, shown, when, chat, mention, ref):
+            at_end = self.follow.at_end()  # before the line goes in
             self.messages.Append(shown)
             self.line_times.append(when)
             self.line_refs.append(ref)
             self.trim_messages()
+            if at_end:
+                self.follow.to_end()
 
     def with_time(self, text: str, when: datetime) -> str:
         return f"{when:%H:%M} {text}" if self.settings.show_times else text
@@ -1198,6 +1210,7 @@ class MainFrame(wx.Frame):
             return  # something is not sent yet, and you chose not to close (release 8.3)
         start_place.remember(self)  # where you left off, if you chose that (release 8.5)
         start_place.remember_channels(self)  # every channel, if you chose that (release 9.17)
+        window_size.remember(self)  # release 9.68.2
         typed_kept.save(self)  # what you typed, if you chose that (release 8.7)
         self.alerts.stop()
         self.auto_away.stop()

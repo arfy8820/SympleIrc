@@ -52,6 +52,10 @@ DOCUMENTS = (
 )  # Markdown since 9.13
 PACKAGES = ("wxPython", "prismatoid", "cryptography", "cffi", "pycparser", "pyinstaller")
 INSTALLER_SCRIPT = HERE / "installer.iss"
+ICON = HERE / "src" / "simple_irc" / "ui" / "simple_irc.ico"  # release 9.68.2
+# Release 9.68.2: tells Windows the program draws its own text at the screen's scale. Without
+# it, Windows stretches the window on a screen set larger than 100%, and it looks blurry.
+MANIFEST = HERE / "SimpleIRC.manifest"
 
 
 def speech_module() -> Path:
@@ -76,6 +80,12 @@ def build() -> Path:
             "--windowed",  # no black console window behind the program
             "--name",
             NAME,
+            "--icon",
+            str(ICON),
+            "--add-data",
+            f"{ICON};simple_irc/ui",  # for the window and the tray
+            "--manifest",
+            str(MANIFEST),
             "--paths",
             str(HERE / "src"),
             "--collect-all",

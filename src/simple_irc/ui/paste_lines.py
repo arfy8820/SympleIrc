@@ -45,7 +45,9 @@ class PasteDialog(wx.Dialog):
         super().__init__(parent, title=f"Send {len(lines)} lines to {target}?")
         self.choice = ""
         label = wx.StaticText(self, label=f"&Lines to send to {target}")
-        self.list = wx.ListBox(self, choices=lines, name=f"Lines to send to {target}", size=(520, 180))
+        self.list = wx.ListBox(
+            self, choices=lines, name=f"Lines to send to {target}", size=self.FromDIP(wx.Size(520, 180))
+        )
         self.list.SetSelection(0)
         self.send_button = wx.Button(self, label=f"&Send {len(lines)} lines")
         self.one_button = wx.Button(self, label="Send as &one line")

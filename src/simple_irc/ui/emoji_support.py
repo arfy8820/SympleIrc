@@ -241,7 +241,7 @@ class EmojiDialog(wx.Dialog):
         search_label = wx.StaticText(self, label="&Search for an emoji")
         self.search_box = wx.TextCtrl(self, value=text, style=wx.TE_PROCESS_ENTER, name="Search for an emoji")
         self.list_label = wx.StaticText(self, label="&Emoji")
-        self.emoji_list = wx.ListBox(self, name="Emoji", size=(480, 300))
+        self.emoji_list = wx.ListBox(self, name="Emoji", size=self.FromDIP(wx.Size(480, 300)))
         self.put_button = wx.Button(self, label="&Put in")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         self.put_button.SetDefault()

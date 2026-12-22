@@ -27,6 +27,7 @@ import wx.adv
 from simple_irc.app_info import TITLE
 from simple_irc.network.server_connection import is_direct
 from simple_irc.protocol.irc_protocol import irc_lower
+from simple_irc.ui import program_icon
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -104,7 +105,7 @@ class Tray(wx.adv.TaskBarIcon):
         self.alerts = alerts
         self.show_id = wx.NewIdRef()
         self.quit_id = wx.NewIdRef()
-        icon = wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16))
+        icon = program_icon.for_tray(wx.ArtProvider.GetIcon(wx.ART_INFORMATION, wx.ART_OTHER, (16, 16)))
         if sys.platform != "darwin":
             self.SetIcon(icon, TITLE)
         # Enter on the icon (Windows+B, then arrows) is a left click to Windows.

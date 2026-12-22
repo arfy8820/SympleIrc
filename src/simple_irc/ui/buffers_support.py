@@ -208,6 +208,7 @@ class Buffers:
         frame.messages.Set(buffer.lines)
         frame.line_times = list(buffer.times)
         frame.line_refs = list(buffer.refs)
+        frame.follow.to_end()  # its newest message in sight (release 9.68.2)
         if take_typing and key != ALL:
             conn = self.connection(key[0])
             if conn is not None:

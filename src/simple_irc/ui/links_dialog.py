@@ -29,7 +29,7 @@ class LinksDialog(wx.Dialog):
         self.chosen = None
 
         label = wx.StaticText(self, label="&Links, newest first")
-        self.link_list = wx.ListBox(self, name="Links", size=(640, 220))
+        self.link_list = wx.ListBox(self, name="Links", size=self.FromDIP(wx.Size(640, 220)))
         self.link_list.Set([describe(r, show_server) for r in links])
         if links:
             self.link_list.SetSelection(0)

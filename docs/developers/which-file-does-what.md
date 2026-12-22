@@ -7,6 +7,8 @@ Start here
     main.py (project folder)  Starts the program. Run this file.
     build_exe.py (project folder) Builds SimpleIRC.exe, the release zip and the
                               installer, in dist.
+    SimpleIRC.manifest (project folder) Tells Windows the program draws sharply at any
+                              screen scale. build_exe.py puts it in SimpleIRC.exe.
     installer.iss (project folder) The installer, for Inno Setup 6.
     build_linux.py (project folder) Builds the Linux release, a .tar.gz, inside
                               Docker (release 9.51), in dist.
@@ -88,6 +90,9 @@ ui: the window, and what you hear
     bot_settings.py      /bots: what counts as a bot, and what is done with bots and services.
     review_buffer.py     Keeping the messages for the reading buffers. Repeating and reviewing messages: Ctrl+1 to 9, Ctrl+arrow keys, Alt+Shift+Home and End, /position, /mark, /openthis, /readon.
     buffers_support.py   Separate windows for each server, channel and conversation.
+    list_follow.py       The message list scrolling down as new messages come.
+    window_size.py       Opening the window as big as you left it.
+    program_icon.py      The program's icon, simple_irc.ico, on the window and the tray.
     list_keys.py         Enter and Tab in the main window's lists.
     people_support.py    The people list beside the messages, and its menu.
     alerts.py            Desktop notifications, the Windows tray and the Mac Dock.

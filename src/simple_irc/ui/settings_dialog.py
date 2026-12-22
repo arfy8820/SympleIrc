@@ -141,7 +141,7 @@ class SettingsDialog(wx.Dialog):
         # ---- Servers ----
         page = pages["Servers"]
         servers_label = wx.StaticText(page, label="&Servers")
-        self.server_list = wx.ListBox(page, name="Servers", size=(460, 110))
+        self.server_list = wx.ListBox(page, name="Servers", size=self.FromDIP(wx.Size(460, 110)))
         self.add_button = wx.Button(page, label="A&dd server...")
         self.add_network_button = wx.Button(page, label="Add from the list of net&works...")
         self.edit_button = wx.Button(page, label="&Edit server...")
@@ -196,7 +196,7 @@ class SettingsDialog(wx.Dialog):
             page,
             value=say_as.as_text(settings.say_as),
             style=wx.TE_MULTILINE | wx.TE_DONTWRAP,
-            size=(-1, 80),
+            size=self.FromDIP(wx.Size(-1, 80)),
             name="Words and names said another way, one to a line",
         )
         self.own_box = self.check(page, "Speak your o&wn messages (Alt+W in the window)", settings.speak_own)
@@ -882,7 +882,10 @@ class SettingsDialog(wx.Dialog):
         self.play_values = ["", STANDARD, *packs, OFF]
         events_label = wx.StaticText(page, label="&Events: each plays its sound as you move to it")
         self.event_list = wx.ListBox(
-            page, choices=[self.event_line(e) for e in EVENTS], name="Events", size=(420, 200)
+            page,
+            choices=[self.event_line(e) for e in EVENTS],
+            name="Events",
+            size=self.FromDIP(wx.Size(420, 200)),
         )
         self.event_list.SetSelection(0)
         play_label = wx.StaticText(page, label="&Plays")
@@ -979,7 +982,9 @@ class SettingsDialog(wx.Dialog):
         friend_server_label = wx.StaticText(page, label="&Server")
         self.friend_server = wx.Choice(page, name="Server")
         friends_label = wx.StaticText(page, label="&Friends on this server")
-        self.friend_list = wx.ListBox(page, name="Friends on this server", size=(-1, 110))
+        self.friend_list = wx.ListBox(
+            page, name="Friends on this server", size=self.FromDIP(wx.Size(-1, 110))
+        )
         friend_name_label = wx.StaticText(page, label="&Name to add, then Enter")
         self.friend_name = wx.TextCtrl(page, style=wx.TE_PROCESS_ENTER, name="Name to add")
         self.friend_add_button = wx.Button(page, label="&Add")

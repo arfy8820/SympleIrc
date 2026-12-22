@@ -128,7 +128,9 @@ class SuggestDialog(wx.Dialog):
         self.add_word = False
         label = "&Suggestions" if suggestions else "&Suggestions: No suggestions for this word"
         list_label = wx.StaticText(self, label=label)
-        self.choices = wx.ListBox(self, choices=suggestions, name="Suggestions", size=(320, 200))
+        self.choices = wx.ListBox(
+            self, choices=suggestions, name="Suggestions", size=self.FromDIP(wx.Size(320, 200))
+        )
         if suggestions:
             self.choices.SetSelection(0)
         self.use_button = wx.Button(self, label="&Use this one")

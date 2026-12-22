@@ -12,6 +12,7 @@ sys.path.insert(0, str(root / "src"))
 datas, binaries, hidden = collect_all("prism")
 native = Path(find_spec("prism").origin).parent / "_native"
 binaries.extend((str(path), "prism/_native") for path in native.glob("*.so"))
+datas.append((str(root / "src/simple_irc/ui/simple_irc.ico"), "simple_irc/ui"))  # release 9.68.2
 # The release notes go beside the program, where /whatsnew looks; build_linux.py puts them there.
 analysis = Analysis(
     [str(root / "main.py")],

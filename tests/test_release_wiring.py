@@ -60,6 +60,8 @@ class EverySettingReachableTests(unittest.TestCase):
         "ignored": "/ignore",
         "part_fonts": "/fonts",
         "text_zoom": "/textsize",
+        "window_size": "closing the program, at the size you want",  # release 9.68.2
+        "window_maximized": "closing the program with its window filling the screen",
         "scripts_raw_allowed": "/scriptraw",
         "place_speech": "/speak",
         "channel_noise": "/channelnoise",

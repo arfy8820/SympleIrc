@@ -80,7 +80,10 @@ class MissedDialog(wx.Dialog):
         now = datetime.now()
         self.list_label = wx.StaticText(self, label=self.label())
         self.list = wx.ListBox(
-            self, choices=[line.describe(now, several) for line in self.lines], name="Missed", size=(560, 260)
+            self,
+            choices=[line.describe(now, several) for line in self.lines],
+            name="Missed",
+            size=self.FromDIP(wx.Size(560, 260)),
         )
         self.reading = LineReading(self, self.list, "message")  # release 9.12
         self.full, self.copy_button = self.reading.full, self.reading.copy_button

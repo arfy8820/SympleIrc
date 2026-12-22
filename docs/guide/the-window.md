@@ -106,3 +106,11 @@ white, or black on yellow. "Usual colours", the first choice, keeps the
 system's own. /textcolours next goes to the next choice (also in the File menu),
 /textcolours yellow on black chooses one, and /textcolours usual puts them back.
 Windows' own contrast themes work too, without this.
+
+On the screen (9.68.2): the message list scrolls down by itself, so the newest
+message stays in sight. It never moves the cursor or the line you are on, and
+it keeps still while the cursor is in the list or you have scrolled up to read.
+Scrolling back down, sending a message or going to another window starts it
+again. The words above each part grow with the text size, and the background
+around the parts takes the colours you chose. The window opens as big as you
+left it. None of this changes what a screen reader says.

@@ -67,7 +67,7 @@ class RegisterDialog(wx.Dialog):
             self,
             value=EXPLAINED,
             style=wx.TE_MULTILINE | wx.TE_READONLY,
-            size=(460, 90),
+            size=self.FromDIP(wx.Size(460, 90)),
             name="About registering",
         )
         email_label = wx.StaticText(self, label="&Email address")

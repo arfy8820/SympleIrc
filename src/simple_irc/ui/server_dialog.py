@@ -113,7 +113,7 @@ class ServerDialog(wx.Dialog):
             self,
             value=profile.connect_commands,
             style=wx.TE_MULTILINE,
-            size=(-1, 70),
+            size=self.FromDIP(wx.Size(-1, 70)),
             name="Commands to send after connecting",
         )
         self.front_box = wx.CheckBox(self, label="Stay in my usual channel when these commands &join another")
@@ -163,7 +163,7 @@ class ServerDialog(wx.Dialog):
             if box is self.commands_box:
                 grid.AddSpacer(0)
                 grid.Add(self.front_box)
-        self.server_box.SetMinSize((320, -1))
+        self.server_box.SetMinSize(self.FromDIP(wx.Size(320, -1)))
 
         self.boxes = {
             "name": self.name_box,

@@ -13,6 +13,8 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
+from simple_irc.ui import fonts
+
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
@@ -49,6 +51,7 @@ def apply_setting(frame: MainFrame) -> None:
             bar = frame.CreateStatusBar()
             bar.SetName("Sounds")
             bar.SetStatusText("Sounds are shown here as words.")
+            fonts.apply(frame)  # in the text size you chose (release 9.68.2)
         bar.Show()
     elif bar is not None:
         bar.Hide()

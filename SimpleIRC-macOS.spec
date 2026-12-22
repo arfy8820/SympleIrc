@@ -13,6 +13,7 @@ native = Path(find_spec("prism").origin).parent / "_native"
 binaries.extend((str(path), "prism/_native") for path in native.glob("_prism_cffi*.so"))
 datas.extend([
     (str(root / "src/simple_irc/ui/mac_media.js"), "simple_irc/ui"),
+    (str(root / "src/simple_irc/ui/simple_irc.ico"), "simple_irc/ui"),
     (str(root / "RELEASE-NOTES.md"), "."),
 ])
 analysis = Analysis(

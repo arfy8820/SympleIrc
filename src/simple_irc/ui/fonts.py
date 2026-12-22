@@ -11,6 +11,7 @@ parts strong colours, such as yellow on black. The usual colours at first."""
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 import wx
@@ -28,6 +29,7 @@ PARTS = (
     ("windows", "Windows list"),
 )
 PART_NAMES = tuple(name for name, _ in PARTS)
+LABEL_ZOOM = 6  # the most points the words above the parts grow, so the parts keep their room
 
 
 COLOUR_VALUES = {
@@ -58,6 +60,29 @@ def controls(frame: MainFrame) -> dict[str, list[wx.Window]]:
         "input": [frame.input_box],
         "windows": [frame.windows_list, frame.window_tabs],
     }
+
+
+def labels(frame: MainFrame) -> list[wx.Window]:
+    """The words above each part, such as "Messages". They grow with the text size and take
+    its colours too (release 9.68.2)."""
+    return [frame.windows_label, frame.messages_label, frame.people_label, frame.input_label]
+
+
+def make_room(frame: MainFrame) -> None:
+    """Give the tabs, the windows list and the people list room for bigger text (release
+    9.68.2), but never so much that the messages have none. At the usual size, as before."""
+    width, height = frame.GetClientSize()
+    tabs, windows, people = frame.window_tabs, frame.windows_list, frame.people_list
+    around = 22 if sys.platform == "linux" else 16  # GTK draws a line under the chosen tab
+    tabs.SetMinSize((-1, max(frame.FromDIP(32), tabs.GetCharHeight() + frame.FromDIP(around))))
+    three_lines = windows.GetCharHeight() * 3 + frame.FromDIP(12)
+    windows.SetMinSize((-1, max(frame.FromDIP(90), min(three_lines, height // 3))))
+    name = people.GetTextExtent("a_long_nickname, voice")[0] + frame.FromDIP(24)
+    people_width = max(frame.FromDIP(200), min(name, width * 2 // 5))
+    people.SetMinSize((people_width, -1))
+    # Big words above the people list never make it wider: only their end is out of sight, and
+    # a screen reader still has them all.
+    frame.people_label.SetMinSize((people_width if frame.settings.text_zoom > 0 else -1, -1))
 
 
 def font_from(text: str) -> wx.Font | None:
@@ -93,7 +118,21 @@ def apply(frame: MainFrame) -> None:
             font.SetPointSize(max(4, font.GetPointSize() + zoom))
         for window in windows:
             window.SetFont(font)
+    label_font = wx.Font(usual)
+    label_font.SetPointSize(max(4, usual.GetPointSize() + min(zoom, LABEL_ZOOM)))
+    for window in labels(frame):
+        window.SetFont(label_font)
+    bar = frame.GetStatusBar()  # sounds as words
+    if bar is not None:
+        bar.SetFont(label_font)
+        bar.SetMinHeight(bar.GetCharHeight())
+    make_room(frame)
     colours = colours_of(frame.settings.text_colours)
+    # Release 9.68.2: the window around the parts too, so none of it stays bright.
+    for window in [*labels(frame), frame.windows_label.GetParent()]:
+        window.SetForegroundColour(colours[0] if colours else wx.NullColour)
+        window.SetBackgroundColour(colours[1] if colours else wx.NullColour)
+        window.Refresh()
     for part, windows in controls(frame).items():
         if part == "windows":
             windows = windows[:1]  # Windows draws tabs its own way
@@ -134,7 +173,7 @@ class FontsDialog(wx.Dialog):
         super().__init__(frame, title="Fonts")
         self.frame = frame
         label = wx.StaticText(self, label="&Parts of the window")
-        self.part_list = wx.ListBox(self, name="Parts of the window", size=(480, 120))
+        self.part_list = wx.ListBox(self, name="Parts of the window", size=self.FromDIP(wx.Size(480, 120)))
         self.choose_button = wx.Button(self, label="&Choose font...")
         self.default_button = wx.Button(self, label="&Default")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")

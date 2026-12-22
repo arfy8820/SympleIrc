@@ -791,6 +791,22 @@ tests/test_fixes_9_68_1.py. 9.69 and 9.70 are still next, as above.
 
 ---
 
+## Version 9.68.2: easier to see
+
+**Done**, not yet confirmed. You asked on 22 December 2026 for fixes that help sighted people
+and people with low vision, only where they also leave the screen readers alone. The tests
+are in tests/test_easier_to_see.py. 9.69 and 9.70 are still next, as above.
+
+**Not done, as it could change what a screen reader reads or how it moves:** a sideways scroll
+bar for long messages, as on Windows it changes what Left, Right and Page Down do in the
+message list; colours for names and mentions, which need a different kind of list; Windows dark mode, as somebody reported that NVDA then
+reads checkboxes as buttons; the numbers after some settings, such as (7); and two rows of
+tabs in settings.
+
+**Your checklist:** in CHANGELOG, version 9.68.2.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

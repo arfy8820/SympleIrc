@@ -698,6 +698,7 @@ class DialogTests(unittest.TestCase):
             bot_names=("#idlerpg", "helper"),  # release 9.48.1
             part_fonts=(("people", "Arial 14"),),  # release 9.21
             text_zoom=4,  # release 9.22
+            window_size=(900, 600),  # release 9.68.2
             text_colours="yellow on black",  # release 9.24
             noise_default="recent",  # release 9.32
             noise_hidden=("join", "nick"),  # release 9.33
@@ -778,6 +779,7 @@ class DialogTests(unittest.TestCase):
             switches.remove("fastplay_window")
         if sys.platform != "linux":
             switches.remove("linux_keyring")  # release 9.52: only Linux has the box
+        switches.remove("window_maximized")  # release 9.68.2: kept as you close the window, no box
         # Release 9.26: some pairs of switches are set by one choice box instead.
         for choice, options, _ in dialog.switch_choices:
             in_choice = {name for sets in options for name in sets}
