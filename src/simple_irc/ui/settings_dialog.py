@@ -387,7 +387,7 @@ class SettingsDialog(wx.Dialog):
         page = pages["Window"]
         windows_label, self.windows_choice = self.switch_choice(  # releases 9.8; 9.26
             page,
-            "Separate windows (&buffers) for each server, channel and conversation",
+            "Separate windows or tabs (&buffers) for each server, channel and conversation",
             [
                 ("No, everything in one window", dict(buffers=False, window_tabs=False)),
                 ("Yes", dict(buffers=True, window_tabs=False)),
@@ -396,12 +396,12 @@ class SettingsDialog(wx.Dialog):
         )
         self.hide_all_box = self.check(  # release 9.27
             page,
-            "With separate windows, leave out &All messages, the window with every message",
+            "With separate windows or tabs, leave out &All messages, the window with every message",
             settings.hide_all_messages,
         )
         self.shown_only_box = self.check(
             page,
-            "With separate windows, speak onl&y the one you are in, and mentions",
+            "With separate windows or tabs, speak onl&y the one you are in, and mentions",
             settings.speak_shown_only,
         )
         self.people_box = self.check(

@@ -29,7 +29,7 @@ lets you press a key to hear its action. Use the Go menu or /focus to move betwe
   switches new message speech off or back on. Command+Option+Shift+Up or
   Down reviews all lines. Command+Option+Left or Right reviews chat.
   Command+Option+Up or Down follows the last speaker.
-- Control+Tab and Control+Shift+Tab cycle separate IRC windows. Command+W
+- Control+Tab and Control+Shift+Tab cycle separate IRC windows or tabs. Command+W
   closes the current IRC window. In People, use Control+Q to open a private
   conversation or Control+P to start typing a private message.
 - Option+Delete deletes the previous word. The Keys tab can also announce
@@ -330,7 +330,7 @@ Buffers tab (Alt+N).
 Messages from bots and services are in the message list too, at first. To
 have them only in their own buffers, type /bots on, or tick it on the Buffers
 tab (Alt+V). Then they are not in the message list, the separate
-windows, Control+Up and Down, your mentions (Control+M and Control+0), the
+windows or tabs, Control+Up and Down, your mentions (Control+M and Control+0), the
 unread messages Control+J goes to, or /peek, even if they mention you. Your
 chat logs on disk, if you keep them, still have them, and so do commands that
 look someone up, such as /last. /bots off puts new ones back.
@@ -1276,9 +1276,9 @@ The commands for the older keys, to type instead (release 5.1):
 - Moving: /jump (Control+J) goes to the first channel with new messages;
   /unread (Control+U) says which have them; /window next and /window previous
   (Control+Tab and Control+Shift+Tab), /window and a number (Alt+1 to 9) and
-  /windows (Alt+0) for separate windows; /nextserver and /previousserver
+  /windows (Alt+0) for separate windows or tabs; /nextserver and /previousserver
   (Control+Page Down and Page Up), and /server and a name, for servers.
-  With separate windows on, switching servers also switches to that server's
+  With separate windows or tabs on, switching servers also switches to that server's
   current channel or status window. Control+1 to 9 and Control+0 follow the
   active server and channel too.
 - Links: /links (Control+L) lists them, /copylink (Control+Shift+C) copies the
@@ -1326,7 +1326,7 @@ settings in this guide are now on a smaller tab than the one named:
 
 Some pairs of checkboxes are one choice box now: Speak new messages (Speech
 tab, Alt+S: all, quiet mode, or none); when someone starts typing (Speech
-tab, Alt+1); Separate windows (Window tab, Alt+B: no, yes, or as tabs); Desktop
+tab, Alt+1); Separate windows or tabs (Window tab, Alt+B: no, yes, or as tabs); Desktop
 notifications (Notifications tab, Alt+D); and telling your channels you are
 away (Away tab, Alt+N).
 
@@ -2257,25 +2257,25 @@ and the program says so. If the server cannot prove it knows your password,
 the program stops signing in and sends nothing.
 
 
-### SEPARATE WINDOWS
+### SEPARATE WINDOWS OR TABS
 
 Normally there is one message list for everything. In settings, on the Window
-tab, "Separate windows" (Alt+B) gives each server, channel and conversation its
-own window instead.
+tab, "Separate windows or tabs" (Alt+B) gives each server, channel and conversation its
+own window or tab instead.
 
     Alt+N                   the list of windows, with how many new messages each has
     Control+Tab             the next window (Control+Shift+Tab the one before)
     Alt+1 to 9              straight to a window
     Control+F4              close the window you are in (/closewindow); a channel is
                             left first, and a private conversation is ended
-Since 9.26 "Separate windows" is a choice box: no, yes, or yes as tabs. As
+Since 9.26 "Separate windows or tabs" is a choice box: no, yes, or yes as tabs. As
 tabs, the same windows are a row of tabs, which NVDA reads as tabs, such as
 "Local, #test, tab, 3 of 4". Alt+N goes to them, Left and Right choose a
 window, and Enter goes to the typing box. On Linux, Alt+N and Alt+T directly
 focus the visible tabs and typing box, so both keys work when you use tabs.
 
 All messages is the first window: every message from everywhere, the one list
-the program has always had. "With separate windows, leave out All messages"
+the program has always had. "With separate windows or tabs, leave out All messages"
 (Window tab, Alt+A, release 9.27), off at first, takes it out of the Windows
 list, the tabs, Control+Tab and Alt+1 to 9, so Alt+1 is your first real
 window. Until you are connected, All messages is still what you see.
@@ -2306,7 +2306,7 @@ Settings tabs.
                             signing in to and out of
                             their accounts, invites to other people, bots,
                             and which channel a private message is about
-    Window                  what is shown: separate windows, the people list,
+    Window                  what is shown: separate windows or tabs, the people list,
                             channel names, times, history when you join,
                             your messages echoed back, replies, reactions
                             and deleting messages, the server's warnings and

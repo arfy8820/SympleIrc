@@ -44,7 +44,7 @@ when a newer version is available.
 - The Go menu focuses the typing box with Command+Option+I, Messages with
   Command+Option+M, People with Command+Option+P, or Windows with
   Command+Option+N. Use Control+Tab or Control+Shift+Tab to cycle separate
-  IRC windows. Command+W closes the current IRC window.
+  IRC windows or tabs. Command+W closes the current IRC window.
 - Command+Option+Shift+Up or Down reviews all messages.
   Command+Option+Left or Right reviews chat. Command+Option+Up or Down
   follows the last speaker. Option+Delete deletes a word, and the Keys tab
@@ -152,9 +152,9 @@ folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
 Typing and commands like /join go to the server you are on. With more than one
 server, every message starts with its server's name, such as "Libera, bob: hi".
 
-SEPARATE WINDOWS (optional)
+SEPARATE WINDOWS OR TABS (optional)
 Normally every message is in the one Messages list. If you prefer, switch on
-"Separate windows" in settings (Alt+B there). Then each server has a status
+"Separate windows or tabs" in settings (Alt+B there). Then each server has a status
 window, and each channel and private conversation has its own, as in other
 IRC programs. All messages, the single list, is still first.
 

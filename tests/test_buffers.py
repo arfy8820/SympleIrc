@@ -32,7 +32,7 @@ class OffTests(WindowTestCase):
         self.assertTrue(any("hello there" in line for line in self.lines()))
         self.frame.commands.handle("/windows")
         settle()
-        self.assertIn("Separate windows are off", self.lines()[-1])
+        self.assertIn("Separate windows and tabs are off", self.lines()[-1])
 
     def test_window_keys_are_not_taken(self):
         entries = []
@@ -503,7 +503,7 @@ class CloseWindowOffTests(WindowTestCase):
     def test_says_what_it_needs(self):
         self.frame.commands.handle("/closewindow")
         settle()
-        self.assertIn("set Separate windows to Yes", self.speaker.spoken[-1])
+        self.assertIn("set Separate windows or tabs to Yes", self.speaker.spoken[-1])
 
 
 class NoLineCountTests(KeyTests):

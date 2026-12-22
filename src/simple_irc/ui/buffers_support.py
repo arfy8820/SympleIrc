@@ -13,7 +13,7 @@ Control+Shift+Tab, Alt+1 to 9, or /window. A line that belongs to no channel or
 conversation, such as a reply to /whois, goes to the window you are in if it is
 the same server's, and otherwise to that server's status window.
 
-Release 9.27: with "With separate windows, leave out All messages" ticked, All messages
+Release 9.27: with "With separate windows or tabs, leave out All messages" ticked, All messages
 is not in the Windows list, the tabs, Control+Tab or Alt+1 to 9, once there is another
 window to show; until then it is still what the message list shows."""
 
@@ -292,7 +292,7 @@ class Buffers:
     def command(self, command: str, argument: str) -> None:
         """/windows lists them; /window name or number goes to one."""
         if not self.enabled:
-            self.say("Separate windows are off. Switch them on in settings, with Control+comma.")
+            self.say("Separate windows and tabs are off. Switch them on in settings, with Control+comma.")
             return
         windows = self.ordered()
         if command == "windows" or not argument:
@@ -342,8 +342,8 @@ class Buffers:
         the server says you have left; a private conversation is ended."""
         if not self.enabled:
             self.say(
-                "Control F4 closes a window when separate windows are on: in settings, "
-                "on the Window tab, set Separate windows to Yes."
+                "Control F4 closes a window when separate windows or tabs are on: in settings, "
+                "on the Window tab, set Separate windows or tabs to Yes."
             )
             return
         if self.shown == ALL:
