@@ -96,6 +96,9 @@ NO_ADDRESS = "This copy of the program has no address to check for a new version
 CHECKING = "Checking for a new version."
 USAGE = "Type /update, /update stable, or /update development."
 NO_DEVELOPMENT = "There is no development version out at the moment."
+PROBLEM = "update-problem.txt"  # why an update that ran after this program closed did not finish
+PROBLEM_TOLD = "update-problem-told.txt"  # and once you have been told
+LONGEST_PROBLEM = 300  # characters said
 BUSY = "It is already checking or downloading. Try again in a moment."
 WAITING = "The update is waiting for Windows to let it begin."
 VERSION_PATTERN = re.compile(r"\d{1,4}(?:\.\d{1,4}){0,3}")
@@ -243,6 +246,25 @@ def installer_folder(chosen: str = "") -> Path:
     return downloads_folder(chosen)
 
 
+def take_problem() -> str:
+    """Why the last update on Linux or a Mac did not finish, or "" (release 9.74). Said once:
+    the file is renamed, so all of it can still be read."""
+    folder = data_folder() if sys.platform == "darwin" else linux_update.installed_place()
+    if folder is None or sys.platform == "win32":
+        return ""
+    try:
+        text = (folder / PROBLEM).read_text(encoding="utf-8", errors="replace")
+        told = (folder / PROBLEM).replace(folder / PROBLEM_TOLD)
+    except OSError:
+        return ""
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    why = f" The reason: {lines[-1][:LONGEST_PROBLEM].rstrip('.')}." if lines else ""
+    return (
+        f"The last update did not finish. This is version {app_info.VERSION}.{why} "
+        f"All of what it said is in {told}. /update tries again."
+    )
+
+
 def state_file() -> Path:
     return data_folder() / STATE_FILE
 
@@ -300,6 +322,12 @@ class UpdateCheck:
     @staticmethod
     def in_background(work: Callable[[], None]) -> None:
         threading.Thread(target=work, name="simple-irc update check", daemon=True).start()
+
+    def say_problem(self) -> None:
+        """When the program starts: say why the last update did not finish."""
+        problem = take_problem()
+        if problem:
+            self.frame.add_message(problem, speak=True)
 
     def look(self) -> None:
         """Now and then: ask, if it is switched on and a day has passed since it last asked."""
@@ -488,7 +516,7 @@ class UpdateCheck:
             if hashlib.sha256(path.read_bytes()).hexdigest().upper() != wanted:
                 raise ValueError("it changed since it was downloaded, so it was not run")
             if sys.platform == "darwin":
-                mac_update.start_update(path, wanted, number)
+                mac_update.start_update(path, wanted, number, data_folder() / PROBLEM)
             elif sys.platform == "linux":  # release 9.56
                 linux_update.start_update(path, wanted, number)
             else:

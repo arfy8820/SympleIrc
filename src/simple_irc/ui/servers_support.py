@@ -179,8 +179,12 @@ class ServerList:
 
         for ident, conn in existing.items():
             if ident not in new_ids:
+                # Its transfers would go on with nothing left to say or stop them (release 9.74).
+                stopped = conn.dcc.going_on()
+                conn.dcc.close_all()
                 conn.stop()
-                self.say("Removed server " + conn.name + ".")
+                ended = f" Stopped: {', '.join(stopped)}." if stopped else ""
+                self.say(f"Removed server {conn.name}.{ended}")
 
         ordered: list[ServerConnection] = []
         added: list[ServerConnection] = []

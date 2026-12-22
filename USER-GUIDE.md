@@ -2220,7 +2220,10 @@ Add from the list of networks (Alt+W), Edit and Remove. Add from the list
 fills in the network's address, a secure port, your nickname and its own
 channel, for you to check and press OK. Each server has its address, port,
 nickname, the channels to join, whether to connect at the start, and how to
-sign in. It can also have:
+sign in. Removing a server stops any file transfer or direct chat still
+going on there; you are told which before you say yes (9.74). If a saved
+password could not be unlocked, its box is blank, and OK asks whether to keep
+what is saved (9.74). Each server can also have:
 - Second-choice nicknames (Alt+I), such as Apple_, Apple2: tried one after
   another if your nickname is in use when connecting.
 - Channel passwords: write a channel that needs one as  #secret password  in
@@ -2460,6 +2463,8 @@ Settings tabs.
                             On macOS it works the same way, with a zip of the
                             app for your Mac from arfy8820's GitHub page, and
                             the app is replaced once it has closed.
+                            If an update on macOS or Linux does not finish,
+                            you hear why at the next start (9.74).
                             On Linux (9.56) it works the same way too, with the
                             .tar.gz for your computer: its install.sh is run
                             once the program has closed, keeping your settings,
@@ -2514,6 +2519,8 @@ parts with && or || (9.68.1); one this program does not know is an error, never 
 true. A script's error is cleaned and cut short, and each script's errors are spoken at most
 once every 10 seconds. A script can ask people things
 with ctcp nick request, and hear the answers with on *:CTCPREPLY.
+$rand(1,6) gives a number from 1 to 6, $rand(a,z) a letter, and $rand(6) a number
+from 0 to 5. Spaces after the commas do not matter (9.74).
 
 
 ### PRIVACY

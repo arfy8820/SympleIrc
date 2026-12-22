@@ -347,9 +347,9 @@ APPS = (
     ("spotify", "Spotify"),
     ("applemusic", "Apple Music"),
     ("itunes", "iTunes"),
+    ("vlc", "VLC"),  # before Media Player: on Linux it is "VLC media player" (release 9.74)
     ("zunemusic", "Media Player"),
     ("mediaplayer", "Media Player"),
-    ("vlc", "VLC"),
     ("foobar", "foobar2000"),
     ("winamp", "Winamp"),
     ("musicbee", "MusicBee"),
@@ -410,6 +410,8 @@ class Playing:
 
 def app_name(app_id: str) -> str:
     """A player's name to say, from the name Windows gives it, such as Spotify.exe."""
+    if app_id.lower().endswith(" media player") and "vlc" not in app_id.lower():
+        return app_id  # Linux: another player with a name of its own (release 9.74)
     low = app_id.lower().replace(" ", "")
     for part, name in APPS:
         if part in low:

@@ -5,7 +5,10 @@ Add from the list of networks (Alt+W), Edit and Remove. Add from the list
 fills in the network's address, a secure port, your nickname and its own
 channel, for you to check and press OK. Each server has its address, port,
 nickname, the channels to join, whether to connect at the start, and how to
-sign in. It can also have:
+sign in. Removing a server stops any file transfer or direct chat still
+going on there; you are told which before you say yes (9.74). If a saved
+password could not be unlocked, its box is blank, and OK asks whether to keep
+what is saved (9.74). Each server can also have:
 - Second-choice nicknames (Alt+I), such as Apple_, Apple2: tried one after
   another if your nickname is in use when connecting.
 - Channel passwords: write a channel that needs one as  #secret password  in

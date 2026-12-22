@@ -1590,18 +1590,46 @@ class SettingsDialog(wx.Dialog):
         dialog = ServerDialog(self, self.servers[index], self.names_except(index), "Edit server")
         if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             # the same server, with new details
-            changed = carry_locked(self.servers[index], dialog.result)
+            changed = self.ask_about_locked(carry_locked(self.servers[index], dialog.result))
             self.servers[index] = replace(changed, id=self.servers[index].id)
             self.refresh_servers(index)
         dialog.Destroy()
         self.server_list.SetFocus()
+
+    def ask_about_locked(self, profile: ServerProfile) -> ServerProfile:
+        """A saved password that could not be unlocked is kept when its box is blank. Ask, so it
+        can be cleared too (release 9.74)."""
+        blank = {"password_locked": ("password", profile.password)}
+        blank["connect_commands_locked"] = ("commands to send after connecting", profile.connect_commands)
+        kept = [key for key, _saved, _before in profile.still_locked if key in blank and not blank[key][1]]
+        if not kept:
+            return profile
+        what = " and ".join(blank[key][0] for key in kept)
+        answer = wx.MessageBox(
+            f"The saved {what} for {profile.name} could not be unlocked this time, so the box is blank. "
+            "Keep what is saved, for when it can be unlocked? No deletes it.",
+            "Saved, but locked",
+            wx.YES_NO | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.NO:
+            return profile
+        return replace(profile, still_locked=tuple(t for t in profile.still_locked if t[0] not in kept))
+
+    def going_on(self, ident: str) -> list[str]:
+        """File transfers and direct chats going on with one server."""
+        servers = getattr(self.GetParent(), "servers", None)
+        connections = servers.connections if servers is not None else []
+        return [each for conn in connections if conn.profile.id == ident for each in conn.dcc.going_on()]
 
     def on_remove(self, event: wx.CommandEvent) -> None:
         index = self.server_list.GetSelection()
         if index == wx.NOT_FOUND:
             return
         name = self.servers[index].name
-        answer = wx.MessageBox(f"Remove {name}?", "Remove server", wx.YES_NO | wx.ICON_QUESTION, self)
+        going = self.going_on(self.servers[index].id)
+        stops = f" This stops what is still going on there: {', '.join(going)}." if going else ""
+        answer = wx.MessageBox(f"Remove {name}?{stops}", "Remove server", wx.YES_NO | wx.ICON_QUESTION, self)
         if answer == wx.YES:
             del self.servers[index]
             self.refresh_servers(index)

@@ -14,34 +14,49 @@ BUNDLE_ID = "org.sympleirc.client"
 
 # All paths are passed as arguments. Keep the old bundle until Launch Services
 # accepts the replacement, and leave the staged files alone if rollback fails.
+# Whatever fails, a copy is opened again, and why is written down for it to say
+# when it starts (release 9.74: before, the program could stay closed, silently).
 REPLACE_APP = """
 pid=$1
 stage=$2
 app=$3
 new=$4
+problem=$5
+note() { printf '%s\\n' "$*" > "$problem"; }
 attempts=0
 while kill -0 "$pid" 2>/dev/null; do
     attempts=$((attempts + 1))
     if [ "$attempts" -ge 60 ]; then
+        note "Simple IRC did not close within a minute, so nothing was changed."
         /bin/rm -rf "$stage"
         exit 1
     fi
     /bin/sleep 1
 done
-if ! /bin/mv "$app" "$stage/previous.app"; then
+if ! why=$(/bin/mv "$app" "$stage/previous.app" 2>&1); then
+    note "The app could not be replaced where it is. $why"
     /bin/rm -rf "$stage"
+    /usr/bin/open "$app"
     exit 1
 fi
-if /bin/mv "$new" "$app"; then
-    if /usr/bin/open "$app"; then
+if why=$(/bin/mv "$new" "$app" 2>&1); then
+    if why=$(/usr/bin/open "$app" 2>&1); then
         /bin/rm -rf "$stage"
+        /bin/rm -f "$problem"
         exit 0
     fi
-    /bin/mv "$app" "$new" || exit 1
+    why="The new version could not be opened. $why"
+    /bin/mv "$app" "$new"
 fi
-/bin/mv "$stage/previous.app" "$app" || exit 1
-/bin/rm -rf "$stage"
-/usr/bin/open "$app"
+if [ ! -e "$app" ] && /bin/mv "$stage/previous.app" "$app"; then
+    note "$why"
+    /bin/rm -rf "$stage"
+    /usr/bin/open "$app"
+    exit 1
+fi
+note "$why The version you had is now $stage/previous.app"
+/usr/bin/open "$stage/previous.app"
+exit 1
 """
 
 
@@ -59,8 +74,9 @@ def installed_bundle() -> Path | None:
     return None
 
 
-def start_update(path: Path, wanted: str, version: str) -> None:
-    """Stage a checked copy beside the current app and schedule its replacement."""
+def start_update(path: Path, wanted: str, version: str, problem: Path) -> None:
+    """Stage a checked copy beside the current app and schedule its replacement.
+    If that goes wrong later, why is written to problem."""
     app = installed_bundle()
     if app is None:
         raise ValueError("run the installed macOS app to apply this update")
@@ -93,6 +109,7 @@ def start_update(path: Path, wanted: str, version: str) -> None:
                 str(stage),
                 str(app),
                 str(new),
+                str(problem),
             ],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,

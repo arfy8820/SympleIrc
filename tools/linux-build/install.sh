@@ -76,6 +76,25 @@ fi
 # failed copy never leaves you with half a program.
 mkdir -p "$data" "$menu" "$bin"
 new="$place.new"
+old="$place.old"
+
+# If this stopped between moving the old copy away and putting the new one in its place, the
+# old copy is put back, with its portable settings, which may be in the new one by then.
+put_back() {
+    if [ -d "$old" ] && [ ! -e "$place" ]; then
+        for keep in portable.txt "$portable"; do
+            if [ -e "$new/$keep" ] && [ ! -e "$old/$keep" ]; then mv "$new/$keep" "$old/$keep"; fi
+        done
+        mv "$old" "$place"
+    fi
+}
+put_back  # an earlier update that was stopped, such as by a power cut
+if [ -d "$old/$portable" ] && [ ! -e "$place/$portable" ]; then
+    # Left by an earlier version of this script: the settings go to the copy that is used now.
+    for keep in portable.txt "$portable"; do
+        if [ -e "$old/$keep" ] && [ ! -e "$place/$keep" ]; then mv "$old/$keep" "$place/$keep"; fi
+    done
+fi
 rm -rf "$new"
 cp -R "$here/SimpleIRC" "$new"
 cp "$here/install.sh" "$new/install.sh"
@@ -85,13 +104,15 @@ done
 [ -d "$here/licenses" ] && cp -R "$here/licenses" "$new/licenses"
 chmod -R go-w "$new"
 if [ -d "$place" ]; then
-    old="$place.old"
     rm -rf "$old"
+    trap put_back EXIT
+    trap 'exit 1' HUP INT TERM
     mv "$place" "$old"
     for keep in portable.txt "$portable"; do
         if [ -e "$old/$keep" ]; then mv "$old/$keep" "$new/$keep"; fi
     done
     mv "$new" "$place"
+    trap - EXIT HUP INT TERM
     rm -rf "$old"
     action="updated"
 else

@@ -551,7 +551,8 @@ class OfferDownloadTests(PretendAddressCase):
             self.frame.commands.handle("/update")
             settle()
             self.assertEqual((self.folder / name).read_bytes(), self.INSTALLER)
-            install.assert_called_once_with(self.folder / name, checksum, "99.1")
+            problem = update_check.data_folder() / "update-problem.txt"
+            install.assert_called_once_with(self.folder / name, checksum, "99.1", problem)
             self.assertEqual(self.started, [])
             self.quit.assert_called_once_with(asked=True)
             self.assertFalse(self.frame.updates.install_timer.IsRunning())

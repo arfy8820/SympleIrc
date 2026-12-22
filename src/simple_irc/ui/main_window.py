@@ -404,6 +404,7 @@ class MainFrame(wx.Frame):
                 self.review.speak_now(f"New messages are not spoken. {spoken_key('Alt+S')} switches them on.")
         if settings_problem:
             self.add_message(settings_problem, speak=True)
+        self.updates.say_problem()
         self.input_box.SetFocus()
 
     def tidy_parts(self) -> None:

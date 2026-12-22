@@ -97,7 +97,15 @@ def fn_str(a: list[str]) -> str:
 
 
 def fn_rand(a: list[str]) -> str:
+    """$rand(6) is 0 to 5. $rand(1,6) is 1 to 6, and $rand(a,z) a letter, as in mIRC (release
+    9.74: before, the second value was not looked at)."""
     _need(a, 1, "rand")
+    if len(a) > 1:
+        first, last = a[0].strip(), a[1].strip()
+        if len(first) == len(last) == 1 and first.isalpha() and last.isalpha():
+            low, high = sorted((ord(first), ord(last)))
+            return chr(random.randint(low, high))
+        return fn_r(a)
     n = _int(a, 0)
     return str(random.randrange(n)) if n > 0 else "0"
 

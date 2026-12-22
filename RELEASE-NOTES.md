@@ -27,6 +27,16 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.74
+
+- Scripts: $rand(1,6) works, a space after a comma no longer matters, and files
+  saved in Notepad as "UTF-8 with BOM" load.
+- Removing a server stops its file transfers and direct chats, and says which.
+- A saved password that could not be unlocked can be cleared.
+- Linux and Mac: if an update does not finish, you hear why at the next start.
+- Linux: an update stopped part way no longer loses portable settings, and VLC is
+  called VLC. Linux and Mac: sound packs work whatever the capitals in their file names.
+
 ## NEW IN 9.73
 
 - /convert reads 0,125 as a decimal, and /days 29 feb works in every year.

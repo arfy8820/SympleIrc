@@ -71,6 +71,8 @@ Settings tabs.
                             On macOS it works the same way, with a zip of the
                             app for your Mac from arfy8820's GitHub page, and
                             the app is replaced once it has closed.
+                            If an update on macOS or Linux does not finish,
+                            you hear why at the next start (9.74).
                             On Linux (9.56) it works the same way too, with the
                             .tar.gz for your computer: its install.sh is run
                             once the program has closed, keeping your settings,

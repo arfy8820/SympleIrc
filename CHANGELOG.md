@@ -10,13 +10,54 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.73, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.74, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.73 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.74 you have, braille included.
+
+## Added in 9.74: the last small faults from the audits
+
+The third and last batch of the small faults from the audits of 22 December 2026. The numbers are
+the ones in the audits.
+
+**Scripts**
+
+- **$rand(1,6) (29)** always gave 0. Now it gives 1 to 6, and $rand(a,z) gives a letter. $rand(6)
+  still gives 0 to 5.
+- **A space after a comma (30)** changed what a function got, so $istok(bob mallory, $nick, 32)
+  failed. Now spaces around each value are left out, as in mIRC. What $iif chooses keeps its
+  spaces, as before, and a value that is only a space still counts.
+- **A script saved in Notepad as "UTF-8 with BOM" (31)** did not load properly. Now it does.
+
+**Servers and settings**
+
+- **Removing a server during a file transfer or direct chat.** It went on, with no way to see or
+  stop it. Now the question before removing names what it will stop, and it is stopped.
+- **A saved password that could not be unlocked (48)**, such as when the keyring on Linux was
+  closed, could not be cleared. Now, when you press OK in that server's window with the box blank,
+  you are asked whether to keep what is saved. The same goes for the commands to send after connecting.
+
+**Linux and Mac**
+
+- **An update that fails (27 and 46).** On Linux nothing was said, and on a Mac the program could
+  stay closed. Now a copy is always opened again where the system allows it, and when it starts you
+  hear why the update did not finish.
+- **A Linux update stopped part way (47)**, such as by a power cut, could lose portable settings
+  at the next one. Now the next one finds them, and a failed one is undone.
+- **VLC on Linux (15)** was called "Media Player". Now it is called VLC.
+- **Sound packs on Linux and Mac (28)** with capitals in the file names, such as Join.WAV, were ignored.
+  Now they play.
+
+**Your checklist**
+
+- [ ] If you use scripts: in Notepad, make a file called dice.mrc in the scripts folder (/scriptsfolder opens it) with the line: alias dice { echo -a You rolled $rand(1, 6) }. In Save as, choose UTF-8 with BOM. Type /load dice.mrc, then /dice a few times. You hear numbers from 1 to 6.
+- [x] In settings, edit one of your servers, change nothing, and press OK twice. Nothing new is asked, and you can still connect.
+- The rest needs Linux, a Mac or a file transfer that is still going, so it is only tested here. The Mac part was tested with stand-ins, not on a real Mac.
+
+- Status: confirmed by you, 23 December 2026. The line about scripts is left unticked, as you have not said whether you use them.
 
 ## Added in 9.73: eight more small faults from the audits
 
@@ -57,11 +98,11 @@ ones in the audits.
 
 - [x] Type /convert 0,125 kg to g. It says 125 grams. /convert 1,125 kg to g still says 1,125,000 grams.
 - [x] Type /days 29 feb. It counts the days until Tuesday 29 February 2028.
-- [ ] Type /remind 2m wake up, and put the computer to sleep for about 5 minutes. Wake it. Within about 20 seconds you hear the reminder.
-- [ ] If you have link titles on (Privacy tab, Alt+W): from another program, or a friend, post https://de.wikipedia.org/wiki/Köln in a channel you are in. You hear its title.
+- [x] Type /remind 2m wake up, and put the computer to sleep for about 5 minutes. Wake it. Within about 20 seconds you hear the reminder.
+- [x] If you have link titles on (Privacy tab, Alt+W): from another program, or a friend, post https://de.wikipedia.org/wiki/Köln in a channel you are in. You hear its title.
 - Numbers 23, 25, 26 and 45 are only tested here, as they need a slow site, a friend or a new version.
 
-- Status: confirmed by you, 23 December 2026. The lines about sleep and link titles are left unticked, as you have not said that you tried them.
+- Status: confirmed by you, 23 December 2026.
 
 ## Added in 9.72: eight small faults from the audits
 

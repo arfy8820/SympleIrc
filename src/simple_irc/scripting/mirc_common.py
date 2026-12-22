@@ -133,6 +133,12 @@ def split_top(text: str, separator: str) -> list[str]:
     return parts
 
 
+def split_values(text: str) -> list[str]:
+    """The values in an identifier's brackets. Spaces around each are left out, as in mIRC, so
+    $left(hello, 2) is $left(hello,2) (release 9.74). One that is only spaces is kept."""
+    return [part.strip(" ") or part for part in split_top(text, ",")]
+
+
 def wild_match(pattern: str, text: str, case: bool = False) -> bool:
     """mIRC wildcards: * is anything, ? is one character.
 

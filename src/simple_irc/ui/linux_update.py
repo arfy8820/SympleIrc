@@ -29,7 +29,7 @@ WAIT_SECONDS = 60  # for this copy to close
 
 # All paths come as arguments. install.sh is atomic: if it fails, the old copy is still
 # there, and it is started again either way. Its output is kept beside the program if it
-# fails, as update-problem.txt, so the reason is not lost.
+# fails, as update-problem.txt, and update_check.py says why at the next start (release 9.74).
 REPLACE = """
 pid=$1
 stage=$2
@@ -39,6 +39,7 @@ attempts=0
 while kill -0 "$pid" 2>/dev/null; do
     attempts=$((attempts + 1))
     if [ "$attempts" -ge 60 ]; then
+        echo "Simple IRC did not close within a minute, so nothing was changed." > "$place/update-problem.txt"
         rm -rf "$stage"
         exit 1
     fi

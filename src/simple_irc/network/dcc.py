@@ -654,6 +654,14 @@ class Dcc:
     def going(self) -> int:
         return sum(t.state in (WAITING, CONNECTING, GOING) for t in self.transfers)
 
+    def going_on(self) -> list[str]:
+        """What is going on, in words, such as "report.pdf with bob" (release 9.74)."""
+        return [
+            f"the direct chat with {t.nick}" if t.kind == CHAT else f"{t.name} with {t.nick}"
+            for t in self.transfers
+            if t.state in (WAITING, CONNECTING, GOING)
+        ]
+
     def find(self, which: str, states: tuple[str, ...]) -> Transfer | None:
         """A transfer by number or nickname, or the newest one, in one of these states."""
         self.tidy()
@@ -1036,7 +1044,7 @@ class Dcc:
             self.say(f"Stopped {transfer.name}.")
 
     def close_all(self) -> None:
-        """The program is closing."""
+        """The program is closing, or you removed this server."""
         for transfer in self.transfers:
             if transfer.state in LIVE:
                 self.close(transfer, quiet=True)

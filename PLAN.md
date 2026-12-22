@@ -921,6 +921,18 @@ its server is removed.
 
 ---
 
+## Version 9.74: the last small faults from the audits
+
+**Done**, and confirmed by you on 23 December 2026. The third batch, which you said yes to on 23 December 2026:
+numbers 15, 27 to 31 and 46 to 48, and file transfers on a server you remove. The tests are in
+tests/test_fixes_9_74.py.
+
+That was the last of the small faults. Still open from the reviews: updates are not signed.
+
+**Your checklist:** in CHANGELOG, version 9.74.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

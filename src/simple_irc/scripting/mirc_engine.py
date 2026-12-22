@@ -33,6 +33,7 @@ from simple_irc.scripting.mirc_common import (
     depth_map,
     matching_paren,
     split_top,
+    split_values,
     to_number,
     wild_match,
 )
@@ -131,7 +132,7 @@ class ScriptEngine:
         path = Path(path)
         name = path.name
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = path.read_text(encoding="utf-8-sig", errors="replace")  # Notepad can add a mark first
         except ValueError:  # a name no file can have, such as one with a NUL in it
             return False, [f"Could not read {name}: that is not a file name {system_name()} allows."]
         except OSError as error:
@@ -517,12 +518,12 @@ class ScriptEngine:
             raw_args = text[end + 1 : close]
             end = close + 1
             if name == "iif":
-                parts = split_top(raw_args, ",")
+                parts = split_top(raw_args, ",")  # what it chooses keeps its spaces
                 if len(parts) < 2:
                     raise ScriptError("$iif needs a condition and a value")
                 chosen = parts[1] if self.condition(parts[0], frame) else (parts[2] if len(parts) > 2 else "")
                 return self.substitute(chosen, frame), end
-            args = [self.substitute(a, frame) for a in split_top(raw_args, ",")]
+            args = [self.substitute(a, frame) for a in split_values(raw_args)]
         return self.call_function(name, args, frame), end
 
     def call_function(self, name: str, args: list[str] | None, frame: _Frame) -> str:
