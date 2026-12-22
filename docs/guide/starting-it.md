@@ -7,7 +7,11 @@ in the Start menu, with its user guide. To uninstall it, use Installed apps in
 Windows settings; it asks whether to remove your settings too, and the answer
 at first is No.
 
-Or run SimpleIRC.exe from the zip, without installing. Either way it needs
+Or run SimpleIRC-9.77-portable-setup.exe to make a portable copy, such as on a
+USB stick: the program and its settings stay together in the folder you choose.
+"Taking your settings with you" in this guide says more.
+
+Or run SimpleIRC.exe from the zip, without installing. Each way it needs
 nothing else installed; NVDA is used if it is running, and the program still
 works without it.
 

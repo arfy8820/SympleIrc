@@ -1,0 +1,2 @@
+This file makes this copy of Simple IRC Client portable. While it is here, your settings,
+sounds, scripts and chat logs are kept in the SimpleIRC-data folder beside it. Leave it here.

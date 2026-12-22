@@ -952,6 +952,17 @@ to 72 are still open. Every code file also starts with a licence header, as you 
 
 ---
 
+## Version 9.77: a portable installer
+
+**Done**, 23 December 2026, and confirmed by you. You asked for a portable installer.
+
+**What you get:** a second Windows installer that puts the program and its settings together in a folder you choose,
+such as on a USB stick, and tells Windows nothing about it. /update in a portable copy downloads that installer.
+
+**Your checklist:** in CHANGELOG, version 9.77.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

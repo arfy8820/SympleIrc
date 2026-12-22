@@ -6,10 +6,12 @@ Start here
 
     main.py (project folder)  Starts the program. Run this file.
     build_exe.py (project folder) Builds SimpleIRC.exe, the release zip and the
-                              installer, in dist.
+                              two installers, in dist.
     SimpleIRC.manifest (project folder) Tells Windows the program draws sharply at any
                               screen scale. build_exe.py puts it in SimpleIRC.exe.
     installer.iss (project folder) The installer, for Inno Setup 6.
+    installer-portable.iss (project folder) The portable installer (release 9.77).
+    tools/portable/portable.txt It puts this beside the program, which makes it portable.
     third-party-licences (project folder) Licences of software inside Python, wxPython
                               and cryptography, copied into each download (release 9.75).
     build_linux.py (project folder) Builds the Linux release, a .tar.gz, inside

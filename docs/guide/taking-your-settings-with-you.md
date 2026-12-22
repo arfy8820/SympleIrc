@@ -24,8 +24,21 @@ settings after restoring on a new one.
 /backup and /restore can be given a file; one
 without a folder is in your Documents folder.
 
-To run the program from a USB stick, unpack the zip there and put an empty
-file called portable.txt beside SimpleIRC.exe or SimpleIRC.app. Everything
-is then kept in a SimpleIRC-data folder beside it. Saved passwords are tied
+To run the program from a USB stick on Windows, run the portable installer, such
+as SimpleIRC-9.77-portable-setup.exe (9.77). It asks for a folder, puts the
+program there, and offers to start it. Everything is kept in a SimpleIRC-data
+folder beside the program. Windows does not ask for permission, and nothing goes
+in the Start menu or the list of installed apps. To update it, close the program
+and run a newer portable installer with the same folder: your settings are kept.
+To remove it, delete the folder.
+
+A portable copy starts with settings of its own. To bring yours, type /backup in
+the copy you have now, and /restore in the portable one.
+
+On macOS or Linux, or from the Windows zip, unpack the program where you want it
+and put an empty file called portable.txt beside SimpleIRC.exe or SimpleIRC.app
+(on Linux, beside the program). It does the same.
+
+Saved passwords are tied
 to the account and computer that saved them, so type them again when moving
 to another computer or between Windows and macOS.

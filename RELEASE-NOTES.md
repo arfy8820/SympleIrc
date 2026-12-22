@@ -27,6 +27,13 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.77
+
+- A portable installer for Windows, SimpleIRC-9.77-portable-setup.exe. It puts the program
+  in a folder you choose, such as on a USB stick, and keeps your settings there with it.
+  It adds nothing to the Start menu or to Windows' list of installed apps.
+- In a portable copy on Windows, /update now downloads the portable installer.
+
 ## NEW IN 9.76
 
 - Only for people who run the source code: the Python package now has the program's

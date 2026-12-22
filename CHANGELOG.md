@@ -10,13 +10,42 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.76, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.77, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.76 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.77 you have, braille included.
+
+## Added in 9.77: a portable installer
+
+- **A second installer for Windows, SimpleIRC-9.77-portable-setup.exe**, as you asked. It asks for a
+  folder, such as one on a USB stick, and puts the program there. Your settings, sounds, scripts and
+  chat logs stay in that folder too, in SimpleIRC-data. It uses the portable mode from release 2.10,
+  so you no longer have to unpack the zip and make portable.txt yourself.
+- **Windows does not ask for permission, and nothing is added to it:** no Start menu entry, and no
+  entry in the installed apps. To remove a portable copy, delete its folder. The copy you have
+  installed, and its settings, are not touched.
+- **To update a portable copy,** run a newer portable installer with the same folder. It asks first,
+  and your settings are kept.
+- **It checks the folder.** It does not go in the folder of an installed program, or in one
+  Windows does not let you write to, and it asks before using a folder that has other files in it.
+- **/update in a portable copy on Windows now downloads the portable installer,** and says which
+  folder to choose. It used to download the usual one, which would have made a second copy.
+- **Saved passwords open only in the Windows account that saved them,** as before. On another
+  computer, type them again. The last page of the installer says so.
+- It is a separate file because the usual installer asks Windows for permission before its first
+  page, and a portable copy does not need it. The usual installer has not changed.
+
+**Your checklist**
+
+- [x] Run SimpleIRC-9.77-portable-setup.exe. NVDA reads the folder page, and Windows does not ask for permission.
+- [x] Choose a folder and finish. The program starts, asks for your nickname as if new, and the folder has a SimpleIRC-data folder in it.
+- [x] Your installed copy still opens with its own settings.
+- [x] Run the portable installer again with the same folder. It asks whether to update the copy there, and after Yes your portable settings are still there.
+
+- Status: confirmed by you, 23 December 2026.
 
 ## Added in 9.76: tidier Python packaging, and licence headers
 

@@ -22,7 +22,8 @@ once more and runs the installer quietly (no screens; it replaces only what
 changed, keeping your choices). Windows asks you to allow it, and the program
 closes only once it is allowed (release 9.38); the installer starts it again
 when it is done. A portable copy is only
-downloaded. The daily check never offers; only /update, which you typed.
+downloaded: on Windows, the portable installer (release 9.77), for you to run. The daily
+check never offers; only /update, which you typed.
 
 Release 9.39, from arfy8820: the same on macOS, with the zip for this Mac's kind
 of processor. mac_update.py puts the new app in place once this copy has closed.
@@ -69,7 +70,7 @@ import wx
 
 from simple_irc import app_info
 from simple_irc.network.tls import client_context
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, program_folder, write_safely
 from simple_irc.ui import close_check, linux_update, mac_update
 
 if TYPE_CHECKING:
@@ -183,6 +184,8 @@ def installer_name(version: str) -> str:
         return mac_update.archive_name(version)
     if sys.platform == "linux":
         return linux_update.archive_name(version)
+    if is_portable():  # the usual installer would make a second copy, not update this one (release 9.77)
+        return f"SimpleIRC-{version}-portable-setup.exe"
     return f"SimpleIRC-{version}-setup.exe"
 
 
@@ -241,6 +244,13 @@ def is_portable() -> bool:
     from simple_irc.settings.paths import portable_folder
 
     return portable_folder() is not None
+
+
+def what_next() -> str:
+    """What to do with the download, once it is saved."""
+    if sys.platform == "win32" and is_portable():
+        return f"To update, close Simple IRC Client, run it, and choose the folder {program_folder()}."
+    return "You can update now, or run it later."
 
 
 def installer_folder(chosen: str = "") -> Path:
@@ -494,8 +504,7 @@ class UpdateCheck:
             self.frame.add_message(f"Could not download version {number}: {error}.", speak=True)
             return
         self.frame.add_message(
-            f"Downloaded {name} to {folder}, and it matches its checksum. "
-            "You can update now, or run it later.",
+            f"Downloaded {name} to {folder}, and it matches its checksum. {what_next()}",
             speak=True,
         )
         if can_update_here():

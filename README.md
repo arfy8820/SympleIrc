@@ -20,8 +20,9 @@ with `uv pip install -e .`. Activate the environment and use the same
 
 ## RUN A STANDALONE RELEASE
 
-On Windows, run the setup executable or unzip the portable release and open
-SimpleIRC.exe. On macOS, unzip the release for your Mac (`arm64` for Apple
+On Windows, run the setup executable, run the portable setup executable to put the
+program and its settings in one folder, such as on a USB stick, or unzip the release
+and open SimpleIRC.exe. On macOS, unzip the release for your Mac (`arm64` for Apple
 silicon or `x86_64` for Intel) and open SimpleIRC.app. macOS 11 or later is
 required. Standalone releases include their own Python and dependencies.
 

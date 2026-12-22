@@ -1,11 +1,13 @@
 # BUILDING THE RELEASE
 
     .venv\Scripts\python -m pip install --require-hashes -r requirements-build.txt    once
-    winget install JRSoftware.InnoSetup               once, for the installer
+    winget install JRSoftware.InnoSetup               once, for the installers
     .venv\Scripts\python build_exe.py                  makes dist\SimpleIRC-3.2, its zip,
-                                                      and SimpleIRC-9.13-setup.exe
+                                                      SimpleIRC-9.13-setup.exe, and
+                                                      SimpleIRC-9.77-portable-setup.exe
 It tests the new SimpleIRC.exe before it finishes. Without Inno Setup it makes
-only the folder and the zip.
+only the folder and the zip. Put both installers on the release: /update in a portable
+copy on Windows looks for the portable one (release 9.77).
 
 Both the Windows and Linux builds put the licence of everything inside in the licenses
 folder, Python's included, and stop if Python's or a Debian library's is missing. A new

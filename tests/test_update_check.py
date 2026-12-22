@@ -387,6 +387,52 @@ class InstallerScriptTests(unittest.TestCase):
         )
 
 
+class PortableInstallerScriptTests(unittest.TestCase):
+    """Release 9.77: the portable installer, installer-portable.iss."""
+
+    def setUp(self):
+        self.script = (HERE / "installer-portable.iss").read_text(encoding="utf-8")
+        self.lines = self.script.splitlines()
+
+    def test_it_puts_in_what_the_usual_installer_does(self):
+        def files(script):
+            return {line.split(";")[0] for line in script.splitlines() if line.startswith("Source: ")}
+
+        usual = files((HERE / "installer.iss").read_text(encoding="utf-8"))
+        self.assertEqual(files(self.script) - usual, {'Source: "tools\\portable\\portable.txt"'})
+        self.assertEqual(usual - files(self.script), set())
+
+    def test_the_file_that_makes_it_portable(self):
+        from simple_irc.settings.paths import PORTABLE_FILE
+
+        self.assertTrue((HERE / "tools" / "portable" / PORTABLE_FILE).is_file())
+
+    def test_windows_is_told_nothing_about_it(self):
+        self.assertIn("Uninstallable=no", self.lines)
+        self.assertIn("PrivilegesRequired=lowest", self.lines)
+        for part in ("[Icons]", "[Registry]", "6F3C1E52-8B0A-4D7E-9C41-2A5B7E9D0F13"):
+            self.assertNotIn(part, self.script)
+
+    def test_both_installers_are_built(self):
+        import build_exe
+
+        with tempfile.TemporaryDirectory() as folder:
+            release = Path(folder) / "release"
+            made = [
+                Path(folder) / f"SimpleIRC-{app_info.VERSION}-{end}.exe"
+                for end in ("setup", "portable-setup")
+            ]
+            for path in made:
+                path.write_bytes(b"")
+            with (
+                mock.patch.object(build_exe, "inno_setup", return_value=Path("ISCC.exe")),
+                mock.patch.object(build_exe.subprocess, "run") as run,
+            ):
+                self.assertEqual(build_exe.make_installers(release), made)
+            scripts = [Path(call.args[0][-1]).name for call in run.call_args_list]
+            self.assertEqual(scripts, ["installer.iss", "installer-portable.iss"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -518,10 +564,20 @@ class OfferDownloadTests(PretendAddressCase):
         self.assertIn("changed since it was downloaded, so it was not run", self.said())
 
     def test_a_portable_copy_is_only_downloaded(self):
-        with mock.patch.object(update_check, "is_portable", return_value=True):
+        """Release 9.77: and it is the portable installer, as the usual one makes another copy."""
+        name = "SimpleIRC-99.1-portable-setup.exe"
+        checksum = hashlib.sha256(self.INSTALLER).hexdigest().upper()
+        self.files["SimpleIRC-99.1-checksums.txt"] += f"{checksum}  {name}\n".encode()
+        self.files[name] = self.INSTALLER
+        with (
+            mock.patch.object(update_check, "is_portable", return_value=True),
+            mock.patch.object(update_check, "program_folder", return_value=Path("stick")),
+        ):
             self.frame.commands.handle("/update")
             settle()
-        self.assertTrue((self.folder / "SimpleIRC-99.1-setup.exe").is_file())
+        self.assertTrue((self.folder / name).is_file())
+        self.assertFalse((self.folder / "SimpleIRC-99.1-setup.exe").exists())
+        self.assertIn("run it, and choose the folder stick.", self.said())
         self.assertNotIn("MessageBox: Update now", self.shown)
         self.assertEqual(self.started, [])
 

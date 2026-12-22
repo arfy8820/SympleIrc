@@ -9,8 +9,8 @@ the program's own folder, so a new version keeps them.
 
 Portable mode (release 2.10): an empty file called portable.txt beside
 SimpleIRC.exe keeps everything in a SimpleIRC-data folder beside it instead,
-for running from a USB stick. Only the built program looks for it, and the
-installer never makes one."""
+for running from a USB stick. Only the built program looks for it. The portable
+installer puts one there (release 9.77, installer-portable.iss); the usual one never does."""
 
 import ctypes
 import os
