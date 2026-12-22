@@ -1,5 +1,7 @@
 """Small AppKit bridge for native accessibility labels and spell checking."""
 
+from __future__ import annotations
+
 from ctypes import CDLL, CFUNCTYPE, Structure, c_bool, c_char_p, c_long, c_ulong, c_void_p
 from functools import lru_cache
 from typing import TYPE_CHECKING

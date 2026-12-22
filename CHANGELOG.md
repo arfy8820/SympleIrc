@@ -1465,6 +1465,8 @@ without the fix. No new packages and no new settings.
 - **Chat logs** leave out services at an address, such as NickServ@services.dal.net,
   Q@CServe.quakenet.org and X@channels.undernet.org, as what you send them can be a
   password. Logs made before are not changed: delete any that hold one. Channels whose names end in serv are now logged like any other.
+- **On a Mac with Python 3.13,** the labels VoiceOver reads and the spell checker load again.
+  Python 3.14 and later were not affected.
 - **For testing:** tools/linux-orca/run-wsl.sh installs cryptography, which 9.68 needs.
 
 **Your checklist**
