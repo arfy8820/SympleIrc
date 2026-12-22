@@ -39,6 +39,7 @@ The Speech tab offers automatic speech, VoiceOver, or a macOS system voice.
 The Notifications tab offers desktop notifications, Dock attention and an
 option to keep the app running in the Dock after you close the window.
 
+
 ## PART ONE: LEARNING IT
 
 
@@ -224,6 +225,9 @@ mention you in the channel you are in, for 30 minutes (up to a day); then it
 speaks as before by itself. /snooze says whether it is snoozed and until
 when, and /snooze off wakes it now. Unlike /speak, it is not kept.
 
+
+### CHECKING AND FIXING WHAT YOU TYPE
+
 Alt+Shift+L, or /length, says how many characters are in the typing box and
 how many more fit before the message is sent in two parts.
 
@@ -242,6 +246,9 @@ Alt+Shift+Q, or /cite, puts the message you are on in the message list, or
 else the newest one where you are, in the typing box in quotes, so you can
 answer it with its words in front.
 
+
+### WHERE YOU ARE, AND WHO IS TALKING
+
 /active says who has spoken in the channel you are in during the last 10
 minutes, and how many messages each, busiest first. /active 1h looks back an
 hour.
@@ -258,6 +265,9 @@ newest first, with who set each one and how long ago, such as "bob, 3
 minutes ago: Welcome". The one it had when you joined is last. Enter on
 one copies it.
 
+
+### FOLLOWING ONE PERSON, AND YOUR MENTIONS
+
 To follow one person in a busy channel, Alt+Shift+Up goes to the message
 before from the same person as the message you are on, and Alt+Shift+Down
 to the one after; if you are on none, it starts from the newest. They share
@@ -272,6 +282,9 @@ Control+Shift+Page Up goes to the message before the one you are on that
 names you, or is private, and Control+Shift+Page Down to the one after. Your
 place moves there, so Alt+Shift+Left and Right then read what was said
 around it. /mentionback and /mentionnext do the same.
+
+
+### READING BUFFERS
 
 Reading buffers: every message is kept in one of six hidden buffers, so you
 can read one sort at a time. Alt+End goes to the next buffer and Alt+Home to
@@ -352,6 +365,9 @@ mention. /repeat copy 1 and /repeat paste 1 always work. For the message your
 reading place is on, Alt+Shift+E copies it and Control+F9 puts its words in
 the typing box, in every buffer.
 
+
+### JUMPING TO THE MESSAGES YOU WANT
+
 Alt+Shift+F5 and F6, or /questionback and /questionnext, do the same for
 messages that end with a question mark, so you can find what people asked.
 Alt+F3 and Alt+Shift+F3, or /askedback and /askednext, find only the
@@ -419,6 +435,9 @@ Alt+Shift+H, or /position, says where you are reading: "Message 12 of 40,
 from bob, 14:05:32, 3 minutes ago." After Control+Up or Down it counts lines
 instead.
 
+
+### ACTING ON THE MESSAGE YOU ARE READING
+
 These act on the message your reading place is on (the one Alt+Shift+Left
 and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+X, or /mark, marks it; Alt+Shift+J, or /gomark, goes back to it
@@ -458,6 +477,9 @@ and Right reached), or the newest if you have not stepped back:
 - Alt+Shift+F11 puts /forwardthis in the typing box: add a name and press
   Enter, and the message goes to them privately, as "carol said in #python:
   are you there?"
+
+
+### READING ON, AND GOING BACK
 
 Alt+Shift+G, or /readon, reads every message after the one you are on, up
 to the newest, one after another; any key stops it. Your place ends on the
@@ -510,6 +532,9 @@ More choices for the reading keys, on the Reading keys tab, all off at first:
   messages are passed over, as well as not being spoken when they come.
 - "The reading keys say a quiet of 10 minutes or more before a message"
   (Alt+3): you hear "dave: anyone around?. After 39 minutes of quiet."
+
+
+### HANDY COMMANDS FOR CHANNELS AND PEOPLE
 
 Favourite channels: /pin makes the channel or conversation you are in a
 favourite, /unpin stops, and /pinned lists them. Alt+Shift+P, or
@@ -612,6 +637,9 @@ Alt+Shift+R, or /readall, marks every channel and conversation read, on
 every server, at once: the unread counts are cleared, as going to each one
 would.
 
+
+### CHOICES FOR TYPING AND SENDING
+
 On the Speech tab, "Say /me actions without the star" (Alt+K) says
 "* bob waves" as "bob waves". The star is still shown. It is off at first.
 
@@ -687,6 +715,9 @@ address is left alone.
 Alt+Z), off at first: you hear "#python has 1500 people. Press Enter again
 to send it." It stays in the typing box until you do.
 
+
+### MORE SPEECH CHOICES, COUNTING AND THE CLOCK
+
 Alt+Shift+B, or /back, goes back to the channel or conversation you were in
 just before this one. Press it again and you are back where you started, so
 it switches between two places.
@@ -734,6 +765,7 @@ how long until then: "2 hours and 15 minutes until 5:00 PM", or "tomorrow"
 if that time has passed today. /until on its own says how long until
 midnight.
 
+
 ### YOUR TO-DO LIST
 
 /todo and words, such as /todo buy milk, adds them to a to-do list of your
@@ -741,6 +773,7 @@ own, kept between runs. /todo on its own reads the list, numbered: "2 things
 to do: 1, buy milk; 2, call the bank." /todo done 1 crosses off number 1,
 and /todo done all empties the list. It holds up to 50. Alt+Shift+D reads
 the list, the same as /todo.
+
 
 ### CONVERTING UNITS
 
@@ -750,6 +783,7 @@ kg, tonnes, ounces, pounds, stone), volume (ml, cl, litres, teaspoons,
 tablespoons, fluid ounces, cups, pints, quarts, gallons; the US ones), speed
 (m/s, km/h, mph, knots) and temperature (c, f, k). Short or long names both
 work, and "in" as well as "to": /convert 70 f in c.
+
 
 ### BATTERY AND THE COMPUTER'S VOLUME
 
@@ -764,6 +798,7 @@ your speakers or headphones, for everything: the volume of this program's
 own sounds is /soundvolume. On Linux (9.55) it asks PipeWire or PulseAudio,
 which nearly every desktop has; if neither is there, /volume says so.
 
+
 ### SLAP
 
 /slap bob sends the old IRC joke to the channel you are in, as an action:
@@ -771,6 +806,7 @@ which nearly every desktop has; if neither is there, /volume says so.
 own words changes it, such as /slap words gives {nick} a cookie: {nick} is
 where the name goes, or else it goes at the end. /slap words on its own
 says the words, and /slap words off goes back to the trout.
+
 
 ### THE COMPUTER, A COIN, AND THE WI-FI
 
@@ -793,6 +829,7 @@ On Linux (9.55), /wifi asks NetworkManager, which most desktops use, and says
 the signal in percent; without NetworkManager it says so. It only asks: it
 never searches for networks or changes anything.
 
+
 ### TIME, DATES AND A FOCUS TIMER
 
 With "Say the time every hour" ticked on the Notifications tab of settings
@@ -814,6 +851,7 @@ is left and how many rounds are done, and /pomodoro stop ends it.
 the end. /breathe 3 goes on for three minutes (up to 10), and /breathe stop
 ends it early.
 
+
 ### WHAT TIME IT IS FOR SOMEONE
 
 /theirtime bob London saves where bob is. After that, /theirtime bob says
@@ -828,6 +866,7 @@ do not. /theirtime on its own says everyone's on the server you are on, and
 It is worked out on your computer: bob is not asked, and need not be online.
 /time is different: it asks the person's own program.
 
+
 ### BIRTHDAYS
 
 /birthday bob 3 march saves bob's birthday; march 3 and 3/3 (day first) work
@@ -838,6 +877,7 @@ one first. /birthday bob says one, and /birthday bob off forgets it.
 On the day, you hear "Today is bob's birthday." each time the program starts,
 or just after midnight if it is running. In your quiet hours it waits until
 they are over. Nothing is sent to anyone.
+
 
 ### COUNTING VOTES
 
@@ -852,6 +892,7 @@ Your own messages are not counted.
 Control+S, or /poll, says the score: "Votes in #test: tea 3, coffee 1. 4
 votes." /poll send sends the score to the channel, and /poll stop says it and
 ends the poll. There is one poll at a time, and closing the program ends it.
+
 
 ### YOUR CLAUDE USAGE, FOR PEOPLE WHO ASK
 
@@ -892,6 +933,7 @@ or tick "Tell people who type !plainusage where to get the plain-usage mod" on
 the Privacy tab (Alt+P there). Then anyone who types !plainusage, in a channel
 or to you privately, is told in a notice only they see, once a minute at most.
 Off at first, and apart from !usage; /claudeusage link off stops it.
+
 
 ### COUNTDOWN, MOON AND MORSE
 
@@ -984,6 +1026,7 @@ and {time} too, such as "is back after {time}".
 
 /lastprivate says the last private message you got: who sent it, how long
 ago, and what it said. Control+Shift+F9 then answers it.
+
 
 ### NOW PLAYING
 
@@ -1241,6 +1284,7 @@ What does not work on Linux yet:
 
 - The system tray: when the desktop has none (GNOME has none), closing the
   window really closes the program.
+
 
 ### THE WINDOW
 
@@ -2062,6 +2106,7 @@ notify. A message that mentions you, and a private message, keep their own
 sounds. /personsound bob off takes it away, and /personsound on its own says
 who has one.
 
+
 ### NOTIFICATIONS, THE SYSTEM TRAY AND THE DOCK
 
 On the Notifications tab of settings, each off until you switch it on:
@@ -2435,6 +2480,7 @@ with ctcp nick request, and hear the answers with on *:CTCPREPLY.
   a password too, such as /msg NickServ identify. A backup always leaves them
   out, locked or not: type them again after restoring.
 
+
 ### CHECKING WHAT YOU DOWNLOADED
 
 Each release on GitHub has a checksums file, such as SimpleIRC-9.13-checksums.txt,
@@ -2445,6 +2491,7 @@ with the file, type:
     Get-FileHash SimpleIRC-9.13-setup.exe
 It says a Hash. If it is the same as the one in the checksums file, the file
 is exactly the one released. If not, do not run it.
+
 
 ### CHECKING A SERVER'S CERTIFICATE
 
