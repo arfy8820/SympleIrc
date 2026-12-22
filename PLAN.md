@@ -793,7 +793,7 @@ tests/test_fixes_9_68_1.py. 9.69 and 9.70 are still next, as above.
 
 ## Version 9.68.2: easier to see
 
-**Done**, not yet confirmed. You asked on 22 December 2026 for fixes that help sighted people
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You asked on 22 December 2026 for fixes that help sighted people
 and people with low vision, only where they also leave the screen readers alone. The tests
 are in tests/test_easier_to_see.py. 9.69 and 9.70 are still next, as above.
 

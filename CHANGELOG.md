@@ -10,13 +10,13 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.1, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.2, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.1 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.2 you have, braille included.
 
 ## Added in 9.68.2: easier to see
 
@@ -46,13 +46,13 @@ What a screen reader reads, and what each key does, is meant to be just as befor
 
 **Your checklist**
 
-- [ ] Press Alt+M, then Down, Up, Home and End. NVDA reads each message as it did before.
-- [ ] Press Alt+T and wait for a few new messages. NVDA speaks them, and stays in the typing box.
-- [ ] Press Control+Shift+Up twice, then press Alt+M and Alt+T. NVDA says the same names as before. Type  /textsize normal  and press Enter.
-- [ ] Press Control+comma, and go through a few tabs and boxes. NVDA reads them as before.
+- [x] Press Alt+M, then Down, Up, Home and End. NVDA reads each message as it did before.
+- [x] Press Alt+T and wait for a few new messages. NVDA speaks them, and stays in the typing box.
+- [x] Press Control+Shift+Up twice, then press Alt+M and Alt+T. NVDA says the same names as before. Type  /textsize normal  and press Enter.
+- [x] Press Control+comma, and go through a few tabs and boxes. NVDA reads them as before.
 - [ ] If a sighted person can help: new messages stay in sight, and the text looks sharp.
 
-- Status: not yet confirmed.
+- Status: confirmed by you with NVDA on Windows, 22 December 2026.
 
 ## Added in 9.68.1: the most serious faults two audits found
 
