@@ -98,11 +98,12 @@ def parse_clock(word: str) -> tuple[int, int] | None:
 
 
 def seconds_until(hour: int, minute: int, now: datetime) -> int:
-    """Seconds from now to the next time the clock shows hour:minute (tomorrow if it has passed)."""
+    """Seconds from now to the next time the clock shows hour:minute (tomorrow if it has passed).
+    Real seconds, also when the clocks go forward or back in between."""
     then = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if then <= now:
         then += timedelta(days=1)
-    return max(1, round((then - now).total_seconds()))
+    return max(1, round(then.timestamp() - now.timestamp()))
 
 
 def how_long(seconds: float) -> str:

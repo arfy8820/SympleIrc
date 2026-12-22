@@ -20,8 +20,9 @@
     /servers                your servers (Control+Shift+S)
     /sharelink              copy a link to this server and channel, for a friend
     /addserver              add a server from a link you copied
-    /history                ask the server for the latest messages where you
-                            are talking, if it keeps them (F9)
+    /history                ask the server for messages from before the ones
+                            you have where you are talking, if it keeps them
+                            (F9); again goes further back (9.68.4)
     /caps                   which IRCv3 abilities the server switched on
     /away reason            say you are away; /away on its own says you are back
                             (settings, Away tab: be marked away by yourself after

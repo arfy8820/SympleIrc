@@ -181,12 +181,14 @@ class EventHandler:
 
     def handle(self, message: Message) -> None:
         nick = message.nick
+        batch = self.batches.get(message.tags.get("batch", ""))
+        if batch is not None and batch[0] in HISTORY_BATCHES:
+            self.conn.note_earliest(batch[1])  # even if from someone you ignore, so /history gets past it
         # A name with a dot in it is a server (nicknames cannot have dots), and is never ignored.
         if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
         if self.conn.multiline.collect(message):
             return  # part of a message of several lines, handled whole when it ends (release 3.4)
-        batch = self.batches.get(message.tags.get("batch", ""))
         if batch is not None and batch[0] in self.replay_kinds():
             # History the server is replaying: shown, but not spoken or answered.
             self.conn.replaying = batch[1]
@@ -401,6 +403,7 @@ class EventHandler:
             key = conn.offer_keys.pop(irc_lower(where), "")
             if key and conn.saved_keys().get(irc_lower(where)) != key:
                 conn.frame.offer_channel_key(conn, where, key)  # asks whether to save it
+            conn.earliest.pop(irc_lower(where), None)  # /history starts again from the latest
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:
@@ -1102,11 +1105,13 @@ class EventHandler:
                 self.conn.bouncer.played_back(about, count)
             elif kind in HISTORY_BATCHES:
                 self.conn.replaying = None
+                asked = irc_lower(about) in self.conn.history_wanted
+                self.conn.history_wanted.discard(irc_lower(about))
                 if count:
                     many = "1 earlier message" if count == 1 else f"{count} earlier messages"
                     self.conn.add_message(f"{many} from the history of {about}.", speak=True, where=about)
                 else:
-                    self.conn.add_message(f"No earlier messages in {about}.", where=about)
+                    self.conn.add_message(f"No earlier messages in {about}.", speak=asked, where=about)
 
     def typing_heard(self, place: str, nick: str) -> bool:
         """Whether someone starting to type in place may be heard: not in a channel or

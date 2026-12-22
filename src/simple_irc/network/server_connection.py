@@ -393,6 +393,8 @@ class ServerConnection:
         self.replaying: str | None = None  # the place whose history is being handled, if any
         self.history_limit = 0  # the most history the server gives at once, 0 if it did not say
         self.latest: dict[str, str] = {}  # place (irc_lower) -> the newest message's time tag
+        self.earliest: dict[str, str] = {}  # the same, the oldest since you came, for /history
+        self.history_wanted: set[str] = set()  # places (irc_lower) you asked with /history, not answered yet
         self.read_up_to: dict[str, str] = {}  # place (irc_lower) -> the read marker's time tag
         self.marked_at: dict[str, float] = {}  # place (irc_lower) -> when a marker was last sent
         self.typing_sent: dict[str, float] = {}  # place (irc_lower) -> when "typing" was last sent
@@ -812,6 +814,13 @@ class ServerConnection:
         stamp = self.line_stamp
         if stamp and stamp > self.latest.get(irc_lower(place), ""):
             remember(self.latest, irc_lower(place), stamp)
+        self.note_earliest(place)
+
+    def note_earliest(self, place: str) -> None:
+        """Remember the time of the oldest message seen in place, so /history can ask for older ones."""
+        stamp, key = self.line_stamp, irc_lower(place)
+        if stamp and stamp < self.earliest.get(key, "~"):  # "~" is after every time
+            remember(self.earliest, key, stamp)
 
     def mark_read(self, place: str, now: bool = False) -> None:
         """Tell the server you have read place up to its newest message, so your
@@ -841,15 +850,25 @@ class ServerConnection:
             self.unread_lines.pop(key, None)
 
     def ask_history(self, place: str, count: int | None = None, quiet: bool = True) -> bool:
-        """Ask the server for place's latest messages. Only those since the newest
-        already seen, if any were. Returns False if the server keeps no history."""
+        """Ask the server for messages in place. Quiet, on joining: the latest, and only those
+        since the newest already seen, if any were. Not quiet, for /history: those before the
+        oldest seen since you came, so each time goes further back; the latest if none were.
+        Returns False if the server keeps no history."""
         if not self.caps.has(*CHATHISTORY) or is_direct(place):
             if not quiet:
                 self.add_message("This server does not keep history for the program to ask for.", speak=True)
             return False
         count = max(1, min(count or HISTORY_COUNT, self.history_limit or HISTORY_MOST, HISTORY_MOST))
-        since = self.latest.get(irc_lower(place))
-        self.send_raw(f"CHATHISTORY LATEST {place} {'timestamp=' + since if since else '*'} {count}")
+        key = irc_lower(place)
+        if quiet:
+            since, before = self.latest.get(key), None
+        else:
+            since, before = None, self.earliest.get(key)
+            self.history_wanted.add(key)
+        if before:
+            self.send_raw(f"CHATHISTORY BEFORE {place} timestamp={before} {count}")
+        else:
+            self.send_raw(f"CHATHISTORY LATEST {place} {'timestamp=' + since if since else '*'} {count}")
         return True
 
     def send_typing(self, place: str, state: str) -> None:
@@ -1396,6 +1415,8 @@ class ServerConnection:
         self.channel_keys |= self.saved_keys()
         self.rejoin = channels
         self.still_to_join = list(channels)
+        self.earliest.clear()  # /history starts again from the latest, for what came while you were gone
+        self.history_wanted.clear()
         self.joined = []
         self.members.clear()
         self.channel_settings.stop()

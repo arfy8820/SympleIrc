@@ -89,8 +89,8 @@ folder inside `$XDG_CONFIG_HOME` when it is an absolute path, or inside
     doing anything: each line shows the time the server sent it, the people
     list shows everyone's ranks and who is away, and someone's address
     changing no longer looks like them leaving and coming back.
-    /caps says what is switched on. F9, or /history, asks for the latest
-    messages where you are talking. Control+F2, or /thread, shows a message
+    /caps says what is switched on. F9, or /history, asks for messages
+    from before the ones you have where you are talking. Control+F2, or /thread, shows a message
     and its replies in a window. In settings there are nineteen IRCv3
     choices, each off until you switch it on and each on the tab it belongs
     with: fetch history when you join, show your messages as the server

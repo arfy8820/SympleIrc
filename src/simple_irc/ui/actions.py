@@ -38,7 +38,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/channel ...", "Switch to one of your channels to type in"),
     ("/channels", "List the channels you are in"),
     ("/list", "Open the server's channel list, to find channels to join"),
-    ("/history", "Ask the server for the latest messages where you are talking"),
+    ("/history", "Ask the server for earlier messages where you are talking"),
     ("/reply", "Reply to the message you are on, or the newest one here"),
     ("/reply off", "Stop replying to a message"),
     ("/react", "React to the message you are on, or the newest one here"),

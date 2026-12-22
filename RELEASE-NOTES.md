@@ -27,6 +27,12 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.68.4
+
+- /history, or F9, finds older messages, and goes further back each time.
+- /remind at, /later at and /until are right on the nights the clocks change.
+- A power cut just after saving can no longer leave your settings file empty.
+
 ## NEW IN 9.68.3
 
 - A connection that drops again and again no longer makes you lose channels.

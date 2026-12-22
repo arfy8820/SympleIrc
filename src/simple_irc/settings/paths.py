@@ -205,5 +205,8 @@ def write_safely(path: Path, text: str) -> None:
         raise PermissionError(f"{path.name} could not be read, so it was not written over")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".saving")
-    temporary.write_text(text, encoding="utf-8")
+    with temporary.open("w", encoding="utf-8") as file:
+        file.write(text)
+        file.flush()
+        os.fsync(file.fileno())  # on the disk itself before it takes the old one's place, for a power cut
     os.replace(temporary, path)

@@ -10,13 +10,39 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.3, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.4, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.3 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.68.4 you have, braille included.
+
+## Added in 9.68.4: history, clock changes and safer saving
+
+Numbers 18, 19 and 32 of the spot audit of 22 December 2026. You approved fixing them the
+same day. Each is fixed with tests that fail without the fix. No new packages and no new
+settings.
+
+- **/history, or F9, finds older messages.** Before, it asked only for messages newer than the
+  last one you had, so it usually found nothing. Now it asks for those from before the oldest
+  you have had since you joined, and each time goes further back. If you have none yet, it asks
+  for the latest. "No earlier messages" is now spoken when you asked. Fetching history when you
+  join is as before.
+- **Clock times are right when the clocks change.** /remind at 8:00, typed the night before,
+  came at 9:00 or 7:00. Now it comes at 8:00. /later at and /until are right as well.
+- **Saving is safer in a power cut.** Each file is now on the disk itself before it takes the old
+  one's place, so you have the old settings or the new ones, not an empty file. This covers
+  settings, reminders, waiting /tell messages, saved messages and trusted certificates.
+
+**Your checklist**
+
+- [x] On a server that keeps history, such as irc.ergo.chat, join a channel where people have talked, and press F9. NVDA says how many earlier messages came. Press Alt+M and read them with Up.
+- [x] Press F9 again. It brings older ones, or NVDA says "No earlier messages".
+- [x] Type  /remind at  with a time two minutes from now and a word, and press Enter. NVDA says the reminder at that time.
+- [x] Change a setting, press OK, close the program and open it again. The setting is still as you chose.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026. The power cut and the night of a clock change were only tried in tests.
 
 ## Added in 9.68.3: the first five faults of the high audit
 

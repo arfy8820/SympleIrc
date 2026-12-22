@@ -11,7 +11,8 @@ numbered; /reminders cancel 2 cancels the second, and /reminders cancel all
 cancels them all.
 
 /remind at 15:30 call mum reminds you at that time of day, today, or
-tomorrow if it has passed; 3pm, 3:30pm and 9:05 work too. /later at 9:00
+tomorrow if it has passed; 3pm, 3:30pm and 9:05 work too. It is
+right on the nights the clocks change as well (9.68.4). /later at 9:00
 good morning sends a message at that time. /remind every 1h stretch reminds
 you every hour until you cancel it with /reminders cancel; from every minute
 to once a day. Only reminders repeat, not messages.

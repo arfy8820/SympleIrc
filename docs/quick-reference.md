@@ -1,4 +1,4 @@
-# Quick reference for version 9.68.3
+# Quick reference for version 9.68.4
 
 ## Keys
 
@@ -54,7 +54,7 @@
 - F1: help. F5: reload scripts. Control+Shift+T: the topic. Control+Shift+S: servers. Control+Shift+L: channels. Control+Shift+O: open the newest link. Control+Shift+B: speak all, mentions or off. Control+Shift+9: this channel silent, or back on.
 - F6: the next sound pack. F7: the next join sound. F8: the next leave sound.
 - Control+F7 and Control+F8: the pack quieter and louder. Control+F6: the sounds in this channel.
-- F9: ask the server for the latest messages where you are talking (IRCv3 history).
+- F9: ask the server for earlier messages where you are talking (IRCv3 history).
 - F2: reply to the message you are on, or the newest here. Shift+F2: react to it, or take your reaction back. Control+F2: its conversation, with every reply. Control+Shift+Delete: delete your message. In the message list, the Applications key gives a menu of these. (Each needs its box ticked on the Window tab.)
 - Control+F11: save the message you are on, or the newest. Shift+F11: your saved messages, to copy, add a note to (Alt+N), find in (Alt+F) or remove.
 - Control+Shift+F6: words that count as mentions in this channel only (/channelwords).
@@ -128,7 +128,7 @@ Every key above has a command that does the same; these are the ones for keys:
 - /soundpack [name, standard or next], /soundsfolder
 - /soundvolume [up, down or 10 to 200]: the volume of the pack in use
 - /channelsound [all, quiet, mentions, off or next]: the sounds in this channel
-- /caps: which IRCv3 abilities are switched on. /history [how many]: recent messages from the server
+- /caps: which IRCv3 abilities are switched on. /history [how many]: older messages from the server; again goes further back
 - /reply [text], /reply off: reply to a message. /react [reaction]: react to one. /unreact [reaction]: take it back. /thread: a message and its replies. /deletemessage [reason]: delete yours
 - /pcuptime: how long the computer has been on.
 - /theirtime [name] [city, hours from UTC, or off]: what time it is for someone. /theirtime this: for whoever sent the message you are on

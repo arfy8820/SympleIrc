@@ -245,7 +245,7 @@ HELP = (
     "every sound, quieter, only mentions, or none. A sound pack can also be a zip file in the sounds "
     "folder, and it is unpacked for you. "
     "On servers with IRCv3, slash caps says which abilities are switched on. "
-    "F9, or slash history, asks the server for the latest messages where you are talking, "
+    "F9, or slash history, asks the server for earlier messages where you are talking, "
     "and slash history and a number asks for that many. "
     "In settings you can choose to fetch history when you join, to hear when someone is typing to you, "
     "to let people see when you type, to show your messages as the server sends them back, "

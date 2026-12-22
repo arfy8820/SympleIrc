@@ -1547,8 +1547,9 @@ left it. None of this changes what a screen reader says.
     /servers                your servers (Control+Shift+S)
     /sharelink              copy a link to this server and channel, for a friend
     /addserver              add a server from a link you copied
-    /history                ask the server for the latest messages where you
-                            are talking, if it keeps them (F9)
+    /history                ask the server for messages from before the ones
+                            you have where you are talking, if it keeps them
+                            (F9); again goes further back (9.68.4)
     /caps                   which IRCv3 abilities the server switched on
     /away reason            say you are away; /away on its own says you are back
                             (settings, Away tab: be marked away by yourself after
@@ -1872,7 +1873,8 @@ numbered; /reminders cancel 2 cancels the second, and /reminders cancel all
 cancels them all.
 
 /remind at 15:30 call mum reminds you at that time of day, today, or
-tomorrow if it has passed; 3pm, 3:30pm and 9:05 work too. /later at 9:00
+tomorrow if it has passed; 3pm, 3:30pm and 9:05 work too. It is
+right on the nights the clocks change as well (9.68.4). /later at 9:00
 good morning sends a message at that time. /remind every 1h stretch reminds
 you every hour until you cancel it with /reminders cancel; from every minute
 to once a day. Only reminders repeat, not messages.

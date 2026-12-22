@@ -670,7 +670,7 @@ class ConnectionCommands:
         self.usage(self.conn.caps.describe())
 
     def history(self, argument: str) -> None:
-        """/history [how many]: ask the server for the latest messages where you are talking."""
+        """/history [how many]: ask the server for earlier messages where you are talking."""
         conn = self.conn
         if argument and not (argument.isdecimal() and len(argument) < 9 and 0 < int(argument) <= 1000):
             self.usage("Usage: /history, or /history and how many messages.")
