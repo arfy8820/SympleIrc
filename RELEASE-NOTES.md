@@ -27,6 +27,12 @@ the source code.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
 
+## NEW IN 9.70
+
+- Connecting through a proxy, such as Tor, is now done by python-socks, a maintained
+  package, in place of our own code. You set it up the same way, and the server's name
+  is still never looked up on your computer.
+
 ## NEW IN 9.69
 
 - On Linux, saved passwords are now locked by cryptography, the standard, expert-checked

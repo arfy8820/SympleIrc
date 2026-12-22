@@ -870,6 +870,20 @@ Next, from the same proposal: 9.70, proxies by python-socks.
 
 ---
 
+## Version 9.70: proxies, including Tor, by the python-socks package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 3 of the private
+proposal on well-known packages, which you approved on 22 December 2026. network/proxy.py now lets python-socks 3.2.2 do the talking to
+SOCKS5 and web proxies. It still reads the proxy box, opens the connection, reads a web proxy's
+answer to its end, and says in plain words what went wrong, Tor's own reasons included. The
+server's name is still only ever looked up by the proxy. The tests are in tests/test_privacy.py.
+
+That was the last approved part of the proposal.
+
+**Your checklist:** in CHANGELOG, version 9.70.
+
+---
+
 ## Alongside: the rare test crash
 
 Once in about 64 full test runs, the tests crashed. The tests now record where a crash happens.

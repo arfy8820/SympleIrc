@@ -2,6 +2,7 @@
 and scripts asking before they send raw lines (script_host.py)."""
 
 import asyncio
+import socket
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
@@ -10,7 +11,7 @@ from unittest import mock
 from support import FakeFrame, make_connection
 
 from simple_irc.network import proxy, server_connection
-from simple_irc.network.proxy import Proxy, ProxyError, parse_proxy, socks_address
+from simple_irc.network.proxy import Proxy, ProxyError, address_for_proxy, parse_proxy
 from simple_irc.network.server_connection import explain_connect_error
 from simple_irc.scripting.script_host import ScriptHost
 from simple_irc.settings.settings_store import (
@@ -90,16 +91,18 @@ class SettingsTests(unittest.TestCase):
 
 
 class AddressTests(unittest.TestCase):
-    def test_names_go_to_the_proxy_unlooked_up(self):
-        self.assertEqual(socks_address("irc.libera.chat"), b"\x03\x0firc.libera.chat")
+    def test_a_name_stays_a_name(self):
+        self.assertEqual(address_for_proxy("irc.libera.chat"), "irc.libera.chat")
+        self.assertEqual(address_for_proxy("irc.b\u00fccher.example"), "irc.xn--bcher-kva.example")
 
     def test_numbers(self):
-        self.assertEqual(socks_address("10.0.0.1"), b"\x01\x0a\x00\x00\x01")
-        self.assertEqual(socks_address("::1"), b"\x04" + b"\x00" * 15 + b"\x01")
+        self.assertEqual(address_for_proxy("10.0.0.1"), "10.0.0.1")
+        self.assertEqual(address_for_proxy("[::1]"), "::1")
 
     def test_too_long(self):
-        with self.assertRaises(ProxyError):
-            socks_address("a" * 63 + "." + "b" * 63 + "." + "c" * 63 + "." + "d" * 63 + ".example")
+        for name in (".".join(letter * 63 for letter in "abcd") + ".example", "a" * 64 + ".example"):
+            with self.subTest(name), self.assertRaises(ProxyError):
+                address_for_proxy(name)
 
 
 def run(coroutine):
@@ -117,9 +120,12 @@ async def fake_socks(reply=0, method=0):
         if method != 0:
             writer.close()
             return
-        head = await reader.readexactly(4)
-        length = (await reader.readexactly(1))[0]
-        asked["request"] = head + bytes([length]) + await reader.readexactly(length + 2)
+        asked["request"] = head = await reader.readexactly(4)
+        if head[3] == 3:
+            asked["request"] += (length := await reader.readexactly(1))
+            asked["request"] += await reader.readexactly(length[0] + 2)
+        else:
+            asked["request"] += await reader.readexactly((4 if head[3] == 1 else 16) + 2)
         writer.write(bytes([5, reply, 0, 1, 127, 0, 0, 1, 0, 80]))
         if reply != 0:
             writer.close()
@@ -203,9 +209,10 @@ class ThroughTests(unittest.TestCase):
             return asked, answer
 
         asked, answer = run(go())
-        self.assertEqual(
-            asked["head"], b"CONNECT irc.libera.chat:6697 HTTP/1.1\r\nHost: irc.libera.chat:6697\r\n\r\n"
-        )
+        head = asked["head"]
+        where = b"irc.libera.chat:6697"
+        self.assertTrue(head.startswith(b"CONNECT " + where + b" HTTP/1.1\r\nHost: " + where + b"\r\n"))
+        self.assertNotIn(b"Authorization", head)
         self.assertEqual(answer, b"echo: hello\r\n")
 
     def test_web_proxy_refuses(self):
@@ -230,6 +237,166 @@ class ThroughTests(unittest.TestCase):
             run(go())
         self.assertTrue(str(caught.exception).startswith("Tor did not answer"))
         self.assertTrue(str(caught.exception).endswith("Check that Tor is running."))
+
+
+async def ask(kind, *answers, host="irc.example", hold=False):
+    """What the program says when a proxy gives these answers, one for each thing it is sent."""
+
+    async def handle(reader, writer):
+        for answer in answers:
+            await reader.read(1000)
+            writer.write(answer)
+            await writer.drain()
+        if hold:
+            await reader.read()
+        writer.close()
+
+    server = await asyncio.start_server(handle, "127.0.0.1", 0)
+    async with server:
+        port = server.sockets[0].getsockname()[1]
+        try:
+            _, writer = await proxy.open_through(Proxy(kind, "127.0.0.1", port), host, 6697, 4096)
+        except ProxyError as error:
+            return str(error)
+        writer.close()
+        return "connected"
+
+
+class PythonSocksTests(unittest.TestCase):
+    """Release 9.70: the python-socks package talks to the proxy. What you hear, and
+    what the proxy is told, stay as they were."""
+
+    def test_the_name_is_never_looked_up_here(self):
+        """Not even when the proxy's own address is a name, which has to be."""
+        looked_up = []
+
+        async def go(kind, make):
+            loop = asyncio.get_running_loop()
+
+            async def getaddrinfo(host, port, **kwargs):
+                looked_up.append(host)
+                return [(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("127.0.0.1", port))]
+
+            server, port, asked = await make()
+            async with server:
+                with (
+                    mock.patch.object(loop, "getaddrinfo", getaddrinfo),
+                    mock.patch("socket.getaddrinfo", side_effect=AssertionError("looked up here")),
+                    mock.patch("socket.gethostbyname", side_effect=AssertionError("looked up here")),
+                ):
+                    _, writer = await proxy.open_through(
+                        Proxy(kind, "proxy.example", port), "secret.onion", 6697, 4096
+                    )
+                writer.close()
+            return asked
+
+        self.assertIn(b"secret.onion", run(go("socks5", fake_socks))["request"])
+        self.assertIn(b"secret.onion", run(go("http", fake_web_proxy))["head"])
+        self.assertEqual(set(looked_up), {"proxy.example"})
+
+    def test_a_server_given_as_numbers(self):
+        async def go(host):
+            server, port, asked = await fake_socks()
+            async with server:
+                _, writer = await proxy.open_through(Proxy("socks5", "127.0.0.1", port), host, 6697, 4096)
+                writer.close()
+            return asked["request"]
+
+        self.assertEqual(run(go("10.0.0.1")), b"\x05\x01\x00\x01\x0a\x00\x00\x01\x1a\x29")
+        self.assertEqual(run(go("::1")), b"\x05\x01\x00\x04" + b"\x00" * 15 + b"\x01\x1a\x29")
+
+    def test_a_web_proxy_answer_in_two_pieces(self):
+        """The second piece is the proxy's, not the start of the server's."""
+
+        async def go():
+            async def handle(reader, writer):
+                await reader.readuntil(b"\r\n\r\n")
+                writer.write(b"HTTP/1.1 200 OK\r\nVia: ")
+                await writer.drain()
+                await asyncio.sleep(0.1)
+                writer.write(b"test\r\n\r\nfrom the server\r\n")
+                await writer.drain()
+                writer.close()
+
+            server = await asyncio.start_server(handle, "127.0.0.1", 0)
+            async with server:
+                port = server.sockets[0].getsockname()[1]
+                reader, writer = await proxy.open_through(
+                    Proxy("http", "127.0.0.1", port), "irc.example", 6697, 4096
+                )
+                line = await reader.readline()
+                writer.close()
+            return line
+
+        self.assertEqual(run(go()), b"from the server\r\n")
+
+    def test_every_socks_refusal_in_plain_words(self):
+        for code, words in proxy.SOCKS_REPLIES.items():
+            with self.subTest(code):
+                said = run(ask("socks5", b"\x05\x00", bytes([5, code, 0, 1, 0, 0, 0, 0, 0, 0])))
+                self.assertTrue(said.endswith(f" could not connect to irc.example: {words}."), said)
+        said = run(ask("socks5", b"\x05\x00", bytes([5, 99, 0, 1, 0, 0, 0, 0, 0, 0])))
+        self.assertIn("it refused (code 99)", said)
+
+    def test_answers_that_make_no_sense(self):
+        for kind, answers, words in (
+            ("socks5", [b"HTTP/1.1 400 Bad Request\r\n\r\n"], "it is not a SOCKS5 proxy"),
+            ("socks5", [b"\x05\xff"], "it needs a login, which is not supported"),
+            ("socks5", [b"\x05\x00", b"\x04\x00\x00\x01"], proxy.NOT_UNDERSTOOD),
+            ("socks5", [b"\x05\x00", b"\x05\x00\x00\x09"], proxy.NOT_UNDERSTOOD),
+            ("socks5", [b"\x05\x00", b"\x05\x00\x00\x03\x01\xff\x00\x00"], proxy.NOT_UNDERSTOOD),
+            ("socks5", [b"\x05"], "closed the connection without connecting"),
+            ("http", [b"SSH-2.0 200\r\n\r\n"], "it is not a web proxy"),
+            ("http", [b"HTTP/1.1 what\r\n\r\n"], proxy.NOT_UNDERSTOOD),
+            ("http", [b"HTTP/1.1 200"], "closed the connection without connecting"),
+            ("http", [b"HTTP/1.1 " + b"x" * 9000 + b"\r\n\r\n"], proxy.NOT_UNDERSTOOD),
+            ("http", [b"HTTP/1.1 502 \xff\r\n\r\n"], "it refused, saying 502 \ufffd"),
+        ):
+            with self.subTest(answers=answers):
+                self.assertIn(words, run(ask(kind, *answers)))
+
+    def test_a_refusal_hangs_up_on_the_proxy(self):
+        async def go():
+            hung_up = asyncio.Event()
+
+            async def handle(reader, writer):
+                await reader.read(1000)
+                writer.write(b"\x05\xff")
+                await reader.read()  # until the program hangs up
+                hung_up.set()
+                writer.close()
+
+            server = await asyncio.start_server(handle, "127.0.0.1", 0)
+            async with server:
+                port = server.sockets[0].getsockname()[1]
+                with self.assertRaises(ProxyError):
+                    await proxy.open_through(Proxy("socks5", "127.0.0.1", port), "irc.example", 6697, 4096)
+                await asyncio.wait_for(hung_up.wait(), 2)
+
+        run(go())
+
+    def test_called_off_while_the_proxy_is_thinking(self):
+        async def go():
+            hung_up = asyncio.Event()
+
+            async def handle(reader, writer):
+                await reader.read()
+                hung_up.set()
+                writer.close()
+
+            server = await asyncio.start_server(handle, "127.0.0.1", 0)
+            async with server:
+                port = server.sockets[0].getsockname()[1]
+                going = asyncio.ensure_future(
+                    proxy.open_through(Proxy("socks5", "127.0.0.1", port), "irc.example", 6697, 4096)
+                )
+                await asyncio.sleep(0.1)
+                going.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await going
+                await asyncio.wait_for(hung_up.wait(), 2)
+
+        run(go())
 
 
 class ConnectionTests(unittest.TestCase):

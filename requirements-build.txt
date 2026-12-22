@@ -301,6 +301,10 @@ pyinstaller-hooks-contrib==2026.10 \
     # via
     #   -r requirements-build.in
     #   pyinstaller
+python-socks==3.2.2 \
+    --hash=sha256:307cca18f0b464cdc48341578e521832c4878690a6f87b82dfad7bad7474b78f \
+    --hash=sha256:e0d464617bc24fb9511cf668ce67ea87efdcfec19d60ac149ad301065058f443
+    # via -r requirements-build.in
 pywin32-ctypes==0.2.3 \
     --hash=sha256:8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8 \
     --hash=sha256:d162dc04946d704503b2edc4d55f3dba5c1d539ead017afa00142c38b9885755

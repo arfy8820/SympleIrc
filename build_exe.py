@@ -50,7 +50,7 @@ DOCUMENTS = (
     "LICENSE.md",
     "THIRD-PARTY-NOTICES.md",
 )  # Markdown since 9.13
-PACKAGES = ("wxPython", "prismatoid", "cryptography", "cffi", "pycparser", "pyinstaller")
+PACKAGES = ("wxPython", "prismatoid", "cryptography", "python-socks", "cffi", "pycparser", "pyinstaller")
 INSTALLER_SCRIPT = HERE / "installer.iss"
 ICON = HERE / "src" / "simple_irc" / "ui" / "simple_irc.ico"  # release 9.68.2
 # Release 9.68.2: tells Windows the program draws its own text at the screen's scale. Without

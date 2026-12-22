@@ -23,7 +23,8 @@ from simple_irc.ui.main_window import MainFrame
 
 def self_check() -> int:
     """0 if wxPython, the speech library, secure connections and the cryptography
-    package (certificates since release 9.68, Linux passwords since 9.69) all load; else 1."""
+    package (certificates since release 9.68, Linux passwords since 9.69) all load; else 1.
+    The proxy package, python-socks, loads with the settings above (release 9.70)."""
     _app = wx.App()
     speech.initialise()
     if speech.PRISM_CONTEXT is None:

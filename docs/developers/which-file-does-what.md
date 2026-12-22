@@ -46,6 +46,7 @@ network: one server
     event_loop.py        The network thread, which looks after every server's connection.
     capabilities.py      Asking the server what it can do (IRCv3) as you connect.
     sasl_login.py        Signing in to your account while connecting.
+    proxy.py             A server's proxy, such as Tor. The python-socks package talks to it (9.70).
     scram.py             Signing in without sending your password (SCRAM).
     multiline.py         Long and pasted messages as one message (IRCv3 multiline).
     message_kinds.py     What kind each message is, so it goes in the right reading buffer.

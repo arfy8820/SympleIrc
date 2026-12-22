@@ -12,6 +12,7 @@ dependencies = [
     "wxPython==4.3.2",       # the window, so NVDA can read its controls
     "prismatoid==0.18.4",    # speaking through NVDA
     "cryptography==51.0.1",  # certificates, and passwords on Linux (releases 9.68, 9.69)
+    "python-socks==3.2.2",   # talking to a proxy, such as Tor (release 9.70)
 ]
 
 [project.gui-scripts]

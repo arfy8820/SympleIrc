@@ -9,15 +9,23 @@ The server's name is always handed to the proxy, never looked up on this
 computer, so the lookup does not leak around Tor. The secure connection to the
 server is made through the proxy afterwards (server_connection.open_stream), so
 the proxy cannot read what is sent. Proxies that need a login are not supported,
-so no proxy password is ever saved."""
+so no proxy password is ever saved.
+
+Talking to the proxy itself is done by the python-socks package (release 9.70; before,
+by our own code). This file reads the proxy box, opens the connection python-socks
+talks over, and says in plain words what went wrong."""
 
 from __future__ import annotations
 
 import asyncio
 import ipaddress
-import struct
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlsplit
+
+from python_socks import ProxyError as RefusedError
+from python_socks import ProxyType
+from python_socks.async_.asyncio.v2 import Proxy as SocksClient
 
 TOR_PORT = 9050
 
@@ -103,65 +111,84 @@ SOCKS_REPLIES = {
 }
 
 
-def socks_address(host: str) -> bytes:
-    """The server's address as a SOCKS5 request carries it. A name is sent as it
-    is, for the proxy to look up."""
+NOT_UNDERSTOOD = "it gave an answer the program does not understand"
+
+
+def address_for_proxy(host: str) -> str:
+    """The server's address as the proxy is given it. A name stays a name, for the
+    proxy to look up; one with letters such as \u00e9 is written the way DNS has it."""
     try:
-        address = ipaddress.ip_address(host.strip("[]"))
+        return str(ipaddress.ip_address(host.strip("[]")))
     except ValueError:
-        name = host.encode("idna")
-        if len(name) > 255:
-            raise ProxyError("the server address is too long for the proxy") from None
-        return b"\x03" + bytes([len(name)]) + name
-    return (b"\x01" if address.version == 4 else b"\x04") + address.packed
-
-
-async def socks5(reader: asyncio.StreamReader, writer: asyncio.StreamWriter, host: str, port: int) -> None:
-    """Ask a SOCKS5 proxy to connect to host and port (RFC 1928), without a login."""
-    writer.write(b"\x05\x01\x00")  # version 5, one way of signing in offered: none
-    await writer.drain()
-    version, method = await reader.readexactly(2)
-    if version != 5:
-        raise ProxyError("it is not a SOCKS5 proxy")
-    if method != 0:
-        raise ProxyError("it needs a login, which is not supported")
-    writer.write(b"\x05\x01\x00" + socks_address(host) + struct.pack(">H", port))
-    await writer.drain()
-    version, reply, _, kind = await reader.readexactly(4)
-    if version != 5:
-        raise ProxyError("it gave an answer the program does not understand")
-    if reply != 0:
-        raise ProxyError(SOCKS_REPLIES.get(reply, f"it refused (code {reply})"))
-    # Read past the address the proxy connected from, which is not needed.
-    if kind == 1:
-        await reader.readexactly(4 + 2)
-    elif kind == 4:
-        await reader.readexactly(16 + 2)
-    elif kind == 3:
-        length = (await reader.readexactly(1))[0]
-        await reader.readexactly(length + 2)
-    else:
-        raise ProxyError("it gave an answer the program does not understand")
-
-
-async def http_connect(
-    reader: asyncio.StreamReader, writer: asyncio.StreamWriter, host: str, port: int
-) -> None:
-    """Ask a web proxy to connect to host and port, with CONNECT."""
-    name = host if ":" in host else host.encode("idna").decode("ascii")
-    where = f"[{name}]:{port}" if ":" in name else f"{name}:{port}"
-    writer.write(f"CONNECT {where} HTTP/1.1\r\nHost: {where}\r\n\r\n".encode("ascii"))
-    await writer.drain()
+        pass
     try:
-        head = await reader.readuntil(b"\r\n\r\n")
-    except asyncio.LimitOverrunError:
-        raise ProxyError("it gave an answer the program does not understand") from None
-    status = head.split(b"\r\n", 1)[0].decode("latin-1").split(None, 2)
-    if len(status) < 2 or not status[0].startswith("HTTP/"):
-        raise ProxyError("it is not a web proxy")
-    if status[1] != "200":
-        reason = status[2].strip() if len(status) > 2 else ""
-        raise ProxyError(f"it refused, saying {status[1]} {reason}".rstrip())
+        name = host.encode("idna")
+    except UnicodeError:
+        raise ProxyError("the server address is not valid") from None
+    if len(name) > 255:
+        raise ProxyError("the server address is too long for the proxy")
+    return name.decode("ascii")
+
+
+class ProxyStream:
+    """The connection to the proxy, as python-socks reads and writes it. It keeps the
+    last answer, for why_refused. A web proxy's answer is always read to its end:
+    python-socks takes whatever has arrived, and the rest of an answer that comes in
+    two pieces would be taken for the server's."""
+
+    def __init__(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        self.reader = reader
+        self.writer = writer
+        self.answer = b""
+
+    async def write(self, data: bytes) -> None:
+        self.writer.write(data)
+        await self.writer.drain()
+
+    async def read(self, max_bytes: int = 0) -> bytes:
+        """A web proxy's whole answer. Only web proxies are read this way."""
+        try:
+            self.answer = await self.reader.readuntil(b"\r\n\r\n")
+        except asyncio.LimitOverrunError:
+            raise ProxyError(NOT_UNDERSTOOD) from None
+        if not self.answer.startswith(b"HTTP/"):
+            raise ProxyError("it is not a web proxy")
+        return self.answer
+
+    async def read_exactly(self, n: int) -> bytes:
+        self.answer = await self.reader.readexactly(n)
+        return self.answer
+
+    async def close(self) -> None:
+        self.writer.close()
+
+
+class ProxyConnector:
+    """Opens the connection to the proxy, for python-socks to talk over."""
+
+    def __init__(self, proxy: Proxy, limit: int) -> None:
+        self.proxy = proxy
+        self.limit = limit
+        self.stream: ProxyStream | None = None
+
+    async def connect(self, dest_host: str, dest_port: int, **_: Any) -> ProxyStream:
+        self.stream = ProxyStream(*await asyncio.open_connection(dest_host, dest_port, limit=self.limit))
+        return self.stream
+
+
+def why_refused(proxy: Proxy, error: RefusedError, answer: bytes) -> str:
+    """Why the proxy could not do it, from its last answer. python-socks does not know
+    Tor's own reply codes, and its words are not written to be heard."""
+    if proxy.kind == "http":
+        if error.error_code is None:
+            return NOT_UNDERSTOOD
+        said = str(error).encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+        return f"it refused, saying {said}".rstrip()
+    if len(answer) == 2:  # the answer to which way of signing in to use
+        return "it is not a SOCKS5 proxy" if answer[0] != 5 else "it needs a login, which is not supported"
+    if len(answer) == 3 and answer[0] == 5 and answer[1] != 0:
+        return SOCKS_REPLIES.get(answer[1], f"it refused (code {answer[1]})")
+    return NOT_UNDERSTOOD
 
 
 async def open_through(
@@ -169,23 +196,29 @@ async def open_through(
 ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
     """A plain connection to host and port, made through proxy. The caller makes it
     secure. Raises ProxyError with the reason if the proxy cannot do it."""
+    connector = ProxyConnector(proxy, limit)
+    client = SocksClient(
+        ProxyType.SOCKS5 if proxy.kind == "socks5" else ProxyType.HTTP,
+        proxy.host,
+        proxy.port,
+        rdns=True,  # the proxy looks up the server's name, never this computer
+        forward=connector,  # pyright: ignore[reportArgumentType]
+    )
     try:
-        reader, writer = await asyncio.open_connection(proxy.host, proxy.port, limit=limit)
-    except OSError as error:
-        hint = " Check that Tor is running." if proxy.tor else " Check the proxy in this server's settings."
-        raise ProxyError(f"{proxy} did not answer ({error.strerror or error}).{hint}") from None
-    try:
-        if proxy.kind == "socks5":
-            await socks5(reader, writer, host, port)
+        await client.connect(address_for_proxy(host), port)
+    except (ProxyError, RefusedError, asyncio.IncompleteReadError, OSError, ValueError) as error:
+        stream = connector.stream
+        if stream is None and isinstance(error, OSError):
+            check = "that Tor is running" if proxy.tor else "the proxy in this server's settings"
+            raise ProxyError(f"{proxy} did not answer ({error.strerror or error}). Check {check}.") from None
+        if isinstance(error, (asyncio.IncompleteReadError, ConnectionError)):
+            raise ProxyError(f"{proxy} closed the connection without connecting to {host}.") from None
+        if isinstance(error, OSError):
+            raise
+        if isinstance(error, RefusedError):
+            why = why_refused(proxy, error, stream.answer if stream else b"")
         else:
-            await http_connect(reader, writer, host, port)
-    except ProxyError as error:
-        writer.close()
-        raise ProxyError(f"{proxy} could not connect to {host}: {error}.") from None
-    except (asyncio.IncompleteReadError, ConnectionError):
-        writer.close()
-        raise ProxyError(f"{proxy} closed the connection without connecting to {host}.") from None
-    except BaseException:
-        writer.close()
-        raise
-    return reader, writer
+            why = str(error) if isinstance(error, ProxyError) else NOT_UNDERSTOOD
+        raise ProxyError(f"{proxy} could not connect to {host}: {why}.") from None
+    assert connector.stream is not None  # it connected
+    return connector.stream.reader, connector.stream.writer

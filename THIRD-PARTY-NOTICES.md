@@ -35,6 +35,12 @@ cryptography 51.0.1
     Apache License 2.0 or BSD 3-Clause licence, whichever you choose.
     https://cryptography.io/
 
+python-socks 3.2.2
+
+    Connecting through a proxy, such as Tor, since release 9.70.
+    Apache License 2.0.
+    https://github.com/romis2012/python-socks
+
 cffi
 
     Used by prismatoid to reach the Prism library, and by cryptography.

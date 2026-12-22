@@ -10,13 +10,41 @@ The keys, commands and files of the newest version are in the [quick reference](
 
 ## Where things stand
 
-- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.69, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
+- **Confirmed by you:** versions 1, 2, 4, 9, and 20 to 44, and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.70, braille included. Version 20's checklist also covered parts of earlier versions: signing in on a real server (version 18), the Control+L and Control+Shift+C link keys (version 19), quiet mode (version 12), the repeat keys (version 7), and everything you rely on from version 19.
 - **Reported broken:** version 11's reconnecting, which version 13 was written to fix. Your release 1.0 check confirmed it now reconnects after a real Wi-Fi drop.
 - **Updating on a Mac, version 9.39:** not tried on a Mac yet since it was joined with 9.38.
 - **Linux, version 9.19:** since 9.49.2 all the tests, windows included, have been run on a real Linux with a pretend screen. jextern heard 9.49.1 with Orca, and five of the six things on the 9.19 checklist worked fully. For 9.50 Orca 50.3 itself was run here on Ubuntu: messages, the main lists, Control+K, settings, the friends list and the sounds window are all read with their names. Not tried with Orca yet: windows shown as tabs, and braille.
 - **Everything else** passed my own tests but is not yet confirmed on your machine. Version 16 behaves identically to version 15 in every test I could run, and with a single server version 17 does too.
 - **Real servers:** my own network testing used a fake IRC server I built. Your version 20 check was the first on a real server, and connecting, signing in and joining worked there. Your release 1.0 check added reconnecting after a real Wi-Fi drop, and IRCv3 history and typing on irc.ergo.chat.
-- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.69 you have, braille included.
+- **Sounds, speech, and keyboard shortcuts** can only be checked by you, since I cannot hear them or press the keys. For versions 20 to 44 and releases 1.0 to 9.50 and 9.52 to 9.60 and 9.63 to 9.70 you have, braille included.
+
+## Added in 9.70: proxies, including Tor, by the python-socks package
+
+The last approved part of the private proposal on well-known packages. If a server has a proxy
+in its settings, such as Tor, our own code used to do the talking to that proxy. Now a package
+called python-socks does it, which other people look after and many programs use.
+
+- **You type the proxy the same way:** tor, socks5://host:port, http://host:port or host:port.
+  Servers without a proxy connect as before.
+- **Tor still does not leak.** The server's name is still looked up by the proxy, never on your
+  computer. The tests now check this with a stand-in proxy that fails if it is looked up here.
+- **The messages when a proxy fails** are the same plain words as before.
+- **One small difference:** a web proxy (http://) is now also told "Python" and "python-socks" with
+  their version numbers. Tor and other SOCKS proxies are not, and nor is the IRC server.
+- A server address the proxy cannot use, such as one with a part that is too long, is now said in
+  plain words.
+- One new package, python-socks 3.2.2, which you approved. It needs no other packages.
+
+**Your checklist**
+
+- [x] Start this version and connect to a server without a proxy. It connects and signs in as before.
+- [x] Edit a server, put socks5://127.0.0.1:1 in its proxy box, Alt+X, and press OK. You hear that the proxy did not answer, and to check the proxy in this server's settings.
+- [x] Empty the proxy box again. The server connects as usual.
+- [ ] If you have Tor: with Tor running, put tor in the proxy box. It says it is connecting through Tor, and connects. Some networks refuse people who come through Tor, and then the refusal comes from the network.
+
+- Status: confirmed by you with NVDA on Windows, 22 December 2026. Here it also connected through a
+  real SOCKS5 proxy and a real web proxy. A real Tor answered it, but could not reach its own network
+  from here, so connecting all the way through Tor has not been tried.
 
 ## Added in 9.69: saved passwords on Linux locked by the cryptography package
 
