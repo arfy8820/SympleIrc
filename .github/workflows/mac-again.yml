@@ -1,0 +1,88 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
+# Starts the Mac tests again when GitHub had no free Mac. GitHub gives up on a job after
+# about 15 minutes if no computer took it, and marks it cancelled and the run failed.
+# This waits a little and starts that job again, up to three times.
+# It never starts a test again that really ran and failed, or that somebody cancelled.
+# It may start runs again and nothing else: it does not fetch the code, it cannot
+# change or publish anything, and it is given no passwords or keys of ours.
+name: Mac tests again
+
+on:
+  workflow_run:
+    workflows: [Tests] # the name at the top of tests.yml
+    types: [completed]
+
+permissions:
+  actions: write # needed to start a job again
+
+jobs:
+  again:
+    name: Start the Mac tests again if no Mac was free
+    # Only after a first try: this one job then watches the later tries too.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Look, wait and start again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: bash
+        run: |
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          state() { gh api "repos/$REPO/actions/runs/$RUN" --jq '"\(.run_attempt) \(.status) \(.conclusion)"'; }
+
+          # Minutes to wait before the first, second and third new try.
+          for minutes in 2 10 30; do
+            read -r attempt status conclusion <<< "$(state)"
+            if [ "$status $conclusion" = "completed success" ]; then
+              say "The tests passed on try $attempt."
+              exit 0
+            elif [ "$status $conclusion" != "completed failure" ]; then
+              say "Nothing to start again: the run is $status, $conclusion."
+              exit 0
+            fi
+
+            # A job that no computer took has no computer number and no steps.
+            jobs=$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$attempt/jobs?per_page=100")
+            not_passed=$(jq '[.jobs[] | select(.conclusion != "success")] | length' <<< "$jobs")
+            never_began=$(jq '[.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0
+              and (.steps | length) == 0)] | length' <<< "$jobs")
+            if [ "$never_began" -eq 0 ] || [ "$never_began" -ne "$not_passed" ]; then
+              say "Not starting again: a job really ran and did not pass. Look at the Tests run."
+              exit 0
+            fi
+
+            say "No free computer on try $attempt. Waiting $minutes minutes, then trying again."
+            sleep "${minutes}m"
+
+            # Starting an old run again would stop the tests of a newer push, so leave it then.
+            newest=$(gh api -X GET "repos/$REPO/actions/workflows/$WORKFLOW/runs" \
+              -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].id')
+            if [ "$newest" != "$RUN" ]; then
+              say "Not starting again: there is a newer run for this branch."
+              exit 0
+            fi
+
+            # Unless somebody started it again by hand while this waited.
+            if [ "$(state)" = "$attempt completed failure" ]; then
+              gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs" --silent
+            fi
+
+            # Wait for that try to end.
+            while read -r now status conclusion <<< "$(state)"
+                  [ "$now" = "$attempt" ] || [ "$status" != "completed" ]; do
+              sleep 1m
+            done
+          done
+
+          if [ "$conclusion" = "success" ]; then
+            say "The tests passed on try $now."
+          else
+            say "Stopped after three new tries. The last one ended as $conclusion."
+          fi

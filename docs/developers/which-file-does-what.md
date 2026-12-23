@@ -28,6 +28,8 @@ Start here
                               checks everything works together (before a release).
     .github/workflows/tests.yml Runs the tests on GitHub, on Windows, macOS and
                               Linux, for pull requests and pushes to main.
+    .github/workflows/mac-again.yml Starts the Mac tests on GitHub again, up to three
+                              times, when GitHub had no free Mac for them.
     update_prs.py (project folder) Brings open pull requests up to date with main, and
                               the version in your "latest release" comments (after
                               every push to main and every release). Also your
