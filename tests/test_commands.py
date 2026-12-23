@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Commands for one server, and settings changes made while connected
 (connection_commands.py, server_connection.py apply_connection_changes)."""
 
@@ -86,9 +89,11 @@ class CommandTests(unittest.TestCase):
 
     def test_commands_needing_a_channel(self):
         conn = registered(make_connection(), channels=())
-        for command, argument in (("me", "waves"), ("kick", "bob"), ("part", "")):
+        for command, argument in (("me", "waves"), ("part", "")):
             run(conn, command, argument)
             self.assertEqual(conn.frame.last().text, "You are not in a channel.", command)
+        run(conn, "kick", "bob")  # it takes a channel since release 9.68.1, and says so
+        self.assertIn("Type the channel name too.", conn.frame.last().text)
         self.assertEqual(conn.sent, [])
 
 

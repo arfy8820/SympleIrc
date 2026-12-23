@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.29: update_prs.py changes only the "latest release" version in your comments."""
 
 import contextlib

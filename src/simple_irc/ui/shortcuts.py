@@ -1,9 +1,12 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window's keyboard shortcuts.
 
-The rule: every shortcut is a slash command. Pressing the key runs the command,
-exactly as if you had typed it, so anything you can do with a key you can also
-type, and a script can do it too. test_window.py checks this, so a key can never
-be added without its command.
+Action shortcuts run a slash command, exactly as if you had typed it, so anything
+you can do with a key you can also type, and a script can do it too. Pane-focus
+keys do the same as /focus input or /focus windows. test_window.py checks the
+action shortcuts, so a key cannot be added without its command.
 
 Which key runs which command is in settings/key_bindings.py: the keys the
 program comes with, and your own (/keys, /bind, /unbind). A command ending in
@@ -55,6 +58,17 @@ class Shortcuts:
         self.repeat_entries: list[wx.AcceleratorEntry] = []
         self.always_entries: list[wx.AcceleratorEntry] = []
         self.window_entries: list[wx.AcceleratorEntry] = []
+        self.pane_focus_entries: list[wx.AcceleratorEntry] = []
+        self.pane_focus_ids: list[wx.WindowIDRef] = []
+        for key, pane in (("N", "windows"), ("T", "input")):
+            item_id = wx.NewIdRef()
+            self.pane_focus_ids.append(item_id)
+            self.frame.Bind(
+                wx.EVT_MENU,
+                lambda event, name=pane: self.frame.focus_pane(name),
+                id=item_id,
+            )
+            self.pane_focus_entries.append(wx.AcceleratorEntry(wx.ACCEL_ALT, ord(key), item_id))
         # The ids themselves are kept, not only their numbers: wx gives a let-go id
         # to the next control that wants one, and then the key would reach that instead.
         self.id_refs: list[wx.WindowIDRef] = []
@@ -98,4 +112,6 @@ class Shortcuts:
             entries += self.repeat_entries
         if self.frame.settings.separate_windows:
             entries += self.window_entries
+            if sys.platform == "linux":
+                entries += self.pane_focus_entries
         self.frame.SetAcceleratorTable(wx.AcceleratorTable(entries))

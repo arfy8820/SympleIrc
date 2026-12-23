@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The network side, end to end, against a fake IRC server on this computer
 (server_connection.py, event_loop.py).
 
@@ -410,6 +413,8 @@ class ReconnectTests(ConnectionTestCase):
         client.expect("JOIN #a")
         client.send(":Apple!u@h JOIN #a")
         client.send(":Apple!u@h JOIN #b")
+        conn.handle_command("nick", "Pear")
+        client.expect("NICK Pear")
         client.send(":Apple!u@h NICK Pear")
         wait_until(lambda: conn.joined == ["#a", "#b"] and conn.nick == "Pear", "joined both")
         conn.handle_command("channel", "#b")
@@ -421,7 +426,7 @@ class ReconnectTests(ConnectionTestCase):
         conn.wake_up()  # skip the 5 second wait
         again = self.server.next_client()
         self.addCleanup(again.close)
-        # A reconnect keeps the nickname you had when it dropped...
+        # A reconnect keeps the nickname you chose before it dropped...
         self.assertEqual(again.expect("NICK "), "NICK Pear")
         again.expect("USER ")
         again.send(":irc.test 001 Pear :Welcome")

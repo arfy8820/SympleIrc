@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The people list beside the messages (people_support.py), in the real
 window, built hidden."""
 
@@ -240,8 +243,15 @@ class PeopleTests(PeopleTestCase):
         self.sign_in()
         self.frame.commands.handle("/query carol")
         settle()
-        self.assertEqual(self.people(), [])
-        self.assertEqual(self.frame.people_label.GetLabel(), "&People: not in a channel")
+        self.assertEqual(self.people(), ["Apple", "carol"])
+        self.assertEqual(self.frame.people_label.GetLabel(), "&People in private chat with carol, 2 people")
+        self.choose("carol")
+        self.press("P")
+        self.assertEqual(self.frame.input_box.GetValue(), "/msg carol ")
+        menu = self.frame.people.menu()
+        labels = [item.GetItemLabel() for item in menu.GetMenuItems()]
+        menu.Destroy()
+        self.assertNotIn("Make an &operator (+o)", labels)
         self.frame.commands.handle("/channel #test")
         settle()
         self.assertEqual(len(self.people()), 3)

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What time it is for someone, worked out on your computer (release 9.42.1).
 
   /theirtime bob London     saves where bob is, and says the time there

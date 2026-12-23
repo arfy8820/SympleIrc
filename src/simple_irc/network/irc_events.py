@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What happens when the server says something: messages, joins, parts, kicks,
 invites, nickname changes and errors.
 
@@ -181,12 +184,14 @@ class EventHandler:
 
     def handle(self, message: Message) -> None:
         nick = message.nick
+        batch = self.batches.get(message.tags.get("batch", ""))
+        if batch is not None and batch[0] in HISTORY_BATCHES:
+            self.conn.note_earliest(batch[1])  # even if from someone you ignore, so /history gets past it
         # A name with a dot in it is a server (nicknames cannot have dots), and is never ignored.
         if message.command in IGNORABLE and nick and "." not in nick and self.conn.is_ignored(nick):
             return  # someone on your ignore list: not shown, not spoken, no script, no reply
         if self.conn.multiline.collect(message):
             return  # part of a message of several lines, handled whole when it ends (release 3.4)
-        batch = self.batches.get(message.tags.get("batch", ""))
         if batch is not None and batch[0] in self.replay_kinds():
             # History the server is replaying: shown, but not spoken or answered.
             self.conn.replaying = batch[1]
@@ -205,7 +210,7 @@ class EventHandler:
     def on_motd_line(self, message: Message) -> None:
         """A line of the message of the day. Left out when connecting, as it always was;
         shown, and spoken, when you asked for it with /motd (release 9.7)."""
-        if self.conn.motd_asked:
+        if self.conn.motd_asked and self.conn.notify.started:
             text = (message.params[-1] if message.params else "").removeprefix("-").strip()
             if text:
                 self.conn.add_message(text, speak=True, skippable=True)
@@ -214,7 +219,9 @@ class EventHandler:
         """The end of the message of the day, or the server has none. When connecting, it
         means the server has welcomed you; after /motd, only that the answer is over."""
         conn = self.conn
-        if not conn.motd_asked:
+        # Until the friends list is started, this is the welcome, even if you typed /motd
+        # meanwhile (release 9.68.6: the friends list was then never started).
+        if not conn.motd_asked or not conn.notify.started:
             conn.notify.start()
             return
         conn.motd_asked = False
@@ -385,6 +392,7 @@ class EventHandler:
             conn.own_host = message.prefix.rpartition("@")[2] if "@" in message.prefix else conn.own_host
             if where.lower() not in [c.lower() for c in conn.joined]:
                 conn.joined.append(where)
+            conn.join_settled(where)
             if where.lower() == conn.pending_switch:
                 # The channel you asked for, or were typing to before a reconnect.
                 conn.channel = where
@@ -400,6 +408,7 @@ class EventHandler:
             key = conn.offer_keys.pop(irc_lower(where), "")
             if key and conn.saved_keys().get(irc_lower(where)) != key:
                 conn.frame.offer_channel_key(conn, where, key)  # asks whether to save it
+            conn.earliest.pop(irc_lower(where), None)  # /history starts again from the latest
             if conn.frame.settings.chat_history:
                 conn.ask_history(where)
         else:
@@ -508,6 +517,7 @@ class EventHandler:
             return
         conn = self.conn
         channel = message.params[1]
+        conn.join_settled(channel)  # not tried again after a drop
         if conn.pending_switch == channel.lower():
             conn.pending_switch = None
         conn.add_message(
@@ -791,6 +801,8 @@ class EventHandler:
         conn.profiles.renamed(nick, new_nick)
         if self.is_me(nick):
             conn.nick = new_nick
+            if conn.chose_nick(new_nick):
+                conn.wanted_nick = new_nick  # a reconnect asks for it too
             conn.add_message("You are now known as " + new_nick + ".", speak=True)
         else:
             hidden = conn.noise.hides_everywhere(self.shared_channels(new_nick), nick, "nick")
@@ -897,6 +909,8 @@ class EventHandler:
             if not is_ctcp_request(text) or text.startswith("\x01ACTION "):
                 conn.show_echo("PRIVMSG", target, text, message)
             return  # your own message, back from the server
+        # "@#test": a message for only the channel's operators (release 9.72).
+        target, group = conn.group_target(target)
         if is_ctcp_request(text):
             # CTCP requests are answered quietly. They are not chat. Old ones in history are not.
             if not conn.replaying:
@@ -919,6 +933,8 @@ class EventHandler:
         note = conn.message_actions.reply_note(message)  # release 3.5
         if private:
             note = self.context(message) + note  # release 3.20
+        elif group:
+            note = f", to {group}{note}"
         shown = self.who(nick)  # release 3.19
         if is_action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
@@ -929,7 +945,7 @@ class EventHandler:
         # The line without the name, to say when the same person goes on (release 4.26).
         bare = (
             line[: len(line) - len(short)] + text
-            if not private and not is_action and line.endswith(short)
+            if not private and not is_action and not group and line.endswith(short)
             else ""
         )
         if private:
@@ -955,7 +971,8 @@ class EventHandler:
                     conn.answer_away(nick)  # release 3.34
         elif channel:
             place = target
-        ref = conn.message_actions.ref(message, nick, place, text) if place else None
+        # No ref for a group's message: a reply to it would go to everyone in the channel.
+        ref = conn.message_actions.ref(message, nick, place, text) if place and not group else None
         if place and not conn.replaying and not hidden:
             conn.last_said[irc_lower(nick)] = (time.time(), nick, place, text)  # /last (release 3.43)
             conn.said_lines.setdefault(irc_lower(place), deque(maxlen=SAID_KEPT)).append(
@@ -994,11 +1011,12 @@ class EventHandler:
         if place:
             conn.note_time(place)
             if not conn.replaying:
-                conn.note_unread(place, mention, short, nick)  # Control+J says the place first
+                conn.note_unread(place, mention, short, nick, hidden)  # Control+J says the place first
             conn.log_chat(place, short)
         conn.note_links(text, nick, target if channel else "private message")
         if conn.replaying:
             return  # scripts are not run again for old messages
+        everyone = channel and not group  # to a script, a group's message is a private one, as it was
         if not is_action and not self.is_me(nick):
             claude_usage.heard(conn, nick, text)  # !usage (release 9.44.1) and !plainusage (9.45.1)
         if conn.frame.settings.link_titles and not hushed and not hidden:
@@ -1008,8 +1026,8 @@ class EventHandler:
         conn.fire_script_event(
             "ACTION" if is_action else "TEXT",
             nick=nick,
-            chan=target if channel else "",
-            target=target if channel else nick,
+            chan=target if everyone else "",
+            target=target if everyone else nick,
             text=text,
         )
 
@@ -1036,28 +1054,32 @@ class EventHandler:
         # irc.libera.chat) go in the list but stay quiet.
         who = nick if nick else "server"
         is_server = "." in who
+        target, group = conn.group_target(target)  # "@#test", for its operators (release 9.72)
+        channel = in_channel(target)
+        # /hush covers a channel's notices as it does its messages (release 9.72).
+        hushed = channel and conn.is_hushed(who) and not conn.is_mention(text, target)
+        note = f", to {group} in {target}" if group else ""
         conn.add_message(
-            "Notice from " + self.who(who) + ": " + text,
-            speak=not is_server,
+            "Notice from " + self.who(who) + note + ": " + text,
+            speak=not is_server and not hushed,
             chat=not is_server,
-            sound=None if is_server else "notice",
-            place=target if in_channel(target) else None,
+            sound=None if is_server or hushed else "notice",
+            place=target if channel else None,
             who=None if is_server else (who, ""),
             kind="" if is_server else "notice",
         )
         if not is_server:
-            channel = in_channel(target)
             if channel:
                 conn.note_time(target)
-                conn.log_chat(target, f"Notice from {who}: {text}")
+                conn.log_chat(target, f"Notice from {who}{note}: {text}")
             conn.note_links(text, nick, target if channel else "private message")
             if conn.replaying:
                 return
             conn.fire_script_event(
                 "NOTICE",
                 nick=nick,
-                chan=target if channel else "",
-                target=target if channel else nick,
+                chan=target if channel and not group else "",
+                target=target if channel and not group else nick,
                 text=text,
             )
 
@@ -1100,11 +1122,13 @@ class EventHandler:
                 self.conn.bouncer.played_back(about, count)
             elif kind in HISTORY_BATCHES:
                 self.conn.replaying = None
+                asked = irc_lower(about) in self.conn.history_wanted
+                self.conn.history_wanted.discard(irc_lower(about))
                 if count:
                     many = "1 earlier message" if count == 1 else f"{count} earlier messages"
                     self.conn.add_message(f"{many} from the history of {about}.", speak=True, where=about)
                 else:
-                    self.conn.add_message(f"No earlier messages in {about}.", where=about)
+                    self.conn.add_message(f"No earlier messages in {about}.", speak=asked, where=about)
 
     def typing_heard(self, place: str, nick: str) -> bool:
         """Whether someone starting to type in place may be heard: not in a channel or
@@ -1257,4 +1281,6 @@ class EventHandler:
     def on_server_error(self, message: Message) -> None:
         """Server error replies, for example "no such nick" or "cannot join"."""
         if len(message.params) >= 2:
+            if message.command in ("403", "470", "489"):  # no such channel, sent elsewhere, TLS only
+                self.conn.join_settled(message.params[1])
             self.conn.add_message("Server message: " + message.params[-1], speak=True)

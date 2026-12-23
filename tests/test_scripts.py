@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The mIRC-style script engine (mirc_parser.py, mirc_engine.py,
 mirc_commands.py, mirc_functions.py, mirc_common.py).
 
@@ -34,6 +37,7 @@ class FakeHost:
         self.commands, self.spoken, self.played = [], [], []
         self.timers = []
         self.nick, self.network, self.channel = "Apple", "Libera", "#test"
+        self.marks = {"alice": "@", "vera": "+", "hal": "%", "root": "~", "bob": ""}
 
     def echo(self, text):
         self.echoes.append(text)
@@ -76,6 +80,10 @@ class FakeHost:
 
     def active_channel(self):
         return self.channel
+
+    def channel_marks(self, nick, channel):
+        """Everyone's marks in #test; None for someone who is not there (release 9.68.1)."""
+        return self.marks.get(nick) if channel == "#test" else None
 
     def schedule(self, seconds, function):
         timer = FakeTimer(self, seconds, function)

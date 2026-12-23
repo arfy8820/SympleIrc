@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Shared pieces of the mIRC-style script engine: the error and control-flow
 exceptions, the limits that keep scripts from running wild, and small helpers
 for brackets, wildcards, numbers and sums."""
@@ -41,6 +44,7 @@ class Host(Protocol):
     def server_name(self) -> str: ...
     def network_name(self) -> str: ...
     def active_channel(self) -> str: ...
+    def channel_marks(self, nick: str, channel: str) -> str | None: ...
     def schedule(self, seconds: float, function: Callable[[], None]) -> TimerHandle: ...
 
 
@@ -130,6 +134,12 @@ def split_top(text: str, separator: str) -> list[str]:
             k = text.find(separator, k + 1)
     parts.append(text[last:])
     return parts
+
+
+def split_values(text: str) -> list[str]:
+    """The values in an identifier's brackets. Spaces around each are left out, as in mIRC, so
+    $left(hello, 2) is $left(hello,2) (release 9.74). One that is only spaces is kept."""
+    return [part.strip(" ") or part for part in split_top(text, ",")]
 
 
 def wild_match(pattern: str, text: str, case: bool = False) -> bool:

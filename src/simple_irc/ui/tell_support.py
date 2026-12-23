@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """/tell, typed (release 3.28): a message sent to someone when they are next seen.
 The waiting and sending is in network/tells.py. Control+Shift+F8 puts /tell in
 the typing box."""

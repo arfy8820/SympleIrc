@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 4.21: /breathe, a calm breathing guide, in breathe.py."""
 
 import support  # noqa: F401  (a throwaway settings folder)

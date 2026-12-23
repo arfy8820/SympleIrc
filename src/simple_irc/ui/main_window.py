@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The main window. It puts the pieces together: the window itself, showing
 messages, the menu, and the settings. The rest of its work is done by helpers,
 each in its own file:
@@ -16,6 +19,7 @@ each in its own file:
   alerts.py           Windows notifications, the taskbar button and the system tray
   auto_away.py        marking you away when you have not used the computer for a while
   linux_idle.py       how long it has been unused, and whether it is locked, on Linux
+  cthulhu_speech.py   speech, interruption and braille through Cthulhu's native D-Bus service
   linux_media.py      now playing and /media on Linux (MPRIS)
   linux_volume_wifi.py  /volume and /wifi on Linux (wpctl or pactl, and nmcli)
   linux_small_screen.py  windows too tall for a small screen scroll, on Linux
@@ -31,6 +35,7 @@ import sys
 import threading
 import time
 import weakref
+from collections.abc import Callable
 from dataclasses import fields, replace
 from datetime import datetime
 from typing import TYPE_CHECKING
@@ -49,6 +54,7 @@ from simple_irc.settings.settings_store import (
     Settings,
     clean_raw_allowed,
     load_settings,
+    not_locked_note,
     place_voice,
     read_settings,
     save_settings,
@@ -69,6 +75,7 @@ from simple_irc.ui import (
     emoji_support,
     fonts,
     list_keys,
+    program_icon,
     quiet_hours,
     sound_words,
     sounds,
@@ -76,6 +83,7 @@ from simple_irc.ui import (
     start_place,
     typed_kept,
     whois_window,
+    window_size,
 )
 from simple_irc.ui.alerts import Alerts
 from simple_irc.ui.auto_away import AutoAway
@@ -90,11 +98,13 @@ from simple_irc.ui.drafts import Drafts
 from simple_irc.ui.finding_support import Finding
 from simple_irc.ui.formatting import Formatting
 from simple_irc.ui.links_support import LinkList
+from simple_irc.ui.list_follow import ListFollow
 from simple_irc.ui.log_reader import LogReader
 from simple_irc.ui.message_choice import MessageChoice
 from simple_irc.ui.missed import Missed
 from simple_irc.ui.notify_support import NotifySupport
 from simple_irc.ui.now_playing import SongWatch
+from simple_irc.ui.password_question import PasswordQuestions
 from simple_irc.ui.paste_lines import SeveralLines
 from simple_irc.ui.peek import Peek
 from simple_irc.ui.people_support import PeopleList
@@ -208,9 +218,12 @@ class MainFrame(wx.Frame):
     """The Simple IRC Client window."""
 
     def __init__(self) -> None:
-        super().__init__(None, title=TITLE, size=(700, 500))
+        super().__init__(None, title=TITLE)
+        self.SetSize(self.FromDIP(wx.Size(*window_size.USUAL)))
+        program_icon.give(self)  # release 9.68.2
 
         self.settings, settings_problem = read_settings()
+        window_size.restore(self)  # as big as you left it (release 9.68.2)
         self.typing_names_said: dict[str, float] = {}  # person -> when the typing click said them
         self.sound_files = sounds.make_sound_files() if sounds.available() else {}
         self.servers = ServerList(self)
@@ -243,6 +256,7 @@ class MainFrame(wx.Frame):
         self.birthdays = Birthdays(self)  # /birthday (release 9.42.2)
         self.poll: Poll | None = None  # /poll, while one is counted (release 9.42.3)
         self.drafts = Drafts(self)  # half-typed text kept for each channel (release 3.27)
+        self.password_questions = PasswordQuestions(self)  # before a password is sent (release 9.71)
         self.peek = Peek(self)  # /peek: another channel's last messages (release 3.32)
         self.topic_on_move = TopicOnMove(self)  # a channel's topic on going there (release 3.39)
         self.catchup = Catchup(self)  # what you missed in a channel (release 3.62)
@@ -269,13 +283,13 @@ class MainFrame(wx.Frame):
 
         # Alt+N jumps to the list of windows, shown only if separate windows are on.
         self.windows_label = wx.StaticText(panel, label="Wi&ndows")
-        self.windows_list = wx.ListBox(panel, name="Windows", size=(-1, 90))
+        self.windows_list = wx.ListBox(panel, name="Windows", size=self.FromDIP(wx.Size(-1, 90)))
         self.windows_list.Bind(wx.EVT_LISTBOX, self.on_window_chosen)
         self.windows_list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.input_box.SetFocus())
         self.windows_list.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
         # Release 9.8: the same windows as tabs, if you chose that. Each tab's page is
         # empty: the tabs only choose what the message list shows.
-        self.window_tabs = wx.Notebook(panel, name="Windows", size=(-1, 32))
+        self.window_tabs = wx.Notebook(panel, name="Windows", size=self.FromDIP(wx.Size(-1, 32)))
         self.window_tabs.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.on_window_tab)
         self.window_tabs.Bind(wx.EVT_KEY_DOWN, self.on_windows_key)
         self.window_tabs_syncing = False
@@ -284,21 +298,22 @@ class MainFrame(wx.Frame):
             list_keys.ask_for_enter(control)  # release 9.41
 
         # Alt+M jumps to the message list.
-        messages_label = wx.StaticText(panel, label="&Messages")
+        self.messages_label = wx.StaticText(panel, label="&Messages")
         self.messages = wx.ListBox(panel, name="Messages")
+        self.follow = ListFollow(self.messages)  # new messages stay in sight (release 9.68.2)
         self.messages.Bind(wx.EVT_CONTEXT_MENU, self.message_choice.on_menu)
         self.messages.Bind(wx.EVT_KEY_DOWN, self.message_choice.on_key)  # release 9.42
 
         # Alt+P jumps to the people list, shown only if you switched it on.
         self.people_label = wx.StaticText(panel, label="&People: not in a channel")
-        self.people_list = wx.ListBox(panel, name="People", size=(200, -1))
+        self.people_list = wx.ListBox(panel, name="People", size=self.FromDIP(wx.Size(200, -1)))
         list_keys.ask_for_enter(self.people_list)  # release 9.41
         self.people_list.Bind(wx.EVT_KEY_DOWN, self.people.on_key)
         self.people_list.Bind(wx.EVT_LISTBOX_DCLICK, self.people.on_double_click)
         self.people_list.Bind(wx.EVT_CONTEXT_MENU, self.people.on_menu)
 
         # Alt+T jumps to the typing box.
-        input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
+        self.input_label = wx.StaticText(panel, label="&Type a message, then press Enter")
         # The box sees Tab itself, to finish names (typing_helpers.py), and moves on when there is none.
         self.input_box = TypingBox(
             panel, style=wx.TE_PROCESS_ENTER | wx.TE_PROCESS_TAB, name="Type a message"
@@ -310,7 +325,7 @@ class MainFrame(wx.Frame):
         # The messages, with the people list to their right.
         row = wx.BoxSizer(wx.HORIZONTAL)
         messages_column = wx.BoxSizer(wx.VERTICAL)
-        messages_column.Add(messages_label, 0, wx.LEFT | wx.TOP, 8)
+        messages_column.Add(self.messages_label, 0, wx.LEFT | wx.TOP, 8)
         messages_column.Add(self.messages, 1, wx.EXPAND | wx.ALL, 8)
         self.people_column = wx.BoxSizer(wx.VERTICAL)
         self.people_column.Add(self.people_label, 0, wx.LEFT | wx.TOP, 8)
@@ -318,7 +333,7 @@ class MainFrame(wx.Frame):
         row.Add(messages_column, 1, wx.EXPAND)
         row.Add(self.people_column, 0, wx.EXPAND)
         sizer.Add(row, 1, wx.EXPAND)
-        sizer.Add(input_label, 0, wx.LEFT, 8)
+        sizer.Add(self.input_label, 0, wx.LEFT, 8)
         sizer.Add(self.input_box, 0, wx.EXPAND | wx.ALL, 8)
         # Speaking new messages (Alt+S) and your own (Alt+W) are in settings, on the
         # Speech tab, and the keys switch them (key_bindings.py).
@@ -374,7 +389,7 @@ class MainFrame(wx.Frame):
         self.birthdays.check()  # release 9.42.2
 
     def speech_problem(self, problem: str) -> None:
-        """Orca could not speak. Called from its own thread (release 9.50)."""
+        """A Linux screen reader could not speak. Called from its own thread (release 9.50)."""
         if self:
             wx.CallAfter(lambda: self.append_line("Speech error: " + problem) if self else None)
 
@@ -392,6 +407,7 @@ class MainFrame(wx.Frame):
                 self.review.speak_now(f"New messages are not spoken. {spoken_key('Alt+S')} switches them on.")
         if settings_problem:
             self.add_message(settings_problem, speak=True)
+        self.updates.say_problem()
         self.input_box.SetFocus()
 
     def tidy_parts(self) -> None:
@@ -568,7 +584,11 @@ class MainFrame(wx.Frame):
     def typing_click(self, source: ServerConnection, place: str, nick: str) -> None:
         """Someone started typing in the channel you are in, or to you: a click and their
         name, with "a click and their name" ticked on the Speech tab (release 5.0). Not
-        in the message list; quiet mode and quiet hours keep it quiet."""
+        in the message list; quiet mode and quiet hours keep it quiet. Safe to call from any
+        thread: the window's own speaks and plays (release 9.68.6)."""
+        wx.CallAfter(self.typing_click_now, source, place, nick)
+
+    def typing_click_now(self, source: ServerConnection, place: str, nick: str) -> None:
         if self.settings.quiet_mode or self.quiet_now():
             return
         self.play_sound("typing", source, place)
@@ -638,6 +658,8 @@ class MainFrame(wx.Frame):
         key = self.buffers.key_for(source, place)
         if not bot:
             self.append_line(text, when, key, place, chat, mention, ref)
+            if kind == "own":
+                self.follow.to_end()  # you sent something, so you are done reading back
         # Say a name only once in a row (release 4.26): the same person, in the same place.
         talker = (key, irc_lower(sender)) if chat and sender else None
         said = text
@@ -656,9 +678,9 @@ class MainFrame(wx.Frame):
         if chat and not bot:
             self.peek.record(source, place, text)
         if chat and mention:
-            self.alerts.message(text, source, place)
+            self.alerts.message(text, source, place, sender)
             if not bot:
-                self.missed.record(text, when, source, place)
+                self.missed.record(text, when, source, place, sender)
         if sound and not (skippable and self.quiet_now()):
             self.play_sound(sound, source, place)
         speak = speak and self.buffers.heard(key, mention)
@@ -697,10 +719,13 @@ class MainFrame(wx.Frame):
         when = when or datetime.now()
         shown = self.with_time(text, when)
         if self.buffers.add(key or self.buffers.shown, place, shown, when, chat, mention, ref):
+            at_end = self.follow.at_end()  # before the line goes in
             self.messages.Append(shown)
             self.line_times.append(when)
             self.line_refs.append(ref)
             self.trim_messages()
+            if at_end:
+                self.follow.to_end()
 
     def with_time(self, text: str, when: datetime) -> str:
         return f"{when:%H:%M} {text}" if self.settings.show_times else text
@@ -1048,6 +1073,7 @@ class MainFrame(wx.Frame):
         if self.poll is not None and self.poll.is_in(conn, old):
             self.poll.channel = new  # release 9.42.3
         self.buffers.rename(conn.profile.id, old, new)
+        self.peek.renamed(conn.profile.id, old, new)
         changed = with_channel_renamed(self.settings, conn.profile.id, old, new)
         if changed == self.settings:
             return
@@ -1071,6 +1097,13 @@ class MainFrame(wx.Frame):
         the password with the server, so the channel is joined with it each time.
         Safe to call from any thread."""
         wx.CallAfter(self.ask_channel_key, conn, channel, key)
+
+    def ask_send_password(
+        self, conn: ServerConnection, why: str, answered: Callable[[bool], None], nickserv: bool = False
+    ) -> None:
+        """Ask before sending a password you chose not to send (release 9.71). Safe to
+        call from any thread."""
+        wx.CallAfter(self.password_questions.ask, conn, why, answered, nickserv)
 
     def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
         """A channel refused your message (release 4.59). Safe to call from any thread."""
@@ -1125,7 +1158,7 @@ class MainFrame(wx.Frame):
             self.settings = with_later_changes(opened, old, dialog.get_settings())
             saved = save_settings(self.settings)
             if saved:
-                self.add_message("Settings saved.", speak=True)
+                self.add_message("Settings saved." + not_locked_note(), speak=True)
             else:
                 self.add_message("Settings applied, but they could not be saved.", speak=True)
             if self.settings.sound_pack != old.sound_pack:  # release 9.29, if you chose that
@@ -1197,6 +1230,7 @@ class MainFrame(wx.Frame):
             return  # something is not sent yet, and you chose not to close (release 8.3)
         start_place.remember(self)  # where you left off, if you chose that (release 8.5)
         start_place.remember_channels(self)  # every channel, if you chose that (release 9.17)
+        window_size.remember(self)  # release 9.68.2
         typed_kept.save(self)  # what you typed, if you chose that (release 8.7)
         self.alerts.stop()
         self.auto_away.stop()

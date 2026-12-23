@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The quietest channels (/quietest, release 3.98): the opposite of /busiest.
 
 /quietest     your channels on every server, quietest first (up to 5), each

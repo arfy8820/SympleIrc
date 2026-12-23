@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """/breathe, a calm breathing guide (release 4.21).
 
 /breathe        one minute: "Breathe in", "Hold", "Breathe out", 4 seconds each

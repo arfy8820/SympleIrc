@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Hearing the last thing said again (/sayagain, Alt+Shift+A, release 3.95),
 away for a while (/awayfor, release 3.96), and the last private message
 (/lastprivate, release 3.97).

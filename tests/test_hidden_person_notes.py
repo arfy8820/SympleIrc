@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.92 and 4.93: the reading keys can skip messages /hidewords hides
 (skip_hidden, off at first), and notes about people (/personnote, Shift+F12)."""
 

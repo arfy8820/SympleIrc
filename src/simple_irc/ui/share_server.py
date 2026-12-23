@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sharing a server with a friend (release 9.46.2).
 
 /sharelink copies an IRC link to the server you are on and the channel you are in.
@@ -97,7 +100,8 @@ def profile_for(frame: MainFrame, link: ServerLink) -> ServerProfile:
     """A new server from a link, with your own nickname. Its certificate box is never ticked."""
     servers = frame.settings.servers
     active = frame.servers.active
-    nick = active.profile.nick if active else servers[0].nick if servers else DEFAULT_PROFILE.nick
+    first = frame.settings.first_nick or DEFAULT_PROFILE.nick
+    nick = active.profile.nick if active else servers[0].nick if servers else first
     known = [n.name for n in NETWORKS if n.address == link.server.lower()]
     base = known[0] if known else link.server if ":" in link.server else default_name(link.server)
     if base.isdecimal():  # the address is only numbers

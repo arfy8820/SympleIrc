@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Opening one of the program's folders (sounds, scripts, logs, downloads) in the
 computer's own file manager: File Explorer on Windows, and on Linux (release 9.19)
 whatever xdg-open chooses. The same shape as the Mac pull request's helper, so the

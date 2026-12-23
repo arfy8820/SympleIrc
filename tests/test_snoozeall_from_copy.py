@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.63 to 3.65: snoozing every channel (/snoozeall), what one person
 said (/from) and copying the latest messages (/copylast), in snooze_from_copy.py."""
 

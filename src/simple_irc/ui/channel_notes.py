@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """A note of your own for a channel (release 3.45).
 
   /channelnote ask about the meetup     saves a note for the channel or

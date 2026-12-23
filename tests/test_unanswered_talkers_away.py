@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.87 to 4.90: questions you have not answered (Control+F5), who talked
 since here (Shift+F1), Enter reading on (enter_reads, off at first), and telling your
 channels when you go away (away_announce, off at first). Release 9.18: only in the

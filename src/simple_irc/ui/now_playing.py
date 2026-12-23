@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Report local playback from desktop players and supported browser tabs.
 
 Windows reads system media sessions through PowerShell. macOS uses Apple
@@ -347,9 +350,9 @@ APPS = (
     ("spotify", "Spotify"),
     ("applemusic", "Apple Music"),
     ("itunes", "iTunes"),
+    ("vlc", "VLC"),  # before Media Player: on Linux it is "VLC media player" (release 9.74)
     ("zunemusic", "Media Player"),
     ("mediaplayer", "Media Player"),
-    ("vlc", "VLC"),
     ("foobar", "foobar2000"),
     ("winamp", "Winamp"),
     ("musicbee", "MusicBee"),
@@ -410,6 +413,8 @@ class Playing:
 
 def app_name(app_id: str) -> str:
     """A player's name to say, from the name Windows gives it, such as Spotify.exe."""
+    if app_id.lower().endswith(" media player") and "vlc" not in app_id.lower():
+        return app_id  # Linux: another player with a name of its own (release 9.74)
     low = app_id.lower().replace(" ", "")
     for part, name in APPS:
         if part in low:
@@ -482,13 +487,16 @@ POWERSHELL = windows_tool("WindowsPowerShell", "v1.0", "powershell.exe")
 def ask_windows(script: str = SCRIPT) -> str:
     """Run a script and return what it printed. Raises OSError or subprocess errors."""
     encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
-    done = subprocess.run(
-        [POWERSHELL, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
-        capture_output=True,
-        timeout=WAIT_SECONDS,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        check=False,
-    )
+    try:
+        done = subprocess.run(
+            [POWERSHELL, "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+            capture_output=True,
+            timeout=WAIT_SECONDS,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            check=False,
+        )
+    except subprocess.TimeoutExpired:  # its own words hold the whole script (release 9.68.5)
+        raise OSError(f"Windows did not answer within {WAIT_SECONDS} seconds") from None
     if done.returncode != 0:
         raise OSError(error_text(done.stderr.decode("utf-8", "replace")))
     return done.stdout.decode("utf-8", "replace")

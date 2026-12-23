@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The slash commands that act on one server: joining and leaving channels,
 nicknames, messages and kicks. The main window handles everything else."""
 
@@ -9,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from simple_irc.network import account_registration, known_certificates
-from simple_irc.protocol.irc_protocol import irc_lower, parse_channels
+from simple_irc.protocol.irc_protocol import irc_lower, parse_channel_keys, parse_channels
 from simple_irc.settings import say_as
 from simple_irc.settings.settings_store import AWAY_SAID, BACK_SAID, BACK_STATS_SAID
 
@@ -72,6 +75,20 @@ CONNECT_ALLOWED = tuple(
 )
 
 
+def channels_to_join(argument: str) -> list[tuple[str, str]]:
+    """The channels after /join, each with its password or "" (release 9.68.1). Both ways
+    of writing several work: "#a password, #b", as in a server's channels to join, and
+    "#a,#b password,password", as IRC itself does."""
+    words = argument.split()
+    several = "," in argument and (len(words) != 2 or words[0].endswith(",") or words[1][0] in "#&")
+    if several or (len(words) > 1 and words[1][0] in "#&"):
+        return parse_channel_keys(argument)
+    names = [name if name[0] in "#&" else "#" + name for name in words[0].split(",") if name]
+    key = words[1] if len(words) > 1 else ""
+    keys = key.split(",") if len(names) > 1 else [key]
+    return [(name, keys[spot] if spot < len(keys) else "") for spot, name in enumerate(names)]
+
+
 def mask_of(who: str) -> str:
     """A ban mask: a nickname becomes name!*@*; a full mask, such as *!*@example.com, stays."""
     return who if "!" in who or "@" in who else f"{who}!*@*"
@@ -115,29 +132,35 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /join #channel, or /join #channel password")
             return
-        words = argument.split()
-        channel = words[0]
-        if channel[0] not in "#&":
-            channel = "#" + channel
-        key = words[1] if len(words) > 1 else ""
-        if key:
-            # Kept for joining again after a drop, and offered for saving once you are in.
-            self.conn.channel_keys[irc_lower(channel)] = key
-            self.conn.offer_keys[irc_lower(channel)] = key
-        self.conn.pending_switch = channel.lower()
-        self.conn.send_raw("JOIN " + channel + (" " + key if key else ""))
+        wanted = channels_to_join(argument)
+        if not wanted:  # only commas
+            self.usage("Usage: /join #channel, or /join #channel password")
+            return
+        for channel, key in wanted:
+            if key:
+                # Kept for joining again after a drop, and offered for saving once you are in.
+                self.conn.channel_keys[irc_lower(channel)] = key
+                self.conn.offer_keys[irc_lower(channel)] = key
+        self.conn.pending_switch = wanted[0][0].lower()
+        for channel, key in wanted:
+            self.conn.send_raw("JOIN " + channel + (" " + key if key else ""))
 
     def kick(self, argument: str) -> None:
-        conn = self.conn
-        parts = argument.split(None, 1)
-        if not parts:
-            self.usage("Usage: /kick name reason")
+        """/kick name reason, or /kick #channel name reason (release 9.68.1)."""
+        usage = "Usage: /kick name reason, or /kick #channel name reason"
+        if not argument:
+            self.usage(usage)
             return
-        if not conn.channel:
-            self.usage("You are not in a channel.")
+        found = self.in_a_channel(argument)
+        if found is None:
             return
-        reason = parts[1] if len(parts) > 1 else ""
-        conn.send_raw("KICK " + conn.channel + " " + parts[0] + (" :" + reason if reason else ""))
+        channel, rest = found
+        name, _, reason = rest.partition(" ")
+        if not name:
+            self.usage(usage)
+            return
+        reason = reason.strip()
+        self.conn.send_raw(f"KICK {channel} {name}" + (f" :{reason}" if reason else ""))
 
     def ban(self, argument: str) -> None:
         """/ban name (release 2.8): bans them from the channel you are in, by nickname
@@ -245,27 +268,59 @@ class ConnectionCommands:
         conn.add_message(" ".join(parts), speak=True)
 
     def part(self, argument: str) -> None:
-        channel = argument or self.conn.channel
-        if not channel:
-            self.usage("You are not in a channel.")
+        """/part leaves the channel you are in. /part #channel reason leaves that one, and
+        says why (release 9.68.1; before, only the reason's first word was sent)."""
+        conn = self.conn
+        words = argument.split()
+        if not words:
+            if not conn.channel:
+                self.usage("You are not in a channel.")
+                return
+            if conn.channel[0] not in "#&":  # a private conversation (release 9.72)
+                self.usage(
+                    f"You are talking privately with {self.partner()}, not in a channel. "
+                    "/close ends the conversation."
+                )
+                return
+            conn.send_raw("PART " + conn.channel)
             return
-        self.conn.send_raw("PART " + channel)
+        channels = [words.pop(0)]
+        while words and words[0][0] in "#&":  # /part #a, #b
+            channels.append(words.pop(0))
+        names = [name for word in channels for name in word.split(",") if name]
+        if not names:  # only commas
+            self.usage("Usage: /part, or /part #channel reason")
+            return
+        if len(names) == 1 and names[0][0] not in "#&":
+            names = [conn.find_place("#" + names[0]) or names[0]]
+            if words and names[0][0] not in "#&":  # a reason on its own: never sent as a channel's name
+                self.usage(
+                    f"You are not in #{names[0]}. To leave with a reason, type the channel first, "
+                    "such as /part #test bye for now."
+                )
+                return
+        for name in names:
+            conn.join_settled(name)  # one a reconnect had not got to yet is not joined later either
+        conn.send_raw("PART " + ",".join(names) + (" :" + " ".join(words) if words else ""))
 
     def nick(self, argument: str) -> None:
         if not argument:
             self.usage("Usage: /nick newname")
             return
-        self.conn.send_raw("NICK " + argument.split()[0])
+        self.conn.asked_nick = argument.split()[0]
+        self.conn.send_raw("NICK " + self.conn.asked_nick)
 
     def msg(self, argument: str) -> None:
         target, _, message = argument.partition(" ")
         if not target or not message.strip():
             self.usage("Usage: /msg name message")
             return
-        self.conn.send_chat(target, message.strip())
         conn = self.conn
-        conn.show_own("You to " + target + ": " + message.strip(), target, f"{conn.nick}: {message.strip()}")
-        conn.frame.spoke(conn, target)  # an answer, for Control+F5 and /sincemine (release 5.1)
+        if not conn.send_chat(target, message.strip()):
+            return  # it said why (release 9.68.1)
+        place, _ = conn.group_target(target)  # /msg @#test: it belongs in #test (release 9.72)
+        conn.show_own("You to " + target + ": " + message.strip(), place, f"{conn.nick}: {message.strip()}")
+        conn.frame.spoke(conn, place)  # an answer, for Control+F5 and /sincemine (release 5.1)
 
     def amsg(self, argument: str) -> None:
         """/amsg back in 5 minutes: the message in every channel you are in on this server
@@ -278,11 +333,15 @@ class ConnectionCommands:
         if not channels:
             self.usage("You are not in any channels on this server.")
             return
+        count = 0
         for channel in channels:
-            conn.send_chat(channel, argument)
+            if not conn.send_chat(channel, argument):
+                break  # not connected, which it said once (release 9.68.1)
+            count += 1
             own = f"{conn.nick}: {argument}"
             conn.show_own(conn.channel_label(channel, "You: " + argument), channel, own)
-        count = len(channels)
+        if not count:
+            return
         conn.add_message(f"Sent to {count} channel{'s' if count != 1 else ''}.", speak=True)
 
     def me(self, argument: str) -> None:
@@ -295,7 +354,8 @@ class ConnectionCommands:
             return
         # Your /autofix fixes, as in messages (release 8.8). No capital: it follows your name.
         argument = say_as.fixed_words(conn.frame.settings.auto_fixes, argument)
-        conn.send_chat(conn.channel, argument, action=True)
+        if not conn.send_chat(conn.channel, argument, action=True):
+            return
         own = "* " + conn.nick + " " + argument
         conn.show_own(conn.channel_label(conn.channel, own), conn.channel, own)
         conn.frame.spoke(conn, conn.channel)  # release 5.1
@@ -446,7 +506,7 @@ class ConnectionCommands:
         only in the channel I am in" (release 9.18), only that channel is told, and the
         channels you list with it that you are in."""
         settings = self.conn.frame.settings
-        if not settings.away_announce:
+        if not settings.away_announce or not self.conn.connected:
             return
         if reason:
             said = (settings.away_said or AWAY_SAID).replace("{reason}", reason)
@@ -473,10 +533,13 @@ class ConnectionCommands:
         if not target or not text.strip():
             self.usage("Usage: /notice name message")
             return
-        self.conn.send_chat(target, text.strip(), kind="NOTICE")
         conn = self.conn
+        if not conn.send_chat(target, text.strip(), kind="NOTICE"):
+            return
         conn.show_own(
-            "Notice to " + target + ": " + text.strip(), target, f"Notice from {conn.nick}: {text.strip()}"
+            "Notice to " + target + ": " + text.strip(),
+            conn.group_target(target)[0],
+            f"Notice from {conn.nick}: {text.strip()}",
         )
 
     def query(self, argument: str) -> None:
@@ -491,8 +554,7 @@ class ConnectionCommands:
         conn.add_message(
             f"Now talking privately with {name}. Type /close to end it, or /channel to go back.", speak=True
         )
-        if text.strip():
-            conn.send_chat(name, text.strip())
+        if text.strip() and conn.send_chat(name, text.strip()):
             conn.show_own("You to " + name + ": " + text.strip(), name, f"{conn.nick}: {text.strip()}")
 
     def close(self, argument: str) -> None:
@@ -518,9 +580,15 @@ class ConnectionCommands:
         if not nick:
             self.usage("Usage: /invite name, or /invite name channel")
             return
-        found = self.in_a_channel(rest.strip())
-        if found is not None:
-            self.conn.send_raw(f"INVITE {nick} {found[0]}")
+        words = rest.split()
+        if words:  # a channel typed without its #, as /join takes it (release 9.68.1)
+            channel = words[0] if words[0][0] in "#&" else "#" + words[0]
+        else:
+            found = self.in_a_channel("")
+            if found is None:
+                return
+            channel = found[0]
+        self.conn.send_raw(f"INVITE {nick} {channel}")
 
     def mode(self, argument: str) -> None:
         """/mode shows the channel's modes. /mode +o bob (or /mode #channel +o bob)
@@ -539,6 +607,9 @@ class ConnectionCommands:
         if not argument:
             self.usage("Usage: /raw line, which sends the line to the server as it is.")
             return
+        words = argument.split()
+        if len(words) > 1 and words[0].upper() == "NICK":
+            self.conn.asked_nick = words[1].removeprefix(":")  # as /nick does (release 9.68.6)
         self.conn.send_raw(argument)
         self.conn.add_message("Sent to the server: " + argument)
 
@@ -548,6 +619,9 @@ class ConnectionCommands:
     def motd(self, argument: str) -> None:
         """/motd asks the server for its message of the day again; /motd and a server's
         address asks that one, on the same network (release 9.7)."""
+        if not self.conn.connected:  # release 9.68.6: it was remembered for the next connection
+            self.conn.add_message("Not connected right now.", speak=True)
+            return
         target = argument.split()[0] if argument.split() else ""
         self.conn.motd_asked = True
         self.conn.send_raw("MOTD " + target if target else "MOTD")
@@ -615,7 +689,7 @@ class ConnectionCommands:
         self.usage(self.conn.caps.describe())
 
     def history(self, argument: str) -> None:
-        """/history [how many]: ask the server for the latest messages where you are talking."""
+        """/history [how many]: ask the server for earlier messages where you are talking."""
         conn = self.conn
         if argument and not (argument.isdecimal() and len(argument) < 9 and 0 < int(argument) <= 1000):
             self.usage("Usage: /history, or /history and how many messages.")

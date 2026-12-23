@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.5 to 3.7: replying to a message, deleting one, and reacting to one
 (message_refs.py, message_actions.py, message_choice.py; IRCv3)."""
 

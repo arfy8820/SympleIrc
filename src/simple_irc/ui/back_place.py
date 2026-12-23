@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Back to where you were (/back, release 3.79).
 
 /back    Alt+Shift+B: go back to the channel or conversation you were in

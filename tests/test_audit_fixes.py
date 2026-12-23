@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Fixes from looking over releases 3.72 to 3.97 again."""
 
 import support  # noqa: F401  (a throwaway settings folder)

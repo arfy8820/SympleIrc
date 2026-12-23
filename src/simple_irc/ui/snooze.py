@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Snoozing a channel (release 3.48).
 
   /snooze 30m     the channel or conversation you are in speaks only mentions

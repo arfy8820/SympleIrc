@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 7.8 to 8.0: /hush bob 30m for a while, words in capitals said in ordinary
 letters (calm_capitals), and waiting 3 seconds before sending so Escape can take a
 message back (wait_to_send, /takeback)."""

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Writing bold and colours (release 2.12): Control+B, or /bold, and Control+G,
 or /colour.
 

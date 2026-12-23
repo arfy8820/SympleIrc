@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The friends list (release 1.5): network/notify.py, ui/notify_support.py,
 F4, /notify and the people menu's "Tell me when they come and go"."""
 

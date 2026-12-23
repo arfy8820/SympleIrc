@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.78 to 4.80: messages after a quiet spell (Alt+F11 and F12), messages to
 whoever sent the one you are on (Control+F1 and F3), and the reading keys saying a
 long quiet (say_gap, off at first)."""

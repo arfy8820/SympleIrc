@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sounds. The short tones are made by this program and saved as WAV files, so
 nothing needs downloading. winsound comes with Python on Windows.
 
@@ -159,7 +162,18 @@ def pack_file(pack: str, event: str) -> Path | None:
             return None
         if canonical is not None:
             path = canonical / (event + ".wav")
+            if not path.is_file():
+                return any_capitals(canonical, path.name)
     return path if path.is_file() else None
+
+
+def any_capitals(folder: Path, name: str) -> Path | None:
+    """The file called name in folder whatever its capitals, such as Join.WAV (release 9.74)."""
+    try:
+        found = sorted(p for p in folder.iterdir() if p.name.casefold() == name.casefold() and p.is_file())
+    except OSError:
+        return None
+    return found[0] if found else None
 
 
 def choose(

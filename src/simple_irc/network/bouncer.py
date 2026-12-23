@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Bouncers (release 2.9): ZNC and soju, which stay connected for you.
 
 All of it is off until you tick "Bouncers" in settings (Window tab), so

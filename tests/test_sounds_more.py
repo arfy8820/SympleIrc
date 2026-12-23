@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sound packs, second version (release 1.11): the new events and what they fall
 back to, a volume for each pack, sounds for each channel, hearing sounds on the
 Sounds tab, and packs as zip files."""

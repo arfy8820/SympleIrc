@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Spelling on Linux, with Enchant: the library most Linux desktops have for it,
 which uses whichever dictionaries are installed (release 9.49.3). It is reached
 through ctypes, so it is not needed to run the program. It uses your Linux language,

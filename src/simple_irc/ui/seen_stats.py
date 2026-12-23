@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """When someone was last around (/seen, release 3.46), and how busy a channel has
 been (/stats, release 3.47). Both from when the program started.
 
@@ -10,6 +13,7 @@ been (/stats, release 3.47). Both from when the program started.
 from __future__ import annotations
 
 import time
+from collections import Counter
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -58,7 +62,7 @@ def stats(frame: MainFrame, argument: str) -> None:
         say("Go to a channel first.")
         return
     place = conn.channel
-    counts = conn.stats.get(irc_lower(place))
+    counts = Counter(conn.stats.get(irc_lower(place), ()))  # a copy: more may arrive meanwhile
     if not counts:
         say(f"No one has said anything in {place} since the program started.")
         return

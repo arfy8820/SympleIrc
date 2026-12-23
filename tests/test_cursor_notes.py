@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.15: the cursor goes to the typing box when you come back (cursor_to_typing),
 and choosing a notification can leave the program behind (notes_stay_back). Both off at first."""
 

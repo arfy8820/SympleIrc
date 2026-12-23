@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who set the topic (/topicwho, release 3.81), how often a word came up
 (/count, release 3.82), and a stopwatch (/stopwatch, release 3.83).
 
@@ -50,7 +53,7 @@ def count(frame: MainFrame, argument: str) -> None:
         say("Go to a channel or conversation first.")
         return
     pattern = re.compile(r"(?<!\w)" + re.escape(word) + r"(?!\w)", re.IGNORECASE)
-    lines = conn.said_lines.get(irc_lower(conn.channel), ())
+    lines = list(conn.said_lines.get(irc_lower(conn.channel), ()))
     people: Counter[str] = Counter()
     names: dict[str, str] = {}
     times = 0

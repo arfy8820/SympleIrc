@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What reading a damaged zip file can raise, for backups (backup.py) and sound packs
 (sounds.py), so one never stops the program (release 9.47.1)."""
 

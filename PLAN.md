@@ -658,9 +658,308 @@ A Privacy tab box, Linux only and off at first, saves server passwords locked wi
 
 ---
 
+## Version 9.59: your own server the first time
+
+**Done**, and confirmed by you with NVDA on Windows on 19 December 2026. Storm suggested it, wanting to start on irc.stormux.org. The first time the program runs, the list of networks now begins with "Add your own server", which opens the Add server window (first_run.py, network_choice.py). You asked for Libera not to be built in either: no server is set up until you choose one, and Libera is one network in the list like the rest. Servers already saved are not touched.
+
+**Your checklist:** in the CHANGELOG, version 9.59.
+
+---
+
+## Version 9.60: server and buffer switch together
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. With separate windows on, changing the active server now shows its
+current channel or its status window. Control+1 to 9 and Control+0 now follow
+the new server and channel. You asked for this so server changes also change
+the buffer being read.
+
+**Your checklist:** in CHANGELOG, version 9.60.
+
+---
+
 ## Alongside: the tests on GitHub
 
 Written 17 December 2026. You asked for this. For every pull request and every push to main, GitHub runs the tests on Windows, macOS and Linux (.github/workflows/tests.yml). It only tests: it cannot change or publish anything. On its first run macOS and Linux passed. Windows failed one test of 2168, only because the release build's own packages were not installed there; they are now. Not covered: how anything sounds with NVDA, VoiceOver or Orca.
+
+---
+
+## Version 9.61: GTK accessibility for Orca and Cthulhu
+
+**Done.** Linux only; not yet confirmed by a person. The Linux controls use GTK 3 and AT-SPI names so Orca and Cthulhu can
+read them. Cthulhu is now a separate Speech choice, and Automatic calls it by
+name when it is running. Cthulhu now receives speech, interruption and braille
+through its native D-Bus service. Orca continues through Prism. Both run through
+the queue that keeps speech away from the window thread. The Cthulhu checklist
+passes, including the GTK names and native speech calls.
+
+**Your checklist:** in CHANGELOG, version 9.61.
+
+---
+
+## Version 9.62: Alt+N and Alt+T when windows are tabs on Linux
+
+**Done**, and confirmed by jextern with Orca 50.3 on Linux on 20 December 2026. Linux only. On Linux, Alt+N and Alt+T now focus the visible Windows pane and
+typing box directly. This avoids GTK sending the Windows mnemonic to the hidden
+list when tabs are on. A Cthulhu 2026.12.01 Linux checklist with tabs enabled
+passed 8/8, including Alt+N, Alt+T and sending a message. Orca passed 8/8 too.
+Thanks to jextern for reporting the freeze and spelling out how to reproduce it.
+
+**Your checklist:** in CHANGELOG, version 9.62.
+
+---
+
+## Version 9.63: a neutral default nickname
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. New and incomplete server profiles now use Guest instead of Apple.
+Existing saved nicknames are kept, and first-run setup still asks for a nickname.
+
+**Your checklist:** in CHANGELOG, version 9.63.
+
+---
+
+## Version 9.65: people in a private chat
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. The People list now shows both people in a private conversation, so
+the other person's message shortcuts work there. Channel-only operator actions
+are hidden in private chats.
+
+**Your checklist:** in CHANGELOG, version 9.65.
+
+---
+
+## Version 9.64: Linux shortcuts that GNOME lets through
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. The Linux keys are not yet tried on a real GNOME desktop. The six defaults jextern found are replaced on Linux with the keys
+you chose. Windows and Mac defaults stay the same; saved custom keys remain
+in place. /keys and /keyhelp read the actual platform bindings. Other GNOME
+global shortcuts were checked against the current defaults; no other clashes
+were found. Thanks to jextern for the real GNOME test.
+
+**Your checklist:** in CHANGELOG, version 9.64.
+
+---
+
+## Version 9.66: one list of Windows device names, and tidier message commands
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. From the private proposal on duplicate code,
+which you approved. Received files and chat logs now share one list of names Windows keeps
+for devices (paths.py); the chat log list had drifted and missed CONIN$, CONOUT$, COM and LPT
+with a raised 1 to 3, and "CON .txt". Six person commands and the two link commands in
+review_buffer.py now share small helpers (sender_here, server_of, links_here). Nothing you hear
+or press changes.
+
+**Your checklist:** in CHANGELOG, version 9.66.
+
+---
+
+## Version 9.67: safer backup restore, and one loop for channel settings
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. From the private proposal on the fresh eyes
+audit, which you approved. Restoring a backup turns down file names Windows keeps for
+devices (backup.py, allowed), so a changed backup cannot stop a restore partway. The four
+per-channel settings cleaners in settings_store.py share one loop (clean_place_table).
+Nothing you hear or press changes.
+
+**Your checklist:** in CHANGELOG, version 9.67.
+
+---
+
+## Version 9.68: /makecertificate made by the cryptography package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 2 of the private proposal on
+well-known packages, which you approved on 22 December 2026 with no setting.
+certificate_maker.py now uses cryptography (51.0.1, pinned in pyproject.toml and locked
+with checksums in requirements-build.txt) in place of our own prime finding and DER
+writing. The file is the same: a CERTIFICATE block and an RSA PRIVATE KEY block. The
+built program's --check now makes a small certificate too.
+
+Next, from the same proposal: 9.69, saved passwords on Linux locked by cryptography
+(AES-GCM), still reading the old way; 9.70, proxies by python-socks.
+
+**Your checklist:** in CHANGELOG, version 9.68.
+
+---
+
+## Version 9.68.1: the most serious faults two audits found
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You approved it on 22 December 2026: numbers
+1 to 9 of the spot audit, and findings 2 and 3 of the security review (passwords in chat
+logs, and restored backups switching scripts on). The tests are in
+tests/test_fixes_9_68_1.py. 9.69 and 9.70 are still next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.1.
+
+---
+
+## Version 9.68.2: easier to see
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You asked on 22 December 2026 for fixes that help sighted people
+and people with low vision, only where they also leave the screen readers alone. The tests
+are in tests/test_easier_to_see.py. 9.69 and 9.70 are still next, as above.
+
+**Not done, as it could change what a screen reader reads or how it moves:** a sideways scroll
+bar for long messages, as on Windows it changes what Left, Right and Page Down do in the
+message list; colours for names and mentions, which need a different kind of list; Windows dark mode, as somebody reported that NVDA then
+reads checkboxes as buttons; the numbers after some settings, such as (7); and two rows of
+tabs in settings.
+
+**Your checklist:** in CHANGELOG, version 9.68.2.
+
+---
+
+## Version 9.68.3: the first five faults of the high audit
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You approved it the same day: numbers 33 to 37 of
+the high audit (channels lost on a shaky connection, /register and a saved password, Control+J
+and /hidewords, restoring locked channels, and file transfers after /disconnect). The tests are
+in tests/test_fixes_9_68_3.py. 9.69 and 9.70 are still next, as above. Numbers 38 to 48 are open.
+
+**Your checklist:** in CHANGELOG, version 9.68.3.
+
+---
+
+## Version 9.68.4: history, clock changes and safer saving
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You approved it the
+same day: numbers 18, 19 and 32
+of the spot audit (/history finds older messages, clock times when the clocks change, and
+saving that is safe in a power cut). The tests are in tests/test_fixes_9_68_4.py. 9.69 and 9.70
+are still next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.4.
+
+---
+
+## Version 9.68.5: six smaller faults from the audits
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You said "next" the
+same day: numbers 10, 16 and 21
+of the spot audit, and 38, 39 and 41 of the high audit (a slow /nowplaying, questions before
+sending, long pastes, your nickname after a drop, part-finished downloads, and closing with
+/later messages waiting). The tests are in tests/test_fixes_9_68_5.py. 9.69 and 9.70 are still
+next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.5.
+
+---
+
+## Version 9.68.6: the fresh eyes audit
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. You said "fix them
+all" the same day: numbers 49 to 61 of the fresh eyes audit (/motd and the friends list, chat logs in a restore,
+lines sent from a status window, what is kept of what you typed, a keyring that fails, three
+threading faults and five smaller ones). The tests are in tests/test_fixes_9_68_6.py. 9.69 and
+9.70 are still next, as above.
+
+**Your checklist:** in CHANGELOG, version 9.68.6.
+
+---
+
+## Version 9.69: saved passwords on Linux locked by the cryptography package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 1 of the private proposal on well-known packages, which
+you approved on 22 December 2026 with no setting. linux_keyring.py now locks with AES-GCM from
+cryptography in place of our own HMAC-SHA256 way. The key in the desktop's keyring is the same
+one. What 9.52 to 9.68.6 locked still opens, and the next save locks it the new way. Windows and
+Mac are as they were. The built program's --check now locks and opens a test password too. The
+tests are in tests/test_linux_keyring.py.
+
+Next, from the same proposal: 9.70, proxies by python-socks.
+
+**Your checklist:** in CHANGELOG, version 9.69.
+
+---
+
+## Version 9.70: proxies, including Tor, by the python-socks package
+
+**Done**, and confirmed by you with NVDA on Windows on 22 December 2026. Part 3 of the private
+proposal on well-known packages, which you approved on 22 December 2026. network/proxy.py now lets python-socks 3.2.2 do the talking to
+SOCKS5 and web proxies. It still reads the proxy box, opens the connection, reads a web proxy's
+answer to its end, and says in plain words what went wrong, Tor's own reasons included. The
+server's name is still only ever looked up by the proxy. The tests are in tests/test_privacy.py.
+
+That was the last approved part of the proposal.
+
+**Your checklist:** in CHANGELOG, version 9.70.
+
+---
+
+## Version 9.71: asking before your password is sent
+
+**Done**, and confirmed by you with NVDA on Windows on 23 December 2026. Number 4 of the security review, which you asked for on
+22 December 2026. With "Sign in without sending my password" ticked, network/sasl_login.py now asks
+before it falls back to sending the password, and ui/password_question.py shows the question. It
+asks too before NickServ is sent the password to get your nickname back. The answers are never saved. The tests are in tests/test_password_question.py and tests/test_scram.py.
+
+**Your checklist:** in CHANGELOG, version 9.71.
+
+---
+
+## Version 9.72: eight small faults from the audits
+
+**Done**, and confirmed by you with NVDA on Windows on 23 December 2026. The first batch of the small faults still open from the audits
+of 22 December 2026, which you said yes to on 23 December 2026: numbers 11, 12, 13, 14, 17, 22, 42
+and 43. A chat line is now taken apart in one place, network/said_lines.py. The tests are in
+tests/test_fixes_9_72.py.
+
+Still open from the audits: 15, 20, 23 to 31, 40 and 44 to 48, and a file transfer left out of
+reach when its server is removed.
+
+**Your checklist:** in CHANGELOG, version 9.72.
+
+---
+
+## Version 9.73: eight more small faults from the audits
+
+**Done**, and confirmed by you on 23 December 2026. The second batch, which you said yes to on 23 December 2026:
+numbers 20, 23, 24, 25, 26, 40, 44 and 45. The tests are in tests/test_fixes_9_73.py.
+
+Still open from the audits: 15, 27 to 31 and 46 to 48, and a file transfer left out of reach when
+its server is removed.
+
+**Your checklist:** in CHANGELOG, version 9.73.
+
+---
+
+## Version 9.74: the last small faults from the audits
+
+**Done**, and confirmed by you on 23 December 2026. The third batch, which you said yes to on 23 December 2026:
+numbers 15, 27 to 31 and 46 to 48, and file transfers on a server you remove. The tests are in
+tests/test_fixes_9_74.py.
+
+That was the last of the small faults. Still open from the reviews: updates are not signed.
+
+**Your checklist:** in CHANGELOG, version 9.74.
+
+---
+
+## Version 9.75: the publisher name, and the missing licences
+
+**Done**, 23 December 2026, and confirmed by you. The Windows installer's publisher is SympleIRC, as you
+asked, and so is the copyright holder in the licence. The downloads carry the licences of everything inside. It is meant to be the next stable release, the first since 9.65.
+
+**Your checklist:** in CHANGELOG, version 9.75.
+
+---
+
+## Version 9.76: tidier Python packaging, and licence headers
+
+**Done**, 23 December 2026, and confirmed by you. Numbers 63 and 64 of the packaging audit, as you asked: a
+Python source package cannot take private files, and the Python package has the program's version number. Numbers 65
+to 72 are still open. Every code file also starts with a licence header, as you asked.
+
+**Your checklist:** in CHANGELOG, version 9.76.
+
+---
+
+## Version 9.77: a portable installer
+
+**Done**, 23 December 2026, and confirmed by you. You asked for a portable installer.
+
+**What you get:** a second Windows installer that puts the program and its settings together in a folder you choose,
+such as on a USB stick, and tells Windows nothing about it. /update in a portable copy downloads that installer.
+
+**Your checklist:** in CHANGELOG, version 9.77.
 
 ---
 
@@ -673,6 +972,8 @@ Once in about 64 full test runs, the tests crashed. The tests now record where a
 **Getting worse, 11 December 2026.** It broke about one full test run in three, and refused commits twice in a row. Windows logged the processor reporting its own errors on 3 and 8 December ("Corrected Machine Check, Internal parity error, Processor Core"), and other programs crash too, Microsoft Defender among them. The real fix is a replacement processor: Intel's warranty for this fault runs 5 years from purchase.
 
 **Until then, check.py copes with it** (you asked for this). When the tests fail only the way this fault does (Python crashing inside its own files, or failures that all happened in its dataclasses code), check.py says so and runs the tests again, at most twice more. Any other failure still fails at once, so a real bug still stops a commit. tests/test_check_script.py checks it tells the two apart.
+
+**Kept off the bad core, 19 December 2026** (you asked for this). The crash broke six full test runs in a row and refused 9.58 twice; the published 9.57 crashed the same way. Windows had written down two processor errors, on 3 and 8 December, both on the same core, the sixth fast one. With that core kept busy by something else, the tests that crash passed 36 times out of 36 on the other cores. So on a computer with this processor, check.py now keeps the tests off that core and says so. GitHub and every other computer still use every core. This avoids the fault in the tests; it does not mend the processor, and other programs still use that core.
 
 ---
 

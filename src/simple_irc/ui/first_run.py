@@ -1,14 +1,16 @@
-"""The first time the program runs (no settings saved yet), it asks for your
-nickname before anything connects. Every server still using the default
-nickname gets the one you choose, and stops joining the test channel the
-program was built in (##apple-test), so you start in no channel. Cancel, or
-leave it blank, and you are Guest followed by four digits, which you can
-change later in settings or with /nick.
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
 
-Then (release 2.2) it offers the list of networks (settings/networks.py),
-with Libera.Chat chosen, and a channel to start in: the network's own, such
-as #libera, or none. Cancel the list and it is Libera.Chat, in no channel,
-as before."""
+"""The first time the program runs (no settings saved yet), it asks for your
+nickname before anything connects. Cancel, or leave it blank, and you are
+Guest followed by four digits, which you can change later in settings or with
+/nick.
+
+Then (release 2.2) it offers the list of networks (settings/networks.py), and a
+channel to start in: the network's own, such as #oftc, or none. Since release
+9.59 the list begins with "Add your own server", which opens the Add server
+window, and no network is chosen for you: cancel the list and you start without
+a server, with your nickname kept for when you add one."""
 
 from __future__ import annotations
 
@@ -18,12 +20,10 @@ from dataclasses import replace
 import wx
 
 from simple_irc.protocol.irc_protocol import nick_problem
-from simple_irc.settings.networks import Network
-from simple_irc.settings.settings_store import ServerProfile, Settings, read_settings, save_settings
+from simple_irc.settings.settings_store import ServerProfile, new_profile_id, read_settings, save_settings
 from simple_irc.ui import network_choice
+from simple_irc.ui.server_dialog import ServerDialog
 
-DEFAULT_NICK = ServerProfile().nick
-TEST_CHANNEL = ServerProfile().channels
 QUESTION = (
     "Welcome to Simple IRC Client.\n\n"
     "Choose a nickname: the name people see you as in chat. "
@@ -33,28 +33,6 @@ QUESTION = (
 
 def guest_nick() -> str:
     return f"Guest{random.randint(1000, 9999)}"
-
-
-def with_nick(settings: Settings, nick: str) -> Settings:
-    """settings with nick on every server that still has the default nickname,
-    and no longer joining the test channel."""
-    servers = tuple(
-        replace(s, nick=nick, channels="" if s.channels == TEST_CHANNEL else s.channels)
-        if s.nick == DEFAULT_NICK
-        else s
-        for s in settings.servers
-    )
-    return replace(settings, servers=servers)
-
-
-def with_network(settings: Settings, network: Network, channels: str) -> Settings:
-    """settings with the first server changed to network, joining channels.
-    Its nickname, id and the rest stay as they are."""
-    if not settings.servers:
-        return settings
-    first = settings.servers[0]
-    chosen = replace(first, name=network.name, server=network.address, port=network.port, channels=channels)
-    return replace(settings, servers=(chosen, *settings.servers[1:]))
 
 
 def ask_nickname(parent: wx.Window | None = None) -> str:
@@ -77,14 +55,37 @@ def ask_nickname(parent: wx.Window | None = None) -> str:
         question = problem + "\n\n" + QUESTION
 
 
+def ask_own_server(nick: str) -> ServerProfile | None:
+    """The Add server window, with your nickname filled in. None if cancelled."""
+    dialog = ServerDialog(None, ServerProfile(nick=nick), [], "Add your own server")
+    try:
+        return dialog.result if dialog.ShowModal() == wx.ID_OK else None
+    finally:
+        dialog.Destroy()
+
+
+def ask_server(nick: str) -> ServerProfile | None:
+    """Your first server: one from the list, or your own. None if you want none yet.
+    Cancelling your own goes back to the list."""
+    while True:
+        chosen = network_choice.choose_first(None)
+        if chosen is None:
+            return None
+        if isinstance(chosen, str):
+            own = ask_own_server(nick)
+            if own is not None:
+                return own
+        else:
+            return chosen.profile(nick, network_choice.ask_channel(None, chosen))
+
+
 def welcome() -> str:
-    """Asks for your nickname, then a network and a channel, and saves them.
-    Returns the nickname."""
+    """Asks for your nickname, then a server, and saves them. Returns the nickname."""
     settings, _problem = read_settings()
     nick = ask_nickname()
-    settings = with_nick(settings, nick)
-    network = network_choice.choose_network(None)
-    if network is not None:
-        settings = with_network(settings, network, network_choice.ask_channel(None, network))
+    settings = replace(settings, first_nick=nick)
+    server = ask_server(nick)
+    if server is not None:
+        settings = replace(settings, servers=(replace(server, id=new_profile_id()),))
     save_settings(settings)
     return nick

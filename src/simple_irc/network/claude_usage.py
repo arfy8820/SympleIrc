@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Your Claude usage, for people who ask (release 9.44.1).
 
   /claudeusage           says your figures, and whether people can ask (Alt+Shift+F12)

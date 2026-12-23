@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """CTCP: how clients ask each other things, such as which program they use.
 
 Answering: requests from other people are answered with a notice. They are only

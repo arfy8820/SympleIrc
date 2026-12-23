@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release install checks (version 40): the program's first run on a new
 computer, and settings files left by older versions, and by newer ones."""
 
@@ -10,7 +13,7 @@ from unittest import mock
 
 import support
 
-from simple_irc.settings.key_bindings import DEFAULT_KEYS, key_table
+from simple_irc.settings.key_bindings import defaults_for_system, key_table
 from simple_irc.settings.settings_store import (
     DEFAULT_SETTINGS,
     ServerProfile,
@@ -41,8 +44,7 @@ class FirstRunTests(FolderTestCase):
         self.assertFalse(settings_path().exists())
         settings, problem = read_settings()
         self.assertEqual(problem, "")
-        self.assertEqual(len(settings.servers), 1, "a server to start from")
-        self.assertEqual(replace(settings, servers=DEFAULT_SETTINGS.servers), DEFAULT_SETTINGS)
+        self.assertEqual(settings, DEFAULT_SETTINGS, "no server is built in")
         self.assertFalse(settings_path().exists(), "nothing is written until you change something")
 
     def test_new_features_start_off(self):
@@ -51,7 +53,7 @@ class FirstRunTests(FolderTestCase):
         for name in ("buffers", "speak_shown_only", "people_list", "chat_logs", "show_times", "speak_own"):
             with self.subTest(name):
                 self.assertFalse(getattr(DEFAULT_SETTINGS, name))
-        self.assertEqual(key_table(DEFAULT_SETTINGS.key_bindings), list(DEFAULT_KEYS))
+        self.assertEqual(key_table(DEFAULT_SETTINGS.key_bindings), list(defaults_for_system()))
 
     def test_first_save_and_read_back(self):
         settings, _ = read_settings()
@@ -144,7 +146,11 @@ class UpgradeTests(FolderTestCase):
         }
         password = "pw-2" if support.SAVES_PASSWORDS else ""
         changed.update(
-            servers=(replace(ServerProfile(), name="Libera", password=password, id="lib1"),),
+            servers=(
+                replace(
+                    ServerProfile(), name="Libera", server="irc.libera.chat", password=password, id="lib1"
+                ),
+            ),
             ignored=("eve",),
             scripts_raw_allowed=("hi.mrc",),
             mention_words=("lisa",),

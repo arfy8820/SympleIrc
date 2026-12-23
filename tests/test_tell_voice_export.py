@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.28 to 3.30: a message for someone when they are next seen (tells.py),
 a Windows voice for one channel (channel_voice.py), and exporting saved messages
 (saved_messages.py, saved_window.py)."""

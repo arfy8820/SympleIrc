@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The client side of scripting: loading scripts, running events, and the
 /scripts, /load, /unload and /reload commands."""
 

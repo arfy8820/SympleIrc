@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Counting votes in a channel (release 9.42.3).
 
   /poll tea, coffee     counts votes in the channel you are in, from now on

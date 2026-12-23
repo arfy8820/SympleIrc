@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 4.48: "Did you mean /join?" after a mistyped command such as /jion,
 when suggest_commands is on. Off at first, keeping the old message."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Enter in the main window's lists (release 9.41).
 
 Windows keeps Enter for a window's main button, even when there is none, so a list

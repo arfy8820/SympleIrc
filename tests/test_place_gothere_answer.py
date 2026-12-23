@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.40 and 4.41: going to the message's channel (Alt+Shift+Enter,
 /gothere), and answering there (the answer_there setting)."""
 

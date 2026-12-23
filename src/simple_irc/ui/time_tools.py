@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The time every hour (release 4.18), days until a date (/days, release 4.19),
 and a focus timer (/pomodoro, release 4.20).
 
@@ -101,16 +104,16 @@ def parse_date(text: str, today: date) -> tuple[date, bool] | None:
         day, month, year = int(found.group(1)), int(found.group(2)), found.group(3)
     if day is None or month is None:
         return None
-    try:
-        when = date(int(year) if year else today.year, month, day)
-    except ValueError:
-        return None  # 31 February, month 13
-    if not year and when < today:
+    # Without a year, the next one that has the date: up to 8 years on for 29 February,
+    # as 2100 has none (release 9.73: before, it was refused in most years).
+    for each in [int(year)] if year else range(today.year, today.year + 9):
         try:
-            when = when.replace(year=today.year + 1)  # passed this year: next year's
+            when = date(each, month, day)
         except ValueError:
-            return None  # 29 February, and next year has none
-    return when, bool(year)
+            continue
+        if year or when >= today:
+            return when, bool(year)
+    return None  # 31 February, month 13
 
 
 def date_words(when: date, today: date) -> str:

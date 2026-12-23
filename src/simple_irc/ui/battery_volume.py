@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The battery (/battery, release 4.12) and the computer's volume (/volume,
 release 4.13), asked of Windows straight away, with nothing installed.
 

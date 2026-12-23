@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.22 to 3.24: words said another way (say_as.py), reminders and
 sending later (reminders.py), and mention words for one channel (channel_words.py)."""
 

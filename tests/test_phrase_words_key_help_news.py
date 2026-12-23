@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 6.8 to 7.0: fill-in words in saved phrases, key help (/keyhelp,
 Control+Shift+6), and /whatsnew."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What Linux says about the computer, for /battery, /pc and /pcuptime (release 9.49.2).
 
 Read straight from the files Linux keeps about itself, in /proc and /sys: nothing
@@ -28,10 +31,25 @@ def word(path: Path) -> str:
 
 def orca_running() -> bool:
     """Whether Orca, the screen reader, is running (release 9.49.5)."""
+    return reader_running("orca")
+
+
+def cthulhu_running() -> bool:
+    """Whether Cthulhu, the compatible Linux screen reader, is running (release 9.61)."""
+    return reader_running("cthulhu")
+
+
+def reader_running(name: str) -> bool:
+    """Whether a named screen reader process is running."""
     try:
-        return any(word(folder / "comm") == "orca" for folder in PROC.iterdir() if folder.name.isdecimal())
+        return any(word(folder / "comm") == name for folder in PROC.iterdir() if folder.name.isdecimal())
     except OSError:
         return False
+
+
+def screen_reader_running() -> bool:
+    """Whether Orca or Cthulhu is running."""
+    return orca_running() or cthulhu_running()
 
 
 def battery() -> str:

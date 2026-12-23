@@ -1,9 +1,12 @@
-"""The Linux checklist from release 9.19, as tests, run against the real program with
-Orca running. inner.sh starts the program, Orca and the friend bot, then runs this file
-with the system python3, which has pyatspi (the library Orca reads programs with).
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
 
-Each test does what a person would (pressing keys with xdotool) and checks what Orca
-was given to say, from Orca's own debug log, or what the accessibility tree holds.
+"""The Linux checklist from release 9.19, as tests, run against the real program with
+the chosen screen reader running. inner.sh starts the program, reader, and friend bot.
+It then runs this file
+with the system python3, which has pyatspi for the GTK accessibility tree.
+
+Each test presses keys and checks the speech requests and GTK accessibility tree.
 The tests run in order, because each carries on from the one before.
 
 Results, in the folder named by OUT:
@@ -23,11 +26,12 @@ import unittest
 import pyatspi
 
 OUT = os.environ.get("OUT", "/out")
-ORCA_LOG = os.path.join(OUT, "orca.log")
-PRESENTED = os.path.join(OUT, "presented.log")  # what the program asked Orca to say, at once
+READER = os.environ.get("READER", "Orca")
+READER_LOG = os.path.join(OUT, "reader.log")
+PRESENTED = os.path.join(OUT, "presented.log")  # what the program asked the screen reader to say, at once
 REPORT = open(os.path.join(OUT, "report.txt"), "w", buffering=1)  # noqa: SIM115 (open for the whole run)
 
-# Roles a person reaches with the keyboard, and so must have a name for Orca to say.
+# Roles a person reaches with the keyboard, and so must have a name for the screen reader to say.
 # For these, the name may come from a linked label (most of them have no name of their own).
 LABELLED_ROLES = {
     "text",
@@ -70,7 +74,7 @@ def log_size(path: str) -> int:
 
 
 def spoken(text: str) -> list[str]:
-    """The lines of Orca's debug log that are speech or braille output."""
+    """The lines of the screen reader debug log that are speech or braille output."""
     return [line.strip() for line in text.splitlines() if "SPEECH OUTPUT" in line or "BRAILLE LINE" in line]
 
 
@@ -147,7 +151,7 @@ def walk(acc, depth: int = 0, most: int = 25) -> list[str]:
 
 def wait_for(check, timeout: float = 8.0):
     """Ask check() again and again until it gives something, or timeout seconds pass.
-    Orca writes its log in batches, and GTK fills in some controls late."""
+    The screen reader writes its log in batches, and GTK fills in some controls late."""
     end = time.time() + timeout
     while True:
         with contextlib.suppress(Exception):
@@ -198,7 +202,7 @@ def nearby_label(acc) -> str:
 
 def on_show(acc) -> bool:
     """Whether acc and everything it is in is on show. A list inside a hidden part still
-    calls itself visible, but Orca cannot get to it."""
+    calls itself visible, but the screen reader cannot get to it."""
     while acc is not None and acc.getRoleName() not in ("frame", "dialog", "application"):
         if not acc.getState().contains(pyatspi.STATE_VISIBLE):
             return False
@@ -237,13 +241,13 @@ def list_after_label(window, label: str):
 
 
 def step(title: str, action, wait: float = 2.0, window=None) -> list[str]:
-    """Do something, then note what Orca said and what has focus."""
+    """Do something, then note what the screen reader said and what has focus."""
     note(f"\n=== {title}")
-    start = log_size(ORCA_LOG)
+    start = log_size(READER_LOG)
     action()
     time.sleep(wait)
-    lines = spoken(read_from(ORCA_LOG, start))
-    note("Orca said:" if lines else "Orca said: (nothing in its log yet; it writes in batches)")
+    lines = spoken(read_from(READER_LOG, start))
+    note(READER + " said:" if lines else READER + " said: (nothing in its log yet; it writes in batches)")
     for line in lines[:30]:
         note("    " + line[:300])
     if window is not None:
@@ -263,8 +267,8 @@ class Checklist(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        note("Simple IRC: the Linux checklist from release 9.19, with Orca.")
-        note("Orca: " + read_from(os.path.join(OUT, "orca-version.txt")).strip())
+        note("Simple IRC: the Linux checklist from release 9.19, with " + READER + ".")
+        note(READER + ": " + read_from(os.path.join(OUT, "reader-version.txt")).strip())
         cls.window = find_window("Simple IRC Client", wait=60)
         if cls.window is not None:
             xid = xdo("search", "--sync", "--limit", "1", "--name", "Simple IRC Client")
@@ -279,22 +283,28 @@ class Checklist(unittest.TestCase):
             self.fail("the window never appeared to Orca; see app.log")
 
     def test_1_window(self):
-        """1. Starts, and Orca can read the typing box and the lists"""
+        """1. Starts, and the screen reader can read the typing box and the lists"""
         entry = find(self.window, lambda a: a.getState().contains(pyatspi.STATE_EDITABLE))
         self.assertTrue(has_name(entry), "the typing box has no name")
         for n in range(1, 4):
             step(f"Tab, number {n}", lambda: xdo("key", "Tab"), 1.5, self.window)
         lists = {name: list_after_label(self.window, name) for name in ("Windows", "Messages", "People")}
+        if os.environ.get("WINDOW_TABS") == "1":
+            lists["Windows"] = find(
+                self.window, lambda acc: acc.getRoleName() == "page tab list" and acc.name == "Windows"
+            )
         hidden = [name for name, acc in lists.items() if acc is None or not on_show(acc)]
         self.assertEqual(hidden, [], "these lists are not on show")
         unnamed = [name for name, acc in lists.items() if not has_name(acc)]
         if unnamed:
-            self.fail("Orca says only 'table' for these lists, with no name: " + ", ".join(unnamed))
+            self.fail(
+                "The screen reader says only 'table' for these lists, with no name: " + ", ".join(unnamed)
+            )
 
     def test_2_spoken(self):
         """2. Messages are spoken, with no false speech errors"""
         heard = wait_for(lambda: "Friend: Hello Tester, this is Friend." in read_from(PRESENTED))
-        self.assertTrue(heard, "the program never asked Orca to say the friend's message")
+        self.assertTrue(heard, "the program never asked the screen reader to say the friend's message")
         errors = [text for text in self.messages() if text.startswith("Speech error")]
         self.assertEqual(errors, [], "'Speech error' lines in the message list")
 
@@ -307,11 +317,23 @@ class Checklist(unittest.TestCase):
 
     def test_4_send(self):
         """4. Connects, joins #test, and sends a message"""
+        tabs = os.environ.get("WINDOW_TABS") == "1"
+        keys = ["alt+n", "alt+t"] if tabs else ["alt+n", "End"]
         step(
-            "Alt+N, then End: choose #test", lambda: (xdo("key", "alt+n"), xdo("key", "End")), 2, self.window
+            "Alt+N then Alt+T: return to typing" if tabs else "Alt+N then End: choose #test",
+            lambda: [xdo("key", k) for k in keys],
+            2,
+            self.window,
         )
         entry = find(self.window, lambda a: a.getState().contains(pyatspi.STATE_EDITABLE))
-        step("Back to the typing box", lambda: entry.queryComponent().grabFocus(), 1.5, self.window)
+        if os.environ.get("WINDOW_TABS") == "1":
+            focused = find(self.window, lambda a: a.getState().contains(pyatspi.STATE_FOCUSED))
+            self.assertIsNotNone(focused, "Alt+T did not put focus on the typing box")
+            self.assertTrue(
+                focused.getState().contains(pyatspi.STATE_EDITABLE), "Alt+T focused the wrong control"
+            )
+        else:
+            step("Back to the typing box", lambda: entry.queryComponent().grabFocus(), 1.5, self.window)
         step("Send 'Hello Friend, this is Tester.'", lambda: type_line("Hello Friend, this is Tester."), 3)
         self.assertIn("Hello Friend, this is Tester.", read_from(os.path.join(OUT, "bot.log")))
 
@@ -329,7 +351,7 @@ class Checklist(unittest.TestCase):
         said = wait_for(
             lambda: [line for line in read_from(PRESENTED).splitlines() if "playing" in line.lower()]
         )  # since 9.54: "Nothing is playing."
-        self.assertTrue(said, "/nowplaying asked Orca to say nothing")
+        self.assertTrue(said, "/nowplaying asked the screen reader to say nothing")
         note("/nowplaying said: " + said[-1][:200])
         away = self.open_settings_tab("Away")
         self.assertIsNotNone(away, "no Away tab in settings")
@@ -338,7 +360,7 @@ class Checklist(unittest.TestCase):
         self.assertNotIn("not on Linux yet", tab)
 
     def test_7_speak_with(self):
-        """7. Speech details offers Automatic, Orca and Speech Dispatcher"""
+        """7. Speech details offers Automatic, Orca, Cthulhu and Speech Dispatcher"""
         page = self.open_settings_tab("Speech details")
         self.assertIsNotNone(page, "no Speech details tab in settings")
         combo = wait_for(
@@ -351,17 +373,18 @@ class Checklist(unittest.TestCase):
         menu = combo.getChildAtIndex(0)
         choices = [menu.getChildAtIndex(i).name for i in range(menu.childCount)]
         note("Speak with offers: " + ", ".join(choices))
-        self.assertTrue(any(c.startswith("Automatic") for c in choices) and "Speech Dispatcher" in choices)
+        self.assertTrue(any(c.startswith("Automatic") for c in choices))
+        self.assertTrue({READER, "Cthulhu", "Speech Dispatcher"}.issubset(choices))
 
     def test_8_every_control_named(self):
-        """8. Every control Orca can reach has a name (main window and every settings tab)"""
+        """8. Every control the screen reader can reach has a name (main window and every settings tab)"""
         found = unnamed_controls(self.window, "Main window")
         tabs, names = self.settings_tabs()
         for index, name in enumerate(names):
             step(f"Settings: {name}", lambda i=index: tabs.querySelection().selectChild(i), 1.5)
             found += unnamed_controls(tabs.getChildAtIndex(index), f"Settings, {name} tab")
         step("Escape closes settings", lambda: xdo("key", "Escape"), 2, self.window)
-        note("\n=== Controls with no name for Orca to say")
+        note("\n=== Controls with no name for the screen reader to say")
         for line in found or ["(none)"]:
             note("    " + line)
         if found:
@@ -420,7 +443,7 @@ class Summary(unittest.TextTestResult):
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(Checklist)
     unittest.TextTestRunner(resultclass=Summary, verbosity=2).run(suite)
-    text = ["Simple IRC: the Linux checklist with Orca, summary", "", *Summary.lines, ""]
+    text = ["Simple IRC: the Linux checklist with " + READER + ", summary", "", *Summary.lines, ""]
     text.append("Not tested here: braille, Speech Dispatcher chosen on its own, and key clashes with GNOME.")
     with open(os.path.join(OUT, "summary.txt"), "w", encoding="utf-8") as file:
         file.write("\n".join(text) + "\n")

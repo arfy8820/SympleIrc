@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Birthdays (release 9.42.2).
 
   /birthday bob 3 march     saves bob's birthday; also march 3, or 3/3 (day first)

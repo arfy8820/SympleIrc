@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Going away by yourself (release 1.8). In settings, on the Away tab: "Mark me
 away after this many minutes without using the computer" (0, the default, is
 never) and the away message.

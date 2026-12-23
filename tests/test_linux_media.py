@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Now playing and /media on Linux, through MPRIS (linux_media.py, release 9.54),
 with pretend players answering over a pretend D-Bus."""
 

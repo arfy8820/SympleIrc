@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Help with typing in the typing box: Up and Down bring back what you typed
 before, and Tab finishes a name of someone in the channel.
 
@@ -212,7 +215,7 @@ class TypingHelpers:
             return []
         key = typed.lower()
         found: list[str] = []
-        for _, said, _ in reversed(conn.said_lines.get(irc_lower(conn.channel), ())):
+        for _, said, _ in reversed(list(conn.said_lines.get(irc_lower(conn.channel), ()))):
             for word in WORD.findall(said):
                 lowered = word.lower()
                 long_enough = len(word) >= WORD_LONGEST and lowered != key
@@ -241,11 +244,19 @@ class TypingHelpers:
 
     def send_as_action(self) -> bool:
         """Shift+Enter sends what you typed as /me, if you chose that (release 4.67).
-        True if it did. A command, starting with /, is left alone."""
+        True if it did. A command, starting with /, is left alone. Lines kept with
+        Control+Enter go first, as messages (release 9.72: before, this one went with them,
+        as the words "/me waves")."""
         box = self.frame.input_box
         text = box.GetValue().strip()
         if not self.frame.settings.shift_enter_action or not text or text.startswith("/"):
             return False
+        if kept := self.frame.several.take():
+            for line in kept:
+                typed_kept.add_to_history(self.frame, line)
+            self.frame.commands.send_lines(kept)
+            if self.frame.several.kept:
+                return True  # a server's status window: all of it stays, and it said so
         box.SetValue("/me " + text)
         self.frame.commands.on_enter(None)  # pyright: ignore[reportArgumentType]
         return True

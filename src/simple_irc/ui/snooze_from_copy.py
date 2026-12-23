@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Snoozing every channel (/snoozeall, release 3.63), what one person said
 (/from, release 3.64), and copying the latest messages (/copylast, release 3.65).
 
@@ -82,7 +85,7 @@ def from_person(frame: MainFrame, argument: str) -> None:
     key = irc_lower(nick)
     found = [
         (who, text)
-        for who, text, _ in conn.said_lines.get(irc_lower(conn.channel), ())
+        for who, text, _ in list(conn.said_lines.get(irc_lower(conn.channel), ()))
         if irc_lower(who) == key
     ]
     if not found:

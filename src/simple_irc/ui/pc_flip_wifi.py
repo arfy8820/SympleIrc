@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The computer (/pc, release 4.15, and /pcuptime, release 9.41.2), a coin (/flip, release 4.16), and the
 Wi-Fi (/wifi, release 4.17).
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What happens when you press Enter in the typing box, and the slash commands
 that belong to the whole program. Commands that act on one server (join, part,
 nick ...) are in connection_commands.py."""
@@ -216,8 +219,8 @@ HELP = (
     "privately, ask their client, add them as a friend or ignore them. "
     "Slash register registers your nickname with NickServ, and saves the password "
     "so you are signed in by yourself. "
-    "Separate windows for each server, channel and conversation can be switched on in settings. "
-    "Then the Windows list, Alt N, shows them, with All messages first. "
+    "Separate windows or tabs for each server, channel and conversation can be switched on in settings. "
+    "Then the Windows list or the tabs, Alt N, show them, with All messages first. "
     "Control Tab and Control Shift Tab, or slash window next and slash window previous, "
     "go to the next and previous window, and Alt 1 to 9, or slash window and a number, go to one. "
     "Slash windows lists them, slash window name goes to one, and slash close closes the one you are in. "
@@ -245,7 +248,7 @@ HELP = (
     "every sound, quieter, only mentions, or none. A sound pack can also be a zip file in the sounds "
     "folder, and it is unpacked for you. "
     "On servers with IRCv3, slash caps says which abilities are switched on. "
-    "F9, or slash history, asks the server for the latest messages where you are talking, "
+    "F9, or slash history, asks the server for earlier messages where you are talking, "
     "and slash history and a number asks for that many. "
     "In settings you can choose to fetch history when you join, to hear when someone is typing to you, "
     "to let people see when you type, to show your messages as the server sends them back, "
@@ -403,9 +406,9 @@ HELP = (
     "Control Shift F4 and F5, or slash opback and slash opnext, step through operators' messages. "
     "Shift F5 and F6, or slash tenback and slash tennext, move 10 messages back or on. "
     "Shift F7 and F8, or slash firstback and slash firstnext, step through each person's first message. "
-    "Alt F1 and F2, or slash mineback and slash minenext, step through your own messages. "
-    "Alt F5 and F6, or slash actionback and slash actionnext, step through actions. "
-    "Alt F7 and F8, or slash longback and slash longnext, step through long messages. "
+    "Slash mineback and slash minenext step through your own messages. "
+    "Slash actionback and slash actionnext step through actions. "
+    "Slash longback and slash longnext step through long messages. "
     "Alt F11 and F12, or slash gapback and slash gapnext, step through messages after 10 minutes of quiet. "
     "Control F1 and F3, or slash toback and slash tonext, step through messages to whoever sent "
     "the one you are on. "
@@ -467,7 +470,7 @@ HELP = (
     "The reading keys can skip people you hushed, "
     "and you can be asked before sending in a channel of more than 500 people, "
     "or before sending the same message twice in a row. "
-    "Alt Shift F5 and F6, or slash questionback and slash questionnext, step through questions. "
+    "Slash questionback and slash questionnext step through questions. "
     "Alt Shift F7 and F8, or slash speakerback and slash speakernext, go back or on to where "
     "someone else starts talking. "
     "Slash amsg and a message sends it to every channel you are in on this server. "
@@ -792,11 +795,11 @@ class TypedCommands:
 
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
-        self.slash_warned = ""  # the text you were just asked about (release 4.49)
+        # What you were just asked about: the text, and where it was going. And which questions
+        # about it you have been asked, so none is asked twice (release 9.68.5).
+        self.asked_about: tuple[str, object, str | None] = ("", None, None)
+        self.asked: set[str] = set()
         self.speech_before: dict[tuple[str, str], str] = {}  # what /speak toggle turns back on (9.2)
-        self.split_warned = ""  # the long message you were just asked about (release 4.60)
-        self.big_warned = ""  # the message for a big channel you were just asked about (release 4.71)
-        self.repeat_warned = ""  # the repeated message you were just asked about (release 4.74)
         self.waiting = send_wait.SendWait(self)  # a message that can be taken back (release 8.0)
 
     def say(self, text: str) -> None:
@@ -817,6 +820,7 @@ class TypedCommands:
             if frame.settings.enter_reads:
                 frame.review.step("chat", 1)  # release 4.89
             return
+        self.about_to_send(text)
         if self.slash_forgotten(text):
             return  # kept in the typing box: Enter again sends it (release 4.49)
         if self.split_asked(text):
@@ -825,6 +829,7 @@ class TypedCommands:
             return  # kept in the typing box: Enter again sends it (release 4.71)
         if self.repeat_asked(text):
             return  # kept in the typing box: Enter again sends it (release 4.74)
+        self.about_to_send("")  # sent: the same text later is asked about again
         conn = frame.servers.active
         if conn is not None and conn.channel:
             conn.send_typing(conn.channel, "sent")  # the message says you stopped typing
@@ -845,6 +850,9 @@ class TypedCommands:
         conn = frame.servers.active
         if conn is None:
             self.say(NO_SERVER)
+            return
+        if frame.buffers.in_status_window():
+            frame.several.keep(lines)  # all of them (release 9.68.6: only the last was)
             return
         if not conn.channel or (not conn.connected and not conn.channel.startswith("=")):
             self.say("Those lines were not sent: you are not connected and in a channel or conversation.")
@@ -870,6 +878,7 @@ class TypedCommands:
             )
             return
         private = bool(conn.channel) and conn.channel[:1] not in ("#", "&")
+        typed = text
         text = autofix_capital.fixed(frame.settings, text)  # releases 8.1 and 8.2
         if frame.settings.emoji_codes:  # release 7.3
             text = emoji_support.from_codes(text)
@@ -896,6 +905,7 @@ class TypedCommands:
             if not parts:
                 return  # a direct chat that has ended, which it said
             conn.last_sent[irc_lower(conn.channel)] = text  # for /fix (release 3.51)
+            conn.last_typed[irc_lower(conn.channel)] = typed  # before a capital or a fix (release 9.72)
             text = text.replace("\n", LINE_BREAK)  # pasted lines sent as one (release 3.4)
             logged = f"{conn.nick}{note}: {text}"
             if private:
@@ -912,11 +922,18 @@ class TypedCommands:
         else:
             conn.add_message("You are not in a channel. Type /join and a channel name.", speak=True)
 
+    def about_to_send(self, text: str) -> None:
+        """Enter was pressed on text. Other words, or another place, and the questions start again."""
+        conn = self.frame.servers.active
+        about = (text, conn, conn.channel if conn is not None else None)
+        if about != self.asked_about:
+            self.asked_about = about
+            self.asked = set()
+
     def slash_forgotten(self, text: str) -> bool:
         """ "join #python" without its slash, if you chose to be asked (release 4.49): say so
         and keep it in the typing box. Enter again on the same text sends it as a message."""
-        warned, self.slash_warned = self.slash_warned, ""
-        if not self.frame.settings.forgot_slash or text.startswith("/") or text == warned:
+        if not self.frame.settings.forgot_slash or text.startswith("/") or "slash" in self.asked:
             return False
         from simple_irc.ui.typing_helpers import command_names
 
@@ -927,29 +944,28 @@ class TypedCommands:
         looks = len(words) == 1 or words[1][:1] in ("#", "&") or first in LIKELY_COMMANDS
         if not looks:
             return False
-        self.slash_warned = text
+        self.asked.add("slash")
         self.say(f"That looks like the /{first} command. Press Enter again to send it as a message.")
         return True
 
     def repeat_asked(self, text: str) -> bool:
         """The same message you just sent in the same place, if you chose to be asked
         (release 4.74): say so, and keep it in the typing box. Enter again sends it."""
-        warned, self.repeat_warned = self.repeat_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_repeat or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_repeat or "repeat" in self.asked or conn is None or not conn.channel:
             return False
-        if text.startswith("/") or conn.last_sent.get(irc_lower(conn.channel)) != text:
+        key = irc_lower(conn.channel)
+        if text.startswith("/") or text not in (conn.last_sent.get(key), conn.last_typed.get(key)):
             return False
-        self.repeat_warned = text
+        self.asked.add("repeat")
         self.say("You just sent that. Press Enter again to send it again.")
         return True
 
     def big_asked(self, text: str) -> bool:
         """A message for a channel of more than BIG_CHANNEL people, if you chose to be asked
         (release 4.71): say how many, and keep it in the typing box. Enter again sends it."""
-        warned, self.big_warned = self.big_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_big or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_big or "big" in self.asked or conn is None or not conn.channel:
             return False
         if conn.channel[:1] not in ("#", "&") or (
             text.startswith("/") and not text.lower().startswith("/me ")
@@ -958,16 +974,15 @@ class TypedCommands:
         people = len(conn.members.nicks(conn.channel))
         if people <= BIG_CHANNEL:
             return False
-        self.big_warned = text
+        self.asked.add("big")
         self.say(f"{conn.channel} has {people} people. Press Enter again to send it.")
         return True
 
     def split_asked(self, text: str) -> bool:
         """A message too long for one line, if you chose to be asked (release 4.60): say how
         many parts, and keep it in the typing box. Enter again on the same text sends it."""
-        warned, self.split_warned = self.split_warned, ""
         conn = self.frame.servers.active
-        if not self.frame.settings.ask_split or text == warned or conn is None or not conn.channel:
+        if not self.frame.settings.ask_split or "split" in self.asked or conn is None or not conn.channel:
             return False
         action = text.lower().startswith("/me ")
         if text.startswith("/") and not action:
@@ -978,7 +993,7 @@ class TypedCommands:
         parts = len(split_text(body, conn.room_for(conn.channel, action)))
         if parts < 2:
             return False
-        self.split_warned = text
+        self.asked.add("split")
         self.say(f"That will be sent in {parts} parts. Press Enter again to send it.")
         return True
 

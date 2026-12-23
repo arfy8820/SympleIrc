@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What the program does with each line from the server (irc_events.py, ctcp.py).
 
 These call handle_line directly, with no network. Lines the program sends

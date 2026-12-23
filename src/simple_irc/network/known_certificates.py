@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Servers whose own certificate you accept (release 3.2).
 
 Most servers have a certificate that an authority your computer trusts vouches

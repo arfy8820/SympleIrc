@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """/notify: the friends list (release 1.5), for the server you are on.
 
     /notify             who on your list is online (F4)

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How words are said (release 3.22): names and words you want spoken another
 way, such as "xX_dragon_Xx" said as "dragon", or "ty" as "thank you".
 

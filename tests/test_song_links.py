@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.50: /nowplaying link, Alt+comma, sends a link with what is playing.
 No browser is really asked: what the Windows script prints is made up here."""
 

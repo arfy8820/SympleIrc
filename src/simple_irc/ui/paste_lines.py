@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sending several lines (release 2.7).
 
 Pasting: with "Ask before sending several pasted lines" ticked in settings
@@ -20,7 +23,7 @@ import wx
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
-MAX_LINES = 100  # the most lines sent from one paste
+MAX_LINES = 100  # the most lines sent from one paste; the window says so if there are more (release 9.68.5)
 
 
 def clipboard_text() -> str:
@@ -41,13 +44,19 @@ def lines_of(text: str) -> list[str]:
 class PasteDialog(wx.Dialog):
     """After ShowModal, choice is "lines", "one" or "" for cancel."""
 
-    def __init__(self, parent: wx.Window | None, lines: list[str], target: str) -> None:
-        super().__init__(parent, title=f"Send {len(lines)} lines to {target}?")
+    def __init__(self, parent: wx.Window | None, lines: list[str], target: str, left_out: int = 0) -> None:
+        count, title = f"{len(lines)} lines", f"Send {len(lines)} lines to {target}?"
+        if left_out:
+            count = f"the first {len(lines)} lines"
+            title = f"Send only the first {len(lines)} of {len(lines) + left_out} lines to {target}?"
+        super().__init__(parent, title=title)
         self.choice = ""
         label = wx.StaticText(self, label=f"&Lines to send to {target}")
-        self.list = wx.ListBox(self, choices=lines, name=f"Lines to send to {target}", size=(520, 180))
+        self.list = wx.ListBox(
+            self, choices=lines, name=f"Lines to send to {target}", size=self.FromDIP(wx.Size(520, 180))
+        )
         self.list.SetSelection(0)
-        self.send_button = wx.Button(self, label=f"&Send {len(lines)} lines")
+        self.send_button = wx.Button(self, label=f"&Send {count}")
         self.one_button = wx.Button(self, label="Send as &one line")
         cancel = wx.Button(self, wx.ID_CANCEL, "Cancel")
         self.send_button.SetDefault()
@@ -83,16 +92,16 @@ class SeveralLines:
         if len(lines) < 2:
             event.Skip()  # one line pastes as usual
             return
-        self.ask(lines[:MAX_LINES])
+        self.ask(lines[:MAX_LINES], max(0, len(lines) - MAX_LINES))
 
-    def ask(self, lines: list[str]) -> None:
+    def ask(self, lines: list[str], left_out: int = 0) -> None:
         frame = self.frame
         conn = frame.servers.active
         target = conn.channel if conn is not None else None
         if not target:
             frame.review.speak_now("Those lines were not pasted: go to a channel or conversation first.")
             return
-        dialog = PasteDialog(frame, lines, target)
+        dialog = PasteDialog(frame, lines, target, left_out)
         try:
             dialog.ShowModal()
             choice = dialog.choice
@@ -118,6 +127,17 @@ class SeveralLines:
         box.Clear()
         self.frame.review.speak_now(
             f"Line {len(self.kept)} kept. Type the next; Enter sends them all, Escape throws them away."
+        )
+
+    def keep(self, lines: list[str]) -> None:
+        """Lines sent from a server's status window, which has nowhere to send them: keep them
+        for Enter, as Control+Enter does (release 9.68.6)."""
+        self.kept.extend(lines)
+        one = len(self.kept) == 1
+        self.frame.review.speak_now(
+            "This is the server's status window, so nothing was sent. "
+            f"{'1 line is' if one else f'{len(self.kept)} lines are'} kept: go to a channel or conversation, "
+            f"and Enter sends {'it' if one else 'them all'}, or Escape throws {'it' if one else 'them'} away."
         )
 
     def take(self) -> list[str]:

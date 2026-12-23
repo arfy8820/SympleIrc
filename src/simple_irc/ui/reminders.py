@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reminders, and sending a message later (releases 3.23, 3.25 and 3.26).
 
   /remind 10m check the oven     in 10 minutes, says "Reminder: check the oven",
@@ -50,6 +53,8 @@ log = logging.getLogger(__name__)
 FILE_NAME = "reminders.json"
 MAX_SECONDS = 24 * 60 * 60
 MIN_EVERY = 60
+LOOK_EVERY = 20  # seconds between looks for one that came due while the computer slept
+LATE = 300  # a message for later this many seconds late is not sent
 MAX_WAITING = 50
 MAX_TEXT = 2000
 TIME = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$")
@@ -98,20 +103,32 @@ def parse_clock(word: str) -> tuple[int, int] | None:
 
 
 def seconds_until(hour: int, minute: int, now: datetime) -> int:
-    """Seconds from now to the next time the clock shows hour:minute (tomorrow if it has passed)."""
+    """Seconds from now to the next time the clock shows hour:minute (tomorrow if it has passed).
+    Real seconds, also when the clocks go forward or back in between."""
     then = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
     if then <= now:
         then += timedelta(days=1)
-    return max(1, round((then - now).total_seconds()))
+    return max(1, round(then.timestamp() - now.timestamp()))
 
 
 def how_long(seconds: float) -> str:
-    """ "10 minutes", "1 hour and 30 minutes", "45 seconds"."""
+    """ "10 minutes", "1 hour and 30 minutes", "45 seconds", "3 days and 4 hours", or for
+    longer "5 months" or "3 years" (release 9.72: before, any number of hours)."""
     seconds = max(1, round(seconds))
-    hours, rest = divmod(seconds, 3600)
+    days = seconds // 86400
+    if days >= 730:
+        return f"{days // 365} years"
+    if days >= 60:
+        return f"{days // 30} months"
+    hours, rest = divmod(seconds % 86400, 3600)
     minutes, secs = divmod(rest, 60)
     parts = []
-    for count, name in ((hours, "hour"), (minutes, "minute"), (secs if not hours else 0, "second")):
+    for count, name in (
+        (days, "day"),
+        (hours, "hour"),
+        (0 if days else minutes, "minute"),
+        (0 if days or hours else secs, "second"),
+    ):
         if count:
             parts.append(f"{count} {name}{'' if count == 1 else 's'}")
     return " and ".join(parts) if parts else "1 second"
@@ -198,6 +215,10 @@ class Reminders:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.waiting: list[Waiting] = []
+        # Some systems' timers stand still while the computer sleeps, so one could come hours
+        # late: this looks at the clock as well (release 9.73).
+        self.looks = wx.Timer(frame)
+        frame.Bind(wx.EVT_TIMER, lambda event: self.look(), self.looks)
 
     def say(self, text: str) -> None:
         self.frame.review.speak_now(text)
@@ -299,6 +320,8 @@ class Reminders:
             self.waiting.append(item)
         delay = max(1, round(item.due - time.time()))
         item.timer = wx.CallLater(delay * 1000, self.fire, item)
+        if not self.looks.IsRunning():
+            self.looks.Start(LOOK_EVERY * 1000)
         if save:
             self.save()
 
@@ -335,18 +358,38 @@ class Reminders:
 
     # ---- when they come due ----
 
+    def look(self) -> None:
+        """Anything whose time has passed without its timer coming."""
+        if not self.waiting:
+            self.looks.Stop()
+            return
+        for item in [item for item in self.waiting if item.due < time.time() - 1]:
+            if item.timer is not None:
+                item.timer.Stop()
+            self.fire(item)
+
     def fire(self, item: Waiting) -> None:
         """A reminder or message is due."""
         if item not in self.waiting:
             return  # cancelled
+        late = time.time() - item.due
         if item.every:
-            item.due = max(item.due + item.every, time.time() + MIN_EVERY / 2)
+            # Once for all those missed in the computer's sleep, not once for each.
+            item.due += item.every * max(1, int(late // item.every) + 1)
+            item.due = max(item.due, time.time() + MIN_EVERY / 2)
             self.start(item)  # the next one
         else:
             self.waiting.remove(item)
             self.save()
         if not item.server:
             self.frame.add_message(f"Reminder: {item.text}", speak=True, mention=True, sound="mention")
+            return
+        if late > LATE:  # as when the program was closed: what you wrote may no longer fit
+            self.frame.add_message(
+                f"Your message for later to {item.place} came due while the computer was asleep, "
+                f"so it was not sent: {item.text}",
+                speak=True,
+            )
             return
         conn = next(
             (c for c in self.frame.connections if c.profile.id == item.server and c.connected),
@@ -412,4 +455,5 @@ class Reminders:
         for item in self.waiting:
             if item.timer is not None:
                 item.timer.Stop()
+        self.looks.Stop()
         self.waiting = []

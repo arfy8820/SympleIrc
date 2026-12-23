@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Saved phrases (release 3.35).
 
   /phrase add Hello everyone, welcome!   saves a phrase

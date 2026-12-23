@@ -4,8 +4,8 @@
 
 This is the first release of Simple IRC Client, an IRC chat program for
 Windows made for people who use the NVDA screen reader. It was built and
-tested in 44 small versions; the full history is in CHANGELOG.md and
-CHANGELOG-ARCHIVE.md, with the source code.
+tested in 44 small versions; the full history is in CHANGELOG.md, with
+the source code.
 
 ## WHAT IT DOES
 
@@ -26,6 +26,204 @@ CHANGELOG-ARCHIVE.md, with the source code.
 - mIRC-style scripts, off until you switch them on.
 - An ignore list, chat logs (off until you switch them on), and finding text
   in the messages.
+
+## NEW IN 9.77
+
+- A portable installer for Windows, SimpleIRC-9.77-portable-setup.exe. It puts the program
+  in a folder you choose, such as on a USB stick, and keeps your settings there with it.
+  It adds nothing to the Start menu or to Windows' list of installed apps.
+- In a portable copy on Windows, /update now downloads the portable installer.
+
+## NEW IN 9.76
+
+- Only for people who run the source code: the Python package now has the program's
+  version number. The program works as before.
+
+## NEW IN 9.75
+
+- In Windows' list of installed apps, the publisher is now SympleIRC. Installing over
+  an older version works as before, and keeps your settings.
+- The licenses folder in each download now has the licences of everything inside: Python,
+  OpenSSL, and the smaller libraries. The program works as before.
+
+## NEW IN 9.74
+
+- Scripts: $rand(1,6) works, a space after a comma no longer matters, and files
+  saved in Notepad as "UTF-8 with BOM" load.
+- Removing a server stops its file transfers and direct chats, and says which.
+- A saved password that could not be unlocked can be cleared.
+- Linux and Mac: if an update does not finish, you hear why at the next start.
+- Linux: an update stopped part way no longer loses portable settings, and VLC is
+  called VLC. Linux and Mac: sound packs work whatever the capitals in their file names.
+
+## NEW IN 9.73
+
+- /convert reads 0,125 as a decimal, and /days 29 feb works in every year.
+- Reminders come soon after the computer wakes. A /later message that came due
+  more than 5 minutes ago, during sleep, is not sent, and you are told.
+- Link titles give up after 8 seconds on https too, and work for addresses with
+  letters such as ö and for pages that name their encoding only inside themselves.
+- A file offered again carries on from the part you have, even if you missed an offer.
+- More kinds of file that can run programs are named as such when offered.
+- /update during a download no longer starts a second one.
+
+## NEW IN 9.72
+
+- Long times are said in days, months or years, not in hundreds of hours.
+- Notifications and Control+M name the person when their message is a reply.
+- /hush also quietens someone's notices in a channel.
+- A message for a channel's operators says so, and says which channel.
+- The question about sending the same message twice also comes when a capital
+  or a fix changed what you typed.
+- Shift+Enter after lines kept with Control+Enter sends the last one as an action.
+- /part in a private conversation tells you about /close, and sends nothing.
+- Someone who changes to a name you already have a conversation with is listed once.
+
+## NEW IN 9.71
+
+- With "Sign in without sending my password" ticked, the program now asks before it
+  sends your password, if the server cannot sign you in without it. Before, it sent
+  it and told you. It also asks before sending your password to NickServ to get your
+  nickname back.
+
+## NEW IN 9.70
+
+- Connecting through a proxy, such as Tor, is now done by python-socks, a maintained
+  package, in place of our own code. You set it up the same way, and the server's name
+  is still never looked up on your computer.
+
+## NEW IN 9.69
+
+- On Linux, saved passwords are now locked by cryptography, the standard, expert-checked
+  package for this, in place of our own code. Passwords saved before still open.
+  Versions before 9.69 cannot open passwords saved by this one.
+
+## NEW IN 9.68.6
+
+- /motd typed while disconnected no longer stops the friends list.
+- Restoring a backup never puts an older chat log over newer messages.
+- Several lines sent from a server's status window are all kept, not only the last.
+- "Remember what I typed" never keeps /tell, /answer, /later or /reply, nor
+  anything typed in a private conversation.
+- On Linux, you are told if the keyring could not lock a password.
+- Your own messages are no longer taken for old history while some arrives.
+- A received file never replaces one of yours, even one made meanwhile.
+- After a dropped connection you get your own nickname back, not one the
+  network gave you.
+
+## NEW IN 9.68.5
+
+- A slow answer to /nowplaying or /media no longer reads out thousands of characters.
+- Each question before sending takes one press of Enter, and is asked once.
+- Pasting more than 100 lines says that only the first 100 go.
+- After a dropped connection the program asks for your own nickname again.
+- A part-finished download is no longer lost if carrying on with it fails.
+- "Ask before closing" mentions /later messages that would be lost.
+
+## NEW IN 9.68.4
+
+- /history, or F9, finds older messages, and goes further back each time.
+- /remind at, /later at and /until are right on the nights the clocks change.
+- A power cut just after saving can no longer leave your settings file empty.
+
+## NEW IN 9.68.3
+
+- A connection that drops again and again no longer makes you lose channels.
+- /register asks before it replaces a password already saved for the server.
+- Control+J leaves out messages /hidewords hides.
+- Restoring a backup brings back all its channels when channel passwords are locked.
+- File transfers and direct chats stay in /dcc after /disconnect and /connect.
+
+## NEW IN 9.68.2
+
+- Easier to see, for sighted people and people with low vision. New messages stay in sight,
+  and text is sharper on Windows screens set larger than 100%.
+- The program has its own icon, and the window opens as big as you left it.
+- Bigger text and strong colours now reach the words and the background around the lists.
+- What screen readers read, and what the keys do, is meant to be the same as before.
+
+## NEW IN 9.68.1
+
+- /disconnect and then /connect keeps your waiting /tell messages and timed choices.
+- Nothing is shown as sent when you are not connected, and a file is only "Sent" once the
+  other person's program confirms it.
+- /invite, /kick, /join and /part understand a channel name and a reason properly.
+- Closing a window with Control+F4 never moves you out of another one.
+- Script conditions in several parts work, and so do isop, ishop, isvoice and ison. If you use
+  scripts, check them: one the program cannot read now says so instead of running.
+- Saved passwords on Linux and Mac are kept if the keyring is not open at the start.
+- A backup that could not be restored is refused when it is made, and restoring one never
+  switches scripts on.
+- Chat logs leave out services at an address, such as NickServ@services.dal.net. If you
+  signed in that way with chat logs on, delete those logs and change the password.
+
+## NEW IN 9.68
+
+- /makecertificate now uses cryptography, the standard, expert-checked package for
+  this, in place of our own code. It works and sounds the same, and certificates you
+  made before keep working.
+
+## NEW IN 9.67
+
+- Restoring a backup now turns down a damaged or changed backup holding file names
+  Windows keeps for devices, before anything is written, so a restore never stops
+  halfway. Channel settings are read in a tidier way inside; nothing you hear or press
+  changes.
+
+## NEW IN 9.66
+
+- Chat logs now avoid every name Windows keeps for devices, the same list used for
+  files people send you, so a log can always be saved. Some message commands were
+  tidied inside; nothing you hear or press changes.
+
+## NEW IN 9.65
+
+- When the People list is on, a private chat now lists you and the person you
+  are messaging. You can use its private-message shortcuts there too. Channel
+  operator actions are hidden in private chats.
+
+## NEW IN 9.64
+
+- On Linux, six shortcut keys now avoid GNOME window controls and Unicode entry.
+  /keys and /keyhelp say the working keys. Windows and Mac shortcuts stay as
+  before, and your own saved keys are kept. Thanks to jextern for testing on
+  real GNOME and finding the conflicts.
+
+## NEW IN 9.63
+
+- New server profiles now start with the neutral nickname Guest instead of
+  Apple. Your saved nicknames stay as they are, and first-run setup still asks
+  you to choose your own.
+
+## NEW IN 9.62
+
+- On Linux, Alt+N focuses the visible Windows list or tabs, and Alt+T returns to
+  the typing box. This fixes a keyboard freeze when windows are shown as tabs.
+  Thanks to jextern for reporting it and giving us the exact steps to reproduce.
+
+## NEW IN 9.61
+
+- On Linux, GTK controls pass their names through AT-SPI to Orca and Cthulhu.
+  Simple IRC sends Cthulhu its speech, stop and braille requests through Cthulhu's
+  native D-Bus service, not Orca's interface. Automatic finds Cthulhu when it is
+  running; Orca and Speech Dispatcher remain available. Thanks to Storm for
+  testing Cthulhu and helping us improve Linux screen reader support.
+
+## NEW IN 9.60
+
+- With separate windows on, switching servers now switches to that server's
+  current channel or status window. Control+1 to 9 and Control+0 also follow
+  the new server and channel.
+
+## NEW IN 9.59
+
+- The first time the program runs, you can add your own server: it is at the top
+  of the list of networks, and opens a window to type its address. Thanks to
+  Storm for suggesting it.
+- No network is chosen for you any more. Libera is in the list with the others.
+  Press Escape on the list to start without a server, and add one later in
+  settings.
+- Servers you already have stay exactly as they are.
 
 ## NEW IN 9.58
 

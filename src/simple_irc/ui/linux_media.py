@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Now playing and /media on Linux (release 9.54), through MPRIS: the way music and
 video players on Linux tell the desktop what they play, and take play, pause and skip.
 Firefox, Chrome, Chromium, Spotify, VLC, Rhythmbox, Elisa, mpv (with its MPRIS

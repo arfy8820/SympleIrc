@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The channel settings window (release 2.8): Control+R, or /channelsettings.
 
 For the channel you are in: the topic, in a box you can change if you are
@@ -46,7 +49,9 @@ class ChannelSettingsDialog(wx.Dialog):
         topic_label = wx.StaticText(
             page, label="&Topic" if state.can_change_topic() else "&Topic (only shown)"
         )
-        self.topic_box = wx.TextCtrl(page, value=state.topic, name="Topic", size=(520, -1))
+        self.topic_box = wx.TextCtrl(
+            page, value=state.topic, name="Topic", size=self.FromDIP(wx.Size(520, -1))
+        )
         self.topic_box.SetEditable(state.can_change_topic())
         sizer.Add(topic_label, 0, wx.LEFT | wx.RIGHT, 10)
         sizer.Add(self.topic_box, 0, wx.EXPAND | wx.ALL, 10)
@@ -94,7 +99,7 @@ class ChannelSettingsDialog(wx.Dialog):
             else:
                 shown = list(entries) or ["None"]
             label = wx.StaticText(page, label=f"{title} ({len(entries or [])})")
-            listbox = wx.ListBox(page, choices=shown, name=name, size=(520, 70))
+            listbox = wx.ListBox(page, choices=shown, name=name, size=self.FromDIP(wx.Size(520, 70)))
             listbox.SetSelection(0)
             button = wx.Button(page, label=remove_label)
             button.Bind(wx.EVT_BUTTON, lambda event, which=letter: self.remove(which))

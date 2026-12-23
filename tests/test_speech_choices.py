@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Version 31: your own mention words, choosing what is spoken in each channel
 or conversation (/speak), and Control+J reading the messages you missed."""
 

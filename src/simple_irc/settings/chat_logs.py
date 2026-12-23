@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Chat logs, if you switch them on in settings: one text file for each channel
 or private conversation each day, in the logs folder inside the SimpleIRC folder:
     logs\\Libera\\#python 2026-12-05.txt
@@ -9,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 
 from simple_irc.protocol.irc_protocol import irc_lower
-from simple_irc.settings.paths import cut_to_bytes, data_folder
+from simple_irc.settings.paths import cut_to_bytes, data_folder, is_device_name
 
 LOGS = "logs"
 MAX_NAME = 80  # a server or place name is cut to this many characters in a file name
@@ -17,8 +20,6 @@ MAX_NAME_BYTES = 238  # and to this many bytes: Linux and macOS allow 255, with 
 
 # Characters Windows does not allow in file names, and control characters.
 NOT_ALLOWED = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
-# Names Windows keeps for devices, even with an ending: CON.txt is still CON.
-RESERVED = {"con", "prn", "aux", "nul", *(f"com{n}" for n in range(10)), *(f"lpt{n}" for n in range(10))}
 
 _lock = threading.Lock()  # messages arrive on each server's thread, and yours on the window's
 
@@ -34,7 +35,7 @@ def safe_name(name: str) -> str:
     name = cut_to_bytes(name, MAX_NAME_BYTES).rstrip(". ")
     if not name:
         return "_"
-    if name.split(".")[0].lower() in RESERVED:
+    if is_device_name(name):  # the same list as received files (release 9.66)
         return "_" + name
     return name
 

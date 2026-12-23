@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.69 to 4.71: the reading keys skipping hushed people (skip_hushed),
 /ago at a time of day, and asking before sending in a channel of more than 500
 people (ask_big). The two choices are off at first."""

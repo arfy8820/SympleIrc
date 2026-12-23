@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The help in a window, to read line by line (release 9.6).
 
 /help reads the whole help aloud in one go, which is long. /help window, or F1 and /help
@@ -46,7 +49,7 @@ class HelpWindow(wx.Dialog):
         search_label = wx.StaticText(self, label="&Search the help")
         self.search_box = wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER, name="Search the help")
         self.list_label = wx.StaticText(self, label="&Help")
-        self.help_list = wx.ListBox(self, name="Help", size=(640, 360))
+        self.help_list = wx.ListBox(self, name="Help", size=self.FromDIP(wx.Size(640, 360)))
         self.copy_button = wx.Button(self, label="&Copy this line")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
 

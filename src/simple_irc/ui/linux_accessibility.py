@@ -1,8 +1,11 @@
-"""Names for Orca, the Linux screen reader (release 9.49.2).
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
+"""Names for Linux screen readers through GTK 3, ATK and AT-SPI (release 9.49.2).
 
 NVDA is told the name a list or box was made with. On Linux wxPython keeps that name
-to itself, so here each one is passed on as its window is made. It uses GTK and ATK,
-which wxPython itself needs. If either is missing, Orca only misses the names."""
+to itself, so here each one is passed on as its window is made. Orca and Cthulhu both
+read those names through AT-SPI. If GTK or ATK is missing, they only miss the names."""
 
 from __future__ import annotations
 
@@ -71,7 +74,7 @@ def toolkit() -> Toolkit | None:
 def name_for(control: wx.Window) -> str:
     """The name a control was made with, or else the words just before it. If those
     words start with its name, such as "People in #test, 2 people" before the list
-    named People, the words: Orca says the words and the name, so not twice (release 9.53)."""
+    named People, the words: a screen reader says the words and the name, so not twice (release 9.53)."""
     name = control.GetName()
     before = control.GetPrevSibling()
     words = before.GetLabelText() if isinstance(before, wx.StaticText) else ""
@@ -81,7 +84,7 @@ def name_for(control: wx.Window) -> str:
 
 
 def label(control: wx.Window, name: str) -> bool:
-    """Give Orca a name for a control. Whether it could be given."""
+    """Give the control an ATK name that Orca and Cthulhu can read."""
     tools = toolkit()
     widget = int(control.GetGtkWidget() or 0) if tools else 0
     if tools is None or not widget:
@@ -95,15 +98,23 @@ def aim_key(control: wx.Window) -> bool:
     """Make the Alt key of the words before a control go to the part the cursor uses.
 
     wxPython aims it at the pane around a list, where the arrow keys do not move
-    through the list (release 9.50). Only those: a drop-down box gets its name for Orca
-    from the words its key belongs to, so that key is left where it is."""
-    tools, before = toolkit(), control.GetPrevSibling()
+    through the list (release 9.50). A notebook is its own focus target. Drop-down
+    boxes keep their own mnemonic, since screen readers use its words for their name."""
+    tools = toolkit()
+    before = control.GetPrevSibling()
+    while before is not None and not isinstance(before, wx.StaticText):
+        before = before.GetPrevSibling()
     if tools is None or not isinstance(before, wx.StaticText):
         return False
     widget, words = int(control.GetGtkWidget() or 0), int(before.GetGtkWidget() or 0)
-    if not widget or not tools.is_a(widget, tools.scrolled()):
+    if not widget:
         return False
-    part = tools.focusable(widget)
+    if isinstance(control, wx.Notebook):
+        part = widget
+    elif tools.is_a(widget, tools.scrolled()):
+        part = tools.focusable(widget)
+    else:
+        return False
     if part is None or not words or not tools.is_a(words, tools.label_kind()):
         return False
     tools.key_goes_to(words, part)

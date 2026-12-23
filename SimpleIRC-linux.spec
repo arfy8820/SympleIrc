@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # PyInstaller uses this file when build_linux.py builds the Linux release (release 9.51).
 # It makes a folder, SimpleIRC, with the program and everything it needs, Python included.
 from importlib.util import find_spec
@@ -12,6 +15,7 @@ sys.path.insert(0, str(root / "src"))
 datas, binaries, hidden = collect_all("prism")
 native = Path(find_spec("prism").origin).parent / "_native"
 binaries.extend((str(path), "prism/_native") for path in native.glob("*.so"))
+datas.append((str(root / "src/simple_irc/ui/simple_irc.ico"), "simple_irc/ui"))  # release 9.68.2
 # The release notes go beside the program, where /whatsnew looks; build_linux.py puts them there.
 analysis = Analysis(
     [str(root / "main.py")],

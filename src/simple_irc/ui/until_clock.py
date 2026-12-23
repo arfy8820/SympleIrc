@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How long until a time (/until, release 4.5).
 
 /until 17:00     how long until 5:00 PM: today, or tomorrow if it has passed;
@@ -6,7 +9,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from simple_irc.ui.reminders import how_long, parse_clock, seconds_until
@@ -31,7 +34,7 @@ def until_text(hour: int, minute: int, now: datetime) -> str:
     seconds = seconds_until(hour, minute, now)
     minutes = max(1, round(seconds / 60))  # whole minutes: seconds are too fine to hear
     midnight = (hour, minute) == (0, 0)
-    tomorrow = not midnight and (now + timedelta(seconds=seconds)).date() != now.date()
+    tomorrow = not midnight and (hour, minute) < (now.hour, now.minute)
     when = "midnight" if midnight else clock_words(hour, minute)
     return f"{how_long(minutes * 60)} until {when}{' tomorrow' if tomorrow else ''}."
 

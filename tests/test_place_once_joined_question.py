@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 6.1 to 6.3: say a channel's name only when it changes (place_once, off
 at first), /aboutthis says when the sender joined, and /myquestion."""
 

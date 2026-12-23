@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The network thread. One asyncio event loop, on one background thread, looks
 after every server's connection, so the window never waits for the network.
 

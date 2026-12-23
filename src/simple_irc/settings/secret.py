@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Locking saved passwords, so they are not plain text in settings.json.
 
 Windows uses Data Protection. macOS uses a private key in the login Keychain.

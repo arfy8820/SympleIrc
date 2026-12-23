@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Runs as root in the container. /src is Simple IRC's code (read only), /h is this
 # folder, /out collects the results.
 set -u
@@ -50,5 +53,5 @@ if [ "${WATCH:-0}" = 1 ]; then
 fi
 chown -R tester:tester /out
 mode=check; [ "${WATCH:-0}" = 1 ] && mode=watch
-exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester MODE=$mode OUT=/out H=/h SRC=/src VENV=/opt/venv PROGRAM=${PROGRAM:-} PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
+exec runuser -u tester -- env DISPLAY=:99 HOME=/home/tester MODE=$mode READER=${READER:-Orca} WINDOW_TABS=${WINDOW_TABS:-0} OUT=/out H=/h SRC=/src VENV=/opt/venv PROGRAM=${PROGRAM:-} PULSE_SERVER=${PULSE_SERVER:-} PATH=/opt/fakebin:$PATH \
     dbus-run-session -- bash /h/inner.sh

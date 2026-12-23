@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The actions window (release 2.1): Control+K, or /actions.
 
 A search box first, then every action the program can do (actions.py), each
@@ -38,7 +41,7 @@ class ActionsDialog(wx.Dialog):
         self.actions = actions
         self.found: list[Action] = []
         self.chosen: Action | None = None
-        # Orca cannot read the sections: on Linux wxPython draws that list itself.
+        # The Linux screen readers cannot read these sections: wxPython draws them itself.
         self.sections = sections = sections and sys.platform != "linux"
 
         search_label = wx.StaticText(self, label="&Search for an action")
@@ -46,9 +49,11 @@ class ActionsDialog(wx.Dialog):
             self, value=text, style=wx.TE_PROCESS_ENTER, name="Search for an action"
         )
         self.list_label = wx.StaticText(self, label="&Actions")
-        self.action_list = wx.ListBox(self, name="Actions", size=(560, 300))
+        self.action_list = wx.ListBox(self, name="Actions", size=self.FromDIP(wx.Size(560, 300)))
         style = wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS | wx.TR_LINES_AT_ROOT | wx.TR_SINGLE
-        self.action_tree = wx.TreeCtrl(self, style=style, name="Actions", size=(560, 300))
+        self.action_tree = wx.TreeCtrl(
+            self, style=style, name="Actions", size=self.FromDIP(wx.Size(560, 300))
+        )
         self.tree_root = self.action_tree.AddRoot("Actions")
         self.action_tree.Show(sections)
         self.action_list.Show(not sections)

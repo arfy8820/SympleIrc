@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Marking everything read (/readall, release 3.78).
 
 /readall    Alt+Shift+R: clears the unread counts in every channel and

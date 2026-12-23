@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The hidden review buffer: Ctrl+1 to 9 and Ctrl+0 repeat recent messages, and
 Ctrl with the arrow keys steps through history.
 
@@ -20,6 +23,7 @@ from typing import TYPE_CHECKING, Literal
 import wx
 
 from simple_irc.network.message_kinds import kept_apart
+from simple_irc.network.said_lines import YOURS, before_words
 from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.protocol.links import LinkRecord, find_links
 from simple_irc.settings.say_as import has_any
@@ -41,12 +45,10 @@ LONG = 200  # messages longer than this are found by Alt+F7 and F8 (release 4.77
 GAP = 600  # seconds of quiet in a place before a message starts a new conversation (release 4.78)
 # "* bob waves", at the start or after where it was (release 4.76).
 ACTION = re.compile(r"(^|, )\* (?=\S)")
-# "You: hi" or "You to bob: hi", at the start or after where it was (release 4.75).
 # "bob: yes" or "bob, yes": the name a message starts with, the one it answers (release 4.85).
 LEADING_NAME = re.compile(r"^([^\s:,]+)[:,]\s")
 # "#python-help" in a message, not "C#" or "#1" on its own; a full stop after it is left off (release 4.82).
 CHANNEL_NAME = re.compile(r"(?<![\w#&])[#&][^\s,:;!?'\"()<>\x07]*[^\s,:;!?'\"()<>\x07.]")
-YOURS = re.compile(r"(^|, )You( to [^:]+)?: ")
 MAX_HISTORY = 1000  # messages kept of each kind: channel, private, services, bots, members, own
 CHAT = ("channel", "private")  # the kinds that are people talking
 BUFFERS = {
@@ -188,6 +190,13 @@ class ReviewBuffer:
         kept = self.saved_places.get(key)
         self._chat_pos = kept.place if kept else None
         self.since = kept.since if kept else self.newest_number
+
+    def server_changed(self) -> None:
+        """Control+number keys follow the newly selected server's current chat."""
+        self.sync_place()
+        self.buffer = "chat"
+        self.sync_place()
+        self.tap = None
 
     def key_of(self, buffer: str) -> tuple[str, str, str]:
         conn = self.frame.servers.active
@@ -608,6 +617,7 @@ class ReviewBuffer:
             if self.same_place(self.history_where[spot], (conn, place))
             and self.history_kind[spot] not in ("members", "own")
             and not kept_apart(self.frame.settings, self.history_kind[spot])
+            and not self.hidden_by_words(spot)  # not counted as unread either (release 9.68.3)
         ]
         # Some of them may be a bot's, and read in the bots buffer.
         newest = (spot for spot in counted[-count:] if self.history_kind[spot] in CHAT and self.wanted(spot))
@@ -720,7 +730,8 @@ class ReviewBuffer:
         match = ACTION.search(text)
         if conn is None or not conn.nick or not match:
             return False
-        return irc_lower(text[match.end() :]).startswith(irc_lower(conn.nick) + " ")
+        found = before_words(text, conn.nick)
+        return found is not None and found.start("star") == match.end() - 2
 
     def step_mine(self, direction: int) -> None:
         """Alt+F1 and F2, or /mineback and /minenext: the line before (-1) or after (+1)
@@ -816,10 +827,8 @@ class ReviewBuffer:
 
     @staticmethod
     def words_in(text: str, who: str) -> str:
-        match = ACTION.search(text)
-        if match and who and text[match.end() :].startswith(who + " "):
-            return text[match.end() + len(who) + 1 :]
-        return text.split(f"{who}: ", 1)[1] if who and f"{who}: " in text else text
+        found = before_words(text, who)
+        return text[found.end() :] if found else text
 
     def join_this(self) -> None:
         """Alt+F9, or /jointhis: join the channel named in the message you are on, on its
@@ -832,8 +841,7 @@ class ReviewBuffer:
         if not names:
             self.speak_now("That message names no channel.")
             return
-        where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        conn = self.server_of(place)
         if conn is None:
             self.speak_now("Not connected.")
             return
@@ -865,14 +873,9 @@ class ReviewBuffer:
         """Shift+F9, or /namethis: put the name of whoever sent the message you are on in
         the typing box, where the cursor is, partway through what you are typing
         (release 4.84)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
+        place, who = found
         box = self.frame.input_box
         box.WriteText(who)
         box.SetFocus()
@@ -887,7 +890,7 @@ class ReviewBuffer:
         conn = self.frame.servers.active
         if conn is None or not conn.channel:
             return ""
-        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        said = list(conn.said_lines.get(irc_lower(conn.channel), ()))
         return next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
 
     def name_last(self) -> None:
@@ -898,7 +901,7 @@ class ReviewBuffer:
         if conn is None or not conn.channel:
             self.speak_now("Go to a channel or conversation first.")
             return
-        said = conn.said_lines.get(irc_lower(conn.channel), ())
+        said = list(conn.said_lines.get(irc_lower(conn.channel), ()))
         who = next((nick for nick, _, _ in reversed(said) if irc_lower(nick) != irc_lower(conn.nick)), "")
         if not who:
             self.speak_now(f"No one has spoken in {conn.channel} since the program started.")
@@ -1033,20 +1036,48 @@ class ReviewBuffer:
         )
         self.between_pair, self.between_place = pair, self.chat_pos
 
-    def link_this(self, number: int = 1) -> None:
-        """Control+Shift+3, or /linkthis: put the link in the message you are on in the
-        typing box, where the cursor is; /linkthis 2 its second link (release 5.7)."""
+    def sender_here(self) -> tuple[int, str] | None:
+        """The message you are on and who sent it, for the commands about that person
+        (release 9.66). None, after saying why, when you are on no message, or on one
+        that nobody sent."""
         place = self.reading_place()
         if place is None:
             self.speak_now(self.empty())
-            return
+            return None
+        who = self.history_who[place]
+        if not who:
+            self.speak_now(self.no_person(place))
+            return None
+        return place, who
+
+    def server_of(self, place: int) -> ServerConnection | None:
+        """The server a message came from, or the one you are on if it has none."""
+        where = self.history_where[place]
+        return where[0] if where else self.frame.servers.active
+
+    def links_here(self, number: int) -> tuple[int, list[str]] | None:
+        """The message you are on and its links, for /linkthis and /openthis (release 9.66).
+        None, after saying why, when you are on no message, it has no link, or it has
+        fewer links than number."""
+        place = self.reading_place()
+        if place is None:
+            self.speak_now(self.empty())
+            return None
         urls = find_links(self.history[place])
         if not urls:
             self.speak_now("That message has no link.")
-            return
+            return None
         if not 1 <= number <= len(urls):
             self.speak_now(f"That message has only {len(urls)} link{'s' if len(urls) != 1 else ''}.")
+            return None
+        return place, urls
+
+    def link_this(self, number: int = 1) -> None:
+        """Control+Shift+3, or /linkthis: put the link in the message you are on in the
+        typing box, where the cursor is; /linkthis 2 its second link (release 5.7)."""
+        if not (found := self.links_here(number)):
             return
+        place, urls = found
         box = self.frame.input_box
         box.WriteText(urls[number - 1])
         box.SetFocus()
@@ -1133,14 +1164,9 @@ class ReviewBuffer:
     def answer_this(self) -> None:
         """Alt+Shift+Y, or /answerthis: put "bob: " in the typing box for whoever sent
         the message you are on (release 4.32)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
+        place, who = found
         if self.frame.settings.answer_there and not self.go_there(quiet=True):
             return  # release 4.41: answer in the message's own place, or not at all
         box = self.frame.input_box
@@ -1166,17 +1192,9 @@ class ReviewBuffer:
     def open_this(self, number: int = 1) -> None:
         """Alt+Shift+U, or /openthis: open the link in the message you are on, with the
         usual checks; /openthis 2 opens its second link (release 4.35)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.links_here(number)):
             return
-        urls = find_links(self.history[place])
-        if not urls:
-            self.speak_now("That message has no link.")
-            return
-        if not 1 <= number <= len(urls):
-            self.speak_now(f"That message has only {len(urls)} link{'s' if len(urls) != 1 else ''}.")
-            return
+        place, urls = found
         if number == 1 and len(urls) > 1:
             self.frame.append_line(f"That message has {len(urls)} links; /openthis 2 opens the second.")
         where = self.history_where[place]
@@ -1192,8 +1210,7 @@ class ReviewBuffer:
     def hushed(self, place: int) -> bool:
         """Whether a chat message is from someone you hushed with /hush."""
         who = self.history_who[place]
-        where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        conn = self.server_of(place)
         return bool(who) and conn is not None and conn.is_hushed(who)
 
     def hidden_by_words(self, place: int) -> bool:
@@ -1212,14 +1229,9 @@ class ReviewBuffer:
     def answered_by(self) -> None:
         """Control+Shift+F11, or /answeredby: the next message after the one you are on that
         starts with its sender's name, such as "bob: yes": the answer to it (release 4.95)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
+        place, who = found
         where = self.history_where[place]
         for spot in [spot for spot in self.everywhere() if spot > place]:
             match = LEADING_NAME.match(self.body_of(spot))
@@ -1231,16 +1243,10 @@ class ReviewBuffer:
     def note_this(self, text: str = "") -> None:
         """Shift+F12, or /notethis: your /personnote for whoever sent the message you are
         on (release 4.93). /notethis and words saves a note about them (release 4.96)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
-        where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        place, who = found
+        conn = self.server_of(place)
         text = " ".join(text.split())
         if text and conn is not None:
             notes = with_place_note(
@@ -1261,16 +1267,10 @@ class ReviewBuffer:
     def their_time(self) -> None:
         """Alt+Shift+0, or /theirtime this: what time it is for whoever sent the message
         you are on (release 9.42.1)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
-        where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        place, who = found
+        conn = self.server_of(place)
         zone = place_note(self.frame.settings.person_times, conn.profile.id, who) if conn else ""
         self.speak_now(their_time.told(who, zone, time.time()) if zone else their_time.not_saved(who))
 
@@ -1280,23 +1280,16 @@ class ReviewBuffer:
         who = self.history_who[place]
         if self.history_kind[place] == "own" and (match := YOURS.search(text)):
             return text[match.end() :]
-        if who and f"{who}: " in text:
-            return text.split(f"{who}: ", 1)[1]
-        return text
+        found = before_words(text, who)
+        return text[found.end() :] if found and not found["star"] else text
 
     def private_this(self) -> None:
         """Alt+Shift+F9, or /privatethis: talk privately with whoever sent the message
         you are on, on its server (release 4.55)."""
-        place = self.reading_place()
-        if place is None:
-            self.speak_now(self.empty())
+        if not (found := self.sender_here()):
             return
-        who = self.history_who[place]
-        if not who:
-            self.speak_now(self.no_person(place))
-            return
-        where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        place, who = found
+        conn = self.server_of(place)
         if conn is None:
             self.speak_now("You are not connected to a server.")
             return
@@ -1318,7 +1311,7 @@ class ReviewBuffer:
             return
         who = self.history_who[place]
         where = self.history_where[place]
-        conn = where[0] if where else self.frame.servers.active
+        conn = self.server_of(place)
         if conn is None or not conn.connected:
             self.speak_now("You are not connected to that message's server.")
             return
@@ -1375,7 +1368,7 @@ class ReviewBuffer:
             if where and where[1][:1] in ("#", "&"):  # release 6.2: when they joined, if seen
                 joins = [
                     seen
-                    for seen, nick, what in conn.comings.get(irc_lower(where[1]), ())
+                    for seen, nick, what in list(conn.comings.get(irc_lower(where[1]), ()))
                     if what == "joined" and irc_lower(nick) == irc_lower(who)
                 ]
                 if joins:
@@ -1387,6 +1380,14 @@ class ReviewBuffer:
         matches only another such line (release 5.1)."""
         other = self.history_where[spot]
         return other is None if where is None else self.same_place(other, where)
+
+    def connected_again(self, old: ServerConnection, new: ServerConnection) -> None:
+        """/connect after /disconnect: the messages kept from that server now belong to its
+        new connection, so reading, answering and going there all work (release 9.68.1)."""
+        self.history_where[:] = [
+            (new, where[1]) if where is not None and where[0] is old else where
+            for where in self.history_where
+        ]
 
     @staticmethod
     def same_place(one: Where | None, other: Where) -> bool:
@@ -1533,11 +1534,32 @@ class ReviewBuffer:
                 return
         self.tap = None
         if choice == "mention":
-            if not self.mentions:
-                self.speak_now("No mentions yet.")
-                return
-            text = self.mentions[-1]
-            words = self.words_in(text, self.mentions_who[-1])
+            conn = self.frame.servers.active
+            if conn is None:
+                if not self.mentions:
+                    self.speak_now("No mentions yet.")
+                    return
+                text = self.mentions[-1]
+                who = self.mentions_who[-1]
+            else:
+                channel = irc_lower(conn.channel) if conn.channel else ""
+                places = [
+                    place
+                    for place, mention in enumerate(self.history_mention)
+                    if mention
+                    and (where := self.history_where[place]) is not None
+                    and where[0] is conn
+                    and (not channel or irc_lower(where[1]) == channel)
+                ]
+                if not places:
+                    if channel:
+                        self.speak_now("No mentions in this channel yet.")
+                    else:
+                        self.speak_now("No mentions on this server yet.")
+                    return
+                place = places[-1]
+                text, who = self.history[place], self.history_who[place]
+            words = self.words_in(text, who)
         else:
             shown = self.places_in(self.buffer)  # yours too, if you chose to have them in it (9.49.5)
             if int(choice) > len(shown):

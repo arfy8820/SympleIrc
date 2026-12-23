@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading the chat logs in the program (release 1.9): Control+O, or /readlog.
 
 The Logs window lists every log, newest first, each read as "#python on Libera,
@@ -148,7 +151,9 @@ class PickDialog(wx.Dialog):
         self.opened: int | None = None  # which was chosen, once ShowModal returns OK
         self.wants_search = False
         list_label = wx.StaticText(self, label=label)
-        self.choices = wx.ListBox(self, choices=items, name=label.replace("&", ""), size=(640, 300))
+        self.choices = wx.ListBox(
+            self, choices=items, name=label.replace("&", ""), size=self.FromDIP(wx.Size(640, 300))
+        )
         if items:
             self.choices.SetSelection(0)
         self.reading = LineReading(self, self.choices)  # release 9.12
@@ -200,7 +205,7 @@ class LogViewDialog(wx.Dialog):
             value="\n".join(lines),
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP | wx.TE_RICH2,
             name="Log",
-            size=(700, 400),
+            size=self.FromDIP(wx.Size(700, 400)),
         )
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")
         sizer = wx.BoxSizer(wx.VERTICAL)

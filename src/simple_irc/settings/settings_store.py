@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Your settings: what they hold, their defaults, and loading and saving them.
 
 Settings are kept as settings.json in the SimpleIRC folder. The file looks the
@@ -19,6 +22,7 @@ import json
 import re
 import sys
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import date
 from pathlib import Path
@@ -40,16 +44,16 @@ from simple_irc.settings.sound_choices import (
 
 @dataclass(frozen=True)
 class ServerProfile:
-    """One server you can connect to. The defaults are the server used the
-    first time the program runs. Frozen: a change makes a new profile, with
-    dataclasses.replace(profile, nick="Pear")."""
+    """One server you can connect to. No server is built in: you choose one the
+    first time the program runs (release 9.59). Frozen: a change makes a new
+    profile, with dataclasses.replace(profile, nick="Pear")."""
 
-    name: str = "Libera"  # what it is called when you hear it, and in /server
-    server: str = "irc.libera.chat"  # the address
+    name: str = ""  # what it is called when you hear it, and in /server
+    server: str = ""  # the address
     port: int = 6697
-    nick: str = "Apple"
+    nick: str = "Guest"
     # Channels to join, separated by commas; one with a password is written "#secret password".
-    channels: str = "##apple-test"
+    channels: str = ""
     autoconnect: bool = True  # connect when the program starts
     account: str = ""  # login name for signing in (blank means use the nickname)
     password: str = field(default="", repr=False)  # blank means do not sign in. Never shown.
@@ -69,6 +73,10 @@ class ServerProfile:
     trust_own_certificate: bool = False
     # Release 9.42, off at first: a channel joined by connect_commands does not become the one in front.
     stay_in_front: bool = False
+    # Release 9.68.1: what was saved locked and could not be unlocked this time, such as when the
+    # Linux keyring is not open yet: (its name in the file, the locked text, the box then).
+    # It is saved again as it was, so it still works once it can be unlocked. Never shown.
+    still_locked: tuple[tuple[str, str, str], ...] = field(default=(), repr=False)
 
 
 @dataclass(frozen=True)
@@ -76,6 +84,8 @@ class Settings:
     """All your settings: the servers, and the switches in the settings window."""
 
     servers: tuple[ServerProfile, ...] = ()  # load_settings fills this in
+    # The nickname you chose the first time, for your first server if you left it for later (release 9.59).
+    first_nick: str = ""
     always_label: bool = False  # label every message with its channel
     sounds: bool = True  # play a short sound for messages, joins and so on
     quiet_mode: bool = False  # speak only mentions, private messages and important notices
@@ -160,6 +170,8 @@ class Settings:
     # Release 9.21, /fonts: (window part, font as wx describes it) for parts given their own font.
     part_fonts: tuple[tuple[str, str], ...] = ()
     text_zoom: int = 0  # points added to every part's font, /textsize (release 9.22)
+    window_size: tuple[int, ...] = ()  # (width, height) as you left the window (release 9.68.2)
+    window_maximized: bool = False  # the window filled the screen when you closed it (release 9.68.2)
     sound_words: bool = False  # each sound also written in a status bar (release 9.23)
     pack_own_sounds: bool = False  # on changing pack, say which sounds keep their own choice (9.29)
     hide_all_messages: bool = False  # with separate windows, no All messages window (9.27)
@@ -536,16 +548,18 @@ def clean_profile(
         ident = new_profile_id()
         while ident in taken_ids:
             ident = new_profile_id()
+    still_locked: list[tuple[str, str, str]] = []
+    channels = tidy_channels(read_locked(raw, "channels", name, locked_out, still_locked) or pick("channels"))
     return ServerProfile(
         id=ident,
         name=name,
         server=server,
         port=port,
         nick=nick,
-        channels=tidy_channels(read_locked(raw, "channels", name, locked_out) or pick("channels")),
+        channels=channels,
         autoconnect=pick("autoconnect"),
         account=pick("account").strip(),
-        password=read_password(raw, name, locked_out),
+        password=read_password(raw, name, locked_out, still_locked),
         certificate=pick("certificate").strip(),  # not checked here: a missing file is said when connecting
         proxy=pick("proxy").strip(),  # checked when connecting, which says what is wrong
         alt_nicks=", ".join([n for n in nick_list(pick("alt_nicks")) if not nick_problem(n)][:MAX_ALT_NICKS]),
@@ -554,7 +568,8 @@ def clean_profile(
             [
                 line
                 for line in command_lines(
-                    read_locked(raw, "connect_commands", name, locked_out) or pick("connect_commands")
+                    read_locked(raw, "connect_commands", name, locked_out, still_locked)
+                    or pick("connect_commands")
                 )
                 if line.startswith("/")
             ][:MAX_CONNECT_COMMANDS]
@@ -563,30 +578,49 @@ def clean_profile(
         scram=pick("scram"),
         trust_own_certificate=pick("trust_own_certificate"),
         stay_in_front=pick("stay_in_front"),
+        still_locked=tuple(  # last, once everything above was tried
+            (key, saved, channels if key == "channels_locked" else "") for key, saved, _ in still_locked
+        ),
     )
 
 
-def read_password(raw: dict[str, Any], name: str, locked_out: list[str] | None) -> str:
-    """The password saved for one server: unlocked, or plain from an earlier version."""
+def read_password(
+    raw: dict[str, Any],
+    name: str,
+    locked_out: list[str] | None,
+    still_locked: list[tuple[str, str, str]],
+) -> str:
+    """The password saved for one server: unlocked, or plain from an earlier version.
+    One that cannot be unlocked is added to still_locked, to be saved again as it is."""
     saved = raw.get("password_locked")
     if isinstance(saved, str) and saved:
         password = secret.unlock(saved)
         if password is not None and not any(c in password for c in "\r\n\0"):
             return password
-        if locked_out is not None:
+        if password is None:
+            still_locked.append(("password_locked", saved, ""))
+        if locked_out is not None and name not in locked_out:
             locked_out.append(name)
         return ""
     plain = raw.get("password", "")
     return plain if isinstance(plain, str) else ""
 
 
-def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] | None) -> str:
+def read_locked(
+    raw: dict[str, Any],
+    key: str,
+    name: str,
+    locked_out: list[str] | None,
+    still_locked: list[tuple[str, str, str]],
+) -> str:
     """A server's channels or commands saved locked (release 3.3), unlocked; blank
     if there are none, or they cannot be unlocked, which is said like a password."""
     saved = raw.get(key + "_locked")
     if not isinstance(saved, str) or not saved:
         return ""
     text = secret.unlock(saved)
+    if text is None:
+        still_locked.append((key + "_locked", saved, ""))
     if text is None or "\0" in text:
         if locked_out is not None and name not in locked_out:
             locked_out.append(name)
@@ -594,9 +628,36 @@ def read_locked(raw: dict[str, Any], key: str, name: str, locked_out: list[str] 
     return text
 
 
+def carry_locked(old: ServerProfile, new: ServerProfile) -> ServerProfile:
+    """new, a server changed in its window, with what is still locked for it (release 9.68.1).
+    Not if it is now another server or account: a password never goes to a different one."""
+
+    def same(profile: ServerProfile) -> tuple[object, ...]:
+        account = (profile.account or profile.nick).lower()
+        return (profile.server.lower(), profile.port, account, profile.proxy, profile.trust_own_certificate)
+
+    return replace(new, still_locked=old.still_locked) if same(old) == same(new) else new
+
+
+def put_back_locked(server: dict[str, Any], still_locked: tuple[tuple[str, str, str], ...]) -> None:
+    """Save again what could not be unlocked when the program started (release 9.68.1),
+    unless you have typed something new in its place since."""
+    now = {
+        "password_locked": server.get("password") or server.get("password_locked") or "",
+        "connect_commands_locked": server["connect_commands"] or server.get("connect_commands_locked") or "",
+        "channels_locked": server["channels"],
+    }
+    for key, saved, before in still_locked:
+        if key not in server and now.get(key) == before:
+            server[key] = saved
+
+
 def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
     """Lock one server's commands, and its channels if any has a password (release 3.3).
-    Return False if macOS could not protect a secret. keyring: the Linux setting."""
+    Return False if macOS could not protect a secret. On Linux with keyring, the setting for
+    using the desktop's keyring, one that could not be locked is left out, never saved in the
+    open (release 9.68.6); without it nothing is locked, as the settings window says."""
+    must = sys.platform == "linux" and keyring
     commands = server.get("connect_commands", "")
     if commands:
         locked = secret.lock(commands, keyring)
@@ -605,6 +666,9 @@ def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
         if locked is not None:
             server["connect_commands_locked"] = locked
             server["connect_commands"] = ""
+        elif must:
+            server["connect_commands"] = ""
+            keep_saved(server, "connect_commands_locked")
     channels = server.get("channels", "")
     keys = parse_channel_keys(channels)
     if any(key for _channel, key in keys):
@@ -613,7 +677,10 @@ def lock_more(server: dict[str, Any], keyring: bool = False) -> bool:
             return False
         if locked is not None:
             server["channels_locked"] = locked
+        if locked is not None or must:
             server["channels"] = ", ".join(channel for channel, _key in keys)
+        if locked is None and must:
+            keep_saved(server, "channels_locked")
 
     return True
 
@@ -650,8 +717,9 @@ def read_settings() -> tuple[Settings, str]:
     if locked_out:
         return settings, (
             f"The saved password for {', '.join(locked_out)} could not be unlocked. "
-            "It was probably saved on another computer or by another user account. "
-            "Type it again in the settings window to sign in."
+            "Your computer's keyring may not be open yet, or it was saved on another computer or "
+            "by another user account. It is kept, in case it can be unlocked next time. "
+            "To sign in now, type it again in the settings window."
         )
     return settings, ""
 
@@ -690,6 +758,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
         default = getattr(DEFAULT_SETTINGS, item.name)
         if item.name in (
             "servers",
+            "first_nick",
             "ignored",
             "mention_words",
             "away_skip",
@@ -697,6 +766,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
             "away_also",
             "part_fonts",
             "text_zoom",
+            "window_size",
             "text_colours",
             "place_speech",
             "channel_noise",
@@ -753,6 +823,7 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["away_also"] = clean_channel_list(data.get("away_also"))  # release 9.18
     switches["part_fonts"] = clean_part_fonts(data.get("part_fonts"))  # release 9.21
     switches["text_zoom"] = clean_text_zoom(data.get("text_zoom"))  # release 9.22
+    switches["window_size"] = clean_window_size(data.get("window_size"))  # release 9.68.2
     switches["text_colours"] = clean_text_colours(data.get("text_colours"))  # release 9.24
     switches["place_speech"] = clean_place_speech(data.get("place_speech"))
     # Release 9.32: "all" is kept too, for a channel that shows everything when the rest do not.
@@ -795,6 +866,9 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     switches["pinned"] = clean_pinned(data.get("pinned"))
     switches["todos"] = clean_todos(data.get("todos"))
     switches["recent_emoji"] = clean_recent_emoji(data.get("recent_emoji"))
+    first_nick = data.get("first_nick")  # release 9.59
+    usable = isinstance(first_nick, str) and not nick_problem(first_nick)
+    switches["first_nick"] = first_nick if usable else ""
     switches["last_place"] = clean_last_place(data.get("last_place"))  # release 8.5
     switches["last_channels"] = clean_last_channels(data.get("last_channels"))  # release 9.17
     switches["send_wait"] = clean_send_wait(data.get("send_wait"))  # release 8.6
@@ -804,9 +878,10 @@ def settings_from_data(data: dict[str, Any], locked_out: list[str] | None = None
     if isinstance(data.get("servers"), list):
         raw_servers = data["servers"]
     elif any(key in data for key in LEGACY_KEYS):
-        raw_servers = [{key: data[key] for key in LEGACY_KEYS if key in data}]
+        # Those versions had Libera built in, so a file that does not name its server means Libera.
+        raw_servers = [{"server": "irc.libera.chat"} | {key: data[key] for key in LEGACY_KEYS if key in data}]
     else:
-        raw_servers = [asdict(DEFAULT_PROFILE)]  # the first time the program runs
+        raw_servers = []  # the first time the program runs: you choose one (first_run.py)
 
     servers: list[ServerProfile] = []
     names: set[str] = set()
@@ -946,6 +1021,15 @@ def clean_text_zoom(raw: object) -> int:
     return max(ZOOM_SMALLEST, min(ZOOM_BIGGEST, raw))
 
 
+def clean_window_size(raw: object) -> tuple[int, ...]:
+    """The window's (width, height) from the settings file, or () for the usual size."""
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        return ()
+    if any(type(side) is not int or not 100 <= side <= 20000 for side in raw):
+        return ()
+    return tuple(raw)
+
+
 MAX_CHANNELS_KEPT = 200
 
 
@@ -1003,38 +1087,34 @@ def clean_mention_words(raw: object) -> tuple[str, ...]:
     return tuple(words[:MAX_MENTION_WORDS])
 
 
+def clean_place_table(raw: object, value_of: Callable[[str], str]) -> tuple[tuple[str, str, str], ...]:
+    """Per-place choices from the settings file: [server id, place, value] each, with
+    value_of making each value tidy, or blank to leave it out. The newest choice for a
+    place wins, as they are added at the end, and at most MAX_PLACE_SPEECH are kept.
+    One loop for /speak, /channelwords, /channelnote and /channelvoice (release 9.67)."""
+    if not isinstance(raw, list):
+        return ()
+    kept: dict[tuple[str, str], str] = {}
+    for item in raw:
+        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(part, str) for part in item):
+            value = value_of(item[2]) if item[0] and item[1] else ""
+            if value:
+                kept[(item[0], irc_lower(item[1]))] = value
+    return tuple((server, place, value) for (server, place), value in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+
 def clean_place_speech(
     raw: object, modes: tuple[str, ...] = SPEECH_MODES
 ) -> tuple[tuple[str, str, str], ...]:
     """The /speak choices from the settings file: [server id, place, mode] each.
     Also the /channelnoise choices, with modes NOISE_MODES. The first mode, the
     default, is never kept."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if (
-            isinstance(item, list | tuple)
-            and len(item) == 3
-            and all(isinstance(part, str) and part for part in item)
-            and item[2] in modes[1:]
-        ):
-            kept[(item[0], irc_lower(item[1]))] = item[2]
-    # The newest choices are kept, as they are added at the end.
-    return tuple((server, place, mode) for (server, place), mode in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda mode: mode if mode in modes[1:] else "")
 
 
 def clean_place_mentions(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelwords from the settings file: [server id, channel, words] each (release 3.24)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(part, str) for part in item):
-            words = clean_mention_words(item[2])
-            if item[0] and item[1] and words:
-                kept[(item[0], irc_lower(item[1]))] = ", ".join(words)
-    return tuple((server, place, words) for (server, place), words in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda words: ", ".join(clean_mention_words(words)))
 
 
 def place_words(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, ...]:
@@ -1057,15 +1137,7 @@ MAX_PLACE_NOTE = 300
 
 def clean_place_notes(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelnote from the settings file: [server id, place, note] each (release 3.45)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if isinstance(item, list | tuple) and len(item) == 3 and all(isinstance(p, str) for p in item):
-            note = " ".join(item[2].split())[:MAX_PLACE_NOTE]
-            if item[0] and item[1] and note:
-                kept[(item[0], irc_lower(item[1]))] = note
-    return tuple((server, place, note) for (server, place), note in list(kept.items())[-MAX_PLACE_SPEECH:])
+    return clean_place_table(raw, lambda note: " ".join(note.split())[:MAX_PLACE_NOTE])
 
 
 MAX_BIRTHDAYS = 200
@@ -1216,19 +1288,12 @@ def parse_voice(value: str) -> tuple[str, int] | None:
 
 def clean_place_voices(raw: object) -> tuple[tuple[str, str, str], ...]:
     """/channelvoice from the settings file: [server id, place, "speed|voice"] each (release 3.29)."""
-    if not isinstance(raw, list):
-        return ()
-    kept: dict[tuple[str, str], str] = {}
-    for item in raw:
-        if (
-            isinstance(item, list | tuple)
-            and len(item) == 3
-            and all(isinstance(part, str) and part for part in item)
-        ):
-            found = parse_voice(item[2])
-            if found:
-                kept[(item[0], irc_lower(item[1]))] = voice_value(*found)
-    return tuple((server, place, value) for (server, place), value in list(kept.items())[-MAX_PLACE_SPEECH:])
+
+    def tidy(value: str) -> str:
+        found = parse_voice(value) if value else None
+        return voice_value(*found) if found else ""
+
+    return clean_place_table(raw, tidy)
 
 
 def place_voice(table: tuple[tuple[str, str, str], ...], server: str, place: str) -> tuple[str, int] | None:
@@ -1259,6 +1324,7 @@ SPEAK_WITH = (
     "voiceover",
     "avspeech",
     "orca",
+    "cthulhu",
     "speechd",
 )
 MAX_VOICE_NAME = 200
@@ -1362,11 +1428,41 @@ def with_channel_renamed(settings: Settings, server: str, old: str, new: str) ->
     )
 
 
+_not_locked: list[str] = []  # servers with something that could not be locked, at the last save
+
+
+def keep_saved(server: dict[str, Any], key: str) -> None:
+    """Something of this server could not be locked: keep what the settings file has for it
+    now, so nothing saved before is lost, and remember to say so (release 9.68.6)."""
+    if server["name"] not in _not_locked:
+        _not_locked.append(server["name"])
+    try:
+        saved = json.loads(read_patiently(settings_path(), "utf-8-sig"))
+        old = next(s for s in saved["servers"] if s.get("id") == server["id"])
+        if isinstance(old.get(key), str):
+            server[key] = old[key]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration):
+        pass  # nothing saved before
+
+
+def not_locked_note() -> str:
+    """After save_settings: what could not be locked, to be said, or "" (release 9.68.6)."""
+    if not _not_locked:
+        return ""
+    return (
+        " But the desktop's keyring could not lock the password, commands or channel passwords of "
+        f"{', '.join(_not_locked)}, so they are as they were saved before. Type them again if they are "
+        "missing next time."
+    )
+
+
 def save_settings(settings: Settings) -> bool:
     """Save settings, with passwords locked. Returns True if it worked."""
+    _not_locked.clear()
     data = asdict(settings)
     for server in data["servers"]:
         password = server.pop("password")
+        still_locked = server.pop("still_locked")
         if password:
             locked = secret.lock(password, settings.linux_keyring)
             if locked is not None:
@@ -1375,8 +1471,12 @@ def save_settings(settings: Settings) -> bool:
                 return False
             elif sys.platform != "linux":
                 server["password"] = password  # Windows fallback if DPAPI fails
+            elif settings.linux_keyring:
+                keep_saved(server, "password_locked")
         if settings.lock_more and not lock_more(server, settings.linux_keyring):
             return False
+        if sys.platform != "linux" or settings.linux_keyring:  # keyring switched off: none are kept
+            put_back_locked(server, still_locked)
     try:
         write_safely(settings_path(), json.dumps(data, indent=2))
         return True

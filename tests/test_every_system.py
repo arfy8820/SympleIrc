@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49.2: the same program on Windows, macOS and Linux. Each system is
 pretended in turn, so these run on any of them: what you hear names the right
 system, and Linux answers /battery, /pc and /morse for itself."""
@@ -194,7 +197,7 @@ class OrcaNameTests(unittest.TestCase):
         self.assertEqual(linux_accessibility.name_for(wx.TextCtrl(self.dialog, name="Ports")), "Ports")
 
     @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
-    def test_orca_gets_the_names(self):
+    def test_linux_screen_readers_get_the_gtk_names(self):
         app = wx.GetApp()
         linux_accessibility.start(app)
         self.addCleanup(app.Unbind, wx.EVT_WINDOW_CREATE, handler=linux_accessibility.on_made)
@@ -212,7 +215,7 @@ class OrcaNameTests(unittest.TestCase):
         for control in made:
             control.SetFocus()
             settle()
-            # GTK's own word for where the cursor went: the part Orca reads out.
+            # GTK's own word for where the cursor went, exposed through AT-SPI.
             name = tools.get_name(tools.accessible(tools.focused(int(self.dialog.GetGtkWidget())))).decode()
             self.assertEqual(name, f"My {type(control).__name__}")
 
@@ -227,6 +230,20 @@ class OrcaNameTests(unittest.TestCase):
         goes_to = ctypes.CDLL("libgtk-3.so.0").gtk_label_get_mnemonic_widget
         goes_to.argtypes, goes_to.restype = [ctypes.c_void_p], ctypes.c_void_p
         self.assertEqual(goes_to(int(words.GetGtkWidget())), int(made.GetGtkWidget()))
+
+    @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
+    def test_the_alt_key_goes_to_visible_tabs(self):
+        words = wx.StaticText(self.dialog, label="Wi&ndows")
+        wx.ListBox(self.dialog, choices=["one", "two"])
+        tabs = wx.Notebook(self.dialog, name="Windows")
+        self.dialog.Show()
+        settle()
+        tools = linux_accessibility.toolkit()
+        assert tools is not None
+        self.assertTrue(linux_accessibility.aim_key(tabs))
+        goes_to = ctypes.CDLL("libgtk-3.so.0").gtk_label_get_mnemonic_widget
+        goes_to.argtypes, goes_to.restype = [ctypes.c_void_p], ctypes.c_void_p
+        self.assertEqual(goes_to(int(words.GetGtkWidget())), int(tabs.GetGtkWidget()))
 
     @unittest.skipUnless(sys.platform == "linux", "GTK is only on Linux")
     def test_the_alt_key_goes_into_the_list(self):

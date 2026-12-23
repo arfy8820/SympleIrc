@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """DCC (release 1.2): sending files to people, receiving files from them, and
 talking to them directly, without the server in between.
 
@@ -49,7 +52,7 @@ from simple_irc.network import proxy
 from simple_irc.network.event_loop import network
 from simple_irc.protocol.irc_protocol import decode_line, irc_lower, server_number
 from simple_irc.settings.dcc_choices import parse_ports
-from simple_irc.settings.paths import cut_to_bytes, your_downloads
+from simple_irc.settings.paths import cut_to_bytes, is_device_name, your_downloads
 
 if TYPE_CHECKING:
     from simple_irc.network.server_connection import ServerConnection
@@ -160,15 +163,29 @@ RISKY = frozenset(
         ".pyw",
         ".pl",
         ".rb",
+        # release 9.73
+        ".jnlp",
+        ".rdp",
+        ".iqy",
+        ".oqy",
+        ".rqy",
+        ".slk",
+        ".dotm",
+        ".xltm",
+        ".xlsb",
+        ".potm",
+        ".ppsm",
+        ".ppam",
+        ".msu",
+        ".pyz",
+        ".pyzw",
+        ".website",
+        ".webloc",
     }
 )
 # Archives can have programs inside (release 9.1).
 ARCHIVES = frozenset(
     {".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".tbz2", ".xz", ".txz", ".zst"}  # since 9.49.2
-)
-RESERVED = frozenset(
-    ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-    + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
 )
 FORBIDDEN = set('<>:"/\\|?*')
 
@@ -220,7 +237,7 @@ def safe_name(name: str) -> str:
     stem, dot, extension = name.rpartition(".")
     if not dot:
         stem, extension = name, ""
-    if stem.split(".")[0].rstrip(" ").upper() in RESERVED:  # "CON .txt" too (release 9.1)
+    if is_device_name(stem):  # "CON .txt" too (release 9.1)
         name = "_" + name
     if len(name) > MAX_NAME or len(name.encode("utf-8", "replace")) > MAX_NAME_BYTES:
         extension = cut_to_bytes(("." + extension)[: MAX_NAME // 2], MAX_NAME_BYTES // 2) if dot else ""
@@ -607,6 +624,19 @@ class Dcc:
         self.tidy()
         return transfer
 
+    def replace_offer(self, nick: str, name: str, size: int) -> None:
+        """The same file is offered again: forget the offer you had not answered, which may
+        no longer work, and held on to the part you have (release 9.73)."""
+        with self.lock:
+            self.transfers = [
+                t
+                for t in self.transfers
+                if t.kind != GET
+                or t.state != OFFERED
+                or irc_lower(t.nick) != irc_lower(nick)
+                or (t.name, t.size) != (name, size)
+            ]
+
     def tidy(self) -> None:
         """Forget old offers, and finished transfers past the newest few."""
         with self.lock:
@@ -626,6 +656,14 @@ class Dcc:
 
     def going(self) -> int:
         return sum(t.state in (WAITING, CONNECTING, GOING) for t in self.transfers)
+
+    def going_on(self) -> list[str]:
+        """What is going on, in words, such as "report.pdf with bob" (release 9.74)."""
+        return [
+            f"the direct chat with {t.nick}" if t.kind == CHAT else f"{t.name} with {t.nick}"
+            for t in self.transfers
+            if t.state in (WAITING, CONNECTING, GOING)
+        ]
 
     def find(self, which: str, states: tuple[str, ...]) -> Transfer | None:
         """A transfer by number or nickname, or the newest one, in one of these states."""
@@ -741,6 +779,7 @@ class Dcc:
             return
         if kind == "SEND":
             folder = downloads_folder(self.conn.frame.settings.dcc_folder)
+            self.replace_offer(nick, name, size)
             part = find_part(folder, nick, name, size, self.busy_paths())
             self.new(
                 GET,
@@ -1008,7 +1047,7 @@ class Dcc:
             self.say(f"Stopped {transfer.name}.")
 
     def close_all(self) -> None:
-        """The program is closing."""
+        """The program is closing, or you removed this server."""
         for transfer in self.transfers:
             if transfer.state in LIVE:
                 self.close(transfer, quiet=True)
@@ -1137,9 +1176,10 @@ class Dcc:
             reader, writer = await self.reach(transfer)
             transfer.writer = writer
             transfer.state, transfer.started = GOING, time.time()
-            with open(part, "r+b" if transfer.done else "wb") as file:
-                file.truncate(transfer.done)
+            # A part you had is kept until something arrives to take its place (release 9.68.5).
+            with open(part, "r+b" if part.exists() else "wb") as file:
                 file.seek(transfer.done)
+                begun = False
                 while transfer.done < transfer.size:
                     try:
                         data = await asyncio.wait_for(reader.read(CHUNK), IDLE_TIMEOUT)
@@ -1148,13 +1188,21 @@ class Dcc:
                     if not data:
                         break
                     data = data[: transfer.size - transfer.done]
+                    if not begun:
+                        file.truncate(transfer.done)
+                        begun = True
                     file.write(data)
                     transfer.done += len(data)
                     writer.write(struct.pack("!I", transfer.done & 0xFFFFFFFF))  # how much has arrived
             if transfer.done < transfer.size:
                 raise OSError(f"{transfer.nick} stopped sending at {transfer.percent()} percent")
-            os.replace(part, transfer.path)
+            final = transfer.path
+            if final.exists():  # yours, put there meanwhile: never over it (release 9.68.6)
+                final = free_path(final.parent, transfer.name)
+            os.replace(part, final)
         except BaseException:
+            with contextlib.suppress(OSError):
+                transfer.done = part.stat().st_size  # perhaps the part you had before
             if transfer.done > 0:
                 transfer.kept = True  # to carry on, if they offer it again
             else:
@@ -1162,6 +1210,7 @@ class Dcc:
             raise
         with contextlib.suppress(OSError):
             note_of(transfer.path).unlink()
+        transfer.path = final
         marked = mark_from_internet(transfer.path)
         transfer.state = DONE
         unmarked = (
@@ -1187,16 +1236,26 @@ class Dcc:
         transfer.state, transfer.started = GOING, time.time()
         self.say(f"{transfer.nick} is taking {transfer.name}.", speak=False)
         expected = transfer.size & 0xFFFFFFFF
+        # After a resume, some programs count only what came this time.
+        all_of_it = {expected, (transfer.size - transfer.resume_from) & 0xFFFFFFFF}
         confirmed = asyncio.Event()
+        heard: int | None = None  # how much they last said had arrived; None if they never said
 
         async def read_confirmations() -> None:
             # They say how much has arrived, 4 bytes at a time. Read so the
             # connection does not fill up, and notice the last one.
+            nonlocal heard
+            waiting = b""
             while True:
                 data = await reader.read(4096)
                 if not data:
                     break
-                if len(data) >= 4 and struct.unpack("!I", data[-4:])[0] == expected:
+                waiting += data
+                whole = len(waiting) // 4 * 4  # a count may come in two pieces
+                if whole:
+                    heard = struct.unpack("!I", waiting[whole - 4 : whole])[0]
+                    waiting = waiting[whole:]
+                if heard == expected:
                     break
             confirmed.set()
 
@@ -1218,8 +1277,20 @@ class Dcc:
                 await asyncio.wait_for(confirmed.wait(), LAST_ACK_WAIT)
         finally:
             reading.cancel()
+        # Release 9.68.1: "Sent" only once they confirm all of it. Before, hanging up counted too.
+        if heard is not None and heard not in all_of_it:
+            small = transfer.size <= 0xFFFFFFFF  # the count starts again after 4 GB
+            much = f" {percent_of(heard, transfer.size)} percent" if small else " part of it"
+            if confirmed.is_set():  # they hung up
+                raise OSError(f"{transfer.nick} stopped after confirming{much}")
+            raise OSError(f"{transfer.nick} confirmed only{much}, so it may not all have arrived")
         transfer.state = DONE
-        self.say(f"Sent {transfer.name} to {transfer.nick}.")
+        if heard is None and transfer.size:  # some programs never confirm anything
+            self.say(
+                f"Sent {transfer.name} to {transfer.nick}, but their program did not confirm that it arrived."
+            )
+        else:
+            self.say(f"Sent {transfer.name} to {transfer.nick}.")
 
     async def serve_chat(self, transfer: Transfer) -> None:
         """A direct chat you offered: wait for them, then talk."""
@@ -1234,10 +1305,11 @@ class Dcc:
     async def chat(
         self, transfer: Transfer, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        conn = self.conn
+        """Talk until one of you ends it. self.conn is asked for each time, as /disconnect and
+        /connect give a chat that is going to the new connection (release 9.68.3)."""
         transfer.writer = writer
         transfer.state, transfer.started = GOING, time.time()
-        place = conn.open_query(transfer.place())
+        place = self.conn.open_query(transfer.place())
         self.say(f"Direct chat with {transfer.nick} started. It is called {place}; type there to talk.")
         second, count, said_too_fast = 0, 0, False
         spoken_second, spoken, last_mention, quiet = 0, 0, 0.0, [0]
@@ -1289,7 +1361,7 @@ class Dcc:
                 for handle in summary:
                     handle.cancel()
                 summary[:] = [loop.call_later(CHAT_QUIET_SUMMARY, say_quiet)]
-            conn.add_message(
+            self.conn.add_message(
                 "Direct chat from " + short,
                 speak=loud,
                 chat=True,
@@ -1297,9 +1369,9 @@ class Dcc:
                 sound="private" if loud else None,
                 place=place,
             )
-            conn.note_unread(place, True, short)  # every line counts as unread
-            conn.log_chat(place, short)
-            conn.note_links(text, transfer.nick, "direct chat")
+            self.conn.note_unread(place, True, short)  # every line counts as unread
+            self.conn.log_chat(place, short)
+            self.conn.note_links(text, transfer.nick, "direct chat")
         for handle in summary:
             handle.cancel()
         say_quiet()

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window that lists the links people have posted."""
 
 from __future__ import annotations
@@ -29,7 +32,7 @@ class LinksDialog(wx.Dialog):
         self.chosen = None
 
         label = wx.StaticText(self, label="&Links, newest first")
-        self.link_list = wx.ListBox(self, name="Links", size=(640, 220))
+        self.link_list = wx.ListBox(self, name="Links", size=self.FromDIP(wx.Size(640, 220)))
         self.link_list.Set([describe(r, show_server) for r in links])
         if links:
             self.link_list.SetSelection(0)

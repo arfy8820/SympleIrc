@@ -1,16 +1,23 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Shortcut keys for just about everything, and choosing your own
 (settings/key_bindings.py, shortcuts.py, /keys, /bind and /unbind)."""
 
 import unittest
+from unittest import mock
 
 import wx
 
 import support
 
+from simple_irc.settings import key_bindings
 from simple_irc.settings.key_bindings import (
     DEFAULT_KEYS,
     FINISH,
+    LINUX_REPLACEMENTS,
     clean_bindings,
+    defaults_for_system,
     key_table,
     parse_key,
     refused,
@@ -74,16 +81,56 @@ class KeyTextTests(unittest.TestCase):
                 self.assertIsNone(refused(key))
 
     def test_the_keys_it_comes_with(self):
-        keys = [key for key, _, _ in DEFAULT_KEYS]
+        defaults = defaults_for_system()
+        keys = [key for key, _, _ in defaults]
         self.assertEqual(len(keys), len(set(keys)), "two commands on one key")
         self.assertGreaterEqual(len(keys), 55)
-        for key, command, group in DEFAULT_KEYS:
+        for key, command, group in defaults:
             with self.subTest(key):
                 self.assertEqual(parse_key(key), key, "written the way keys are kept")
                 self.assertIsNone(refused(key), "a key typing or NVDA needs")
                 self.assertIn(group, ("", "repeat", "window"))
                 name = command[1:].split(" ", 1)[0]
                 self.assertIn(name, support.typed_command_names())
+
+    def test_linux_defaults_avoid_gnome_and_unicode_shortcuts(self):
+        defaults = defaults_for_system("linux")
+        keys = {key: command for key, command, _ in defaults}
+        reserved = {
+            "Alt+F2",
+            "Alt+F4",
+            "Alt+F6",
+            "Alt+F7",
+            "Alt+F8",
+            "Alt+F10",
+            "Alt+Space",
+            "Alt+Tab",
+            "Alt+Escape",
+            "Alt+Shift+F6",
+            "Alt+Shift+Tab",
+            "Alt+Shift+Escape",
+            "Ctrl+Alt+Tab",
+            "Ctrl+Alt+Escape",
+            "Ctrl+Alt+Delete",
+            "Ctrl+Alt+Shift+Tab",
+            "Ctrl+Alt+T",
+            "Ctrl+Shift+U",
+        }
+        reserved.update(f"Ctrl+Alt+F{number}" for number in range(1, 13))
+        self.assertFalse(reserved.intersection(keys))
+        for old, new in LINUX_REPLACEMENTS.items():
+            self.assertEqual(keys[new], dict((k, c) for k, c, _ in DEFAULT_KEYS)[old])
+        self.assertEqual(len(LINUX_REPLACEMENTS.values()), len(set(LINUX_REPLACEMENTS.values())))
+        self.assertEqual(defaults_for_system("win32"), DEFAULT_KEYS)
+        self.assertEqual(defaults_for_system("darwin"), DEFAULT_KEYS)
+
+    def test_linux_replacement_keys_are_allowed_and_custom_keys_stay(self):
+        with mock.patch.object(key_bindings.sys, "platform", "linux"):
+            for key in LINUX_REPLACEMENTS.values():
+                self.assertIsNone(refused(key), key)
+            table = {key: command for key, command, _ in key_table((("Alt+F2", "/help"),))}
+        self.assertEqual(table["Alt+F2"], "/help")
+        self.assertEqual(table["Ctrl+Alt+M"], "/minenext")
 
     def test_your_choices_go_on_top(self):
         yours = (("Ctrl+Shift+J", ""), ("Ctrl+Shift+Z", "/msg nickserv ..."), ("Ctrl+1", "/help"))

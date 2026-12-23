@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 7.5 to 7.7: the emoji you used last first in the list (recent_emoji),
 any emoji as a reaction ("Other emoji", /react fire), and Tab finishing :thu to
 :thumbsup: with the emoji codes choice on."""

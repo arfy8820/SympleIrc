@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The conversation window (release 3.10, Control+F2 or /thread): a message, and
 every reply to it and to its replies that the program remembers, oldest first,
 so a run of replies can be read in order. Enter, or Reply (Alt+R), replies to
@@ -37,7 +40,9 @@ class ThreadDialog(wx.Dialog):
         self.chosen: MessageRef | None = None
 
         label = wx.StaticText(self, label="&Messages in this conversation, oldest first")
-        self.message_list = wx.ListBox(self, name="Messages in this conversation", size=(520, 300))
+        self.message_list = wx.ListBox(
+            self, name="Messages in this conversation", size=self.FromDIP(wx.Size(520, 300))
+        )
         self.message_list.Set(thread_lines(refs))
         at = next((i for i, ref in enumerate(refs) if ref.msgid == current.msgid), len(refs) - 1)
         if refs:

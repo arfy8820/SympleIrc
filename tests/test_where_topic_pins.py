@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.54 to 3.56: where you are (/where), the topic before it changed
 (/oldtopic) and favourite channels (/pin), in where_pins.py."""
 

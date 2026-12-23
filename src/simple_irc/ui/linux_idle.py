@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How long the computer has been unused, and whether it is locked, on Linux (release 9.53),
 for going away by yourself (auto_away.py). It only looks; it changes nothing.
 

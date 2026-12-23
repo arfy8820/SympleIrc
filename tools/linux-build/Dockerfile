@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Where the Linux release is built (release 9.51), by build_linux.py.
 #
 # Debian 12 with Python 3.14, named by its checksum so it cannot change underneath us.

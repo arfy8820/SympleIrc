@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Shared helpers for the tests.
 
 Importing this module first does three things:
@@ -151,6 +154,7 @@ class FakeFrame:
         self.links = []
         self.poll = None  # /poll (release 9.42.3)
         self.script_events = []
+        self.password_questions: list[str] = []  # why each was asked (release 9.71)
 
     def add_message(
         self,
@@ -219,6 +223,11 @@ class FakeFrame:
     def offer_channel_key(self, conn, channel, key):
         self.offered_keys = [*getattr(self, "offered_keys", []), (channel, key)]
 
+    def ask_send_password(self, conn, why, answered, nickserv=False):
+        self.password_questions.append(why)
+        self.password_answered = answered
+        self.asked_nickserv = nickserv
+
     def choose_file(self, prompt):
         self.file_prompt = prompt
         return self.chosen_file
@@ -230,8 +239,13 @@ class FakeFrame:
         return self.messages[-1]
 
 
+LIBERA = {"name": "Libera", "server": "irc.libera.chat", "channels": "##apple-test"}
+
+
 def make_profile(**changes):
-    return replace(DEFAULT_PROFILE, **{"id": "test0001", **changes})
+    # Release 9.63 changed the real new-profile default to Guest. Most old
+    # protocol transcripts in these tests use Apple as their pretend nickname.
+    return replace(DEFAULT_PROFILE, **{"id": "test0001", **LIBERA, "nick": "Apple", **changes})
 
 
 class RecordingConnection(ServerConnection):

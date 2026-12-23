@@ -1,10 +1,13 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 1.0: the first run asks for your nickname (first_run.py), the nickname
-check, and the USER line made from the nickname."""
+check, and the USER line made from the nickname. Release 9.59: adding your own
+server the first time, and starting with none."""
 
 import os
 import tempfile
 import unittest
-from dataclasses import replace
 from unittest import mock
 
 import wx
@@ -15,12 +18,11 @@ from simple_irc.protocol.irc_protocol import nick_problem, user_line
 from simple_irc.settings import settings_store
 from simple_irc.settings.networks import NETWORKS
 from simple_irc.settings.settings_store import (
-    DEFAULT_SETTINGS,
-    ServerProfile,
     read_settings,
     validate_profile,
 )
 from simple_irc.ui import first_run, network_choice
+from simple_irc.ui.server_dialog import ServerDialog
 
 APP = wx.App.Get() or wx.App()
 
@@ -74,6 +76,9 @@ class FakeChoice:
     """Stands in for wx.SingleChoiceDialog: answers (button, index), or cancels."""
 
     answer: tuple[int, int] = (wx.ID_CANCEL, 0)
+    then: list[tuple[int, int]] = []  # the answers after that
+    shown = 0
+    first_chosen = -1
     choices: list[str] = []
 
     def __init__(self, parent, question, title, choices):
@@ -81,10 +86,13 @@ class FakeChoice:
         self.chosen = -1
 
     def SetSelection(self, index):
-        self.chosen = index
+        self.chosen = FakeChoice.first_chosen = index
 
     def ShowModal(self):
         button, index = FakeChoice.answer
+        FakeChoice.shown += 1
+        if FakeChoice.then:
+            FakeChoice.answer = FakeChoice.then.pop(0)
         if button == wx.ID_OK:
             self.chosen = index
         return button
@@ -110,6 +118,8 @@ class FirstRunTests(unittest.TestCase):
         self.addCleanup(choice.stop)
         FakeDialog.questions = []
         FakeChoice.answer = (wx.ID_CANCEL, 0)
+        FakeChoice.then = []
+        FakeChoice.shown = 0
 
     def answer(self, *answers):
         FakeDialog.answers = list(answers)
@@ -120,16 +130,53 @@ class FirstRunTests(unittest.TestCase):
         self.assertEqual(first_run.welcome(), "Lisa")
         self.assertFalse(settings_store.is_first_run())
         settings, _ = read_settings()
-        self.assertEqual([s.nick for s in settings.servers], ["Lisa"])
-        self.assertEqual(settings.servers[0].server, "irc.libera.chat", "cancelled: Libera, as before")
-        self.assertEqual(settings.servers[0].channels, "")
+        self.assertEqual(settings.servers, (), "cancelled: no server is chosen for you")
+        self.assertEqual(settings.first_nick, "Lisa", "kept for when you add one")
+
+    def own_server(self, *windows):
+        """Choose "Add your own server". Each of windows is what happens in the Add server
+        window: None cancels it, or an address to type. Gives the windows' nicknames."""
+        FakeChoice.answer = (wx.ID_OK, 0)
+        left = list(windows)
+        nicks = []
+
+        def show(dialog):
+            nicks.append(dialog.nick_box.GetValue())
+            self.assertEqual((dialog.name_box.GetValue(), dialog.server_box.GetValue()), ("", ""))
+            address = left.pop(0)
+            if address is None:
+                return wx.ID_CANCEL
+            dialog.name_box.SetValue("Stormux")
+            dialog.server_box.SetValue(address)
+            dialog.on_ok(mock.Mock())
+            return wx.ID_OK
+
+        self.answer((wx.ID_OK, "Lisa"))
+        with mock.patch.object(ServerDialog, "ShowModal", show), mock.patch.object(ServerDialog, "EndModal"):
+            first_run.welcome()
+        return nicks
+
+    def test_your_own_server(self):
+        self.assertEqual(self.own_server("irc.example.org"), ["Lisa"])
+        self.assertEqual(FakeChoice.choices[0], network_choice.OWN)
+        self.assertEqual(FakeChoice.first_chosen, 0, "adding your own is what is chosen at first")
+        (server,) = read_settings()[0].servers
+        self.assertEqual((server.name, server.server, server.nick), ("Stormux", "irc.example.org", "Lisa"))
+        self.assertEqual(server.channels, "")
+        self.assertTrue(server.id)
+
+    def test_cancelling_your_own_goes_back_to_the_list(self):
+        FakeChoice.then = [(wx.ID_OK, 0)]
+        self.assertEqual(self.own_server(None, "irc.example.org"), ["Lisa", "Lisa"])
+        self.assertEqual(FakeChoice.shown, 2)
+        self.assertEqual(len(read_settings()[0].servers), 1)
 
     def test_choosing_a_network_and_its_channel(self):
-        oftc = [n.name for n in NETWORKS].index("OFTC")
+        oftc = [n.name for n in NETWORKS].index("OFTC") + 1  # after "Add your own server"
         FakeChoice.answer = (wx.ID_OK, oftc)
         self.answer((wx.ID_OK, "Lisa"), (wx.ID_OK, "#oftc"))
         first_run.welcome()
-        self.assertTrue(FakeChoice.choices[0].startswith("Libera.Chat: "))
+        self.assertTrue(FakeChoice.choices[1].startswith("Libera.Chat: "))
         self.assertIn("#oftc is OFTC's own channel", FakeDialog.questions[1])
         server = read_settings()[0].servers[0]
         self.assertEqual(
@@ -162,18 +209,6 @@ class FirstRunTests(unittest.TestCase):
                 nick = first_run.ask_nickname()
                 self.assertRegex(nick, r"^Guest\d{4}$")
                 self.assertEqual(nick_problem(nick), "")
-
-    def test_only_default_nicknames_change(self):
-        servers = (
-            ServerProfile(),
-            ServerProfile(name="Other", nick="kept"),
-        )
-        changed = first_run.with_nick(replace(DEFAULT_SETTINGS, servers=servers), "Lisa")
-        self.assertEqual([s.nick for s in changed.servers], ["Lisa", "kept"])
-        self.assertEqual(changed.servers[0].channels, "", "not the test channel")
-        self.assertEqual(
-            changed.servers[1].channels, ServerProfile().channels, "a server you set up is left alone"
-        )
 
 
 if __name__ == "__main__":

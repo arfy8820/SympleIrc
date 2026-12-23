@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window that lists who is in a channel (Control+N)."""
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ class NamesDialog(wx.Dialog):
         # Each name comes first, so typing a letter jumps to it, and its mark is
         # said as a word after it: "alice, operator" rather than "at alice".
         label = wx.StaticText(self, label=f"&People in {channel}, operators first")
-        self.name_list = wx.ListBox(self, name="People", size=(360, 260))
+        self.name_list = wx.ListBox(self, name="People", size=self.FromDIP(wx.Size(360, 260)))
         self.name_list.Set([self.spoken(name) for name in names])
         if names:
             self.name_list.SetSelection(0)

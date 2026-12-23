@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.76 to 3.78: /me said without the star, Tab finishing commands,
 and marking everything read (/readall)."""
 

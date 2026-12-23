@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Following a channel the server renames (release 3.13).
 
 Some servers can give a channel a new name (IRCv3 channel-rename):
@@ -55,6 +58,24 @@ def rename_channel(conn: ServerConnection, old: str, new: str) -> None:
         conn.members.channels,
         conn.noise.spoke,
         conn.channel_settings.topics,
+        # Release 9.68.6: for /stats, /from, /active, /history and the like.
+        conn.stats,
+        conn.stats_since,
+        conn.spoken,
+        conn.said_lines,
+        conn.mentioned,
+        conn.last_mentioner,
+        conn.comings,
+        conn.earliest,
+        conn.last_sent,
+        conn.last_typed,
+        conn.refusable,
+        conn.snoozed,
+        conn.heard_at,
+        conn.topic_changes,
+        conn.topic_history,
+        conn.topic_set,
+        conn.channel_created,
     ):
         move_key(table, key, new_key)
     if key in conn.members.loading:

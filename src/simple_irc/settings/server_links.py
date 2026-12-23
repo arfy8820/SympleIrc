@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """IRC links, such as ircs://irc.libera.chat:6697/#python (release 9.46.2).
 
 make_link writes one for a friend; read_link reads one somebody sent. A link holds

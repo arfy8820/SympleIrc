@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Every action the program can do, said in words (release 2.1), for the actions
 window (actions_dialog.py, Control+K).
 
@@ -38,7 +41,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/channel ...", "Switch to one of your channels to type in"),
     ("/channels", "List the channels you are in"),
     ("/list", "Open the server's channel list, to find channels to join"),
-    ("/history", "Ask the server for the latest messages where you are talking"),
+    ("/history", "Ask the server for earlier messages where you are talking"),
     ("/reply", "Reply to the message you are on, or the newest one here"),
     ("/reply off", "Stop replying to a message"),
     ("/react", "React to the message you are on, or the newest one here"),
@@ -218,11 +221,11 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/firstback", "The earlier first message from someone, such as a newcomer, Shift+F7"),
     ("/firstnext", "The later first message from someone, such as a newcomer, Shift+F8"),
     ("/mineback", "The earlier message you sent, Alt+F1"),
-    ("/minenext", "The later message you sent, Alt+F2"),
+    ("/minenext", "The later message you sent"),
     ("/actionback", "The earlier action, such as * bob waves, Alt+F5"),
-    ("/actionnext", "The later action, such as * bob waves, Alt+F6"),
-    ("/longback", "The earlier long message, over 200 letters, Alt+F7"),
-    ("/longnext", "The later long message, over 200 letters, Alt+F8"),
+    ("/actionnext", "The later action, such as * bob waves"),
+    ("/longback", "The earlier long message, over 200 letters"),
+    ("/longnext", "The later long message, over 200 letters"),
     ("/gapback", "The earlier message after 10 minutes of quiet, Alt+F11"),
     ("/gapnext", "The later message after 10 minutes of quiet, Alt+F12"),
     ("/toback", "The earlier message to whoever sent the one you are on, Control+F1"),
@@ -241,7 +244,7 @@ ACTIONS: tuple[tuple[str, str], ...] = (
     ("/linkback", "The earlier message that has a link, Alt+Shift+F1"),
     ("/linknext", "The later message that has a link, Alt+Shift+F2"),
     ("/questionback", "The earlier message that asks a question, Alt+Shift+F5"),
-    ("/questionnext", "The later message that asks a question, Alt+Shift+F6"),
+    ("/questionnext", "The later message that asks a question"),
     ("/speakerback", "Back to where the person before started talking, Alt+Shift+F7"),
     ("/speakernext", "On to where someone else starts talking, Alt+Shift+F8"),
     ("/position", "Say where you are reading: message number, who and when, Alt+Shift+H"),

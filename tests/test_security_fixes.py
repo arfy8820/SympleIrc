@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.1: the security reports on GitHub, issues 1 to 11. Nothing here touches the
 internet or another computer: connections are pretend ones."""
 
@@ -412,6 +415,7 @@ class TypingNameTests(WindowTestCase):
             for _ in range(3):
                 self.frame.typing_click(conn, "#test", "arfy")
             self.frame.typing_click(conn, "#test", "bob")
+            settle()
         return sound.call_count, [s for s in self.speaker.spoken[before:] if s in ("arfy", "bob")]
 
     def test_every_time(self):

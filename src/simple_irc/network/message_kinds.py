@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What kind of message each one is, so it goes in the right reading buffer (release 9.49).
 
 The window asks before it shows a message (ui/review_buffer.py), and the server's
@@ -39,6 +42,17 @@ SERVICES = frozenset(
 )
 # Only for notices: on some networks these are services, and on others anyone's nickname.
 NOTICE_SERVICES = frozenset(("q", "x", "l"))
+
+
+def is_services(place: str) -> bool:
+    """Whether a place is a conversation with a network's services, such as NickServ: what is
+    typed there can be a password, so it is never kept (one rule for chat logs and for the
+    lines Up brings back, release 9.68.1). Only services are written to at an address, such as
+    NickServ@services.dal.net, Q@CServe.quakenet.org or X@channels.undernet.org."""
+    if not place or place[:1] in ("#", "&"):
+        return False
+    nick, _, address = place.partition("@")
+    return bool(nick) and (bool(address) or irc_lower(nick).endswith("serv"))
 
 
 def kind_of(

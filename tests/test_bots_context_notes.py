@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.19 to 3.21: "(bot)" after a bot's name, the channel a private
 message is about, and notes and finding in saved messages."""
 

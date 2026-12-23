@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The settings window, in tabs (version 43, grouped by what they are about in
 1.5). Control+Tab and Control+Shift+Tab, or Control+Page Down and Page Up, go
 from one tab to the next:
@@ -52,6 +55,7 @@ from simple_irc.settings.settings_store import (
     TYPING_NAMES,
     ServerProfile,
     Settings,
+    carry_locked,
     clean_away_message,
     clean_channel_list,
     clean_mention_words,
@@ -140,7 +144,7 @@ class SettingsDialog(wx.Dialog):
         # ---- Servers ----
         page = pages["Servers"]
         servers_label = wx.StaticText(page, label="&Servers")
-        self.server_list = wx.ListBox(page, name="Servers", size=(460, 110))
+        self.server_list = wx.ListBox(page, name="Servers", size=self.FromDIP(wx.Size(460, 110)))
         self.add_button = wx.Button(page, label="A&dd server...")
         self.add_network_button = wx.Button(page, label="Add from the list of net&works...")
         self.edit_button = wx.Button(page, label="&Edit server...")
@@ -195,7 +199,7 @@ class SettingsDialog(wx.Dialog):
             page,
             value=say_as.as_text(settings.say_as),
             style=wx.TE_MULTILINE | wx.TE_DONTWRAP,
-            size=(-1, 80),
+            size=self.FromDIP(wx.Size(-1, 80)),
             name="Words and names said another way, one to a line",
         )
         self.own_box = self.check(page, "Speak your o&wn messages (Alt+W in the window)", settings.speak_own)
@@ -386,7 +390,7 @@ class SettingsDialog(wx.Dialog):
         page = pages["Window"]
         windows_label, self.windows_choice = self.switch_choice(  # releases 9.8; 9.26
             page,
-            "Separate windows (&buffers) for each server, channel and conversation",
+            "Separate windows or tabs (&buffers) for each server, channel and conversation",
             [
                 ("No, everything in one window", dict(buffers=False, window_tabs=False)),
                 ("Yes", dict(buffers=True, window_tabs=False)),
@@ -395,12 +399,12 @@ class SettingsDialog(wx.Dialog):
         )
         self.hide_all_box = self.check(  # release 9.27
             page,
-            "With separate windows, leave out &All messages, the window with every message",
+            "With separate windows or tabs, leave out &All messages, the window with every message",
             settings.hide_all_messages,
         )
         self.shown_only_box = self.check(
             page,
-            "With separate windows, speak onl&y the one you are in, and mentions",
+            "With separate windows or tabs, speak onl&y the one you are in, and mentions",
             settings.speak_shown_only,
         )
         self.people_box = self.check(
@@ -881,7 +885,10 @@ class SettingsDialog(wx.Dialog):
         self.play_values = ["", STANDARD, *packs, OFF]
         events_label = wx.StaticText(page, label="&Events: each plays its sound as you move to it")
         self.event_list = wx.ListBox(
-            page, choices=[self.event_line(e) for e in EVENTS], name="Events", size=(420, 200)
+            page,
+            choices=[self.event_line(e) for e in EVENTS],
+            name="Events",
+            size=self.FromDIP(wx.Size(420, 200)),
         )
         self.event_list.SetSelection(0)
         play_label = wx.StaticText(page, label="&Plays")
@@ -978,7 +985,9 @@ class SettingsDialog(wx.Dialog):
         friend_server_label = wx.StaticText(page, label="&Server")
         self.friend_server = wx.Choice(page, name="Server")
         friends_label = wx.StaticText(page, label="&Friends on this server")
-        self.friend_list = wx.ListBox(page, name="Friends on this server", size=(-1, 110))
+        self.friend_list = wx.ListBox(
+            page, name="Friends on this server", size=self.FromDIP(wx.Size(-1, 110))
+        )
         friend_name_label = wx.StaticText(page, label="&Name to add, then Enter")
         self.friend_name = wx.TextCtrl(page, style=wx.TE_PROCESS_ENTER, name="Name to add")
         self.friend_add_button = wx.Button(page, label="&Add")
@@ -1506,7 +1515,9 @@ class SettingsDialog(wx.Dialog):
         return [p.name for k, p in enumerate(self.servers) if k != index]
 
     def on_add(self, event: wx.CommandEvent) -> None:
-        dialog = ServerDialog(self, None, self.names_except(-1), "Add server")
+        nick = "" if self.servers else self.original.first_nick  # the one you chose the first time
+        new = ServerProfile(nick=nick) if nick else None
+        dialog = ServerDialog(self, new, self.names_except(-1), "Add server")
         if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             self.servers.append(replace(dialog.result, id=new_profile_id()))
             self.refresh_servers(len(self.servers) - 1)
@@ -1566,7 +1577,7 @@ class SettingsDialog(wx.Dialog):
             index = self.server_list.GetSelection()
             known = self.servers[index] if 0 <= index < len(self.servers) else None
             known = known or (self.servers[0] if self.servers else None)
-            nick = known.nick if known else DEFAULT_PROFILE.nick
+            nick = known.nick if known else self.original.first_nick or DEFAULT_PROFILE.nick
             profile = network.profile(nick, network.channel)
             dialog = ServerDialog(self, profile, self.names_except(-1), "Add server")
             if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
@@ -1582,17 +1593,46 @@ class SettingsDialog(wx.Dialog):
         dialog = ServerDialog(self, self.servers[index], self.names_except(index), "Edit server")
         if dialog.ShowModal() == wx.ID_OK and dialog.result is not None:
             # the same server, with new details
-            self.servers[index] = replace(dialog.result, id=self.servers[index].id)
+            changed = self.ask_about_locked(carry_locked(self.servers[index], dialog.result))
+            self.servers[index] = replace(changed, id=self.servers[index].id)
             self.refresh_servers(index)
         dialog.Destroy()
         self.server_list.SetFocus()
+
+    def ask_about_locked(self, profile: ServerProfile) -> ServerProfile:
+        """A saved password that could not be unlocked is kept when its box is blank. Ask, so it
+        can be cleared too (release 9.74)."""
+        blank = {"password_locked": ("password", profile.password)}
+        blank["connect_commands_locked"] = ("commands to send after connecting", profile.connect_commands)
+        kept = [key for key, _saved, _before in profile.still_locked if key in blank and not blank[key][1]]
+        if not kept:
+            return profile
+        what = " and ".join(blank[key][0] for key in kept)
+        answer = wx.MessageBox(
+            f"The saved {what} for {profile.name} could not be unlocked this time, so the box is blank. "
+            "Keep what is saved, for when it can be unlocked? No deletes it.",
+            "Saved, but locked",
+            wx.YES_NO | wx.ICON_QUESTION,
+            self,
+        )
+        if answer != wx.NO:
+            return profile
+        return replace(profile, still_locked=tuple(t for t in profile.still_locked if t[0] not in kept))
+
+    def going_on(self, ident: str) -> list[str]:
+        """File transfers and direct chats going on with one server."""
+        servers = getattr(self.GetParent(), "servers", None)
+        connections = servers.connections if servers is not None else []
+        return [each for conn in connections if conn.profile.id == ident for each in conn.dcc.going_on()]
 
     def on_remove(self, event: wx.CommandEvent) -> None:
         index = self.server_list.GetSelection()
         if index == wx.NOT_FOUND:
             return
         name = self.servers[index].name
-        answer = wx.MessageBox(f"Remove {name}?", "Remove server", wx.YES_NO | wx.ICON_QUESTION, self)
+        going = self.going_on(self.servers[index].id)
+        stops = f" This stops what is still going on there: {', '.join(going)}." if going else ""
+        answer = wx.MessageBox(f"Remove {name}?{stops}", "Remove server", wx.YES_NO | wx.ICON_QUESTION, self)
         if answer == wx.YES:
             del self.servers[index]
             self.refresh_servers(index)

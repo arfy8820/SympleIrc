@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading colours and formatting (release 2.12): read_codes, the Speech tab's
 choice, and Control+B (/bold) and Control+G (/colour) in the typing box."""
 

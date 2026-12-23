@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Build the Linux release (release 9.51): a folder with SimpleIRC, a program that runs
 without Python installed, and install.sh, packed into one .tar.gz. From this folder, on
 Windows, macOS or Linux, with Docker running, type:
@@ -34,6 +37,7 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -166,6 +170,48 @@ def check_program(program: Path) -> None:
     print(f"{program.name} --check passed.")
 
 
+# Libraries in the program that are not Debian's: Python's and each package's own, whose
+# licences copy_licences() copies.
+NOT_DEBIAN = re.compile(r"(libwx_|libprism\.|libpython|_cffi_backend\.).*")
+# The prismatoid package brings copies of some libraries, renamed: libdbus-1-483264d9.so.3.19.13.
+RENAMED = re.compile(r"(.+)-[0-9a-f]{8}(\.so\.\d+).*")
+COMMON = re.compile(r"/usr/share/common-licenses/([\w.+-]*\w)")
+
+
+def debian_package(library: str) -> str:
+    """The Debian package a library belongs to, such as libgnutls30 for libgnutls.so.30."""
+    renamed = RENAMED.fullmatch(library)
+    pattern = "*/" + (f"{renamed[1]}{renamed[2]}*" if renamed else library)
+    result = subprocess.run(["dpkg-query", "--search", pattern], capture_output=True, text=True)
+    for line in result.stdout.splitlines():
+        package, separator, _path = line.partition(": ")
+        if separator and not package.startswith("diversion "):
+            return package.split(",")[0].split(":")[0]
+    raise SystemExit(f"Not built: no Debian package was found for {library}, so its licence is not known.")
+
+
+def copy_debian_licences(
+    program: Path, folder: Path, documents: Path = Path("/usr/share/doc"), root: Path = Path("/")
+) -> None:
+    """The copyright file of each Debian library packed into the program, into
+    licenses/Debian/<package>, and the full licences those files name (release 9.75)."""
+    libraries = sorted(path.name for path in (program / "_internal").glob("*.so*"))
+    named: set[str] = set()
+    for package in sorted({debian_package(name) for name in libraries if not NOT_DEBIAN.fullmatch(name)}):
+        source = documents / package / "copyright"
+        if not source.is_file():
+            raise SystemExit(f"Not built: {source} is missing, so the licence of {package} is not known.")
+        target = folder / package / "copyright"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        named.update(COMMON.findall(source.read_text(encoding="utf-8", errors="replace")))
+    for name in sorted(named):
+        licence = root / "usr/share/common-licenses" / name
+        if licence.is_file():
+            (folder / "common-licenses").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(licence, folder / "common-licenses" / name)
+
+
 def assemble(program: Path, release: Path) -> None:
     """The release folder: install.sh, the SimpleIRC folder, the documents and licences.
     The release notes also go beside the program itself, where /whatsnew reads them."""
@@ -175,6 +221,7 @@ def assemble(program: Path, release: Path) -> None:
     for name in DOCUMENTS:
         shutil.copyfile(HERE / name, release / name)
     copy_licences(release / "licenses")
+    copy_debian_licences(program, release / "licenses" / "Debian")
     shutil.copyfile(TOOLS / "install.sh", release / "install.sh")
     (release / "install.sh").chmod(0o755)
 

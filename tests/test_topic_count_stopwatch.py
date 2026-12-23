@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.81 to 3.83: /topicwho, /count and /stopwatch."""
 
 import time
@@ -18,7 +21,7 @@ class TopicWhoTests(WindowTestCase):
         conn.handle_line(f":irc.test 333 {conn.nick} #test alice!a@host {stamp}")
         settle()
         self.frame.commands.handle("/topicwho")
-        self.assertRegex(self.speaker.spoken[-1], r"^The topic of #test was set by alice, 72 hours.* ago\.$")
+        self.assertRegex(self.speaker.spoken[-1], r"^The topic of #test was set by alice, 3 days ago\.$")
         conn.handle_line(":carol!c@h TOPIC #test :new things")
         settle()
         self.frame.commands.handle("/topicwho")

@@ -1,6 +1,9 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Build the release: SimpleIRC.exe, a single file that runs without Python
 installed, in a folder with the guide, the licences and the release notes, a
-zip of that folder, and an installer. From this folder, type:
+zip of that folder, and two installers. From this folder, type:
 
     .venv\\Scripts\\python build_exe.py
 
@@ -10,16 +13,18 @@ checksums (release 9.14), installed once with:
     .venv\\Scripts\\python -m pip install --require-hashes -r requirements-build.txt
 
 It stops at once if a different version of any of them is installed. It also
-needs Inno Setup 6 for the installer (winget install JRSoftware.InnoSetup);
+needs Inno Setup 6 for the installers (winget install JRSoftware.InnoSetup);
 without Inno Setup it still makes the folder and the zip. When it is done:
     dist\\SimpleIRC-3.14\\        SimpleIRC.exe, USER-GUIDE.md, RELEASE-NOTES.md,
                                LICENSE.md, THIRD-PARTY-NOTICES.md, licenses\\
     dist\\SimpleIRC-3.14.zip     the same, zipped, to run without installing
     dist\\SimpleIRC-3.14-setup.exe   the installer (installer.iss)
+    dist\\SimpleIRC-3.14-portable-setup.exe   the portable installer (since release 9.77,
+                               installer-portable.iss), for a USB stick
     dist\\latest-version.txt   just the version number: put it on the GitHub
                                release too, for the update check to find
     dist\\SimpleIRC-3.14-checksums.txt   the SHA-256 checksum of the zip and the
-                               installer (since release 3.3): put it on the release
+                               installers (since release 3.3): put it on the release
                                too, so people can check what they downloaded
 
 Before it finishes, it starts the new SimpleIRC.exe with --check (no window
@@ -35,6 +40,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,8 +56,28 @@ DOCUMENTS = (
     "LICENSE.md",
     "THIRD-PARTY-NOTICES.md",
 )  # Markdown since 9.13
-PACKAGES = ("wxPython", "prismatoid", "cffi", "pycparser", "pyinstaller")
-INSTALLER_SCRIPT = HERE / "installer.iss"
+# typing_extensions goes in only when it is installed, as on Windows (release 9.75).
+PACKAGES = (
+    "wxPython",
+    "prismatoid",
+    "cryptography",
+    "python-socks",
+    "cffi",
+    "pycparser",
+    "typing_extensions",
+    "pyinstaller",
+)
+# Licences of software inside Python, wxPython and cryptography, which their own licence files
+# leave out (release 9.75). README.md there says which versions they are from.
+MORE_LICENCES = HERE / "third-party-licences"
+INSTALLERS = {  # each one's Inno Setup script, and how its file name ends
+    HERE / "installer.iss": "setup",
+    HERE / "installer-portable.iss": "portable-setup",  # release 9.77
+}
+ICON = HERE / "src" / "simple_irc" / "ui" / "simple_irc.ico"  # release 9.68.2
+# Release 9.68.2: tells Windows the program draws its own text at the screen's scale. Without
+# it, Windows stretches the window on a screen set larger than 100%, and it looks blurry.
+MANIFEST = HERE / "SimpleIRC.manifest"
 
 
 def speech_module() -> Path:
@@ -76,6 +102,12 @@ def build() -> Path:
             "--windowed",  # no black console window behind the program
             "--name",
             NAME,
+            "--icon",
+            str(ICON),
+            "--add-data",
+            f"{ICON};simple_irc/ui",  # for the window and the tray
+            "--manifest",
+            str(MANIFEST),
             "--paths",
             str(HERE / "src"),
             "--collect-all",
@@ -97,8 +129,25 @@ def build() -> Path:
     return HERE / "dist" / f"{NAME}.exe"
 
 
+def python_licence() -> Path:
+    """Python's own licence, which must go wherever Python does (release 9.75). On Windows it is
+    in Python's main folder; elsewhere it is beside the standard library."""
+    places = (Path(sys.base_prefix), Path(sysconfig.get_path("stdlib")))
+    for place in places:
+        if (place / "LICENSE.txt").is_file():
+            return place / "LICENSE.txt"
+    raise SystemExit("Python's LICENSE.txt was not found in " + " or ".join(map(str, places)) + ".")
+
+
 def copy_licences(folder: Path) -> None:
-    """Each package's licence files, into licenses\\<package>."""
+    """Python's licence, into licenses\\Python, each package's, into licenses\\<package>, and
+    those of the software inside them, from MORE_LICENCES."""
+    for source in sorted(MORE_LICENCES.glob("*/*")):
+        target = folder / source.relative_to(MORE_LICENCES)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    (folder / "Python").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(python_licence(), folder / "Python" / "LICENSE.txt")
     for package in PACKAGES:
         try:
             files = importlib.metadata.files(package) or []
@@ -133,27 +182,31 @@ def inno_setup() -> Path | None:
     return Path(found) if found else next((place for place in places if place.exists()), None)
 
 
-def make_installer(folder: Path) -> Path | None:
-    """dist\\SimpleIRC-<version>-setup.exe from folder, or None without Inno Setup."""
+def make_installers(folder: Path) -> list[Path]:
+    """dist\\SimpleIRC-<version>-setup.exe and the portable one from folder, or none
+    without Inno Setup."""
     compiler = inno_setup()
     if compiler is None:
-        print("Inno Setup is not installed, so no installer was made.")
-        return None
-    subprocess.run(
-        [
-            str(compiler),
-            "/Q",
-            f"/DAppVersion={VERSION}",
-            f"/DSourceDir={folder}",
-            f"/DOutputDir={folder.parent}",
-            str(INSTALLER_SCRIPT),
-        ],
-        check=True,
-    )
-    setup = folder.parent / f"{NAME}-{VERSION}-setup.exe"
-    if not setup.exists():
-        raise SystemExit(f"Inno Setup did not make {setup.name}.")
-    return setup
+        print("Inno Setup is not installed, so no installers were made.")
+        return []
+    made = []
+    for script, ending in INSTALLERS.items():
+        subprocess.run(
+            [
+                str(compiler),
+                "/Q",
+                f"/DAppVersion={VERSION}",
+                f"/DSourceDir={folder}",
+                f"/DOutputDir={folder.parent}",
+                str(script),
+            ],
+            check=True,
+        )
+        setup = folder.parent / f"{NAME}-{VERSION}-{ending}.exe"
+        if not setup.exists():
+            raise SystemExit(f"Inno Setup did not make {setup.name}.")
+        made.append(setup)
+    return made
 
 
 def write_latest_version(folder: Path) -> Path:
@@ -222,11 +275,11 @@ def main() -> None:
     copy_licences(RELEASE / "licenses")
     check(RELEASE / exe.name)
     archive = shutil.make_archive(str(RELEASE), "zip", RELEASE.parent, RELEASE.name)
-    setup = make_installer(RELEASE)
+    setups = make_installers(RELEASE)
     write_latest_version(RELEASE.parent)
-    sums = write_checksums([Path(archive), *([Path(setup)] if setup else [])])
+    sums = write_checksums([Path(archive), *setups])
     print(sums.read_text(encoding="utf-8"), end="")
-    print("Built", RELEASE, "and", archive, *(["and", setup] if setup else []))
+    print("Built", RELEASE, "and", *[Path(archive), *setups])
 
 
 if __name__ == "__main__":

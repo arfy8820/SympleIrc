@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49: the six reading buffers (/buffer), what is done with bots and services
 (/bots), and copying and pasting with Control+1 to 0 (/repeat copy, /repeat paste)."""
 
@@ -251,6 +254,23 @@ class RepeatTests(BufferTestCase):
         self.assertTrue(self.copied[-1].endswith("apple"))
         self.typed("/repeat paste 1")
         self.assertEqual(self.frame.input_box.GetValue(), "newest one")
+
+    def test_number_and_mention_repeats_follow_the_server_switch(self):
+        other = self.frame.servers.connections[1]
+        other.channel = "#room"
+        self.frame.review.record(
+            "Other: target mention", True, True, who="Other", where=(other, "#room"), kind="channel"
+        )
+        self.frame.review.record(
+            "Local: old mention", True, True, who="Local", where=(self.conn, "#test"), kind="channel"
+        )
+        self.frame.review.open_buffer("mentions")
+
+        self.frame.servers.set_active(other)
+
+        self.assertEqual(self.frame.review.buffer, "chat")
+        self.assertEqual(self.typed("/repeat 1"), "Other: target mention")
+        self.assertEqual(self.typed("/repeat mention"), "Other: target mention")
 
     def test_off_at_first(self):
         self.assertFalse(DEFAULT_SETTINGS.repeat_copies)

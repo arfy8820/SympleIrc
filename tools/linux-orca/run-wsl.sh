@@ -1,4 +1,7 @@
 #!/bin/bash
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # The Linux checklist with Orca, straight in WSL (or any Ubuntu), without Docker.
 # From the project folder, in Windows:
 #
@@ -51,13 +54,13 @@ for tool in orca Xvfb ngircd xdotool speech-dispatcher openssl; do
     command -v "$tool" > /dev/null || { echo "$tool is missing: run --setup first (as root)."; exit 2; }
 done
 
-# wxPython and prismatoid, at the versions pyproject.toml pins, built once (the long step).
+# wxPython, prismatoid, cryptography and python-socks, at the versions pyproject.toml pins, built once (the long step).
 venv="$HOME/.cache/simpleirc-orca/venv"
-if [ ! -x "$venv/bin/python" ] || ! "$venv/bin/python" -c "import wx, prism" 2> /dev/null; then
+if [ ! -x "$venv/bin/python" ] || ! "$venv/bin/python" -c "import wx, prism, cryptography, python_socks" 2> /dev/null; then
     echo "Building wxPython once; this takes 20 to 40 minutes."
     python3 -m venv "$venv"
     "$venv/bin/pip" install --upgrade pip setuptools wheel
-    "$venv/bin/pip" install wxPython==4.3.2 prismatoid==0.18.4
+    "$venv/bin/pip" install wxPython==4.3.2 prismatoid==0.18.4 cryptography==51.0.1 python-socks==3.2.2
 fi
 
 run="$(mktemp -d)"

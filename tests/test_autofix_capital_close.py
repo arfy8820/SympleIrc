@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 8.1 to 8.3: your own word fixes in what you send (/autofix), a capital letter to
 start each message (capital_start), and asking before closing with something not sent yet
 (ask_close)."""

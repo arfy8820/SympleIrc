@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # Runs the tests on GitHub's own computers, on Windows, macOS and Linux: for every
 # pull request, after every push to main, and when you choose Run workflow.
 # It only tests. It may read the code and nothing else: it cannot change, build or
@@ -51,7 +54,7 @@ jobs:
           python-version: "3.15"
       - name: Install what the tests need
         run: |
-          python -m pip install --only-binary :all: wxPython==4.3.2 prismatoid==0.18.4
+          python -m pip install --only-binary :all: wxPython==4.3.2 prismatoid==0.18.4 cryptography==51.0.1 python-socks==3.2.2
       - name: Run the tests
         run: python -X faulthandler -m unittest discover -s tests
 
@@ -76,7 +79,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb dbus libgtk-3-0t64 libnotify4 libsdl2-2.0-0 \
             libwebkit2gtk-4.1-0 libxtst6 libpcre2-32-0 libspeechd2 libenchant-2-2 hunspell-en-us
-          python -m pip install --only-binary :all: prismatoid==0.18.4
+          python -m pip install --only-binary :all: prismatoid==0.18.4 cryptography==51.0.1 python-socks==3.2.2
           python -m pip install --only-binary :all: wxPython==4.2.5 \
             --find-links https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-24.04/
       - name: Run the tests on a pretend screen

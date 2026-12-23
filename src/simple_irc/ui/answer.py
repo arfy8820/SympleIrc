@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Answering your last private message from anywhere (release 3.31).
 
   /answer             says who your last private message was from, and where

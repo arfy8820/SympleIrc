@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """File transfers and direct chats (DCC, release 1.2): network/dcc.py, /dcc and
 /downloads. Real transfers run between two ends on this computer."""
 

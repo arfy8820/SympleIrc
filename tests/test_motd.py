@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.7: /motd asks the server for its message of the day again."""
 
 import unittest
@@ -15,6 +18,7 @@ MOTD = (
 class MotdTests(unittest.TestCase):
     def setUp(self):
         self.conn = registered(make_connection(FakeFrame()))
+        self.conn.notify.started = True  # the server's welcome is over
         self.conn.sent.clear()
 
     def shown(self, start):
@@ -50,6 +54,7 @@ class MotdTests(unittest.TestCase):
         self.assertEqual(self.shown(start), [("The server has no message of the day.", True)])
 
     def test_left_out_when_connecting(self):
+        self.conn.notify.started = False
         start = len(self.conn.frame.messages)
         with mock.patch.object(self.conn.notify, "start") as start_friends:
             for line in MOTD:

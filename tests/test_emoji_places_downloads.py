@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.49.3, from a check of the code: places in the typing box after an emoji,
 and a Downloads folder that was moved or has another name."""
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.61 to 4.63: marked back when you talk after /away (back_on_talk, off at
 first), stepping through friends' messages (Control+Shift+F1 and F2), and going to
 the first message since you last spoke (Control+Shift+F3, /sincemine)."""

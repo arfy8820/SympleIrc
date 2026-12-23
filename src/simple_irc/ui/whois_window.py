@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The who-is window (release 2.4): Control+I, or /info name.
 
 Control+I on a name in the people list asks the server who they are; anywhere
@@ -42,7 +45,10 @@ class WhoisDialog(wx.Dialog):
         self.chosen = ""
         label = wx.StaticText(self, label=f"&About {info.nick}")
         self.facts = wx.ListBox(
-            self, choices=info.lines(my_channels), name=f"About {info.nick}", size=(460, 200)
+            self,
+            choices=info.lines(my_channels),
+            name=f"About {info.nick}",
+            size=self.FromDIP(wx.Size(460, 200)),
         )
         self.facts.SetSelection(0)
         self.buttons: list[wx.Button] = []

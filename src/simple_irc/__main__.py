@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Start the client with python main.py from the project folder.
 The standalone Windows and Mac builds use this entry point too.
 
@@ -11,7 +14,9 @@ from collections.abc import MutableMapping
 
 import wx
 
+from simple_irc.network import certificate_maker
 from simple_irc.network.tls import client_context
+from simple_irc.settings import linux_keyring
 from simple_irc.settings.log import setup_logging
 from simple_irc.settings.paths import keep_to_yourself
 from simple_irc.settings.settings_store import is_first_run
@@ -20,7 +25,9 @@ from simple_irc.ui.main_window import MainFrame
 
 
 def self_check() -> int:
-    """0 if wxPython, the speech library and secure connections all load; else 1."""
+    """0 if wxPython, the speech library, secure connections and the cryptography
+    package (certificates since release 9.68, Linux passwords since 9.69) all load; else 1.
+    The proxy package, python-socks, loads with the settings above (release 9.70)."""
     _app = wx.App()
     speech.initialise()
     if speech.PRISM_CONTEXT is None:
@@ -28,6 +35,10 @@ def self_check() -> int:
             print("The speech library did not load: " + speech.SPEAK_ERROR, file=sys.stderr)
         return 1
     client_context()
+    certificate_maker.make_certificate("check", certificate_maker.new_key(1024))
+    key = bytes(linux_keyring.KEY_SIZE)
+    if linux_keyring.open_sealed(linux_keyring.seal(b"check", key), key) != b"check":
+        return 1
     return 0
 
 
@@ -62,7 +73,7 @@ def main() -> None:
     if sys.platform == "linux":
         from simple_irc.ui import linux_accessibility
 
-        linux_accessibility.start(app)  # names for Orca, before any window is made
+        linux_accessibility.start(app)  # GTK/AT-SPI names for Linux screen readers
     if sys.platform != "darwin":
         speech.initialise()
     if is_first_run():

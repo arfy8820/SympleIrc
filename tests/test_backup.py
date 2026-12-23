@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Take your settings with you (release 2.10): settings/backup.py, /backup and
 /restore, the Servers tab's buttons, and portable mode (settings/paths.py)."""
 
@@ -93,6 +96,9 @@ class BackupTests(FolderTestCase):
             ("settings.json", "C:/evil.txt"),
             ("settings.json", "sounds/../../evil.txt"),
             ("settings.json", "program.exe"),
+            ("settings.json", "logs/CON.txt"),  # release 9.67
+            ("settings.json", "scripts/aux.mrc"),
+            ("settings.json", "logs/com1/#a.log"),
         ):
             with self.subTest(names=names):
                 self.assertIn("never has", self.bad_zip(*names))

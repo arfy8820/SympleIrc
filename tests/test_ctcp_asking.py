@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Asking people things with CTCP (release 1.1): /ctcp, /version, /ping and /time,
 and their answers said in plain words. Answering is tested in test_events.py."""
 

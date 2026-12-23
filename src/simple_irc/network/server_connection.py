@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """One connection to one IRC server.
 
 Everything that belongs to a single server lives here: your nickname on it,
@@ -25,9 +28,10 @@ import concurrent.futures
 import contextlib
 import logging
 import ssl
+import threading
 import time
 from collections import Counter, deque
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
@@ -44,10 +48,11 @@ from simple_irc.network.dcc import Dcc
 from simple_irc.network.event_loop import network
 from simple_irc.network.irc_events import EventHandler
 from simple_irc.network.message_actions import MessageActions
-from simple_irc.network.message_kinds import kept_apart, kind_of
+from simple_irc.network.message_kinds import is_services, kept_apart, kind_of
 from simple_irc.network.multiline import Multiline, split_keeping_spaces
 from simple_irc.network.notify import Notify
 from simple_irc.network.profiles import Profiles
+from simple_irc.network.said_lines import GROUPS
 from simple_irc.network.sasl_login import SignIn
 from simple_irc.network.send_pacer import BURST, GAP, MAX_WAITING, TELL_AT, SendPacer, is_urgent
 from simple_irc.network.tells import Tells
@@ -288,6 +293,14 @@ class Window(Protocol):
         """You joined channel with a password: ask whether to save it (release 2.3)."""
         ...
 
+    def ask_send_password(
+        self, conn: ServerConnection, why: str, answered: Callable[[bool], None], nickserv: bool = False
+    ) -> None:
+        """Ask whether to send the password when signing in without sending it cannot be
+        done, or to NickServ to get your nickname back, and give answered the answer
+        (release 9.71)."""
+        ...
+
     def give_back(self, conn: ServerConnection, channel: str, text: str, reason: str) -> None:
         """A channel refused your message: put it back in the typing box (release 4.59)."""
         ...
@@ -321,6 +334,15 @@ class Window(Protocol):
         ...
 
 
+class LineState(threading.local):
+    """What is known about the line from the server being handled, on the thread handling it.
+    On any other thread, such as the window's, it is as it is here: nothing (release 9.68.6)."""
+
+    time: datetime | None = None
+    stamp: str = ""
+    replaying: str | None = None
+
+
 class ServerConnection:
     """One server. The main window keeps a list of these."""
 
@@ -328,6 +350,10 @@ class ServerConnection:
         self.frame = frame  # the main window, used for showing messages
         self.profile = profile  # this server's name, address, nickname and channels
         self.nick = profile.nick
+        # The nickname to ask for at the next reconnect: yours, or one you changed to since; not
+        # one you were given because yours was taken (release 9.68.5).
+        self.wanted_nick = profile.nick
+        self.asked_nick = ""  # the nickname you last asked for with /nick (release 9.68.6)
         self.channel: str | None = None  # the channel your typing goes to, on this server
         self.joined: list[str] = []  # every channel you are in, on this server
         self.pending_switch: str | None = None  # a channel to type to once it is joined
@@ -343,6 +369,9 @@ class ServerConnection:
         self.attempts = 0
         self.failures = 0
         self.rejoin: list[str] = []
+        # Those of them neither joined, refused nor left yet, to try again if the connection
+        # drops first (release 9.68.3).
+        self.still_to_join: list[str] = []
         self.last_joined: list[str] = []  # where you were when the last good connection ended
         self.last_channel: str | None = None
         self.last_reason = ""
@@ -385,11 +414,11 @@ class ServerConnection:
         self.log_problem_said = False  # a chat log that cannot be written is reported once
         self.members = ChannelMembers()  # who is in each channel
         # IRCv3 (version 42). Used on the network thread, unless it says otherwise.
-        self.line_time: datetime | None = None  # when the line being handled was sent (server-time)
-        self.line_stamp = ""  # the same, as the server wrote it, for read markers and history
-        self.replaying: str | None = None  # the place whose history is being handled, if any
+        self.line = LineState()  # what line_time, line_stamp and replaying below are kept in
         self.history_limit = 0  # the most history the server gives at once, 0 if it did not say
         self.latest: dict[str, str] = {}  # place (irc_lower) -> the newest message's time tag
+        self.earliest: dict[str, str] = {}  # the same, the oldest since you came, for /history
+        self.history_wanted: set[str] = set()  # places (irc_lower) you asked with /history, not answered yet
         self.read_up_to: dict[str, str] = {}  # place (irc_lower) -> the read marker's time tag
         self.marked_at: dict[str, float] = {}  # place (irc_lower) -> when a marker was last sent
         self.typing_sent: dict[str, float] = {}  # place (irc_lower) -> when "typing" was last sent
@@ -438,6 +467,7 @@ class ServerConnection:
         self.lag_asked: tuple[str, float] | None = None  # /lag (release 3.57): token, when asked
         self.connected_at = 0.0  # when the server welcomed you, for /lag
         self.last_sent: dict[str, str] = {}  # place (irc_lower) -> your last message there, for /fix
+        self.last_typed: dict[str, str] = {}  # the same, as you typed it (release 9.72)
         # channel (irc_lower) -> (when, nick) of recent messages, for /active (release 3.52)
         self.spoken: dict[str, deque[tuple[float, str]]] = {}
         self.mentioned: dict[str, deque[float]] = {}  # channel (irc_lower) -> when you were mentioned
@@ -471,6 +501,36 @@ class ServerConnection:
     @property
     def name(self) -> str:
         return self.profile.name
+
+    # About the line being handled. Only the thread handling it sees them, so a message you
+    # send meanwhile is not taken for old history (release 9.68.6).
+
+    @property
+    def line_time(self) -> datetime | None:
+        """When the line being handled was sent (server-time)."""
+        return self.line.time
+
+    @line_time.setter
+    def line_time(self, when: datetime | None) -> None:
+        self.line.time = when
+
+    @property
+    def line_stamp(self) -> str:
+        """The same, as the server wrote it, for read markers and history."""
+        return self.line.stamp
+
+    @line_stamp.setter
+    def line_stamp(self, stamp: str) -> None:
+        self.line.stamp = stamp
+
+    @property
+    def replaying(self) -> str | None:
+        """The place whose history is being handled, if any."""
+        return self.line.replaying
+
+    @replaying.setter
+    def replaying(self, place: str | None) -> None:
+        self.line.replaying = place
 
     # ---- talking to the window ------------------------------------------------
 
@@ -706,10 +766,13 @@ class ServerConnection:
         action = text.startswith("\x01ACTION ")
         if action:
             text = text[len("\x01ACTION ") :].rstrip("\x01")
+        target, group = self.group_target(target)
+        note = (f", to {group}" if group else "") + note
         channel = target[:1] in ("#", "&")
         place = target if channel else self.open_query(target)
         if kind == "NOTICE":
-            shown, logged = f"Notice to {target}: {text}", f"Notice from {self.nick}: {text}"
+            shown = f"Notice to {group + ' in ' if group else ''}{target}: {text}"
+            logged = f"Notice from {self.nick}: {text}"
         elif action:
             shown = logged = f"* {self.nick}{note} {text}"
             shown = self.channel_label(target, shown) if channel else shown
@@ -717,7 +780,11 @@ class ServerConnection:
             shown, logged = self.channel_label(target, f"You{note}: {text}"), f"{self.nick}{note}: {text}"
         else:
             shown, logged = f"You to {target}{note}: {text}", f"{self.nick}{note}: {text}"
-        ref = self.message_actions.ref(message, self.nick, place, text, own=True) if message else None
+        ref = (
+            self.message_actions.ref(message, self.nick, place, text, own=True)
+            if message and not group
+            else None
+        )
         self.add_message(
             shown,
             speak=own.speak_own,
@@ -731,11 +798,31 @@ class ServerConnection:
         if not self.replaying:
             self.log_chat(place, logged)
 
+    def keep_promises(self, old: ServerConnection) -> None:
+        """/connect after /disconnect makes a new connection: take over what you were told
+        would last (release 9.68.1). That is waiting /tell messages, and ignoring, hushing,
+        snoozing and /waitfor, and file transfers and direct chats. The old connection has none
+        of them after this."""
+        with old.tells.lock, self.tells.lock:
+            self.tells.waiting, old.tells.waiting = [*old.tells.waiting, *self.tells.waiting], []
+        self.ignored_until, old.ignored_until = old.ignored_until, {}
+        self.hushed_until, old.hushed_until = old.hushed_until, {}
+        self.snoozed, old.snoozed = old.snoozed, {}
+        self.all_snoozed, old.all_snoozed = old.all_snoozed, 0.0
+        self.waiting_for, old.waiting_for = old.waiting_for, set()
+        # File transfers and direct chats go on by themselves, so /dcc still says and stops
+        # them (release 9.68.3).
+        self.dcc, old.dcc = old.dcc, Dcc(old)
+        self.dcc.conn = self
+        for place in old.queries:
+            if is_direct(place) and self.dcc.chat_with(place):
+                self.open_query(place)
+
     def log_chat(self, place: str, text: str) -> None:
         """Add a line to place's chat log, if you chose to keep logs in settings.
         If the log cannot be written, you hear that once. Conversations with services
         such as NickServ are never logged, as what you send them can be a password."""
-        if not self.frame.settings.chat_logs or irc_lower(place).endswith("serv"):
+        if not self.frame.settings.chat_logs or is_services(place):
             return
         if self.replaying:
             return  # history: it was logged when it first arrived, if you were here
@@ -772,6 +859,19 @@ class ServerConnection:
                 return name
         return None
 
+    def group_target(self, target: str) -> tuple[str, str]:
+        """Where a message to only some of a channel's people belongs, and who they are:
+        ("#test", "operators") for "@#test". Anything else as it is, with "" (release 9.72)."""
+        channel = target.lstrip(self.members.marks)
+        marks = target[: len(target) - len(channel)]
+        while marks and channel[:1] not in ("#", "&"):  # & is a mark, and starts a channel's name too
+            channel, marks = marks[-1] + channel, marks[:-1]
+        joined = {irc_lower(name): name for name in self.joined}
+        if not marks or irc_lower(target) in joined or irc_lower(channel) not in joined:
+            return target, ""
+        lowest = max(marks, key=self.members.marks.index)
+        return joined[irc_lower(channel)], GROUPS.get(lowest, "some of the people")
+
     def switch_to(self, name: str, quiet: bool = False) -> None:
         """Type to this channel or conversation from now on. Its messages are read.
         Unless quiet, how many new messages it had is said, if you chose that (5.9)."""
@@ -789,6 +889,13 @@ class ServerConnection:
         stamp = self.line_stamp
         if stamp and stamp > self.latest.get(irc_lower(place), ""):
             remember(self.latest, irc_lower(place), stamp)
+        self.note_earliest(place)
+
+    def note_earliest(self, place: str) -> None:
+        """Remember the time of the oldest message seen in place, so /history can ask for older ones."""
+        stamp, key = self.line_stamp, irc_lower(place)
+        if stamp and stamp < self.earliest.get(key, "~"):  # "~" is after every time
+            remember(self.earliest, key, stamp)
 
     def mark_read(self, place: str, now: bool = False) -> None:
         """Tell the server you have read place up to its newest message, so your
@@ -818,15 +925,25 @@ class ServerConnection:
             self.unread_lines.pop(key, None)
 
     def ask_history(self, place: str, count: int | None = None, quiet: bool = True) -> bool:
-        """Ask the server for place's latest messages. Only those since the newest
-        already seen, if any were. Returns False if the server keeps no history."""
+        """Ask the server for messages in place. Quiet, on joining: the latest, and only those
+        since the newest already seen, if any were. Not quiet, for /history: those before the
+        oldest seen since you came, so each time goes further back; the latest if none were.
+        Returns False if the server keeps no history."""
         if not self.caps.has(*CHATHISTORY) or is_direct(place):
             if not quiet:
                 self.add_message("This server does not keep history for the program to ask for.", speak=True)
             return False
         count = max(1, min(count or HISTORY_COUNT, self.history_limit or HISTORY_MOST, HISTORY_MOST))
-        since = self.latest.get(irc_lower(place))
-        self.send_raw(f"CHATHISTORY LATEST {place} {'timestamp=' + since if since else '*'} {count}")
+        key = irc_lower(place)
+        if quiet:
+            since, before = self.latest.get(key), None
+        else:
+            since, before = None, self.earliest.get(key)
+            self.history_wanted.add(key)
+        if before:
+            self.send_raw(f"CHATHISTORY BEFORE {place} timestamp={before} {count}")
+        else:
+            self.send_raw(f"CHATHISTORY LATEST {place} {'timestamp=' + since if since else '*'} {count}")
         return True
 
     def send_typing(self, place: str, state: str) -> None:
@@ -870,23 +987,41 @@ class ServerConnection:
         if self.channel and irc_lower(self.channel) == key:
             self.channel = self.joined[-1] if self.joined else None
 
+    def chose_nick(self, nick: str) -> bool:
+        """Whether your new nickname is one you chose: asked for with /nick, though the server
+        may have cut it short, or your own from settings. Not one the network gave you, such
+        as Guest12345 (release 9.68.6)."""
+        key = irc_lower(nick)
+        return irc_lower(self.asked_nick).startswith(key) or key == irc_lower(self.profile.nick)
+
     def rename_place(self, old: str, new: str) -> None:
-        """Someone you have a conversation with changed their nickname."""
-        key = irc_lower(old)
-        self.queries = [new if irc_lower(q) == key else q for q in self.queries]
+        """Someone you have a conversation with changed their nickname. If you have one with
+        the new name too, they become one (release 9.72: before, it was listed twice)."""
+        key, new_key = irc_lower(old), irc_lower(new)
+        if any(irc_lower(q) == key for q in self.queries):
+            names = {irc_lower(q): q for q in self.queries}
+            names = {new_key if k == key else k: new if k == key else q for k, q in names.items()}
+            self.queries = list(names.values())
         if key in self.unread:
             count, mentioned, _ = self.unread.pop(key)
-            self.unread[irc_lower(new)] = (count, mentioned, new)
+            more, more_mentioned, _ = self.unread.get(new_key, (0, 0, new))
+            self.unread[new_key] = (count + more, mentioned + more_mentioned, new)
         if key in self.unread_lines:
-            self.unread_lines[irc_lower(new)] = self.unread_lines.pop(key)
+            lines = self.unread_lines.pop(key)
+            self.unread_lines[new_key] = [*lines, *self.unread_lines.get(new_key, [])][-UNREAD_KEPT:]
         if self.channel and irc_lower(self.channel) == key:
             self.channel = new
 
-    def note_unread(self, where: str, mention: bool, line: str = "", nick: str = "") -> None:
-        """A message arrived in where. Counted unless you are typing there now.
+    def note_unread(
+        self, where: str, mention: bool, line: str = "", nick: str = "", hidden: bool = False
+    ) -> None:
+        """A message arrived in where. Counted unless you are typing there now, or it is
+        hidden by /hidewords (release 9.68.3).
         line is how it reads, kept so Control+J can read the latest ones."""
         if self.frame.active is self and self.channel and irc_lower(self.channel) == irc_lower(where):
             self.mark_read(where)  # you are there, so it is read
+            return
+        if hidden:
             return
         if kept_apart(self.frame.settings, kind_of(self.frame.settings, self, where, nick)):
             return  # it is only in its own buffer, so Control+J leaves it out (release 9.48.2)
@@ -994,7 +1129,7 @@ class ServerConnection:
         """With REGAIN switched on and a password, and someone else has your nickname:
         ask NickServ to give it back. Only once the server has signed you in, so the
         password never goes to someone on a network without services who took the
-        name NickServ."""
+        name NickServ. If you chose to sign in without sending it, you are asked first."""
         wanted = self.profile.nick
         if not (self.profile.regain and self.profile.password) or irc_lower(self.nick) == irc_lower(wanted):
             return
@@ -1004,6 +1139,10 @@ class ServerConnection:
                 "NickServ for it back, as this server did not sign you in.",
                 speak=True,
             )
+            return
+        if not self.sign_in.may_tell_nickserv(
+            f"Someone has your nickname {wanted}, so you are {self.nick} for now"
+        ):
             return
         self.send_raw(f"PRIVMSG NickServ :REGAIN {wanted} {self.profile.password}")
         self.add_message(
@@ -1023,6 +1162,7 @@ class ServerConnection:
         if self.running:
             return
         self.running = True
+        self.sign_in.ask_again()
         self.fresh_start = True
         self.restart_requested = False
         self.attempts = 0
@@ -1078,6 +1218,7 @@ class ServerConnection:
                 "Sign-in details changed. They are used the next time this server connects.", speak=True
             )
         if old.nick != new.nick:
+            self.asked_nick = new.nick
             self.send_raw("NICK " + new.nick)
         old_channels = parse_channels(old.channels)
         new_channels = parse_channels(new.channels)
@@ -1088,6 +1229,8 @@ class ServerConnection:
             if channel.lower() not in old_lower:
                 self.send_raw(self.join_line(channel))
         for channel in old_channels:
+            if channel.lower() not in new_lower:
+                self.join_settled(channel)
             if channel.lower() not in new_lower and channel.lower() in [c.lower() for c in self.joined]:
                 self.send_raw("PART " + channel)
 
@@ -1109,6 +1252,9 @@ class ServerConnection:
         tags (IRCv3) go on every line, such as "+draft/reply=..." on a reply (release 3.5)."""
         if is_direct(target):
             return self.dcc.send_chat(target, text.replace("\n", " "), action)  # False if it is not open
+        if not self.connected:  # never shown as sent when it was not (release 9.68.1)
+            self.add_message("Not connected, so that was not sent.", speak=True)
+            return 0
         target = sendable(target)
         if kind == "PRIVMSG" and not action:
             if len(self.refusable) > MAX_LAST_SENT:
@@ -1234,6 +1380,7 @@ class ServerConnection:
             self.restart_note = "Reconnecting with your new settings."
         else:
             self.restart_note = "Reconnecting."
+        self.sign_in.ask_again()
         self.restart_requested = True
         self.log("Reconnect requested: " + reason)
         self.say_goodbye("Reconnecting")
@@ -1331,12 +1478,23 @@ class ServerConnection:
         self.start_channels = []
         return channels
 
+    def places_to_keep(self) -> list[str]:
+        """Every channel to go back to after a drop: those you are in, and those a reconnect
+        had not got to yet (release 9.68.3; before, a second drop forgot them)."""
+        joined = [irc_lower(c) for c in self.joined]
+        return [*self.joined, *(c for c in self.still_to_join if irc_lower(c) not in joined)]
+
+    def join_settled(self, channel: str) -> None:
+        """You joined channel, were refused, or left it: no longer one still to join."""
+        key = irc_lower(channel)
+        self.still_to_join = [c for c in self.still_to_join if irc_lower(c) != key]
+
     async def run_connection(self) -> bool:
         """One connection from start to finish.
         Returns True if the server welcomed us before the connection ended."""
         if self.fresh_start:
             # First connection, or new settings: use the saved nickname and channels.
-            self.nick = self.profile.nick
+            self.nick = self.wanted_nick = self.profile.nick
             wanted = self.start_place  # where you left off (release 8.5)
             channels = self.first_channels()
             self.channel_keys = {}
@@ -1348,9 +1506,13 @@ class ServerConnection:
             # This remembers across failed attempts too, not just one drop.
             channels = list(self.last_joined) or parse_channels(self.profile.channels)
             wanted = self.last_channel
+            self.nick = self.wanted_nick
         self.fresh_start = False
         self.channel_keys |= self.saved_keys()
         self.rejoin = channels
+        self.still_to_join = list(channels)
+        self.earliest.clear()  # /history starts again from the latest, for what came while you were gone
+        self.history_wanted.clear()
         self.joined = []
         self.members.clear()
         self.channel_settings.stop()
@@ -1358,6 +1520,7 @@ class ServerConnection:
         self.pending_switch = wanted.lower() if wanted else None
         self.connected = False
         self.registered = False
+        self.motd_asked = False  # asked on the last connection, and never answered (release 9.68.6)
 
         self.server_said = ""
         self.connect_problem = ""
@@ -1385,6 +1548,7 @@ class ServerConnection:
             reason = await self.read_lines(reader)
         finally:
             self.writer = None
+            self.sign_in.connection_ended()
             self.channel_list.stopped()
             self.notify.stop()
             self.away_by_hand = self.auto_away = self.auto_back = self.marked_away = False
@@ -1396,8 +1560,11 @@ class ServerConnection:
         self.last_reason = self.server_said or reason
         self.log("Connection ended: " + reason + (" (was connected)" if self.registered else ""))
         if self.registered:
-            self.last_joined = list(self.joined)
-            self.last_channel = self.channel
+            self.last_joined = self.places_to_keep()
+            waiting = self.pending_switch  # the channel you were typing to, if not joined again yet
+            self.last_channel = (
+                next((c for c in self.still_to_join if c.lower() == waiting), None) or self.channel
+            )
         return self.registered
 
     async def open(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter] | None:

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Bouncers (release 2.9): network/bouncer.py, with a pretend ZNC and soju.
 All of it waits for Bouncers to be ticked in settings."""
 

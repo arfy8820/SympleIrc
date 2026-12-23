@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Encrypt settings with a private key in the macOS login Keychain."""
 
 from ctypes import CDLL, POINTER, byref, c_int32, c_long, c_void_p, string_at

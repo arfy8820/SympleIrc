@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.67 and 4.68: Shift+Enter sends as /me (shift_enter_action), and the
 reading keys say where each message is, such as "12 of 40" (say_number). Both are
 off at first."""

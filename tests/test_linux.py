@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.19: the first steps on Linux, with Orca. These tests pretend
 to be Linux or Windows where the program asks which system it is on, so they run on
 any of them and check the parts are joined up; whether they speak and sound right on a real Linux
@@ -128,7 +131,7 @@ class PasswordTests(unittest.TestCase):
 
     def save_with_password(self):
         settings = load_settings()
-        server = replace(settings.servers[0], password="hunter2")
+        server = replace(support.make_profile(), password="hunter2")
         self.assertTrue(save_settings(replace(settings, servers=(server,))))
         return json.loads(settings_path().read_text(encoding="utf-8"))["servers"][0]
 

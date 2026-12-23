@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.18 to 4.20: the time every hour, /days and /pomodoro, in time_tools.py."""
 
 import unittest

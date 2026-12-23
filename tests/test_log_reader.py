@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading the chat logs in the program (release 1.9): ui/log_reader.py,
 Control+O and /readlog."""
 

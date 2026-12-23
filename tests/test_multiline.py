@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 3.4: long and pasted messages as one message (multiline.py, IRCv3
 draft/multiline), sending and receiving."""
 

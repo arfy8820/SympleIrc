@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The window for adding or changing one server.
 
 Release 2.3 added second-choice nicknames, asking NickServ for your nickname
@@ -45,7 +48,7 @@ def command_in_channels(text: str) -> tuple[int, int, str] | None:
 class ServerDialog(wx.Dialog):
     def __init__(
         self,
-        parent: wx.Window,
+        parent: wx.Window | None,
         profile: ServerProfile | None,
         other_names: list[str],
         title: str,
@@ -55,7 +58,7 @@ class ServerDialog(wx.Dialog):
         other_names are the names already taken by the other servers.
         note, if given, is read as the window opens: what a link gives (release 9.46.2)."""
         super().__init__(parent, title=title)
-        profile = profile or ServerProfile(name="", server="", channels="")
+        profile = profile or ServerProfile()
         self.other_names = other_names
         self.result: ServerProfile | None = None
 
@@ -113,7 +116,7 @@ class ServerDialog(wx.Dialog):
             self,
             value=profile.connect_commands,
             style=wx.TE_MULTILINE,
-            size=(-1, 70),
+            size=self.FromDIP(wx.Size(-1, 70)),
             name="Commands to send after connecting",
         )
         self.front_box = wx.CheckBox(self, label="Stay in my usual channel when these commands &join another")
@@ -132,7 +135,7 @@ class ServerDialog(wx.Dialog):
         self.regain_box.SetValue(profile.regain)
         self.scram_box = wx.CheckBox(
             self,
-            label="Sign in wit&hout sending my password (SCRAM), where the server offers it",
+            label="Sign in wit&hout sending my password (SCRAM); ask me first if it has to be sent",
         )
         self.scram_box.SetValue(profile.scram)
         self.trust_box = wx.CheckBox(
@@ -163,7 +166,7 @@ class ServerDialog(wx.Dialog):
             if box is self.commands_box:
                 grid.AddSpacer(0)
                 grid.Add(self.front_box)
-        self.server_box.SetMinSize((320, -1))
+        self.server_box.SetMinSize(self.FromDIP(wx.Size(320, -1)))
 
         self.boxes = {
             "name": self.name_box,

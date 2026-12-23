@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.37 to 4.39: read on to the newest (Alt+Shift+G), go back in time
 (/ago 10m), and return after a jump (Alt+Shift+Z)."""
 

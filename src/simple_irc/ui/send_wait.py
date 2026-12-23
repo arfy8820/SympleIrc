@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Taking back a message (release 8.0): with "Wait before sending a message" ticked
 on the Keys tab, Enter waits before sending what you typed, and Escape, or /takeback, puts it
 back in the typing box instead."""

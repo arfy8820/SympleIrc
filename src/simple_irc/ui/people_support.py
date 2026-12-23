@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The people list, if you switch it on in settings: who is in the channel you
 are in, kept beside the messages and up to date (Alt+P goes to it).
 
@@ -26,6 +29,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.settings.settings_store import place_note
 from simple_irc.ui import list_keys
 from simple_irc.ui.buffers_support import ALL
@@ -90,7 +94,11 @@ class PeopleList:
         else:
             conn = frame.servers.active
             channel = conn.channel if conn else None
-        if conn is None or not channel or channel[:1] not in ("#", "&"):
+        if conn is None or not channel:
+            return None
+        if channel[:1] not in ("#", "&") and not any(
+            irc_lower(name) == irc_lower(channel) for name in conn.queries
+        ):
             return None
         return conn, channel
 
@@ -134,18 +142,26 @@ class PeopleList:
             self.where = None
         else:
             conn, channel = found
-            names, marks = conn.members.names(channel), conn.members.marks
+            private = channel[:1] not in ("#", "&")
+            names = [conn.nick, channel] if private else conn.members.names(channel)
+            marks = "" if private else conn.members.marks
             count = f"{len(names)} {'person' if len(names) == 1 else 'people'}"
-            label = f"&People in {channel}, {count}" if names else f"&People in {channel}: not known yet"
+            label = (
+                f"&People in private chat with {channel}, {count}"
+                if private
+                else f"&People in {channel}, {count}"
+                if names
+                else f"&People in {channel}: not known yet"
+            )
             self.where = (conn.profile.id, channel.lower())
         if frame.people_label.GetLabel() != label:
             frame.people_label.SetLabel(label)
-            if sys.platform == "linux":  # the list's name for Orca follows its words (release 9.53)
+            if sys.platform == "linux":  # the list's GTK name follows its words (release 9.53)
                 from simple_irc.ui import linux_accessibility
 
                 linux_accessibility.label(listbox, frame.people_label.GetLabelText())
         # "away" after someone who is, when the server says (IRCv3 away-notify).
-        members = found[0].members if found else None
+        members = found[0].members if found and found[1][:1] in ("#", "&") else None
         # "bot" after a bot, if you chose that (release 3.19).
         bots = frame.settings.mark_bots
         shown = [
@@ -278,9 +294,9 @@ class PeopleList:
     def menu(self) -> wx.Menu:
         menu = wx.Menu()
         found = self.place()
-        hide_operator = (
-            self.frame.settings.op_menu_when_op
-            and found is not None
+        hide_operator = found is not None and (
+            found[1][:1] not in ("#", "&")
+            or self.frame.settings.op_menu_when_op
             and not found[0].members.is_operator(found[1], found[0].nick)
         )
         for item_id, (label, command) in zip(self.action_ids, self.actions, strict=True):

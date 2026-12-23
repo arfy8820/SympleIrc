@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Quiet hours (release 3.36).
 
   /quiethours 22:00 7:00    quiet mode is on by itself from 22:00 to 7:00 every

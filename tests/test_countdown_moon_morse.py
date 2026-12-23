@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.22 to 4.24: /countdown, /moon and /morse, in countdown_moon_morse.py.
 Nothing beeps aloud here: support keeps the beeps in support.BEEPS."""
 

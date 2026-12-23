@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Signing in without sending your password (release 3.2): scram.py, and its
 place in signing in (sasl_login.py). The numbers are RFC 7677's own example."""
 
@@ -102,28 +105,30 @@ class SignInTests(unittest.TestCase):
         self.assertIn("AUTHENTICATE *", conn.sent)
         self.assertEqual(conn.sent[-1], "CAP END")
 
-    def test_not_accepted_falls_back_to_the_usual_way(self):
+    def test_not_accepted_asks_before_the_usual_way(self):
         conn = self.started()
         conn.handle_line(":srv 904 user :SASL authentication failed")
-        self.assertEqual(conn.sent[-1], "AUTHENTICATE PLAIN")
-        self.assertTrue(any("did not work on this server" in t for t in conn.frame.texts()))
+        self.assertNotIn("AUTHENTICATE PLAIN", conn.sent)
+        self.assertIn("did not work on this server", conn.frame.password_questions[0])
 
     def test_sha512_first_and_only_one_scram_tried(self):
         conn = self.started("sasl=SCRAM-SHA-256,SCRAM-SHA-512,PLAIN")
         self.assertEqual(conn.sent[-1], "AUTHENTICATE SCRAM-SHA-512")
         conn.handle_line(":srv 904 user :SASL authentication failed")
-        self.assertEqual(conn.sent[-1], "AUTHENTICATE PLAIN")
+        self.assertEqual(conn.sent[-1], "AUTHENTICATE SCRAM-SHA-512")
+        self.assertEqual(len(conn.frame.password_questions), 1)
 
-    def test_a_server_without_scram_is_said(self):
+    def test_a_server_without_scram_asks_first(self):
         conn = self.started("sasl=PLAIN")
-        self.assertEqual(conn.sent[-1], "AUTHENTICATE PLAIN")
-        self.assertTrue(any("does not offer signing in without sending" in t for t in conn.frame.texts()))
+        self.assertNotIn("AUTHENTICATE PLAIN", conn.sent)
+        self.assertIn("does not offer signing in without sending", conn.frame.password_questions[0])
 
     def test_off_at_first_and_off_means_plain(self):
         self.assertFalse(make_connection().profile.scram)
         conn = self.started(scram_on=False)
         self.assertEqual(conn.sent[-1], "AUTHENTICATE PLAIN")
         self.assertFalse(any("SCRAM" in t for t in conn.frame.texts()))
+        self.assertEqual(conn.frame.password_questions, [])
 
 
 if __name__ == "__main__":

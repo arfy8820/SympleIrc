@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Replying to a message, deleting one, and reacting to one (IRCv3), on one server.
 
 Release 3.5, replies: with "Show which message a message replies to, and let

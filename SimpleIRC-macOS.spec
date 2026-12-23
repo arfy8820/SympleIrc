@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 # PyInstaller uses this file when build_macos.py is run.
 from importlib.util import find_spec
 from pathlib import Path
@@ -13,6 +16,7 @@ native = Path(find_spec("prism").origin).parent / "_native"
 binaries.extend((str(path), "prism/_native") for path in native.glob("_prism_cffi*.so"))
 datas.extend([
     (str(root / "src/simple_irc/ui/mac_media.js"), "simple_irc/ui"),
+    (str(root / "src/simple_irc/ui/simple_irc.ico"), "simple_irc/ui"),
     (str(root / "RELEASE-NOTES.md"), "."),
 ])
 analysis = Analysis(

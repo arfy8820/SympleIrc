@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.84 to 4.86: their name where you are typing (Shift+F9), the message a
 message answers (Shift+F4), and questions to you (Alt+F3 and Alt+Shift+F3)."""
 

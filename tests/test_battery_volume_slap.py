@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.12 to 4.14: /battery and /volume (battery_volume.py), and /slap (slap.py).
 The computer's real volume is never changed: support.py puts in a pretend one."""
 

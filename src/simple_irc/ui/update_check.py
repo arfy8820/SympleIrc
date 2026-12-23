@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Telling you when a new version is out (release 2.0). In settings, on the
 Privacy tab: "Tell me when a new version is out", off at first.
 
@@ -19,7 +22,8 @@ once more and runs the installer quietly (no screens; it replaces only what
 changed, keeping your choices). Windows asks you to allow it, and the program
 closes only once it is allowed (release 9.38); the installer starts it again
 when it is done. A portable copy is only
-downloaded. The daily check never offers; only /update, which you typed.
+downloaded: on Windows, the portable installer (release 9.77), for you to run. The daily
+check never offers; only /update, which you typed.
 
 Release 9.39, from arfy8820: the same on macOS, with the zip for this Mac's kind
 of processor. mac_update.py puts the new app in place once this copy has closed.
@@ -66,7 +70,7 @@ import wx
 
 from simple_irc import app_info
 from simple_irc.network.tls import client_context
-from simple_irc.settings.paths import data_folder, write_safely
+from simple_irc.settings.paths import data_folder, program_folder, write_safely
 from simple_irc.ui import close_check, linux_update, mac_update
 
 if TYPE_CHECKING:
@@ -96,6 +100,9 @@ NO_ADDRESS = "This copy of the program has no address to check for a new version
 CHECKING = "Checking for a new version."
 USAGE = "Type /update, /update stable, or /update development."
 NO_DEVELOPMENT = "There is no development version out at the moment."
+PROBLEM = "update-problem.txt"  # why an update that ran after this program closed did not finish
+PROBLEM_TOLD = "update-problem-told.txt"  # and once you have been told
+LONGEST_PROBLEM = 300  # characters said
 BUSY = "It is already checking or downloading. Try again in a moment."
 WAITING = "The update is waiting for Windows to let it begin."
 VERSION_PATTERN = re.compile(r"\d{1,4}(?:\.\d{1,4}){0,3}")
@@ -177,6 +184,8 @@ def installer_name(version: str) -> str:
         return mac_update.archive_name(version)
     if sys.platform == "linux":
         return linux_update.archive_name(version)
+    if is_portable():  # the usual installer would make a second copy, not update this one (release 9.77)
+        return f"SimpleIRC-{version}-portable-setup.exe"
     return f"SimpleIRC-{version}-setup.exe"
 
 
@@ -237,10 +246,36 @@ def is_portable() -> bool:
     return portable_folder() is not None
 
 
+def what_next() -> str:
+    """What to do with the download, once it is saved."""
+    if sys.platform == "win32" and is_portable():
+        return f"To update, close Simple IRC Client, run it, and choose the folder {program_folder()}."
+    return "You can update now, or run it later."
+
+
 def installer_folder(chosen: str = "") -> Path:
     from simple_irc.network.dcc import downloads_folder
 
     return downloads_folder(chosen)
+
+
+def take_problem() -> str:
+    """Why the last update on Linux or a Mac did not finish, or "" (release 9.74). Said once:
+    the file is renamed, so all of it can still be read."""
+    folder = data_folder() if sys.platform == "darwin" else linux_update.installed_place()
+    if folder is None or sys.platform == "win32":
+        return ""
+    try:
+        text = (folder / PROBLEM).read_text(encoding="utf-8", errors="replace")
+        told = (folder / PROBLEM).replace(folder / PROBLEM_TOLD)
+    except OSError:
+        return ""
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    why = f" The reason: {lines[-1][:LONGEST_PROBLEM].rstrip('.')}." if lines else ""
+    return (
+        f"The last update did not finish. This is version {app_info.VERSION}.{why} "
+        f"All of what it said is in {told}. /update tries again."
+    )
 
 
 def state_file() -> Path:
@@ -282,6 +317,7 @@ class UpdateCheck:
     def __init__(self, frame: MainFrame) -> None:
         self.frame = frame
         self.busy = False
+        self.downloading = False  # after you said yes, until it is saved (release 9.73)
         self.lock = threading.Lock()
         self.fetch: Callable[[str], str] = fetch  # tests put in a pretend one
         self.fetch_bytes: Callable[[str, int], bytes] = fetch_bytes  # and here
@@ -299,6 +335,12 @@ class UpdateCheck:
     @staticmethod
     def in_background(work: Callable[[], None]) -> None:
         threading.Thread(target=work, name="simple-irc update check", daemon=True).start()
+
+    def say_problem(self) -> None:
+        """When the program starts: say why the last update did not finish."""
+        problem = take_problem()
+        if problem:
+            self.frame.add_message(problem, speak=True)
 
     def look(self) -> None:
         """Now and then: ask, if it is switched on and a day has passed since it last asked."""
@@ -323,7 +365,9 @@ class UpdateCheck:
         if self.installing is not None:
             self.frame.add_message(WAITING, speak=True)
             return
-        if self.busy:  # release 9.47.1: such as the daily check, which says nothing itself
+        if (
+            self.busy or self.downloading
+        ):  # release 9.47.1: such as the daily check, which says nothing itself
             self.frame.add_message(BUSY, speak=True)
             return
         self.frame.add_message(CHECKING, speak=True)
@@ -405,6 +449,8 @@ class UpdateCheck:
 
     def offer(self, address: str, number: str) -> None:
         """After /update found a new version: ask whether to download it (release 9.37)."""
+        if self.downloading or self.installing is not None:
+            return  # yes was said to an earlier one
         answer = wx.MessageBox(
             f"Version {number} is out. Download its {package_name()} to your downloads folder now? "
             "You are asked again before it is installed.",
@@ -415,6 +461,9 @@ class UpdateCheck:
         if answer != wx.YES:
             self.frame.add_message("Not downloaded.", speak=True)
             return
+        if self.downloading:
+            return
+        self.downloading = True
         self.frame.add_message(f"Downloading version {number}.", speak=True)
         folder = installer_folder(self.frame.settings.dcc_folder)
         self.run(lambda: self.download(address, number, folder))
@@ -422,6 +471,12 @@ class UpdateCheck:
     def download(self, address: str, number: str, folder: Path) -> None:
         """Runs in the background: the installer, checked against its checksum, saved
         in folder. Never run."""
+        try:
+            self.download_now(address, number, folder)
+        finally:
+            self.downloading = False
+
+    def download_now(self, address: str, number: str, folder: Path) -> None:
         base = address.rsplit("/", 1)[0] + "/"
         name = installer_name(number)
         try:
@@ -449,8 +504,7 @@ class UpdateCheck:
             self.frame.add_message(f"Could not download version {number}: {error}.", speak=True)
             return
         self.frame.add_message(
-            f"Downloaded {name} to {folder}, and it matches its checksum. "
-            "You can update now, or run it later.",
+            f"Downloaded {name} to {folder}, and it matches its checksum. {what_next()}",
             speak=True,
         )
         if can_update_here():
@@ -474,7 +528,7 @@ class UpdateCheck:
             if hashlib.sha256(path.read_bytes()).hexdigest().upper() != wanted:
                 raise ValueError("it changed since it was downloaded, so it was not run")
             if sys.platform == "darwin":
-                mac_update.start_update(path, wanted, number)
+                mac_update.start_update(path, wanted, number, data_folder() / PROBLEM)
             elif sys.platform == "linux":  # release 9.56
                 linux_update.start_update(path, wanted, number)
             else:

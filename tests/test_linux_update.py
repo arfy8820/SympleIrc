@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.56: /update puts a Linux download in place (linux_update.py). The checks run
 on every system; on Linux the real install.sh is run too, in a throwaway home folder."""
 

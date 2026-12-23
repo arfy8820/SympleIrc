@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 3.48 to 3.50: snoozing a channel (snooze.py), typing history for each
 channel (typing_helpers.py), and how long your message is (message_length.py)."""
 

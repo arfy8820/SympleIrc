@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """How long is the message you are typing (release 3.50).
 
 Alt+Shift+L, or /length, says how many characters are in the typing box, and

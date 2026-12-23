@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Back up and restore (release 2.10): /backup and /restore, and the two buttons
 on the Servers tab of settings. The files themselves are settings/backup.py."""
 
@@ -66,9 +69,16 @@ class Backups:
             why = problem.strerror if isinstance(problem, OSError) and problem.strerror else problem
             self.say(f"The backup could not be made: {why}")
             return
+        missing = backup.left_out(logs)
+        note = (
+            f" {missing} file{'s were' if missing != 1 else ' was'} left out, as the name would not work "
+            "on every computer."
+            if missing
+            else ""
+        )
         self.say(
             f"Backed up {count} file{'s' if count != 1 else ''} to {path}. Saved passwords are not in it, "
-            "as they only work on this computer and user account."
+            f"as they only work on this computer and user account.{note}"
         )
 
     # ---- restoring ----------------------------------------------------------------------
@@ -86,15 +96,21 @@ class Backups:
         scripts = backup.script_count(infos)
         warning = (
             f" It has {scripts} script{'s' if scripts != 1 else ''}, which will run if scripts are on in "
-            "the backup. Only restore a backup you made yourself or trust."
+            "your settings here. Only restore a backup you made yourself or trust."
             if scripts
+            else ""
+        )
+        logs = (
+            " Its chat logs are put back too, but a log here with messages the backup does not have is "
+            "left as it is."
+            if any(info.filename.startswith(backup.LOGS + "/") for info in infos)
             else ""
         )
         question = (
             f"Restore your settings from {Path(path).name}? Your settings, sounds, scripts and "
             "spelling words are replaced by the backup's. Servers in both, with the same address, port, "
             "proxy, certificate choice and account, keep the password saved now. Type it again for any "
-            "others." + warning
+            "others." + logs + warning
         )
         if not self.ask(frame, question, "Restore"):
             return

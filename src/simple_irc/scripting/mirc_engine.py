@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The mIRC-style script engine: loading scripts, matching events, conditions,
 variables and filling in %variables and $identifiers. It talks to the client
 only through a host object, so it can be tested on its own."""
@@ -33,6 +36,7 @@ from simple_irc.scripting.mirc_common import (
     depth_map,
     matching_paren,
     split_top,
+    split_values,
     to_number,
     wild_match,
 )
@@ -43,9 +47,13 @@ from simple_irc.settings.paths import read_patiently, system_name, write_safely
 logger = logging.getLogger(__name__)
 
 _OP = re.compile(
-    r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter)(?=\s|$)",
+    r"(?<=\s)(===|==|!=|<=|>=|<|>|!?isincs|!?isin|!?iswmcs|!?iswm|!?isnum|!?isletter"
+    r"|!?ison|!?isop|!?ishop|!?isvoice)(?=\s|$)",
     re.I,
 )
+# Something that looks like a comparison but is not one above, such as isban. It is an error,
+# as taking it for plain text would make it always true (release 9.68.1).
+_UNKNOWN_OP = re.compile(r"(?<=\s)(!?is[a-z]+|!?=+|=[<>]|<>|//|\\\\|&|\|)(?=\s|$)", re.I)
 
 
 class ScriptEngine:
@@ -127,7 +135,7 @@ class ScriptEngine:
         path = Path(path)
         name = path.name
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            text = path.read_text(encoding="utf-8-sig", errors="replace")  # Notepad can add a mark first
         except ValueError:  # a name no file can have, such as one with a NUL in it
             return False, [f"Could not read {name}: that is not a file name {system_name()} allows."]
         except OSError as error:
@@ -363,6 +371,9 @@ class ScriptEngine:
             right = self.substitute(cond[match.end() :].strip(), frame)
             return self.compare(match.group(1).lower(), left, right)
 
+        for match in _UNKNOWN_OP.finditer(cond):
+            if depth[match.start()] == 0:
+                raise ScriptError(f"this program does not know the comparison {match.group(1)}")
         value = self.substitute(cond, frame).strip()
         return value not in ("", "0")
 
@@ -397,6 +408,10 @@ class ScriptEngine:
                     low, high = to_number(low_high[0]), to_number(low_high[1])
                     if low is not None and high is not None:
                         result = low <= number <= high
+        elif base in ("ison", "isop", "ishop", "isvoice"):  # release 9.68.1
+            marks = self.host.channel_marks(left.strip(), right.strip())
+            wanted = {"isop": "~&@!", "ishop": "%", "isvoice": "+"}.get(base, "")
+            result = marks is not None and (base == "ison" or any(mark in wanted for mark in marks))
         elif base == "isletter":
             result = left.isalpha()
         else:
@@ -506,12 +521,12 @@ class ScriptEngine:
             raw_args = text[end + 1 : close]
             end = close + 1
             if name == "iif":
-                parts = split_top(raw_args, ",")
+                parts = split_top(raw_args, ",")  # what it chooses keeps its spaces
                 if len(parts) < 2:
                     raise ScriptError("$iif needs a condition and a value")
                 chosen = parts[1] if self.condition(parts[0], frame) else (parts[2] if len(parts) > 2 else "")
                 return self.substitute(chosen, frame), end
-            args = [self.substitute(a, frame) for a in split_top(raw_args, ",")]
+            args = [self.substitute(a, frame) for a in split_values(raw_args)]
         return self.call_function(name, args, frame), end
 
     def call_function(self, name: str, args: list[str] | None, frame: _Frame) -> str:

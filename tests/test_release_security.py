@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The release security check (version 40): each guard the program relies on
 to keep you safe, tested so it cannot quietly stop working. Other guards have
 their own tests: test_robustness.py (nothing sent is more than one line, junk
@@ -232,7 +235,7 @@ class DependencyTests(unittest.TestCase):
 
         project = pathlib.Path(support.SRC).parent / "pyproject.toml"
         needed = tomllib.loads(project.read_text(encoding="utf-8"))["project"]["dependencies"]
-        self.assertEqual(len(needed), 2)
+        self.assertEqual(len(needed), 4)  # python-socks since release 9.70
         for requirement in needed:
             name, _, pinned = requirement.partition("==")  # exact since release 9.1
             with self.subTest(name):
@@ -255,7 +258,15 @@ class DependencyTests(unittest.TestCase):
                 self.assertIn("==", line)
         self.assertGreaterEqual(lock.read_text(encoding="utf-8").count("--hash=sha256:"), len(packages))
         locked = build_exe.locked_versions(lock)
-        for name in ("pyinstaller", "wxpython", "prismatoid", "cffi", "pycparser"):
+        for name in (
+            "pyinstaller",
+            "wxpython",
+            "prismatoid",
+            "cryptography",
+            "python-socks",
+            "cffi",
+            "pycparser",
+        ):
             self.assertIn(name, locked)
         if sys.platform == "win32":
             build_exe.check_locked()  # the Windows release build uses this lock

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """The channel list window (release 1.4): F11, or /list.
 
 It asks the server for its channels and shows them busiest first, each read as
@@ -54,7 +57,7 @@ class ChannelListDialog(wx.Dialog):
             self, value=text, style=wx.TE_PROCESS_ENTER, name="Search by name or topic"
         )
         self.list_label = wx.StaticText(self, label="&Channels")
-        self.channel_list = wx.ListBox(self, name="Channels", size=(640, 300))
+        self.channel_list = wx.ListBox(self, name="Channels", size=self.FromDIP(wx.Size(640, 300)))
         self.join_button = wx.Button(self, label="&Join")
         self.refresh_button = wx.Button(self, label="&Refresh from the server")
         self.close_button = wx.Button(self, wx.ID_CANCEL, "C&lose")

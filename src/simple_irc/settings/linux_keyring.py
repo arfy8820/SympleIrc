@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Locking saved passwords on Linux with the desktop's keyring (release 9.52).
 
 Only when "Save server passwords in the desktop's keyring" is ticked on the Privacy
@@ -7,15 +10,15 @@ saved in settings.json, as on a Mac. So saving settings does not add to the keyr
 and the keyring has one entry: "Simple IRC Client: key for saved passwords".
 
 The keyring is reached through libsecret, which desktops with a keyring have, with
-ctypes, so nothing new is installed. The locking uses Python's own HMAC-SHA256: a
-keystream from it, then a check that the locked text was not changed."""
+ctypes, so nothing new is installed. The locking is AES-GCM, from the cryptography
+package (release 9.69; before, our own, made from HMAC-SHA256). It also notices if the
+locked text was changed. Passwords locked the old way still open."""
 
 import base64
 import binascii
 import contextlib
 import ctypes
 import ctypes.util
-import hashlib
 import hmac
 import logging
 import os
@@ -25,11 +28,18 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Protocol
 
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
 logger = logging.getLogger(__name__)
 
 KEY_SIZE = 32
-NONCE_SIZE = 16
-TAG_SIZE = 32
+MARK = b"AES-GCM:"  # what is locked starts with this since release 9.69; before, with random bytes
+NONCE_SIZE = 12
+OLD_NONCE_SIZE = 16
+OLD_TAG_SIZE = 32
 LABEL = "Simple IRC Client: key for saved passwords"
 SCHEMA_NAME = "org.simpleirc.PasswordKey"
 APPLICATION = "SimpleIRC"
@@ -38,39 +48,47 @@ APPLICATION = "SimpleIRC"
 # ---- locking with the key: no keyring needed, so tested everywhere ----
 
 
-def _subkeys(key: bytes) -> tuple[bytes, bytes]:
-    """One key for the keystream and another for the check, from the one key."""
-    return (
-        hmac.new(key, b"SimpleIRC keystream", hashlib.sha256).digest(),
-        hmac.new(key, b"SimpleIRC check", hashlib.sha256).digest(),
-    )
+def _aes_key(key: bytes) -> bytes:
+    """A key only for AES-GCM, made from the one in the keyring, which the old way uses too."""
+    return HKDF(algorithm=hashes.SHA256(), length=KEY_SIZE, salt=None, info=b"SimpleIRC AES-GCM").derive(key)
 
 
-def _keystream(key: bytes, nonce: bytes, size: int) -> bytes:
-    blocks = (size + 31) // 32
-    return b"".join(
-        hmac.new(key, nonce + count.to_bytes(8, "big"), hashlib.sha256).digest() for count in range(blocks)
-    )[:size]
-
-
-def seal(data: bytes, key: bytes, nonce: bytes | None = None) -> bytes:
-    """data locked with key: a fresh random start, the locked bytes, then the check."""
-    stream_key, check_key = _subkeys(key)
-    start = nonce if nonce is not None else secrets.token_bytes(NONCE_SIZE)
-    locked = bytes(a ^ b for a, b in zip(data, _keystream(stream_key, start, len(data)), strict=True))
-    check = hmac.new(check_key, start + locked, hashlib.sha256).digest()
-    return start + locked + check
+def seal(data: bytes, key: bytes) -> bytes:
+    """data locked with key: which way it was locked, a fresh random start, then the
+    locked bytes with AES-GCM's own check at the end."""
+    start = secrets.token_bytes(NONCE_SIZE)
+    return MARK + start + AESGCM(_aes_key(key)).encrypt(start, data, MARK)
 
 
 def open_sealed(blob: bytes, key: bytes) -> bytes | None:
-    """The data seal made, or None if it was changed or locked with another key."""
-    if len(blob) < NONCE_SIZE + TAG_SIZE:
+    """The data seal made, or None if it was changed or locked with another key. Also
+    opens what versions 9.52 to 9.68.6 locked."""
+    if not blob.startswith(MARK):
+        return _open_old(blob, key)
+    start, locked = blob[len(MARK) : len(MARK) + NONCE_SIZE], blob[len(MARK) + NONCE_SIZE :]
+    if len(start) < NONCE_SIZE:
         return None
-    stream_key, check_key = _subkeys(key)
-    start, locked, check = blob[:NONCE_SIZE], blob[NONCE_SIZE:-TAG_SIZE], blob[-TAG_SIZE:]
-    if not hmac.compare_digest(check, hmac.new(check_key, start + locked, hashlib.sha256).digest()):
+    try:
+        return AESGCM(_aes_key(key)).decrypt(start, locked, MARK)
+    except InvalidTag:
         return None
-    return bytes(a ^ b for a, b in zip(locked, _keystream(stream_key, start, len(locked)), strict=True))
+
+
+def _open_old(blob: bytes, key: bytes) -> bytes | None:
+    """What versions 9.52 to 9.68.6 locked, with an HMAC-SHA256 keystream and check of our
+    own. Only opened now: the next save locks it with AES-GCM."""
+    if len(blob) < OLD_NONCE_SIZE + OLD_TAG_SIZE:
+        return None
+    stream_key = hmac.digest(key, b"SimpleIRC keystream", "sha256")
+    check_key = hmac.digest(key, b"SimpleIRC check", "sha256")
+    start, locked = blob[:OLD_NONCE_SIZE], blob[OLD_NONCE_SIZE:-OLD_TAG_SIZE]
+    if not hmac.compare_digest(blob[-OLD_TAG_SIZE:], hmac.digest(check_key, start + locked, "sha256")):
+        return None
+    stream = b"".join(
+        hmac.digest(stream_key, start + count.to_bytes(8, "big"), "sha256")
+        for count in range((len(locked) + 31) // 32)
+    )
+    return bytes(a ^ b for a, b in zip(locked, stream, strict=False))
 
 
 # ---- the keyring, through libsecret ----

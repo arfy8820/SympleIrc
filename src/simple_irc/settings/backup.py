@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Backing up and restoring your settings (release 2.10).
 
 A backup is one zip file of your settings, sounds, scripts, script variables,
@@ -10,7 +13,9 @@ Restoring puts every file of a backup back in your SimpleIRC folder, over
 the ones there. Files the backup does not have are left alone. A server that
 is in both, with the same address, port, proxy, certificate choice and account,
 keeps the password saved now.
-Which scripts may send raw lines is never restored: each asks again. Only
+Which scripts may send raw lines is never restored: each asks again. Nor is whether
+scripts run at all, or whether they must ask first (release 9.68.1): this computer's own
+choices are kept, so nobody else's backup can switch scripts on. Only
 the files a backup can hold are taken from it, and never outside the folder,
 so a zip made to harm cannot write anywhere else."""
 
@@ -20,11 +25,13 @@ import contextlib
 import json
 import zipfile
 from pathlib import Path, PurePosixPath
+from typing import Any
 
-from simple_irc.protocol.irc_protocol import channels_text, parse_channel_keys
+from simple_irc.protocol.irc_protocol import channels_text, irc_lower, parse_channel_keys
+from simple_irc.settings import secret
 from simple_irc.settings.chat_logs import LOGS
 from simple_irc.settings.damaged_zip import DAMAGED_ZIP
-from simple_irc.settings.paths import data_folder, read_patiently, write_safely
+from simple_irc.settings.paths import data_folder, is_device_name, read_patiently, write_safely
 
 SETTINGS = "settings.json"
 FILES = (SETTINGS, "script_vars.json", "spelling_words.txt", "saved_messages.json")  # kept as they are
@@ -39,8 +46,10 @@ ABOUT_TEXT = (
 )
 # Taken out of each server (release 9.1: the commands and channel keys even when not locked).
 LOCKED = ("password", "password_locked", "connect_commands", "connect_commands_locked", "channels_locked")
+# Whether scripts run, and whether they ask before a raw line: how each starts out.
+SCRIPT_CHOICES = {"scripts": False, "scripts_ask_raw": True}
 USUAL_PORT = "6697"  # for a server saved without one
-MAX_FILES = 20000
+MAX_FILES = 200000  # chat logs are a file for each channel and day (20000 before release 9.68.1)
 MAX_BYTES = 1024 * 1024 * 1024  # 1 GB, unpacked
 UNREADABLE = DAMAGED_ZIP
 
@@ -77,6 +86,22 @@ def backup_files(include_logs: bool) -> list[tuple[Path, str]]:
     return found
 
 
+def left_out(include_logs: bool) -> int:
+    """How many files a backup leaves out, as their names could not be restored: names with
+    : or a backslash, or that Windows keeps for devices (release 9.68.1)."""
+    return sum(1 for _, name in backup_files(include_logs) if not allowed(name))
+
+
+def cannot_restore(files: list[tuple[Path, str]]) -> str:
+    """Why a backup of these files could not be restored, or "" if it could: the same limits
+    as check_backup, looked at before the backup is made (release 9.68.1)."""
+    if len(files) <= MAX_FILES and sum(path.stat().st_size for path, _ in files) <= MAX_BYTES:
+        return ""
+    if any(name.startswith(LOGS + "/") for _, name in files):
+        return "there are too many chat logs, or they are too big. Make it without the chat logs"
+    return "there are too many sounds and scripts, or they are too big"
+
+
 def has_logs() -> bool:
     logs = data_folder() / LOGS
     return logs.is_dir() and any(path.is_file() for path in logs.rglob("*"))
@@ -85,9 +110,11 @@ def has_logs() -> bool:
 def make_backup(target: Path, include_logs: bool) -> int:
     """Write the backup. Returns how many files are in it. Raises OSError if it
     could not be written."""
-    files = backup_files(include_logs)
+    files = [(path, name) for path, name in backup_files(include_logs) if allowed(name)]
     if not any(name == SETTINGS for _, name in files):
         raise OSError("There are no saved settings to back up yet.")
+    if problem := cannot_restore(files):
+        raise OSError(problem)
     temporary = target.with_name(target.name + ".saving")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -110,6 +137,8 @@ def allowed(name: str) -> bool:
     path = PurePosixPath(name)
     if path.is_absolute() or ".." in path.parts or "\\" in name or ":" in name or name.endswith("/"):
         return False
+    if any(is_device_name(part) for part in path.parts):
+        return False  # logs/CON.txt would stop a restore partway on Windows (release 9.67)
     if name in FILES:
         return True
     return len(path.parts) > 1 and path.parts[0] in (*FOLDERS, LOGS)
@@ -162,11 +191,34 @@ def script_count(infos: list[zipfile.ZipInfo]) -> int:
     )
 
 
+def restored_channels(server: dict[str, Any], saved: str, keyring: bool) -> None:
+    """Channels locked with their passwords, and in the backup too: put back every channel of
+    the backup, with the passwords saved now, and keep any other channel that has one
+    (release 9.68.3; before, the backup's channels were left out without a word). If they
+    cannot be unlocked, they are kept as they are, and the backup's names are used."""
+    text = secret.unlock(saved)
+    if text is None or "\0" in text:
+        server["channels_locked"] = saved
+        return
+    names = server.get("channels")
+    listed = parse_channel_keys(names) if isinstance(names, str) else []
+    now = {irc_lower(name): (name, key) for name, key in parse_channel_keys(text) if key}
+    channels = [(name, now.pop(irc_lower(name), ("", ""))[1]) for name, _key in listed]
+    channels += now.values()
+    server["channels"] = ", ".join(name for name, _key in channels)
+    if any(key for _name, key in channels):
+        locked = secret.lock(channels_text(channels), keyring)
+        # If it cannot be locked again, the names are kept: a password is never saved in the open.
+        if locked is not None:
+            server["channels_locked"] = locked
+
+
 def merged_settings(text: str, current: Path) -> str:
     """The backup's settings, each server keeping the password saved now, if it is
     in both with the same address and account. Which scripts may send raw lines
-    is left out. Raises ValueError if the backup's settings cannot be read, and OSError if
-    yours are there but cannot be: your passwords would be lost."""
+    is left out, and whether scripts run, and ask first, stays as it is here. Raises
+    ValueError if the backup's settings cannot be read, and OSError if yours are there
+    but cannot be: your passwords would be lost."""
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError("not settings")
@@ -175,6 +227,9 @@ def merged_settings(text: str, current: Path) -> str:
     except (FileNotFoundError, ValueError):
         now = {}
     data.pop("scripts_raw_allowed", None)  # each script asks again
+    for key, usual in SCRIPT_CHOICES.items():  # this computer's own, never the backup's
+        own = now.get(key) if isinstance(now, dict) else None
+        data[key] = own if isinstance(own, bool) else usual
     saved = [
         server
         for server in (now.get("servers", []) if isinstance(now, dict) else [])
@@ -191,7 +246,19 @@ def merged_settings(text: str, current: Path) -> str:
             for key in LOCKED:
                 if key in match:
                     server[key] = match[key]
+            locked = server.pop("channels_locked", None)
+            if isinstance(locked, str) and locked:
+                restored_channels(server, locked, now.get("linux_keyring") is True)
     return json.dumps(data, indent=2)
+
+
+def more_here(log: Path, data: bytes) -> bool:
+    """Whether a chat log here has lines the backup's copy, data, does not. It is then left
+    as it is, so a restore never loses messages (release 9.68.6)."""
+    try:
+        return not data.startswith(log.read_bytes())
+    except FileNotFoundError:
+        return False
 
 
 def restore_backup(source: Path) -> tuple[int, str | None]:
@@ -206,13 +273,18 @@ def restore_backup(source: Path) -> tuple[int, str | None]:
             settings = merged_settings(settings_text, folder / SETTINGS)
             if archive.testzip() is not None:  # read it all before writing any (release 9.47.1)
                 return 0, "That backup is damaged, so nothing was restored."
+            left = 0
             for info in infos:
                 if info.filename == SETTINGS:
                     continue
                 target = folder / info.filename
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(archive.read(info))
+                data = archive.read(info)
+                if info.filename.startswith(LOGS + "/") and more_here(target, data):
+                    left += 1
+                    continue
+                target.write_bytes(data)
         write_safely(folder / SETTINGS, settings)  # last, so a half restore keeps your settings
     except UNREADABLE:
         return 0, "The backup could not be restored completely."
-    return len(infos), None
+    return len(infos) - left, None

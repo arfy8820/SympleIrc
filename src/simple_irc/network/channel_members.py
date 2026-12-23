@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who is in each channel, for one server: the names list (Control+N and
 /names), and finishing names with Tab.
 
@@ -135,6 +138,7 @@ class ChannelMembers:
         """nick left the server. Returns the channels (as stored) they were in."""
         who = irc_lower(nick)
         self.away = self.away - {who}
+        self.bots = self.bots - {who}  # whoever takes the name next may not be one (release 9.68.6)
         were_in = []
         for key, people in list(self.channels.items()):
             if who in people:
@@ -148,6 +152,10 @@ class ChannelMembers:
         before, after = irc_lower(old), irc_lower(new)
         if before in self.away:
             self.away = (self.away - {before}) | {after}
+        if before in self.bots:  # release 9.68.6
+            self.bots = (self.bots - {before}) | {after}
+        elif before != after:
+            self.bots = self.bots - {after}  # someone else had that name before
         for key, people in list(self.channels.items()):
             if before in people:
                 marks, _ = people[before]
@@ -194,6 +202,11 @@ class ChannelMembers:
             return False
         ranks = {mark for mode, mark in zip(self.modes, self.marks, strict=True) if mode in "qaoh"}
         return any(mark in ranks for mark in entry[0])
+
+    def marks_of(self, channel: str, nick: str) -> str | None:
+        """nick's marks in channel, such as "@" or "", or None if they are not there."""
+        entry = self.channels.get(irc_lower(channel), {}).get(irc_lower(nick))
+        return None if entry is None else entry[0]
 
     def names(self, channel: str) -> list[str]:
         """Everyone in channel, highest rank first, then in alphabetical order,

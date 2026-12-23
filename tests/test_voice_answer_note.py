@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.94 to 4.96: a Windows voice for one person (/personvoice), going
 forward to the answer to a message (/answeredby, Control+Shift+F11), and saving
 a note about whoever sent the message you are on (/notethis and words)."""

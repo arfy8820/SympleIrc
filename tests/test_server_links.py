@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Release 9.46.2: /sharelink and /addserver, sharing a server with a friend."""
 
 import ssl
@@ -215,7 +218,9 @@ class ShareTests(WindowTestCase):
         self.assertIn("/addserver", commands)
 
     def test_note_only_for_a_link(self):
-        dialog = ServerDialog(self.frame, ServerProfile(), [], "Edit server")
+        dialog = ServerDialog(
+            self.frame, ServerProfile(name="Libera", server="irc.libera.chat"), [], "Edit server"
+        )
         self.assertIsNone(dialog.note_box)
         dialog.Destroy()
 

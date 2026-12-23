@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Hearing another channel without going there (release 3.32).
 
   /peek #python      says the last 3 messages in #python, on the server you are
@@ -40,6 +43,12 @@ class Peek:
         if kept is None:
             kept = self.recent[key] = deque(maxlen=KEPT)
         kept.append(text)
+
+    def renamed(self, server: str, old: str, new: str) -> None:
+        """A channel has a new name: its messages go with it (release 9.68.6)."""
+        kept = self.recent.pop((server, irc_lower(old)), None)
+        if kept is not None:
+            self.recent[(server, irc_lower(new))] = kept
 
     def command(self, argument: str) -> None:
         """/peek place [count]."""

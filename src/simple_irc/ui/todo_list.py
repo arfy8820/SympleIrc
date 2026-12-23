@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Your own to-do list (/todo, release 4.8), kept between runs.
 
 /todo              reads the list, numbered

@@ -1,19 +1,27 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Keeping what you typed between runs (release 8.7): with "Remember what I typed after the
 program closes" ticked on the Keys tab, the lines Up and Down bring back are saved when the
 program closes and are there again at the next start.
 
 Commands that can carry a password or a private message are never kept, such as /msg,
-/nickserv, /identify, /join (which can carry a channel password) and /quote."""
+/nickserv, /identify, /join (which can carry a channel password) and /quote. Nor is
+anything typed in a private conversation (release 9.68.6)."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+
+from simple_irc.network.message_kinds import is_services
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
 
 NEVER_KEPT = {
     "amsg",
+    "answer",
+    "answerthis",
     "auth",
     "bind",
     "ghost",
@@ -24,8 +32,10 @@ NEVER_KEPT = {
     "connect",
     "cs",
     "ctcp",
+    "forwardthis",
     "identify",
     "join",
+    "later",
     "login",
     "msg",
     "nickserv",
@@ -33,13 +43,16 @@ NEVER_KEPT = {
     "ns",
     "oper",
     "pass",
+    "privatethis",
     "privmsg",
     "query",
     "quote",
     "raw",
     "register",
+    "reply",
     "sasl",
     "server",
+    "tell",
     "verify",
 }
 
@@ -61,12 +74,6 @@ def keepable(line: str) -> bool:
 SERVICES_WORDS = frozenset({"identify", "ghost", "recover", "regain", "register", "release", "auth", "login"})
 
 
-def is_services(place: str) -> bool:
-    """Whether a place is a conversation with a services nick, such as NickServ: nothing
-    typed there is kept (release 9.1), as chat logs leave them out too."""
-    return bool(place) and place[:1] not in ("#", "&") and place.lower().endswith("serv")
-
-
 def add_to_history(frame: MainFrame, line: str) -> None:
     """Put a line in the typing history, for Up and Down. Every way in comes through here
     (release 9.3), so a line typed to NickServ is never kept, however it got there."""
@@ -75,9 +82,11 @@ def add_to_history(frame: MainFrame, line: str) -> None:
 
 
 def note_typed(frame: MainFrame, line: str) -> None:
-    """A line was typed: remember not to keep it if it was typed to a services nick."""
+    """A line was typed: remember not to keep it if it was typed in a private conversation,
+    with a services nick or, since release 9.68.6, anyone."""
     conn = frame.servers.active
-    if conn is not None and is_services(conn.channel or ""):
+    place = (conn.channel if conn is not None else None) or ""
+    if place and (place[:1] not in ("#", "&") or is_services(place)):
         frame.typing.never_kept.add(line)
 
 

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Spelling a name (/letters, release 3.66), and who came and went (/joined,
 release 3.68). Ignoring someone for a while (release 3.67) is in
 typed_commands.py, with /ignore.
@@ -87,7 +90,7 @@ def joined(frame: MainFrame, argument: str) -> None:
     since = time.time() - seconds
     found = [
         f"{nick} {what}"
-        for when, nick, what in conn.comings.get(irc_lower(conn.channel), ())
+        for when, nick, what in list(conn.comings.get(irc_lower(conn.channel), ()))
         if when >= since
     ]
     span = how_long(seconds)

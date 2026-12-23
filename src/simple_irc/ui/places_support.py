@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Where your typing goes, across all servers: the names list (Control+N),
 the unread summary (Control+U and /unread), and jumping to the next place
 with unread messages (Control+J). A place is a channel or a private

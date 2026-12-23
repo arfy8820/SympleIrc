@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Where the program keeps your files: the SimpleIRC folder inside AppData, or on
 Linux (release 9.19) inside the .config folder in your home folder.
 
@@ -6,8 +9,8 @@ the program's own folder, so a new version keeps them.
 
 Portable mode (release 2.10): an empty file called portable.txt beside
 SimpleIRC.exe keeps everything in a SimpleIRC-data folder beside it instead,
-for running from a USB stick. Only the built program looks for it, and the
-installer never makes one."""
+for running from a USB stick. Only the built program looks for it. The portable
+installer puts one there (release 9.77, installer-portable.iss); the usual one never does."""
 
 import ctypes
 import os
@@ -114,6 +117,19 @@ def linux_downloads() -> str:
     return ""
 
 
+# Names Windows keeps for devices, even with an ending or a space before it: CON.txt and
+# "CON .txt" are still CON. One list for received files and chat logs (release 9.66).
+DEVICE_NAMES = frozenset(
+    ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+    + [f"{name}{n}" for name in ("COM", "LPT") for n in [*range(10), "\u00b9", "\u00b2", "\u00b3"]]
+)
+
+
+def is_device_name(name: str) -> bool:
+    """Whether Windows would take a file called name for a device, such as CON or COM1.txt."""
+    return name.split(".")[0].rstrip(" ").upper() in DEVICE_NAMES
+
+
 def cut_to_bytes(name: str, most: int) -> str:
     """The start of name that fits in this many bytes (release 9.49.4). Linux and macOS count
     a file name's length that way, 255 at most: a Chinese letter is 3 bytes, an emoji 4."""
@@ -192,5 +208,8 @@ def write_safely(path: Path, text: str) -> None:
         raise PermissionError(f"{path.name} could not be read, so it was not written over")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".saving")
-    temporary.write_text(text, encoding="utf-8")
+    with temporary.open("w", encoding="utf-8") as file:
+        file.write(text)
+        file.flush()
+        os.fsync(file.fileno())  # on the disk itself before it takes the old one's place, for a power cut
     os.replace(temporary, path)

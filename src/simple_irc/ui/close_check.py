@@ -1,7 +1,10 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Asking before closing (release 8.3): with "Ask before closing when something is not sent
 yet" ticked on the Window tab, closing the program while there are words in the typing box,
-lines kept with Control+Enter, a message waiting to be sent (release 8.0) or a file still
-being sent or received asks first."""
+lines kept with Control+Enter, a message waiting to be sent (release 8.0), a message for later
+that would be lost (/later, release 9.68.5) or a file still being sent or received asks first."""
 
 from __future__ import annotations
 
@@ -22,6 +25,10 @@ def unsent(frame: MainFrame) -> list[str]:
         found.append("lines kept with Control+Enter")
     if frame.commands.waiting.text:
         found.append("a message waiting to be sent")
+    if not frame.settings.keep_reminders:  # ticked: they are kept for next time
+        later = sum(1 for item in frame.reminders.waiting if item.server)
+        if later:
+            found.append("a message for later" if later == 1 else f"{later} messages for later")
     files = sum(conn.dcc.going() for conn in frame.servers.connections)
     if files:
         found.append("a file transfer" if files == 1 else f"{files} file transfers")

@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Sounds as words (release 9.23): with "Show each sound as words in the status bar" ticked on
 the Sounds tab, every sound the program would play is also written in a status bar at the
 bottom of the window, such as "Sound: a mention of you, #python, 14:02", for people who
@@ -12,6 +15,8 @@ from __future__ import annotations
 import sys
 import time
 from typing import TYPE_CHECKING
+
+from simple_irc.ui import fonts
 
 if TYPE_CHECKING:
     from simple_irc.ui.main_window import MainFrame
@@ -49,6 +54,7 @@ def apply_setting(frame: MainFrame) -> None:
             bar = frame.CreateStatusBar()
             bar.SetName("Sounds")
             bar.SetStatusText("Sounds are shown here as words.")
+            fonts.apply(frame)  # in the text size you chose (release 9.68.2)
         bar.Show()
     elif bar is not None:
         bar.Hide()

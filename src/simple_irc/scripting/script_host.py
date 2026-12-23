@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """What scripts are allowed to do to the client. There is deliberately no way
 to run programs or touch files. Also the scripts folder and the sample script."""
 
@@ -11,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import wx
 
+from simple_irc.network.server_connection import is_direct
 from simple_irc.protocol.irc_protocol import strip_codes
 from simple_irc.settings.paths import data_folder, on_another_computer
 from simple_irc.ui import sounds, speech
@@ -141,12 +145,19 @@ class ScriptHost:
             self.reported[key] = now
         self.f.add_message(text, speak=speak)
 
+    @staticmethod
+    def sent(conn: ServerConnection, parts: int, target: str) -> bool:
+        """Whether to show what a script sent now: not if it could not be sent, nor if the
+        server sends it back, when it is shown then (echo-message, release 9.68.6)."""
+        return bool(parts) and (not conn.echoing() or is_direct(target))
+
     def send_message(self, target: str, text: str) -> None:
         conn = self.ready()
         if conn is None:
             return
         text = text[:400]
-        conn.send_chat(target, text)
+        if not self.sent(conn, conn.send_chat(target, text), target):
+            return
         if target[:1] in ("#", "&"):
             conn.add_message(conn.channel_label(target, "You: " + text))
         else:
@@ -157,7 +168,8 @@ class ScriptHost:
         if conn is None:
             return
         text = text[:400]
-        conn.send_chat(target, text, action=True)
+        if not self.sent(conn, conn.send_chat(target, text, action=True), target):
+            return
         conn.add_message(conn.channel_label(target, f"* {conn.nick} {text}"))
 
     def send_notice(self, target: str, text: str) -> None:
@@ -165,7 +177,8 @@ class ScriptHost:
         if conn is None:
             return
         text = text[:400]
-        conn.send_chat(target, text, kind="NOTICE")
+        if not self.sent(conn, conn.send_chat(target, text, kind="NOTICE"), target):
+            return
         conn.add_message(f"Notice to {target}: {text}")
 
     def raw(self, line: str) -> None:
@@ -255,6 +268,12 @@ class ScriptHost:
     def active_channel(self) -> str:
         conn = self.conn()
         return (conn.channel or "") if conn else ""
+
+    def channel_marks(self, nick: str, channel: str) -> str | None:
+        """nick's marks in channel, "" for none, or None if they are not there: for isop,
+        isvoice and ison (release 9.68.1)."""
+        conn = self.conn()
+        return conn.members.marks_of(channel, nick) if conn else None
 
     def schedule(self, seconds: float, function: Callable[[], None]) -> wx.CallLater:
         # A timer keeps working with the server it was set up on. It remembers

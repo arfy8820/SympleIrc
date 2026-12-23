@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Releases 4.15 to 4.17: /pc, /flip and /wifi, in pc_flip_wifi.py. netsh is
 never really run here: what it prints is made up."""
 

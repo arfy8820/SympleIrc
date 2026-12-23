@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Reading and copying the line you are on in a window's list (release 9.12):
 What you missed, the conversation window and the chat log lists.
 
@@ -22,7 +25,10 @@ class LineReading:
         self.copied = False  # the line was copied, which closed the window
         self.full_label = wx.StaticText(dialog, label=f"&This {what} in full")
         self.full = wx.TextCtrl(
-            dialog, style=wx.TE_MULTILINE | wx.TE_READONLY, name=f"This {what} in full", size=(-1, 60)
+            dialog,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
+            name=f"This {what} in full",
+            size=dialog.FromDIP(wx.Size(-1, 60)),
         )
         self.copy_button = wx.Button(dialog, label=f"Co&py this {what}")
         self.copy_button.Bind(wx.EVT_BUTTON, lambda event: self.copy())

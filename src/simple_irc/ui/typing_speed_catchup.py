@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Who is typing (/typing, release 3.60), a faster or slower voice (/faster and
 /slower, release 3.61), and catching up on a channel (/catchup, release 3.62).
 
@@ -114,8 +117,8 @@ class Catchup:
             return
         until = self.arrived.get(key, time.time())
         away = how_long(max(until - since, 1))
-        said = [nick for when, nick in conn.spoken.get(irc_lower(place), ()) if since <= when < until]
-        mentions = sum(1 for when in conn.mentioned.get(irc_lower(place), ()) if since <= when < until)
+        said = [nick for when, nick in list(conn.spoken.get(irc_lower(place), ())) if since <= when < until]
+        mentions = sum(1 for when in list(conn.mentioned.get(irc_lower(place), ())) if since <= when < until)
         if not said:
             say(f"Nothing was said in {place} while you were away, {away}.")
             return

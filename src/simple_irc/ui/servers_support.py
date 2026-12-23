@@ -1,3 +1,6 @@
+# Simple IRC Client. Copyright (c) 2026 SympleIRC. MIT licence: see LICENSE.md.
+# SPDX-License-Identifier: MIT
+
 """Managing several servers: the list of connections, which one you are typing
 to, switching between them, and the /servers, /server, /connect and
 /disconnect commands."""
@@ -8,6 +11,7 @@ import concurrent.futures
 from typing import TYPE_CHECKING
 
 from simple_irc.network.server_connection import GOODBYE_WAIT, ServerConnection
+from simple_irc.protocol.irc_protocol import irc_lower
 from simple_irc.ui import start_place
 
 if TYPE_CHECKING:
@@ -79,9 +83,14 @@ class ServerList:
         self.say(f"Now on {conn.name}, {conn.status_text()}.")
 
     def set_active(self, conn: ServerConnection) -> None:
+        if self.active is not conn:
+            self.frame.review.server_changed()
         self.active = conn
         if conn.channel:
             conn.switch_to(conn.channel)  # you are looking there now, so its messages are read
+        if self.frame.buffers.enabled:
+            key = (conn.profile.id, irc_lower(conn.channel) if conn.channel else "")
+            self.frame.buffers.show(key, take_typing=False)
         self.announce_active()
 
     def switch(self, step: int) -> None:
@@ -144,11 +153,14 @@ class ServerList:
         if conn.running:
             self.say(f"{conn.name} is already connected or connecting.")
             return
-        # A fresh connection object, so nothing is left over from the last time.
+        # A fresh connection object, so nothing is left over from the last time but what you
+        # were told would last, and the messages in the reading buffers (release 9.68.1).
         fresh = ServerConnection(self.frame, conn.profile)
         self.connections[self.connections.index(conn)] = fresh
         if self.active is conn:
             self.active = fresh
+        fresh.keep_promises(conn)
+        self.frame.review.connected_again(conn, fresh)
         fresh.start()
 
     def disconnect(self, conn: ServerConnection) -> None:
@@ -170,8 +182,12 @@ class ServerList:
 
         for ident, conn in existing.items():
             if ident not in new_ids:
+                # Its transfers would go on with nothing left to say or stop them (release 9.74).
+                stopped = conn.dcc.going_on()
+                conn.dcc.close_all()
                 conn.stop()
-                self.say("Removed server " + conn.name + ".")
+                ended = f" Stopped: {', '.join(stopped)}." if stopped else ""
+                self.say(f"Removed server {conn.name}.{ended}")
 
         ordered: list[ServerConnection] = []
         added: list[ServerConnection] = []
